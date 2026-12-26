@@ -1659,6 +1659,12 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   `record-holds-still`) for 15 s in another run; all green in the next. The
   server now says in the run's log when it stood still or answered late
   (`[preview]`): the next stall's log tells whether it is the server.
+  It did once ("stood still: 5493 ms", every test at 14 s), and once a test
+  timed out on a page chunk that never arrived, with the server silent.
+  Measured then: two idle node processes never froze in 42 s, but starting
+  `cmd.exe` took up to 0.5 s on a quiet machine and up to 10 s beside the
+  tests. Start from what delays a new process (the virus scanner is the
+  suspect, unproven); every browser context needs some.
 - **Flaky: `optimizer-nav-away.spec.ts`, all 6 tests, in teardown**: in
   one `check:quick` (1966 passed, 6 failed) every test of the file failed
   with `Tearing down "context" exceeded the test timeout of 15000ms` and
