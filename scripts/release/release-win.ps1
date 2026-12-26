@@ -622,7 +622,8 @@ try {
             npm run tauri build -- --no-bundle --config src-tauri/tauri.release.conf.json
             if ($LASTEXITCODE -ne 0) { throw "tauri build failed" }
             $env:TAURI_SIGNING_PRIVATE_KEY = Join-Path $HOME ".config\ruestmeister\updater.key"
-            try { npm run tauri -- bundle --config src-tauri/tauri.release.conf.json }
+            # --ci: a key without a password is used as it is, not asked about.
+            try { npm run tauri -- bundle --ci --config src-tauri/tauri.release.conf.json }
             finally { Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY }
         }
         if ($LASTEXITCODE -ne 0) { throw "tauri build failed" }
