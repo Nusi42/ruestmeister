@@ -10,7 +10,7 @@ exclude = ["plaCast"]
 # (`version.workspace = true`), the installer takes it from src-tauri's
 # Cargo.toml (tauri.conf.json deliberately carries no `version` key), and
 # package.json carries none either. `npm run check:version` enforces that.
-version = "0.7.0-dev"
+version = "0.7.0"
 edition = "2021"
 license = "AGPL-3.0-or-later"
 
