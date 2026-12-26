@@ -1,0 +1,68 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time. Please look at
+        [If something does not work](https://github.com/Nusi42/ruestmeister/blob/main/userDocs/README.md#if-something-does-not-work)
+        first, and check that the problem is still there in the
+        [latest release](https://github.com/Nusi42/ruestmeister/releases/latest).
+
+        **Everything here is public.** Please leave out player names and
+        account ids, and cover them in screenshots. Never post `config.toml`:
+        it can hold your private keys.
+  - type: input
+    id: version
+    attributes:
+      label: Rüstmeister version
+      description: Shown in the About box.
+      placeholder: "0.7.0"
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: "Press Win+R, type `winver`, press Enter."
+      placeholder: "Windows 11 24H2 (build 26100)"
+    validations:
+      required: true
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Where in Rüstmeister it happened.
+      placeholder: "Optimizer"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      placeholder: |
+        1. Open Gear
+        2. Filter for Speed boots
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Lines from the log
+      description: |
+        The lines from the time it happened, out of
+        `%LOCALAPPDATA%\ruestmeister\logs\ruestmeister.log`. Please do not
+        attach the whole file, and remove your account id from the lines.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots help a lot.
