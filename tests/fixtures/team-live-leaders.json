@@ -1,0 +1,19 @@
+{
+  "order": ["t1"],
+  "teams": {
+    "t1": {
+      "name": "Live",
+      "order": [11, 12, -2],
+      "absent": { "-2": { "typeId": 4560, "name": "Duchess", "champ": null } },
+      "battle": {
+        "place": { "t": "liveArena" },
+        "plan": [],
+        "live": {
+          "calls": [],
+          "bans": [],
+          "leaders": [1000, 4560, 9990]
+        }
+      }
+    }
+  }
+}

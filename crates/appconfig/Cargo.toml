@@ -1,0 +1,16 @@
+[package]
+name = "appconfig"
+description = "User-editable config (paths, launch mode, account) with non-destructive install + sane auto-locating defaults"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gamelink = { path = "../gamelink" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+log.workspace = true
+
+[lints]
+workspace = true

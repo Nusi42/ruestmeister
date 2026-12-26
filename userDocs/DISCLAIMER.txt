@@ -1,0 +1,26 @@
+Rüstmeister — Disclaimer
+====================
+
+Rüstmeister is personal software. It is not a product of Plarium Games Ltd. and is
+not affiliated with, endorsed by, or supported by Plarium. "Raid: Shadow
+Legends" and all related names, artwork and game data are the property of
+their respective owners.
+
+The program reads data from a running copy of the game and, when you press a
+button that says so, performs actions in it on your behalf. Using third-party
+software alongside an online game may be against that game's terms of
+service, and it is your decision alone to do so. Use it only on an account you
+are prepared to take that decision for.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY — INCLUDING LOSS OF
+ACCOUNT ACCESS, IN-GAME ITEMS OR PROGRESS — ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+Rüstmeister is free software, licensed under the GNU Affero General Public License
+v3.0 or later; the full text is LICENSE.txt beside this file.
+
+Third-party components and their licenses are listed in
+THIRD_PARTY_NOTICES.txt beside this file.

@@ -1,0 +1,24 @@
+[package]
+name = "autopilot"
+description = "Task engine: launches the game and runs automated play"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+gamelink = { path = "../gamelink" }
+injector = { path = "../injector" }
+appconfig = { path = "../appconfig" }
+futures-util.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros"] }
+zip.workspace = true
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }

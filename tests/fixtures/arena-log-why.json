@@ -1,0 +1,52 @@
+{
+  "battles": [
+    {
+      "id": "w1",
+      "kind": "classic",
+      "atMs": 1,
+      "enemyId": 1,
+      "enemyName": "E",
+      "chance": 0.6,
+      "why": [
+        {
+          "p": 0.6,
+          "n": 4,
+          "plusMinus": 12,
+          "parts": [
+            {
+              "k": "usual",
+              "p": 0.55,
+              "n": 4
+            },
+            {
+              "k": "champ",
+              "typeId": 3560,
+              "n": 2,
+              "nAll": 9,
+              "points": 3
+            },
+            {
+              "k": "gear",
+              "term": "spd",
+              "diff": 20,
+              "points": 2
+            },
+            {
+              "k": "pair",
+              "a": 1,
+              "n": 2,
+              "points": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "w2",
+      "kind": "classic",
+      "atMs": 2,
+      "enemyId": 2,
+      "enemyName": "F"
+    }
+  ]
+}

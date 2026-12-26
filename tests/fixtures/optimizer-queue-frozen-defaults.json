@@ -1,0 +1,56 @@
+{
+  "_comment": "An optimizer run queue as an older build stored it, when every single froze a copy of the champion's setup under `settings` at cue time. Row a froze the factory defaults (nothing weighted, no tie breaker) because the champion was cued before being set up; row b froze an older copy of a setup that scores; row c was cued by reference (settings null, as the agent's cue always did). Ids are made up.",
+  "entries": [
+    {
+      "id": "a",
+      "kind": "single",
+      "state": "done",
+      "heroId": 1001,
+      "presetId": null,
+      "settings": {
+        "ehpPriority": 0,
+        "damage": { "priority": 0, "skillTypeId": null },
+        "stats": [
+          { "priority": 0, "min": null, "max": null, "cap": null, "withBuffs": false },
+          { "priority": 0, "min": null, "max": null, "cap": null, "withBuffs": false }
+        ],
+        "tieBreakers": []
+      },
+      "reserves": true,
+      "reserveTop": 1,
+      "outcome": { "score": 0, "base": 0, "builds": 1, "finishedMs": 1760000000000, "pieces": [1, 2, 3] },
+      "skipped": false
+    },
+    {
+      "id": "b",
+      "kind": "single",
+      "state": "waiting",
+      "heroId": 1002,
+      "presetId": null,
+      "settings": {
+        "ehpPriority": 0,
+        "damage": { "priority": 100, "skillTypeId": null },
+        "stats": [],
+        "tieBreakers": ["ehp"]
+      },
+      "reserves": true,
+      "reserveTop": 1,
+      "outcome": null,
+      "skipped": false
+    },
+    {
+      "id": "c",
+      "kind": "single",
+      "state": "waiting",
+      "heroId": 1003,
+      "presetId": null,
+      "settings": null,
+      "reserves": false,
+      "reserveTop": 0,
+      "outcome": null,
+      "skipped": false
+    }
+  ],
+  "reserved": { "a": [1, 2, 3] },
+  "held": { "a": [[1, 2, 3]] }
+}

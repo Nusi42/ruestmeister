@@ -1,0 +1,9 @@
+{
+  "_doc": "The ONE expectation both twins of the type-sheet formula answer to: Rust `damage::hero_sheet_at` (scoring) and TS `heroSheetAt` (the UI, synchronous in render, so it cannot be an IPC call). Each case is a corpus type's base sheet at (level, grade) in solver axes HP ATK DEF SPD RES ACC C.RATE C.DMG; null = a level the scale table never measured. Change the formula in one language and its test fails until the other matches.",
+  "cases": [
+    { "typeId": 16, "base": { "hp": 97, "atk": 84, "def": 119, "spd": 98, "res": 45, "acc": 0, "critRate": 15, "critDmg": 50 }, "level": 60, "grade": 6, "sheet": [16020, 925, 1310, 98, 45, 0, 0.15, 0.5] },
+    { "typeId": 10, "base": { "hp": 87, "atk": 79, "def": 109, "spd": 98, "res": 30, "acc": 0, "critRate": 15, "critDmg": 50 }, "level": 1, "grade": 1, "sheet": [1305, 79, 109, 98, 30, 0, 0.15, 0.5] },
+    { "typeId": 10, "base": { "hp": 87, "atk": 79, "def": 109, "spd": 98, "res": 30, "acc": 0, "critRate": 15, "critDmg": 50 }, "level": 50, "grade": 5, "sheet": [10560, 640, 883, 98, 30, 0, 0.15, 0.5] },
+    { "typeId": 16, "base": { "hp": 97, "atk": 84, "def": 119, "spd": 98, "res": 45, "acc": 0, "critRate": 15, "critDmg": 50 }, "level": 9999, "grade": 6, "sheet": null }
+  ]
+}

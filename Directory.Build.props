@@ -1,0 +1,10 @@
+<Project>
+  <!-- Every C# project under the repo root (gamebridge, clrhost-loader) imports
+       this file. -->
+  <PropertyGroup>
+    <!-- No build-machine paths in the DLL (docs/releasing.md): the checkout
+         becomes /_/ in the PDB path the PE debug directory names and in
+         every source path the compiler embeds. -->
+    <PathMap>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)'))=/_/</PathMap>
+  </PropertyGroup>
+</Project>

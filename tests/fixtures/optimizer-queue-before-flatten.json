@@ -1,0 +1,31 @@
+{
+  "_comment": "An optimizer run queue as stored before a gear group gained Flatten: it has groups but no `flat` list and no `flatOrder`. Gear group g1 holds teams a and b, which share champion 2; both are waiting. Ids are made up.",
+  "groups": ["g1"],
+  "entries": [
+    {
+      "id": "a",
+      "kind": "team",
+      "state": "waiting",
+      "teamId": "t1",
+      "members": {},
+      "skippedMembers": [],
+      "skipped": false,
+      "group": "g1",
+      "outcomes": {}
+    },
+    {
+      "id": "b",
+      "kind": "team",
+      "state": "waiting",
+      "teamId": "t2",
+      "members": {},
+      "skippedMembers": [],
+      "skipped": false,
+      "group": "g1",
+      "outcomes": {}
+    }
+  ],
+  "reserved": {},
+  "held": {},
+  "wornClaims": []
+}

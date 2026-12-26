@@ -1,0 +1,4702 @@
+{
+ "_comment": "REAL per-enemy tuning for the modes whose stages set it PER SLOT, keyed by stage id — the numbers the stage corpus cannot carry (BACKLOG C13). 'percent' is a fraction of the champion's own scaled sheet and 'flat' is points added after, composed as own x (1 + percent) + flat; the shape matches a recorder capture exactly, so the app merges either without knowing which it has. 'pooled' marks a Hydra head that is not on the board at turn one. Dumped by scripts/dump-stage-tuning.mjs (npm run game:stage-tuning) — read from STATIC DATA, not from a battle and not derived.",
+ "_sourceComment": "WHERE THIS COMES FROM. The tuning was thought to live only inside a running battle, one fight per stage. It does not: it sits one level below the stage record the corpus already dumps, on each Formations.#0.HeroSlotsSetup.#N.Modifiers (and HydraPool.#N for pooled heads). Verified three ways — Champion Proving Grounds stage 1 reproduces a live unit exactly (HP 2,513,376 / SPD 250 / RES 300 / ACC 300), stage 2199013's four slots agree digit for digit with a battle setup read live, and every one of the 258 values lands on a clean two-decimal constant once the binary fixed-point noise is rounded off. Re-dump after a game update, or when a rotation changes what a stage fields.",
+ "_orangeValuesComment": "A NOTE FOR ANYONE COMPARING AGAINST AN IN-GAME STAT TOOL: some print RES and ACC twice, the second in orange. Those orange figures are NOT the enemy sheet — they are the ACC/RES a player needs for a 95% chance to land or resist a debuff (base + 25 and base + 105 exactly). Compare against the white values only.",
+ "stages": {
+  "2199001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23306,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 6.2,
+     "Attack": 0.08,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 150,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23330,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.3,
+     "Attack": -0.13,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 130,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23310,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 165,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23320,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 145,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23340,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23350,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 140,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23366,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 7.6,
+     "Attack": 0.08,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23390,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.92,
+     "Attack": 0.3,
+     "Defence": -0.16
+    },
+    "flat": {
+     "Speed": 125,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23370,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 175,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23380,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23400,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Attack": 1.6,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 110,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23410,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Attack": 1.6,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23426,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": -0.13,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 120,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23436,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.59,
+     "Attack": 0.75,
+     "Defence": 0.15
+    },
+    "flat": {
+     "Speed": 175,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23440,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Attack": -0.14,
+     "Defence": 0.72
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23440,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Attack": -0.14,
+     "Defence": 0.72
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23456,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.63,
+     "Attack": 0.08,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 130,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23486,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.3,
+     "Attack": -0.14,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 120,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23460,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23470,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 155,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199005": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23490,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": -0.14,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 165,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23506,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": 0.3,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199006": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23516,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.63,
+     "Attack": 0.08,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23540,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": 0.3,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 120,
+     "Resistance": 250,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23520,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Attack": 1.6,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 175,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23530,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23550,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23560,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 115,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199007": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23570,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": 0.3,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 120,
+     "Resistance": 200,
+     "Accuracy": 200
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23580,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.38,
+     "Attack": 0.3,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 75,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23590,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 155,
+     "Resistance": 250,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23600,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.25,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 130,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199008": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23616,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.3,
+     "Attack": 0.08,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23646,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": 0.3,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": 270,
+     "Accuracy": -450
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23620,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 175,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23630,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.5,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 155,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199009": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23670,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.38,
+     "Attack": -0.35,
+     "Defence": 1.1
+    },
+    "flat": {
+     "Speed": 105,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23666,
+    "level": 200,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.45,
+     "Attack": 0.3,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": 270,
+     "Accuracy": 300
+    }
+   }
+  ],
+  "2199010": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23306,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.4,
+     "Attack": -0.1,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": 190,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23330,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.84,
+     "Attack": -0.28,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23310,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 205,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23320,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 185,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23340,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23350,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 180,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199011": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23366,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 6.68,
+     "Attack": -0.1,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23390,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.49,
+     "Attack": 0.07,
+     "Defence": -0.34
+    },
+    "flat": {
+     "Speed": 165,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23370,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 215,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23380,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23400,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Attack": 1.15,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 150,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23410,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Attack": 1.15,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199012": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23426,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": -0.28,
+     "Defence": -0.45
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23436,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.2,
+     "Attack": 0.43,
+     "Defence": -0.08
+    },
+    "flat": {
+     "Speed": 215,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23440,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Attack": -0.28,
+     "Defence": 0.38
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23440,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Attack": -0.28,
+     "Defence": 0.38
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199013": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23456,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.91,
+     "Attack": -0.1,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23486,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.84,
+     "Attack": -0.28,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23460,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23470,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 195,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199014": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23490,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": -0.28,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 205,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23506,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": 0.07,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199015": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23516,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.91,
+     "Attack": -0.1,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23540,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": 0.07,
+     "Defence": -0.45
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 300,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23520,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Attack": 1.15,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 215,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23530,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23550,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23560,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 155,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199016": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23570,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": 0.07,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 160,
+     "Resistance": 250,
+     "Accuracy": 250
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23580,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.8,
+     "Attack": 0.07,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 115,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23590,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 195,
+     "Resistance": 300,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23600,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.3,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 170,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199017": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23616,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.84,
+     "Attack": -0.1,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23646,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": 0.07,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": 320,
+     "Accuracy": -400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23620,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 215,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23630,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 5.6,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 195,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199018": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23670,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.8,
+     "Attack": -0.46,
+     "Defence": 0.65
+    },
+    "flat": {
+     "Speed": 145,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23666,
+    "level": 250,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.07,
+     "Attack": 0.07,
+     "Defence": -0.17
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 320,
+     "Accuracy": 350
+    }
+   }
+  ],
+  "2199019": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23306,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.83,
+     "Attack": -0.3,
+     "Defence": -0.72
+    },
+    "flat": {
+     "Speed": 230,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23330,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.5,
+     "Attack": -0.44,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23310,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 245,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23320,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 225,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23340,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23350,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 220,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199020": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23366,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 6,
+     "Attack": -0.3,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23390,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.18,
+     "Attack": -0.16,
+     "Defence": -0.44
+    },
+    "flat": {
+     "Speed": 205,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23370,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 255,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23380,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23400,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Attack": 0.68,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 190,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23410,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Attack": 0.68,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 250,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199021": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23426,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.44,
+     "Defence": -0.54
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23436,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.92,
+     "Attack": 0.13,
+     "Defence": -0.23
+    },
+    "flat": {
+     "Speed": 255,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23440,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Attack": -0.44,
+     "Defence": 0.16
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23440,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Attack": -0.44,
+     "Defence": 0.16
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199022": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23456,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.38,
+     "Attack": -0.3,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23486,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.5,
+     "Attack": -0.44,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23460,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 250,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23470,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 235,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199023": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23490,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.44,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 245,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23506,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.16,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199024": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23516,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.38,
+     "Attack": -0.3,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23540,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.16,
+     "Defence": -0.54
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 350,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23520,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Attack": 0.68,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 255,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23530,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 5,
+    "round": 1,
+    "type_id": 23550,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 240,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 6,
+    "round": 1,
+    "type_id": 23560,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 195,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199025": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23570,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.16,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 200,
+     "Resistance": 300,
+     "Accuracy": 300
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23580,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.38,
+     "Attack": -0.16,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 155,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23590,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 235,
+     "Resistance": 350,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23600,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 210,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199026": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23616,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 2.5,
+     "Attack": -0.3,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 250,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23646,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.16,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 120,
+     "Resistance": 370,
+     "Accuracy": -350
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 23620,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 255,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 23630,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 4.25,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 235,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "2199027": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 23670,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 3.38,
+     "Attack": -0.58,
+     "Defence": 0.39
+    },
+    "flat": {
+     "Speed": 185,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 23666,
+    "level": 300,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.8,
+     "Attack": -0.16,
+     "Defence": -0.3
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 370,
+     "Accuracy": 400
+    }
+   }
+  ],
+  "8019001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26100,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26190,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26250,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   }
+  ],
+  "8019002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26100,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26190,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26250,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   }
+  ],
+  "8019003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26100,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26190,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26250,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   }
+  ],
+  "8019004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26100,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26190,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26250,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   }
+  ],
+  "8029001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26130,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26110,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26210,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26060,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26170,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   }
+  ],
+  "8029002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26130,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26110,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26210,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26060,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26170,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   }
+  ],
+  "8029003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26130,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26110,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26210,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26060,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26170,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   }
+  ],
+  "8029004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26130,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26110,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26210,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26060,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26170,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   }
+  ],
+  "8039001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26180,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26270,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26090,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26220,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   }
+  ],
+  "8039002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26180,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26270,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26090,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26220,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   }
+  ],
+  "8039003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26180,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26270,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26090,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26220,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   }
+  ],
+  "8039004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26180,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26270,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26090,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26220,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   }
+  ],
+  "8049001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26230,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26110,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26180,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   }
+  ],
+  "8049002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26230,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26110,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26180,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   }
+  ],
+  "8049003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26230,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26110,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26180,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   }
+  ],
+  "8049004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26050,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26140,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26230,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26260,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26110,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26180,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   }
+  ],
+  "8059001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26060,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26130,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26170,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26100,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26270,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   }
+  ],
+  "8059002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26060,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26130,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26170,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26100,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26270,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   }
+  ],
+  "8059003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26060,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26130,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26170,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26100,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26270,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   }
+  ],
+  "8059004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26060,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26130,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26170,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26230,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26100,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26270,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   }
+  ],
+  "8069001": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.19,
+     "Attack": -0.44,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 20,
+     "Resistance": -180
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26090,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.45,
+     "Attack": -0.23,
+     "Defence": -0.76
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -170
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26220,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.51,
+     "Attack": -0.32,
+     "Defence": -0.78
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26250,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.26,
+     "Attack": -0.46,
+     "Defence": -0.67
+    },
+    "flat": {
+     "Speed": -20,
+     "Resistance": -190
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26190,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.1,
+     "Attack": -0.53,
+     "Defence": 0.03
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -160
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 260,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": -0.32,
+     "Attack": -0.36,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -200
+    }
+   }
+  ],
+  "8069002": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.36,
+     "Attack": -0.44,
+     "Defence": -0.53
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": -130,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26090,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Attack": -0.23,
+     "Defence": -0.73
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -120,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26220,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": -0.2,
+     "Attack": -0.32,
+     "Defence": -0.74
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -140,
+     "Accuracy": 60
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26250,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.23,
+     "Attack": -0.46,
+     "Defence": -0.6
+    },
+    "flat": {
+     "Speed": -10,
+     "Resistance": -140,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26190,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.82,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Resistance": -110,
+     "Accuracy": 30
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 280,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.13,
+     "Attack": -0.36,
+     "Defence": -0.65
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -150,
+     "Accuracy": 30
+    }
+   }
+  ],
+  "8069003": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.79,
+     "Attack": -0.45,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 40,
+     "Resistance": -65,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26090,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.32,
+     "Attack": -0.23,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": -55,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26220,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.08,
+     "Attack": -0.32,
+     "Defence": -0.7
+    },
+    "flat": {
+     "Speed": 80,
+     "Resistance": -75,
+     "Accuracy": 95
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26250,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.6,
+     "Attack": -0.46,
+     "Defence": -0.56
+    },
+    "flat": {
+     "Resistance": -75,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26190,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.43,
+     "Attack": -0.53,
+     "Defence": 0.05
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": -45,
+     "Accuracy": 75
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 295,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.49,
+     "Attack": -0.36,
+     "Defence": -0.58
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": -85,
+     "Accuracy": 75
+    }
+   }
+  ],
+  "8069004": [
+   {
+    "slot": 1,
+    "round": 1,
+    "type_id": 26070,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.95,
+     "Attack": -0.45,
+     "Defence": -0.4
+    },
+    "flat": {
+     "Speed": 50,
+     "Resistance": 15,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": 2,
+    "round": 1,
+    "type_id": 26090,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.53,
+     "Attack": -0.24,
+     "Defence": -0.62
+    },
+    "flat": {
+     "Speed": 60,
+     "Resistance": 25,
+     "Accuracy": 105
+    }
+   },
+   {
+    "slot": 3,
+    "round": 1,
+    "type_id": 26220,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.27,
+     "Attack": -0.32,
+     "Defence": -0.66
+    },
+    "flat": {
+     "Speed": 100,
+     "Resistance": 5,
+     "Accuracy": 100
+    }
+   },
+   {
+    "slot": 4,
+    "round": 1,
+    "type_id": 26250,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "percent": {
+     "Health": 0.83,
+     "Attack": -0.46,
+     "Defence": -0.52
+    },
+    "flat": {
+     "Speed": 10,
+     "Resistance": 5,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26190,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 1.63,
+     "Attack": -0.53,
+     "Defence": 0.06
+    },
+    "flat": {
+     "Speed": 30,
+     "Resistance": 35,
+     "Accuracy": 110
+    }
+   },
+   {
+    "slot": -1,
+    "round": -1,
+    "type_id": 26140,
+    "level": 310,
+    "grade": 6,
+    "boss": false,
+    "pooled": true,
+    "percent": {
+     "Health": 0.78,
+     "Attack": -0.36,
+     "Defence": -0.49
+    },
+    "flat": {
+     "Speed": 70,
+     "Resistance": -5,
+     "Accuracy": 110
+    }
+   }
+  ]
+ }
+}

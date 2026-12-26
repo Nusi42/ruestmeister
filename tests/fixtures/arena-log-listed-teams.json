@@ -1,0 +1,93 @@
+{
+  "battles": [
+    {
+      "id": "m1",
+      "kind": "tagTeam",
+      "atMs": 1000,
+      "enemyId": 77,
+      "enemyName": "Rival",
+      "enemyTeams": [
+        [
+          100,
+          200,
+          300,
+          400
+        ],
+        [
+          500,
+          600,
+          700,
+          800
+        ],
+        [
+          900,
+          1000,
+          1100,
+          1200
+        ]
+      ],
+      "teams": [],
+      "won": true,
+      "how": "quick",
+      "rounds": [
+        true,
+        true,
+        true
+      ],
+      "fights": [
+        {
+          "key": "",
+          "turns": 0,
+          "quick": true,
+          "units": [
+            {
+              "typeId": 512,
+              "ally": true
+            },
+            {
+              "typeId": 106,
+              "ally": false
+            }
+          ],
+          "builds": []
+        },
+        {
+          "key": "",
+          "turns": 0,
+          "quick": true,
+          "units": [
+            {
+              "typeId": 512,
+              "ally": true
+            },
+            {
+              "typeId": 506,
+              "ally": false
+            },
+            {
+              "typeId": 600,
+              "ally": false
+            }
+          ],
+          "builds": []
+        },
+        {
+          "key": "",
+          "turns": 0,
+          "quick": true,
+          "units": [
+            {
+              "typeId": 0,
+              "ally": true
+            },
+            {
+              "typeId": 906,
+              "ally": false
+            }
+          ],
+          "builds": []
+        }
+      ]
+    }
+  ]
+}

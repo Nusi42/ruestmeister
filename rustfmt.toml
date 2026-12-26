@@ -1,0 +1,30 @@
+# Rust formatting, one config for every crate in the workspace.
+#
+# `use_small_heuristics = "Max"` is the load-bearing line, not a preference.
+# This code was written to ~100 columns by hand (p99 = 95, 254 lines over 100
+# in 50k), so width was never the problem. What rustfmt's DEFAULT heuristics do
+# is explode one-line `if let` / method chains into five-line blocks: measured
+# across our crates, stock defaults rewrote 705 hunks in 56 files and ADDED
+# ~3000 net lines. With "Max" the same run is 469 hunks and NET -263 lines, and
+# what it changes is the honest direction — collapsing already-split
+# `Self { .. }` literals and `assert_eq!` calls back onto one line.
+#
+# So: match how the code is actually written, and let the formatter tidy rather
+# than restructure.
+#
+# The cost, stated honestly: "Max" also packs a short multi-element list onto
+# one line. For a test fixture or a call argument that reads fine, but for a
+# maintained REGISTRY — a list where a missing entry fails silently — the
+# vertical shape is the point, because adding an entry should be a one-line
+# insertion rather than a rewrite of a packed line. A trailing comma does NOT
+# hold it (checked), so those few sites carry `#[rustfmt::skip]` with a comment
+# saying why, the same way the SSOT guard's exceptions are made visible rather
+# than silent. Today that is AUTHORED_FAMILIES in src-tauri/src/store.rs; the
+# other 15 collapsed sites were reviewed and are fixtures or local arguments.
+max_width = 100
+use_small_heuristics = "Max"
+
+# Generated files are byte-compared by `npm run check:events`
+# (gen-app-events.mjs uses `existing === content`, exact equality). Formatting
+# one would fail the build permanently, so they are never passed to rustfmt —
+# see scripts/format.mjs, which owns the exclusion list for all three languages.

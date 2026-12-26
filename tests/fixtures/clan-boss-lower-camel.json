@@ -1,0 +1,27 @@
+{
+  "teams": {
+    "order": ["t1"],
+    "teams": {
+      "t1": {
+        "name": "Demon Lord",
+        "battle": {
+          "place": { "t": "clanBoss", "boss": "demonLord", "difficulty": "ultraNightmare", "stageId": null },
+          "plan": [],
+          "named": []
+        }
+      }
+    }
+  },
+  "routines": {
+    "list": [
+      {
+        "id": "r1",
+        "name": "Daily",
+        "steps": [
+          { "k": "clanBoss", "finish": ["ultraNightmare", "nightmare"], "spare": ["brutal", "hard"] },
+          { "k": "grimForest", "difficulties": ["Hard", "Normal"] }
+        ]
+      }
+    ]
+  }
+}

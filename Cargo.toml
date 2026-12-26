@@ -1,0 +1,160 @@
+[workspace]
+resolver = "2"
+members = ["src-tauri", "crates/*"]
+# plaCast is a workspace of its own (the submodule): its crates take their
+# version from there, not from this one.
+exclude = ["plaCast"]
+
+[workspace.package]
+# THE app version — the single source of truth. Every crate inherits it
+# (`version.workspace = true`), the installer takes it from src-tauri's
+# Cargo.toml (tauri.conf.json deliberately carries no `version` key), and
+# package.json carries none either. `npm run check:version` enforces that.
+version = "0.7.0-dev"
+edition = "2021"
+license = "AGPL-3.0-or-later"
+
+# Clippy, workspace-wide, so `cargo clippy` is a gate rather than a wall of
+# warnings nobody reads (`npm run check:clippy`, which the build runs with
+# `-D warnings`). Each allow below is a JUDGEMENT we are making once here
+# instead of scattering `#[allow]` down the files — a lint we disagree with in
+# THIS codebase, with the reason. A lint not listed here is one we fix.
+#
+# No SellfileCreator crate is part of this workspace: SFC's Rust lives in its
+# own workspace (`SellfileCreator/wasm`) and reaches us only as a built
+# library (sfc_engine.dll), so its lint judgements stay its own.
+[workspace.lints.clippy]
+# The gate itself, and the reason it lives HERE rather than as `-D warnings`
+# on the command line: only crates that opt in (`[lints] workspace = true`)
+# get it. A flag on the command line reaches every crate compiled, path
+# dependencies included, so a foreign crate pulled in later would have to
+# match our judgements commit for commit or our build breaks on its change.
+all = { level = "deny", priority = -1 }
+# The optimizer scores gear over fixed-size `[f64; STATS]` arrays, and its
+# loops walk SEVERAL of them at one index (`running[s] += c.eff[s]`). The
+# iterator rewrite clippy asks for needs a zip per extra array and buys no
+# clarity in the search's hot path, where the indexed form is the one that
+# reads like the arithmetic it is.
+needless_range_loop = "allow"
+# Already allowed at 15 call sites before this block existed. The functions
+# it names are the solver and store entry points, whose arguments are a flat
+# list of settings by design; bundling them into a struct just to satisfy a
+# count would put a parameter list behind one more indirection.
+too_many_arguments = "allow"
+# Names the return types of the pool's internal helpers. Factoring each into
+# a `type` alias moves the shape one hop away from the code that reads it,
+# which is the opposite of what these signatures need.
+type_complexity = "allow"
+# `Some(x) if x == 0.0` says "a float that compares equal to zero", which is
+# the test we mean. The suggested `Some(0.0)` pattern is a float literal
+# pattern — same behaviour here, but it reads like an exact bit match.
+redundant_guards = "allow"
+# Both sites already branch on the divisor (`if pieces > 0 { … } else { … }`)
+# and the else arm is what the zero case needs. `checked_div` would fold the
+# guard into the division and leave the same branch to write anyway.
+manual_checked_ops = "allow"
+# The two it names are DESCENDING sorts (`b.cmp(&a)`). `sort_by_key` cannot
+# express that without `std::cmp::Reverse`, so taking the advice means an
+# extra import to make a one-line comparator longer.
+unnecessary_sort_by = "allow"
+
+# Single source of truth for shared dependency versions.
+[workspace.dependencies]
+log = "0.4"
+serde = { version = "1", features = ["derive"] }
+# float_roundtrip: the default float parser may land 1 ULP off the written
+# value, so parse(print(x)) == x would NOT hold — the optimizer benchmark
+# gear files (and any other JSON we round-trip) need it to compare exactly.
+serde_json = { version = "1", features = ["float_roundtrip", "raw_value", "unbounded_depth"] }
+thiserror = "2"
+toml = "1"
+# Plain-HTTP client only — the in-game bridge is localhost, no TLS needed.
+reqwest = { version = "0.13", default-features = false, features = ["json", "query"] }
+# Only for `join_all`: the bridge port scan probes its candidates concurrently
+# rather than paying each miss's timeout in turn. Default features off — this
+# brings no executor, so gamelink stays runtime-agnostic.
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
+tokio = { version = "1", features = ["time", "rt", "sync"] }
+# The agent endpoint (src-tauri/src/agent.rs): MCP over HTTP plus the local
+# model's OpenAI-shaped door, on one localhost port. axum because a hand-rolled
+# HTTP/1.1 server is the kind of code that is wrong at 3am; tokio-stream for
+# the SSE bodies (a channel as a stream); getrandom for the bearer token.
+axum = "0.8"
+tokio-stream = "0.1"
+getrandom = "0.4"
+zip = { version = "9", default-features = false, features = ["deflate"] }
+# Per-account store (index.db) — bundled sqlite, no system dependency.
+rusqlite = { version = "0.43", features = ["bundled"] }
+# Pinned to the version webview2-com-sys links (src-tauri), or the COM
+# interface types would not unify; each crate names its own features.
+windows = "0.62"
+
+# Dependencies carry no debug info in dev builds: ~200 rlibs shrink, links get
+# noticeably faster, and the target dir stays far smaller.
+[profile.dev.package."*"]
+debug = false
+# Optimized too: BEST's search parses a JSON reply of
+# every board it tries, and at opt-level 0 serde_json and the HTTP stack
+# made the parse and the trip most of a try (measured: 7 ms parsing and 14 ms
+# waiting of ~32 ms a cast) — a dev timing that said nothing about the
+# shipped binary, as the optimizer's did below. Dependencies rebuild rarely.
+opt-level = 3
+
+# The optimizer's search is the ONE hot loop the app has, and at dev's
+# opt-level 0 it ran ~19× slower (harima 4957-pool seed stage: 95 s vs 5 s
+# release). That didn't just slow dev runs — it WARPED
+# them: the preliminaries budget is a multiple of the measured prep cost, so
+# the whole run inflated ~19× and a dev timing said nothing about the shipped
+# binary. Dev keeps fast iteration on every other crate; this one is always
+# worth optimizing (it rebuilds only when the solver itself changes).
+[profile.dev.package.optimizer]
+opt-level = 3
+
+# The battle shadow's reading (`autopilot`: the boards, events and rows of
+# every try) and the bridge client (`gamelink`) are BEST's other hot path,
+# for the same reason as the dependencies above.
+[profile.dev.package.autopilot]
+opt-level = 2
+
+# Not built in increments: at this level that mixed old and new pieces of the
+# crate, and linking the app failed with LNK2019 on `….llvm.…` names.
+[profile.dev.package.gamelink]
+opt-level = 2
+incremental = false
+
+# Reading a champion's model unpacks tens of megabytes: seconds at opt-level 0.
+[profile.dev.package.gameart]
+opt-level = 3
+
+# Our own crates keep line tables but not variable-level debug info. Full debug
+# info (debug = 2) grew libruestmeister_lib.rlib to ~486MB and ruestmeister_lib.lib to
+# ~835MB, close enough to MSVC's CodeView limits that link.exe started failing
+# with LNK1103 "debug information corrupted". Note `package."*"` above does NOT
+# cover workspace members — that pattern matches only external dependencies, so
+# this is the setting that governs our code.
+#
+# Backtraces and panics keep file/line; what's given up is inspecting variables
+# in a debugger. Bump a single crate back when you need that:
+#   [profile.dev.package.optimizer]
+#   debug = 2
+[profile.dev]
+debug = 1
+
+# What ships. Without this section a release build uses cargo's defaults: no
+# cross-crate optimization and a binary that still carries what `strip` removes.
+#
+# Do not expect much SIZE from this on MSVC — debug info lives in the .pdb
+# beside the exe, not inside it, so `strip` has little to take (measured: the
+# exe went 46.3 -> 45.3 MB, while the .pdb halved to 5.5 MB). The bulk of the
+# binary is the compiled-in frontend, ~16 MB of champion art, plus the embedded
+# reference corpora — none of which a profile can touch. What this section is
+# really for is `lto`/`codegen-units`: cross-crate optimization the release
+# can afford to wait for and a dev build cannot.
+#
+# NOT set: `panic = "abort"`. Nothing here relies on unwinding today, but it
+# changes what happens to the 129 `.lock().unwrap()` sites when one panics, and
+# that is a behavioural change to make deliberately rather than for a few MB.
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1

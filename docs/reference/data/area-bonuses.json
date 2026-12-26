@@ -1,0 +1,415 @@
+{
+ "_comment": "The Observatory's per-area stat bonuses (the game's AREA BONUSES screen). `tiers` are its grades: each covers a set of locations and carries, per stat, the TOTAL at each level 1..N (a lookup table, not increments). `percent` is the game's own IsAbsolute inverted — percent values are fractions of the champion's base, flat ones add outright. An account's own levels are NOT here: they live on Village.VillageData.ObservatoryBonusLevelByStatByLocation and are read by the store sync. Dumped by scripts/dump-areas.mjs.",
+ "locationIds": {
+  "PotionKeeps": 1,
+  "IceGolemCave": 2,
+  "FireGolemCave": 3,
+  "DragonsLair": 4,
+  "SpiderCave": 5,
+  "Hydra": 6,
+  "AllianceBoss": 7,
+  "FactionWar": 8,
+  "DoomTower": 9,
+  "DoubleAscendDungeon": 10,
+  "ArtifactAscendDungeon": 11,
+  "AccessoryAscendDungeon": 12,
+  "CursedCity": 13,
+  "Siege": 14
+ },
+ "tiers": [
+  {
+   "tier": 1,
+   "locations": [
+    "PotionKeeps",
+    "FactionWar"
+   ],
+   "tracks": {
+    "Health": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Attack": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Defence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Speed": {
+     "percent": false,
+     "perLevel": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+     ]
+    },
+    "CriticalDamage": {
+     "percent": true,
+     "perLevel": [
+      0.03,
+      0.06,
+      0.09,
+      0.12,
+      0.15,
+      0.18,
+      0.21,
+      0.24,
+      0.27,
+      0.3
+     ]
+    },
+    "Resistance": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "Accuracy": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "IgnoreDefence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    }
+   }
+  },
+  {
+   "tier": 2,
+   "locations": [
+    "IceGolemCave",
+    "FireGolemCave",
+    "DragonsLair",
+    "SpiderCave",
+    "DoomTower",
+    "DoubleAscendDungeon"
+   ],
+   "tracks": {
+    "Health": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Attack": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Defence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Speed": {
+     "percent": false,
+     "perLevel": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+     ]
+    },
+    "CriticalDamage": {
+     "percent": true,
+     "perLevel": [
+      0.03,
+      0.06,
+      0.09,
+      0.12,
+      0.15,
+      0.18,
+      0.21,
+      0.24,
+      0.27,
+      0.3
+     ]
+    },
+    "Resistance": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "Accuracy": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "IgnoreDefence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    }
+   }
+  },
+  {
+   "tier": 3,
+   "locations": [
+    "AllianceBoss",
+    "Hydra",
+    "ArtifactAscendDungeon",
+    "AccessoryAscendDungeon",
+    "CursedCity"
+   ],
+   "tracks": {
+    "Health": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Attack": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Defence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    },
+    "Speed": {
+     "percent": false,
+     "perLevel": [
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18,
+      20
+     ]
+    },
+    "CriticalDamage": {
+     "percent": true,
+     "perLevel": [
+      0.03,
+      0.06,
+      0.09,
+      0.12,
+      0.15,
+      0.18,
+      0.21,
+      0.24,
+      0.27,
+      0.3
+     ]
+    },
+    "Resistance": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "Accuracy": {
+     "percent": false,
+     "perLevel": [
+      8,
+      16,
+      24,
+      32,
+      40,
+      48,
+      56,
+      64,
+      72,
+      80
+     ]
+    },
+    "IgnoreDefence": {
+     "percent": true,
+     "perLevel": [
+      0.02,
+      0.04,
+      0.06,
+      0.08,
+      0.1,
+      0.12,
+      0.14,
+      0.16,
+      0.18,
+      0.2
+     ]
+    }
+   }
+  }
+ ]
+}

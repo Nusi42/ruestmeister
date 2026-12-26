@@ -1,0 +1,6 @@
+{
+  "_comment": "Optimizer settings as stored while the Gemstones card had Score \"Worn | Theorycraft\": `worn` is the Worn mode (no stonePicks), `craftUnchanged` the Theorycraft mode with every slot keeping its gemstone, `craftPicked` the Theorycraft mode with a pick (slot 3 holds kind 80).",
+  "worn": { "relicId": null, "stonePicks": null },
+  "craftUnchanged": { "relicId": null, "stonePicks": [null, null, null] },
+  "craftPicked": { "relicId": null, "stonePicks": [null, null, 80] }
+}

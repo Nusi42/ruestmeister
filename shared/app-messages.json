@@ -1,0 +1,1636 @@
+{
+  "_comment": "SSOT for every user-facing message the RUST backend produces and the web UI renders verbatim. The UI's own copy lives in src/i18n/catalogs/ and never here; this file is only for text that crosses the wire. Rust cannot call the i18n layer, so it returns a KEY plus its values (`UiMsg`) and the UI translates at the render site — the same shape `QueueNote` uses inside the frontend. scripts/gen-app-messages.mjs emits both `src-tauri/src/app_messages.rs` (the key constants) and `src/appMessages.ts` (the key union plus the catalog keys they map to). Neither generated file is edited by hand; `npm run gen:messages` rewrites them and `npm run check:messages` fails the build if they are stale. `params` names the placeholders a message takes, so a key and its catalog entry cannot drift apart silently.",
+  "messages": {
+    "SUMMONS_GAME_COUNTS": {
+      "key": "backend.summonsGameCounts",
+      "text": "The game keeps this count itself",
+      "params": [],
+      "_doc": [
+        "A count set by hand for a summon whose Mercy count the game holds",
+        "(Cursed Remnants): the app reads it, never sets it."
+      ]
+    },
+    "UPDATE_CHECK_FAILED": {
+      "key": "backend.updateCheckFailed",
+      "text": "Couldn't ask for a newer version. Does this PC have internet?",
+      "params": [],
+      "_doc": ["The update manifest could not be read. Shown only where the user asked."]
+    },
+    "UPDATE_DOWNLOAD_FAILED": {
+      "key": "backend.updateDownloadFailed",
+      "text": "Couldn't load the new version. Try again.",
+      "params": [],
+      "_doc": ["The installer did not arrive, or its signature was not ours."]
+    },
+    "UPDATE_INSTALL_FAILED": {
+      "key": "backend.updateInstallFailed",
+      "text": "Couldn't install the new version. Try again.",
+      "params": [],
+      "_doc": ["The installer could not be started; the app runs on as it was."]
+    },
+    "UPDATE_GONE": {
+      "key": "backend.updateGone",
+      "text": "There is no new version to install. Check again.",
+      "params": [],
+      "_doc": ["Install was asked for with nothing found or fetched."]
+    },
+    "PATH_NO_GAME_EXE": {
+      "key": "backend.pathNoGameExe",
+      "text": "No {exe} in this folder",
+      "params": ["exe"],
+      "_doc": [
+        "A configured game folder that does not hold the game's executable.",
+        "Shown on Settings' Game folder row, which is where it can be fixed."
+      ]
+    },
+    "PATH_NO_GAME_INSTALL": {
+      "key": "backend.pathNoGameInstall",
+      "text": "Couldn't find the game under {where}",
+      "params": ["where"],
+      "_doc": [
+        "Auto-detection came up empty. `where` carries %LOCALAPPDATA% UNEXPANDED",
+        "— the shareable half of the readout, safe to paste into a bug report."
+      ]
+    },
+    "PATH_NO_LAUNCHER": {
+      "key": "backend.pathNoLauncher",
+      "text": "{exe} is not here",
+      "params": ["exe"],
+      "_doc": ["A configured Plarium Play folder without the launcher in it."]
+    },
+
+    "PLACE_NO_DRIVER": {
+      "key": "backend.placeNoDriver",
+      "text": "The app can't open this place yet. Start the battle in the game.",
+      "params": [],
+      "_doc": [
+        "Play was asked to open a place the runner has no door for. It is not a",
+        "refusal to play: Play JOINS a fight that is already running, whatever",
+        "the place, so the sentence says the one thing the user can do about it.",
+        "Was a raw English `Err` in runner.rs once, which is how a",
+        "backend string reached the screen untranslated (docs/ssot.md, SSOT #3)."
+      ]
+    },
+
+    "BRIDGE_INSTALLED": {
+      "key": "backend.bridgeInstalled",
+      "text": "Game connection installed ({version}).",
+      "params": ["version"],
+      "_doc": ["First install of the bundled bridge."]
+    },
+    "BRIDGE_UPDATED": {
+      "key": "backend.bridgeUpdated",
+      "text": "Updated the game connection ({version}).",
+      "params": ["version"],
+      "_doc": ["The installed bridge was older than the one this build carries."]
+    },
+    "BRIDGE_PORT_TAKEN": {
+      "key": "backend.bridgePortTaken",
+      "text": "Port {port} is taken. Pick another one in Settings.",
+      "params": ["port"],
+      "_doc": [
+        "The bridge port answers, but the thing answering is not our bridge.",
+        "Worth its own message because it is otherwise indistinguishable from",
+        "a missing game, and the fix (a different port) is nothing like the",
+        "fix for one."
+      ]
+    },
+    "BRIDGE_UNREACHABLE": {
+      "key": "backend.bridgeUnreachable",
+      "text": "The game isn't answering. Is it running?",
+      "params": [],
+      "_doc": [
+        "The ordinary offline case: no game running, or it is still starting.",
+        "The transport's own error (`error sending request for url …`) was what",
+        "the user used to read here — a URL and a Rust error string, in English,",
+        "saying nothing they can act on. It stays in the log; this is what the",
+        "screen says."
+      ]
+    },
+    "BRIDGE_NEWER_KNOWN": {
+      "key": "backend.bridgeNewerKnown",
+      "text": "Another copy of the app installed a newer game connection ({version}). Starting the game puts this app's in place.",
+      "params": ["version"],
+      "_doc": [
+        "The installed bridge is newer than the one this build carries, and it",
+        "names its version. Nothing is overwritten."
+      ]
+    },
+    "BRIDGE_NEWER_UNKNOWN": {
+      "key": "backend.bridgeNewerUnknown",
+      "text": "Another copy of the app installed a newer game connection. Starting the game puts this app's in place.",
+      "params": [],
+      "_doc": [
+        "The same, for an install whose stamp could not be read — so there is",
+        "no version to name. A separate key, not a blank placeholder."
+      ]
+    },
+    "BRIDGE_NO_PLUGIN": {
+      "key": "backend.bridgeNoPlugin",
+      "text": "This build can't read the game: {error}",
+      "params": ["error"],
+      "_doc": [
+        "A dev build made before the C# plugin was built. `error` is a machine",
+        "reason and is NOT translated — it is evidence, not prose."
+      ]
+    },
+    "BRIDGE_DEFERRED": {
+      "key": "backend.bridgeDeferred",
+      "text": "The update is installed the next time the game starts.",
+      "params": [],
+      "_doc": [
+        "An update is ready but installing it would have to stop the running",
+        "game, so it waits. The UI offers to install it now."
+      ]
+    },
+
+
+    "DROP_IS_FOLDER": {
+      "key": "backend.dropIsFolder",
+      "text": "That's a folder.",
+      "params": [],
+      "_doc": ["Something was dropped on the window that cannot be opened."]
+    },
+    "DROP_UNKNOWN_KIND": {
+      "key": "backend.dropUnknownKind",
+      "text": "This file doesn't say what it is.",
+      "params": [],
+      "_doc": ["A JSON file with no `kind` envelope — not one this app wrote."]
+    },
+    "DROP_UNSUPPORTED": {
+      "key": "backend.dropUnsupported",
+      "text": "This app can't open this kind of file.",
+      "params": [],
+      "_doc": ["A recognised envelope naming a kind this build does not handle."]
+    },
+
+    "FILE_UNREADABLE": {
+      "key": "backend.fileUnreadable",
+      "text": "Couldn't read {path}: {error}",
+      "params": ["path", "error"],
+      "_doc": ["A file the user picked or dropped could not be opened. `error` is the OS reason."]
+    },
+    "FILE_NOT_BACKUP": {
+      "key": "backend.fileNotBackup",
+      "text": "This isn't a backup file: {error}",
+      "params": ["error"],
+      "_doc": ["Restoring from a file that is not one of our backups. `error` is the parser's reason."]
+    },
+    "FILE_NOT_TEAM": {
+      "key": "backend.fileNotTeam",
+      "text": "This isn't a team file: {error}",
+      "params": ["error"],
+      "_doc": [
+        "Importing a team from a file that is not one. `error` is the parser's",
+        "reason, or the kind of file it names instead."
+      ]
+    },
+    "FILE_TOO_NEW": {
+      "key": "backend.fileTooNew",
+      "text": "A newer version of the app wrote this file. Update the app on this PC first.",
+      "params": [],
+      "_doc": ["A backup or team file whose format this build cannot read yet."]
+    },
+    "ATTACH_NEEDS_NORMAL_START": {
+      "key": "backend.attachNeedsNormalStart",
+      "text": "Attaching works only with the Normal start. Doorstop loads when the game starts.",
+      "params": [],
+      "_doc": [
+        "Attach to running game, in a dev build set to the Doorstop start: the",
+        "doorstop loads at the game's own startup and has nothing to attach to."
+      ]
+    },
+
+    "TAKE_OVER_OLD_RUNS": {
+      "key": "backend.takeOverOldRuns",
+      "text": "The old app is still open. Close it, then try again.",
+      "params": [],
+      "_doc": ["The first start's dialog: the app under its old name holds its files."]
+    },
+    "TAKE_OVER_BUSY": {
+      "key": "backend.takeOverBusy",
+      "text": "Everything is already being copied",
+      "params": [],
+      "_doc": ["A second start of the take-over while the first still copies."]
+    },
+    "TAKE_OVER_DISK_FULL": {
+      "key": "backend.takeOverDiskFull",
+      "text": "Not enough free disk space for the copy. Free some up, then try again.",
+      "params": [],
+      "_doc": ["The copy filled the disk; what it wrote is removed again."]
+    },
+    "TAKE_OVER_FAILED": {
+      "key": "backend.takeOverFailed",
+      "text": "The copy failed. The old app is unchanged. {error}",
+      "params": ["error"],
+      "_doc": ["Any other failure of the copy. `error` is the OS's reason, as evidence."]
+    },
+    "TAKE_OVER_NOTHING": {
+      "key": "backend.takeOverNothing",
+      "text": "The old app left nothing on this PC",
+      "params": [],
+      "_doc": ["An agent asked for the take-over on a PC the old app never ran on."]
+    },
+    "PROFILE_CANNOT_WRITE": {
+      "key": "backend.profileCannotWrite",
+      "text": "Can't save here: {error}",
+      "params": ["error"],
+      "_doc": [
+        "The backup folder exists but refused a write probe. Shown on the",
+        "Settings row that names the folder. `error` is the OS's own reason and",
+        "is NOT translated — it is evidence, not prose."
+      ]
+    },
+    "PROFILE_NO_STORAGE": {
+      "key": "backend.profileNoStorage",
+      "text": "Nowhere to save your work on this PC.",
+      "params": [],
+      "_doc": ["The OS gave us no data directory — nothing can be saved anywhere."]
+    },
+    "ARCHIVE_NONE": {
+      "key": "backend.archiveNone",
+      "text": "Nowhere to keep recorded battles on this PC.",
+      "params": [],
+      "_doc": [
+        "A recorded battle was asked for from the archive, but there is no",
+        "archive folder (no work folder, and no temp folder to fall back on)."
+      ]
+    },
+    "ARCHIVE_BATTLE_GONE": {
+      "key": "backend.archiveBattleGone",
+      "text": "That battle is no longer in the archive.",
+      "params": [],
+      "_doc": [
+        "A recorded battle was opened after the archive dropped it (pruned",
+        "between the list and the press, or deleted by hand)."
+      ]
+    },
+    "PROFILE_NO_FOLDER_SET": {
+      "key": "backend.profileNoFolderSet",
+      "text": "No backup folder yet. Pick one in Settings.",
+      "params": [],
+      "_doc": ["A sync or restore was asked for before a backup folder was picked."]
+    },
+    "PROFILE_ACCOUNT_EMPTY": {
+      "key": "backend.profileAccountEmpty",
+      "text": "The sync returned no account data.",
+      "params": [],
+      "_doc": [
+        "A prune refused rather than acting: an empty read would have deleted",
+        "every tag on the account."
+      ]
+    },
+    "PROFILE_TAGS_WRITE_FAILED": {
+      "key": "backend.profileTagsWriteFailed",
+      "text": "Couldn't save the cleaned tags: {error}",
+      "params": ["error"],
+      "_doc": [
+        "A prune worked out what to drop but the write back failed, so nothing",
+        "changed. `error` is the store's own reason and is NOT translated — it",
+        "is evidence, not prose."
+      ]
+    },
+    "AGENT_PORT_TAKEN": {
+      "key": "backend.agentPortTaken",
+      "text": "Port {port} is taken. Pick another one in Settings.",
+      "params": ["port"],
+      "_doc": [
+        "The agent endpoint could not bind its port. Shown on the Settings",
+        "card's status line, where the port can be changed."
+      ]
+    },
+    "AGENT_NO_WINDOW": {
+      "key": "backend.agentNoWindow",
+      "text": "The app's own window didn't answer. Is it open?",
+      "params": [],
+      "_doc": [
+        "A tool call waited on the main window and timed out. Also the",
+        "sentence an MCP client reads inside its error, as evidence."
+      ]
+    },
+    "EQUIP_NO_ROOM_ARTIFACTS": {
+      "key": "backend.equipNoRoomArtifacts",
+      "text": "There is no room for unequipped artifacts. Free {free} {free|one:slot|other:slots}.",
+      "params": ["free"],
+      "_doc": [
+        "The bridge refused an equip: moving these pieces would overflow the",
+        "game's artifact storage by `free` slots. Shown once in the equip",
+        "dialog's alert, however many champions it stopped."
+      ]
+    },
+    "EQUIP_NO_ROOM_ACCESSORIES": {
+      "key": "backend.equipNoRoomAccessories",
+      "text": "There is no room for unequipped accessories. Free {free} {free|one:slot|other:slots}.",
+      "params": ["free"],
+      "_doc": ["As EQUIP_NO_ROOM_ARTIFACTS, for rings, amulets and banners."]
+    },
+    "RESULT_NOT_ACCEPTED": {
+      "key": "backend.resultNotAccepted",
+      "text": "A battle result is waiting in the game. Accept it first.",
+      "params": [],
+      "_doc": [
+        "Opening a place refused: a Hydra or Chimera result is up and not yet",
+        "accepted, and leaving it would throw it away. Only the result the",
+        "app's own Stop left up is left without asking."
+      ]
+    },
+
+    "OPEN_ARENA": {
+      "key": "backend.openArena",
+      "text": "Opened the Arena. Pick an enemy in the game.",
+      "params": [],
+      "_doc": ["Play opened the arena. Picking who to fight stays the user's."]
+    },
+    "OPEN_DUNGEON_PICK_STAGE": {
+      "key": "backend.openDungeonPickStage",
+      "text": "Opened {region}. Pick stage {stage} in the game.",
+      "params": ["region", "stage"],
+      "_doc": ["A dungeon opened, but the stage has no id to find its row by."]
+    },
+    "OPEN_DUNGEON_READY": {
+      "key": "backend.openDungeonReady",
+      "text": "Opened {region} stage {stage}. Pick the team.",
+      "params": ["region", "stage"],
+      "_doc": ["A dungeon stage is open and its champion picker is up."]
+    },
+    "OPEN_DUNGEON_NO_ROW": {
+      "key": "backend.openDungeonNoRow",
+      "text": "Opened {region}. Stage {stage} isn't on its list. Pick it in the game.",
+      "params": ["region", "stage"],
+      "_doc": ["The dungeon opened, but no row carries the stage's id."]
+    },
+    "OPEN_BOSS_PICK_TIER": {
+      "key": "backend.openBossPickTier",
+      "text": "Opened {boss}. Pick {difficulty} in the game.",
+      "params": ["boss", "difficulty"],
+      "_doc": [
+        "A clan boss screen opened, but its tier could not be picked: no tier",
+        "value in the SSOT, or the screen never came up."
+      ]
+    },
+    "OPEN_BOSS_OTHER_SCREEN": {
+      "key": "backend.openBossOtherScreen",
+      "text": "Another boss's screen is open. Close it and open {boss} {difficulty}.",
+      "params": ["boss", "difficulty"],
+      "_doc": [
+        "A screen for a different boss would not close. Its tier ids overlap",
+        "this boss's, so no row is clicked."
+      ]
+    },
+    "OPEN_BOSS_NO_ROW": {
+      "key": "backend.openBossNoRow",
+      "text": "Opened {boss}. {difficulty} isn't on its screen. Pick it in the game.",
+      "params": ["boss", "difficulty"],
+      "_doc": ["The boss screen opened, but no row carries the tier's value."]
+    },
+    "OPEN_TIER_READY": {
+      "key": "backend.openTierReady",
+      "text": "Opened {place} {difficulty}. Pick the team.",
+      "params": ["place", "difficulty"],
+      "_doc": [
+        "A clan boss tier or a stage-area region is open and its champion",
+        "picker is up."
+      ]
+    },
+    "OPEN_AREA_NO_STAGE": {
+      "key": "backend.openAreaNoStage",
+      "text": "Opened nothing. {region} needs a stage.",
+      "params": ["region"],
+      "_doc": ["A Story, Faction Wars or Cursed City place without a stage id."]
+    },
+    "OPEN_AREA_PICK_STAGE": {
+      "key": "backend.openAreaPickStage",
+      "text": "Opened {region} {difficulty}. Pick the stage in the game.",
+      "params": ["region", "difficulty"],
+      "_doc": ["The region opened, but the SSOT names no screen to find its rows on."]
+    },
+    "OPEN_AREA_NO_SCREEN": {
+      "key": "backend.openAreaNoScreen",
+      "text": "Opened {region} {difficulty}. Its screen didn't come up. Pick the stage in the game.",
+      "params": ["region", "difficulty"],
+      "_doc": ["The region's door was taken, but its stage list never registered."]
+    },
+    "OPEN_TOWER_READY": {
+      "key": "backend.openTowerReady",
+      "text": "Opened Doom Tower {difficulty} floor {floor}. Pick the team.",
+      "params": ["difficulty", "floor"],
+      "_doc": ["The tower map's floor was clicked: its champion picker comes up."]
+    },
+    "OPEN_TOWER_DIFFICULTY": {
+      "key": "backend.openTowerDifficulty",
+      "text": "The tower map shows another difficulty. Set {difficulty} for floor {floor} in the game.",
+      "params": ["difficulty", "floor"],
+      "_doc": [
+        "The map shows another difficulty than the place's, and switching it",
+        "did not take (read back after SetDifficultySilent + OnDifficultyChanged)."
+      ]
+    },
+    "OPEN_TOWER_NO_FLOOR": {
+      "key": "backend.openTowerNoFloor",
+      "text": "Doom Tower {difficulty} floor {floor} is not on the map. Pick it in the game.",
+      "params": ["difficulty", "floor"],
+      "_doc": ["No map slot holds the place's stage: another rotation, or a place without its id."]
+    },
+    "OPEN_AREA_NO_ROW": {
+      "key": "backend.openAreaNoRow",
+      "text": "Opened {region} on another difficulty. Pick the stage in the game.",
+      "params": ["region"],
+      "_doc": [
+        "The region screen came up on a difficulty without the stage's row:",
+        "the game shows whichever difficulty it showed last."
+      ]
+    },
+    "OPEN_CITY_DIFFICULTY": {
+      "key": "backend.openCityDifficulty",
+      "text": "The Cursed City map shows another difficulty. Set {difficulty} in the game.",
+      "params": ["difficulty"],
+      "_doc": ["The map's difficulty switch did not take; nothing was opened."]
+    },
+    "OPEN_CITY_NO_STAGE": {
+      "key": "backend.openCityNoStage",
+      "text": "{region} {stage} is not on the Cursed City map. Pick it in the game.",
+      "params": ["region", "stage"],
+      "_doc": [
+        "No map tile holds the stage. `region` is the game's own district name."
+      ]
+    },
+    "OPEN_FOREST_READY": {
+      "key": "backend.openForestReady",
+      "text": "Opened Grim Forest {difficulty}",
+      "params": ["difficulty"],
+      "_doc": [
+        "One Grim Forest slot was tapped: a fight's champion picker is coming,",
+        "an empty step, a chest or an altar was opened on the spot."
+      ]
+    },
+    "OPEN_FOREST_DIFFICULTY": {
+      "key": "backend.openForestDifficulty",
+      "text": "The Grim Forest map shows another difficulty. Set {difficulty} in the game.",
+      "params": ["difficulty"],
+      "_doc": ["The map's difficulty switch did not take; nothing was opened."]
+    },
+    "OPEN_FOREST_POPUP": {
+      "key": "backend.openForestPopup",
+      "text": "The Grim Forest shows {view}. Close it in the game.",
+      "params": ["view"],
+      "_doc": [
+        "A pop-up the leg does not know is up over the map; nothing was tapped.",
+        "`view` is the game's own view name: evidence, not prose."
+      ]
+    },
+    "OPEN_FOREST_DECKS": {
+      "key": "backend.openForestDecks",
+      "text": "The Grim Forest needs its {difficulty} teams filled. Fill them in the game.",
+      "params": ["difficulty"],
+      "_doc": [
+        "The deck setup before a difficulty's first tap is up and not every deck",
+        "is full; the app never picks the champions. Nothing was tapped."
+      ]
+    },
+    "OPEN_FOREST_NO_SLOT": {
+      "key": "backend.openForestNoSlot",
+      "text": "This Grim Forest stage is not on the map. Pick it in the game.",
+      "params": [],
+      "_doc": ["No map slot holds the stage or the slot asked for: another rotation."]
+    },
+    "OPEN_FOREST_LOCKED": {
+      "key": "backend.openForestLocked",
+      "text": "The final boss on Grim Forest {difficulty} needs every Grim Crown",
+      "params": ["difficulty"],
+      "_doc": [
+        "The tap on a fight brought the Grim Crowns pop-up instead of its picker:",
+        "the final boss, short of its crowns. The pop-up was closed; nothing was spent."
+      ]
+    },
+
+    "RESTART_FROM_RESULT": {
+      "key": "backend.restartFromResult",
+      "text": "Fighting again from the result screen",
+      "params": [],
+      "_doc": ["An at-end retry pressed the result screen's own fight-again."]
+    },
+    "RESTART_PRESS_FAILED": {
+      "key": "backend.restartPressFailed",
+      "text": "Fight again on the result screen didn't work",
+      "params": [],
+      "_doc": [
+        "An unsaved Hydra or Chimera result is still up and its fight-again",
+        "press did not take. Any other way off it ends in a re-log, so the run ends."
+      ]
+    },
+    "RESTART_OPENING_PLACE": {
+      "key": "backend.restartOpeningPlace",
+      "text": "The result screen has no button to play again. The app opens the place instead.",
+      "params": [],
+      "_doc": ["A retry with no long way round: the run's own open-and-wait takes over."]
+    },
+    "RESTART_REENTERED": {
+      "key": "backend.restartReentered",
+      "text": "Re-entered {region} stage {stage}",
+      "params": ["region", "stage"],
+      "_doc": ["The long way round: navigate, find the stage's row, start."]
+    },
+    "RESTART_NO_STAGE_ID": {
+      "key": "backend.restartNoStageId",
+      "text": "Can't find {region} stage {stage} to open it again",
+      "params": ["region", "stage"],
+      "_doc": ["A rejection: the place has no stage id and the live game gave none."]
+    },
+    "RESTART_NOT_IN_LIST": {
+      "key": "backend.restartNotInList",
+      "text": "Stage {stage} isn't on {region}'s list",
+      "params": ["region", "stage"],
+      "_doc": ["A rejection: the region opened, but no row carries the stage's id."]
+    },
+    "INBOX_CLAIM_NOTHING_CAME": {
+      "key": "backend.inboxClaimNothingCame",
+      "text": "The Inbox claim gave nothing. Look at the game.",
+      "params": [],
+      "_doc": ["A claimed Inbox item whose resource never showed on the account."]
+    },
+    "INBOX_RESOURCE_UNREADABLE": {
+      "key": "backend.inboxResourceUnreadable",
+      "text": "The app could not read the account's {resource}. Nothing was claimed.",
+      "params": ["resource"],
+      "_doc": ["Claiming Inbox keys: the resource to count the gain against would not read before the claim."]
+    },
+    "ENERGY_CAP_UNREAD": {
+      "key": "backend.energyCapUnread",
+      "text": "The app could not read how much energy a flask gives",
+      "params": [],
+      "_doc": ["Reading the inbox's energy: the account's level or its energy cap did not read."]
+    },
+    "ENERGY_UNREAD": {
+      "key": "backend.energyUnread",
+      "text": "The app could not read your energy. Nothing was bought.",
+      "params": [],
+      "_doc": ["Buying energy: the energy held did not read before the purchase."]
+    },
+    "ENERGY_ITEM_GONE": {
+      "key": "backend.energyItemGone",
+      "text": "The energy is no longer in the Inbox",
+      "params": [],
+      "_doc": ["Claiming one inbox item of energy: it ran out or was claimed since the list was read."]
+    },
+    "ENERGY_WINDOW_CLOSED": {
+      "key": "backend.energyWindowClosed",
+      "text": "The game's energy window did not open",
+      "params": [],
+      "_doc": ["Buying energy: no screen had the energy counter, or the window did not come up."]
+    },
+    "ENERGY_REFILL_ASKED": {
+      "key": "backend.energyRefillAsked",
+      "text": "The game opened its energy window instead of a battle. Close it in the game. Nothing was spent.",
+      "params": [],
+      "_doc": [
+        "A start the account could not pay for: the game showed its energy refill window",
+        "in place of a battle. The run ends and leaves the window alone: its own Close set",
+        "the window closing but did not take it down (live)."
+      ]
+    },
+    "ENERGY_PRICE_UNREAD": {
+      "key": "backend.energyPriceUnread",
+      "text": "The app could not read the game's energy price. Nothing was bought.",
+      "params": [],
+      "_doc": ["Buying energy: the window's gem side, count or price did not read as expected."]
+    },
+    "ENERGY_NOT_SOLD": {
+      "key": "backend.energyNotSold",
+      "text": "The game sells no energy now",
+      "params": [],
+      "_doc": ["Buying energy: the game's own button is off."]
+    },
+    "ENERGY_TOO_DEAR": {
+      "key": "backend.energyTooDear",
+      "text": "Energy costs {price} {price|one:gem|other:gems}. The run may spend {max}.",
+      "params": ["max", "price"],
+      "_doc": ["Buying energy: the price is over the gems the run has left."]
+    },
+    "ENERGY_BUY_NOTHING_CAME": {
+      "key": "backend.energyBuyNothingCame",
+      "text": "The purchase gave no energy. Look at the game.",
+      "params": [],
+      "_doc": ["A bought flask whose energy never showed on the account."]
+    },
+    "BACKGROUND_STOP_UNCONFIRMED": {
+      "key": "backend.backgroundStopUnconfirmed",
+      "text": "The game never asked to confirm Stop. The run may still be going.",
+      "params": [],
+      "_doc": ["Stopping a background run: the game's confirmation never came up after the press."]
+    },
+    "BACKGROUND_STOP_STILL_ASKING": {
+      "key": "backend.backgroundStopStillAsking",
+      "text": "The game kept asking to confirm Stop. Look at the game.",
+      "params": [],
+      "_doc": ["Stopping a background run: a confirmation was still up after every answer."]
+    },
+    "CLAN_BOSS_SCREEN_NOT_OPEN": {
+      "key": "backend.clanBossScreenNotOpen",
+      "text": "The Demon Lord screen did not open. Nothing was collected.",
+      "params": [],
+      "_doc": ["Collecting waiting chests: the boss screen did not open on the right boss."]
+    },
+    "CLAN_BOSS_CLAIM_NOT_READY": {
+      "key": "backend.clanBossClaimNotReady",
+      "text": "A chest could not be claimed. Look at the game.",
+      "params": [],
+      "_doc": ["Collecting waiting chests: the selected difficulty's Claim never became pressable."]
+    },
+    "CLAN_BOSS_CHEST_NOT_OPEN": {
+      "key": "backend.clanBossChestNotOpen",
+      "text": "The chest did not open. Look at the game.",
+      "params": [],
+      "_doc": ["Collecting waiting chests: Claim was pressed and no chest window came."]
+    },
+    "CLAN_BOSS_CHEST_STAYED": {
+      "key": "backend.clanBossChestStayed",
+      "text": "The chest window stayed open. Look at the game.",
+      "params": [],
+      "_doc": ["Collecting waiting chests: the chest window would not close."]
+    },
+    "OPT_NO_ACCOUNT": {
+      "key": "backend.optNoAccount",
+      "text": "No account is synced yet. Sync with the game running.",
+      "params": [],
+      "_doc": ["An Optimizer command with no account in the store: nothing was ever synced."]
+    },
+    "OPT_NO_VAULT": {
+      "key": "backend.optNoVault",
+      "text": "This account has no gear synced yet. Sync first.",
+      "params": [],
+      "_doc": ["The account exists but its vault or roster family was never stored."]
+    },
+    "OPT_NOT_IN_ROSTER": {
+      "key": "backend.optNotInRoster",
+      "text": "This champion is not in the synced roster. Sync first.",
+      "params": [],
+      "_doc": ["The champion id is not in the stored roster (sold, or synced on another account)."]
+    },
+    "OPT_NO_CAPTURE": {
+      "key": "backend.optNoCapture",
+      "text": "This champion has no stats synced yet. Start the game, then sync.",
+      "params": [],
+      "_doc": ["No stat capture for the champion, so there is no sheet to score against."]
+    },
+    "OPT_NO_ALT_CAPTURE": {
+      "key": "backend.optNoAltCapture",
+      "text": "There are no stats for the other form yet. Sync with the game running.",
+      "params": [],
+      "_doc": ["A Mythical scored in form 2 with no capture of that form."]
+    },
+    "OPT_RUN_ACTIVE": {
+      "key": "backend.optRunActive",
+      "text": "An Optimizer run is already going",
+      "params": [],
+      "_doc": ["A second run asked for while one runs; the queue never does this, an agent may."]
+    },
+    "DAMAGE_SKILL_GONE": {
+      "key": "backend.damageSkillGone",
+      "text": "Damage: the skill you picked is no longer in this champion's kit. Pick again.",
+      "params": [],
+      "_doc": ["The saved skill pick is no damaging cast of hers any more (a stale pick)."]
+    },
+    "DAMAGE_NO_SKILL": {
+      "key": "backend.damageNoSkill",
+      "text": "Damage: this champion has no damaging skill",
+      "params": [],
+      "_doc": ["Nothing in her kit deals damage, so a scored Damage share has nothing to read."]
+    },
+    "DAMAGE_UNRANKED": {
+      "key": "backend.damageUnranked",
+      "text": "Damage: this skill can't be scored. Its row in the skill menu says why.",
+      "params": [],
+      "_doc": ["The picked skill has no rankable damage; the picker row carries the", "NOT_SCOREABLE_* reason, so the error points there instead of repeating it."]
+    },
+    "DAMAGE_NO_ROTATION_SKILL": {
+      "key": "backend.damageNoRotationSkill",
+      "text": "Damage: no skill in the rotation can be scored yet",
+      "params": [],
+      "_doc": ["A rotation where every cast is unscoreable."]
+    },
+    "DAMAGE_FLAT_SHIELD_EHP": {
+      "key": "backend.damageFlatShieldEhp",
+      "text": "Damage: a flat shield can't be scored together with an eHP priority. Use the % of max HP shield instead.",
+      "params": [],
+      "_doc": [
+        "A scored Damage share diluted by a flat shield (HP pulls damage DOWN)",
+        "beside a scored eHP (HP pulls it UP): opposite pulls on one axis."
+      ]
+    },
+    "EQUIP_NO_CHAMPIONS": {
+      "key": "backend.equipNoChampions",
+      "text": "No champions to equip",
+      "params": [],
+      "_doc": ["An equip plan asked for an empty list of champions."]
+    },
+    "EQUIP_NO_PIECES": {
+      "key": "backend.equipNoPieces",
+      "text": "No gear to equip",
+      "params": [],
+      "_doc": ["An equip, or one champion of an equip plan, with no pieces to put on."]
+    },
+    "EQUIP_IN_BACKGROUND": {
+      "key": "backend.equipInBackground",
+      "text": "This champion or the gear for this champion is in a background battle",
+      "params": [],
+      "_doc": ["An equip of a champion the game locks for background battles, or of a piece a locked champion wears: a run is going with her, or an ended run's results could not be seen. The game would refuse the gear change."]
+    },
+    "OTHER_ACCOUNT": {
+      "key": "backend.otherAccount",
+      "text": "The game is not logged in to the account shown here",
+      "params": [],
+      "_doc": ["A sale, an upgrade, an equip or a champion change planned on one account's data while the game plays another, or no account can be read from it. Ids repeat between accounts, so nothing is sent."]
+    },
+    "OPT_SETTINGS_UNREADABLE": {
+      "key": "backend.optSettingsUnreadable",
+      "text": "The Optimizer settings could not be read: {error}",
+      "params": ["error"],
+      "_doc": ["The settings a command was handed do not decode. `error` is serde's own", "reason, untranslated evidence of which field broke."]
+    },
+    "OPT_NO_DAMAGE_SCENARIO": {
+      "key": "backend.optNoDamageScenario",
+      "text": "No damage scenario is set",
+      "params": [],
+      "_doc": ["A Damage-only command (skill picker, effect rows) asked without a scenario."]
+    },
+    "OPT_RUN_CRASHED": {
+      "key": "backend.optRunCrashed",
+      "text": "The Optimizer run stopped on an internal error: {error}",
+      "params": ["error"],
+      "_doc": ["The run's worker thread panicked. `error` is the panic, as evidence."]
+    },
+    "GAME_REFUSED": {
+      "key": "backend.gameRefused",
+      "text": "The game refused this: {error}",
+      "params": ["error"],
+      "_doc": ["The bridge answered with an error of its own. `error` is its text, untranslated evidence."]
+    },
+    "GAME_ODD_ANSWER": {
+      "key": "backend.gameOddAnswer",
+      "text": "The game sent an answer this app can't read: {error}",
+      "params": ["error"],
+      "_doc": ["The bridge's payload did not decode. `error` names the call and serde's reason."]
+    },
+    "APP_INTERNAL": {
+      "key": "backend.appInternal",
+      "text": "Something went wrong inside the app: {error}",
+      "params": ["error"],
+      "_doc": ["A state the user cannot cause or fix (a missing SSOT entry, an internal id). `error` is the machine reason."]
+    },
+    "GAME_NOT_RUNNING": {
+      "key": "backend.gameNotRunning",
+      "text": "The game is not running",
+      "params": [],
+      "_doc": ["A read that needs the game's process found none."]
+    },
+    "GAME_NO_WINDOW": {
+      "key": "backend.gameNoWindow",
+      "text": "The game has no window to show",
+      "params": [],
+      "_doc": ["The game runs but has no visible window, or the window has no size."]
+    },
+    "MODEL_NOT_HERE": {
+      "key": "backend.modelNotHere",
+      "text": "This champion's 3D model isn't on this PC yet. Open the champion in the game once, then try again.",
+      "params": [],
+      "_doc": [
+        "The game downloads a champion's files when it first shows them. The 3D",
+        "view reads those files and finds none for this champion."
+      ]
+    },
+    "MODEL_UNKNOWN": {
+      "key": "backend.modelUnknown",
+      "text": "The app doesn't know this champion's 3D model yet",
+      "params": [],
+      "_doc": ["The client's cached game data does not name a model for this champion."]
+    },
+    "MODEL_NO_FORM": {
+      "key": "backend.modelNoForm",
+      "text": "This champion has no second form",
+      "params": [],
+      "_doc": ["Only an agent can ask for one: the 3D window offers the forms there are."]
+    },
+    "MODEL_UNREADABLE": {
+      "key": "backend.modelUnreadable",
+      "text": "The app can't read this champion's 3D model",
+      "params": [],
+      "_doc": [
+        "The file is there but damaged, or a game update changed how it is",
+        "written. The log says which."
+      ]
+    },
+    "GAME_FOLDER_UNSET": {
+      "key": "backend.gameFolderUnset",
+      "text": "No game folder found. Set it in Settings.",
+      "params": [],
+      "_doc": ["Starting the game with no configured or detected install folder."]
+    },
+    "LAUNCHER_MISSING": {
+      "key": "backend.launcherMissing",
+      "text": "The game's launcher is not at {path}",
+      "params": ["path"],
+      "_doc": ["The configured Plarium Play launcher is not where Settings says."]
+    },
+    "LAUNCHER_FAILED": {
+      "key": "backend.launcherFailed",
+      "text": "The game's launcher would not start: {error}",
+      "params": ["error"],
+      "_doc": ["Spawning the launcher failed. `error` is the OS reason."]
+    },
+    "CONNECTION_TIMEOUT": {
+      "key": "backend.connectionTimeout",
+      "text": "The game connection did not answer within {seconds} {seconds|one:second|other:seconds}",
+      "params": ["seconds"],
+      "_doc": ["The game started but the bridge never came up."]
+    },
+    "GAME_WINDOW_TIMEOUT": {
+      "key": "backend.gameWindowTimeout",
+      "text": "The game window did not appear within {seconds} {seconds|one:second|other:seconds}",
+      "params": ["seconds"],
+      "_doc": ["The game process started but never showed a window."]
+    },
+    "GAME_NOT_STARTED": {
+      "key": "backend.gameNotStarted",
+      "text": "The game is not running. Click “{start}” first.",
+      "params": [],
+      "labels": { "start": "home.startGame" },
+      "_doc": ["Attaching to a game that is not running."]
+    },
+    "CONNECTION_STUCK": {
+      "key": "backend.connectionStuck",
+      "text": "The game connection is loaded but not answering. Restart the game with “{start}”.",
+      "params": [],
+      "labels": { "start": "home.startGame" },
+      "_doc": ["The bridge is already in the running game but silent; loading it twice is not possible."]
+    },
+    "CONNECTION_LOAD_FAILED": {
+      "key": "backend.connectionLoadFailed",
+      "text": "The game connection could not be loaded: {error}",
+      "params": ["error"],
+      "_doc": ["Injecting the bridge failed. `error` is the injector's reason."]
+    },
+    "CONNECTION_FILES_BROKEN": {
+      "key": "backend.connectionFilesBroken",
+      "text": "The game connection files could not be set up: {error}",
+      "params": ["error"],
+      "_doc": ["The bundled bridge kit is missing or would not unpack. `error` says which file and why."]
+    },
+    "PICKER_NOT_OPEN": {
+      "key": "backend.pickerNotOpen",
+      "text": "The game's champion picker is not open",
+      "params": [],
+      "_doc": ["A step that works on the game's open champion picker found none."]
+    },
+    "PICKER_DID_NOT_OPEN": {
+      "key": "backend.pickerDidNotOpen",
+      "text": "The game's champion picker did not open",
+      "params": [],
+      "_doc": ["The game was asked to open its champion picker and did not."]
+    },
+    "SELL_NOTHING": {
+      "key": "backend.sellNothing",
+      "text": "No gear to sell",
+      "params": [],
+      "_doc": ["A sell asked for an empty list of pieces."]
+    },
+    "BUNDLE_MISSING": {
+      "key": "backend.bundleMissing",
+      "text": "A file the app ships with is missing: {file} ({error})",
+      "params": ["file", "error"],
+      "_doc": ["A bundled resource did not resolve; a broken install."]
+    },
+    "SELLFILE_ENGINE_MISSING": {
+      "key": "backend.sellfileEngineMissing",
+      "text": "The part of the app that reads sellfiles is missing. Reinstall the app.",
+      "params": [],
+      "_doc": ["A sellfile is kept but the library that judges gear against it is gone."]
+    },
+    "SFC_MISSING": {
+      "key": "backend.sfcMissing",
+      "text": "The Sellfile Creator is not installed",
+      "params": [],
+      "_doc": ["The embedded creator's page is not in the install."]
+    },
+    "SFC_RESET_FAILED": {
+      "key": "backend.sfcResetFailed",
+      "text": "Couldn't reach the Sellfile Creator to reset it: {error}",
+      "params": ["error"],
+      "_doc": ["Clearing the creator's stored data needs its webview. `error` is the reason."]
+    },
+    "BATTLE_NOT_KEPT": {
+      "key": "backend.battleNotKept",
+      "text": "That battle is no longer among the recent ones",
+      "params": [],
+      "_doc": ["The recorder's window of recent battles moved past the one asked for."]
+    },
+    "RECORDED_BATTLE_GONE": {
+      "key": "backend.recordedBattleGone",
+      "text": "That recorded battle is gone",
+      "params": [],
+      "_doc": ["A recorded battle asked for by index is not there."]
+    },
+    "RECORDED_BATTLE_UNREADABLE": {
+      "key": "backend.recordedBattleUnreadable",
+      "text": "That recorded battle can't be read: {error}",
+      "params": ["error"],
+      "_doc": ["A recorded battle's file did not decode. `error` is the reason."]
+    },
+    "PLAY_AHEAD_STALE": {
+      "key": "backend.playAheadStale",
+      "text": "The battle moved on before this was pre-played",
+      "params": [],
+      "_doc": ["A play-ahead answer for a turn that is already over (a newer one was asked, or the board moved)."]
+    },
+    "SHADOW_NO_KEPT_SETUP": {
+      "key": "backend.shadowNoKeptSetup",
+      "text": "No battle is kept to copy. Start the battle once first.",
+      "params": [],
+      "_doc": ["A copy of a kept battle was asked for, and no battle's setup is kept (the app restarted, or none was ever kept)."]
+    },
+    "PLAY_AHEAD_NO_TURN": {
+      "key": "backend.playAheadNoTurn",
+      "text": "Nobody is acting in this battle right now",
+      "params": [],
+      "_doc": ["Pre-play needs a champion whose turn it is."]
+    },
+    "PLAY_AHEAD_NOT_ACTING": {
+      "key": "backend.playAheadNotActing",
+      "text": "Only the champion whose turn it is can be pre-played",
+      "params": [],
+      "_doc": ["A play-ahead asked for a unit that is not acting."]
+    },
+    "PLAY_AHEAD_NO_TARGET": {
+      "key": "backend.playAheadNoTarget",
+      "text": "That target is not in this battle",
+      "params": [],
+      "_doc": ["A play-ahead named a target the battle does not have."]
+    },
+    "AGENT_CANNOT_ASK": {
+      "key": "backend.agentCannotAsk",
+      "text": "This agent can't be asked a question",
+      "params": [],
+      "_doc": ["Asking the client behind a call that has no channel to ask on. The webview then asks in the main window."]
+    },
+    "AGENT_GONE": {
+      "key": "backend.agentGone",
+      "text": "The agent went away",
+      "params": [],
+      "_doc": ["The client closed its stream before a question reached it."]
+    },
+    "AGENT_NO_ANSWER": {
+      "key": "backend.agentNoAnswer",
+      "text": "The agent did not answer",
+      "params": [],
+      "_doc": ["A question to the client timed out."]
+    },
+    "AGENT_GAME_READS_OFF": {
+      "key": "backend.agentGameReadsOff",
+      "text": "“{reads}” is off in Settings",
+      "params": [],
+      "labels": { "reads": "settings.agentInspect" },
+      "_doc": ["A raw game read with the switch off. The switch is the user's, so the backend holds it too."]
+    },
+    "AGENT_NO_MODEL": {
+      "key": "backend.agentNoModel",
+      "text": "No model is set up. Add one in the chat's model menu.",
+      "params": [],
+      "_doc": ["The chat asked its API brain with no URL configured."]
+    },
+    "SCREENSHOT_WINDOWS_ONLY": {
+      "key": "backend.screenshotWindowsOnly",
+      "text": "Screenshots work on Windows only",
+      "params": [],
+      "_doc": ["The game screenshot read on another OS."]
+    },
+    "SCREENSHOT_FAILED": {
+      "key": "backend.screenshotFailed",
+      "text": "The game window could not be read",
+      "params": [],
+      "_doc": ["Capturing the game's window failed."]
+    },
+    "CHAT_BAD_ID": {
+      "key": "backend.chatBadId",
+      "text": "That is not a chat",
+      "params": [],
+      "_doc": ["A chat id that is no file name (hex and dashes only)."]
+    },
+    "GAME_NOT_LOGGED_IN": {
+      "key": "backend.gameNotLoggedIn",
+      "text": "The game is still at its sign-in screen. Sign in and sync.",
+      "params": [],
+      "_doc": ["A sync with the game at its login screen."]
+    },
+    "ALTAR_DID_NOT_OPEN": {
+      "key": "backend.altarDidNotOpen",
+      "text": "The game's Altar of Souls did not open",
+      "params": [],
+      "_doc": ["Picking a soul in the game: its Altar of Souls never came up."]
+    },
+    "SOUL_NOT_IN_COLLECTION": {
+      "key": "backend.soulNotInCollection",
+      "text": "The game's Soul Collection does not hold this soul",
+      "params": [],
+      "_doc": ["Picking a soul in the game: no slot of the Soul Collection carries it (sold since the last sync)."]
+    },
+    "CHAMP_NOT_IN_AWAKEN": {
+      "key": "backend.champNotInAwaken",
+      "text": "The game's Awaken list does not hold this champion",
+      "params": [],
+      "_doc": ["Picking a champion to awaken in the game: no slot of the Altar of Souls' Awaken tab carries her."]
+    },
+    "RELIC_GONE": {
+      "key": "backend.relicGone",
+      "text": "Relic {id} is no longer in the game",
+      "params": ["id"],
+      "_doc": ["A relic named by a level up, rank up or sale is not on the account any more (used, sold or synced away)."]
+    },
+    "RELIC_LEVEL_OUT_OF_RANGE": {
+      "key": "backend.relicLevelOutOfRange",
+      "text": "This relic goes from level {from} up to {top}. Level {target} is out of reach.",
+      "params": ["from", "top", "target"],
+      "_doc": ["A level up asked for a level at or below the relic's own, or past its rank's top level."]
+    },
+    "RELIC_SHORT_OF_STARSTONES": {
+      "key": "backend.relicShortOfStarstones",
+      "text": "This costs {need} {need|one:Starstone|other:Starstones} and the account holds {have}",
+      "params": ["need", "have"],
+      "_doc": ["A level up the account cannot pay for."]
+    },
+    "RELIC_NOT_AT_TOP_LEVEL": {
+      "key": "backend.relicNotAtTopLevel",
+      "text": "A relic ranks up at level {top}. This one is at {level}.",
+      "params": ["top", "level"],
+      "_doc": ["A rank up asked for a relic below its rank's top level."]
+    },
+    "RELIC_AT_TOP_RANK": {
+      "key": "backend.relicAtTopRank",
+      "text": "This relic is already at the top rank",
+      "params": [],
+      "_doc": ["A rank up asked for a relic at rank 6."]
+    },
+    "RELIC_WRONG_ITEM_COUNT": {
+      "key": "backend.relicWrongItemCount",
+      "text": "This rank up takes {need} {need|one:relic|other:relics} or Basalt. It got {got}.",
+      "params": ["need", "got"],
+      "_doc": ["A rank-N relic takes exactly N items of rank N: relics and Basalt together."]
+    },
+    "RANK_UP_HERO_GONE": {
+      "key": "backend.rankUpHeroGone",
+      "text": "Champion {id} is not on the account",
+      "params": ["id"],
+      "_doc": ["A rank up named a champion (target or material) the account no longer holds."]
+    },
+    "RANK_UP_AT_TOP": {
+      "key": "backend.rankUpAtTop",
+      "text": "This champion is already at rank 6",
+      "params": [],
+      "_doc": ["A rank up asked for a champion at the top rank."]
+    },
+    "RANK_UP_NOT_NEXT": {
+      "key": "backend.rankUpNotNext",
+      "text": "This champion is at rank {grade}, so the rank up goes to {next}",
+      "params": ["grade", "next"],
+      "_doc": ["A rank up asked for a rank other than the champion's next one."]
+    },
+    "RANK_UP_NOT_AT_MAX_LEVEL": {
+      "key": "backend.rankUpNotAtMaxLevel",
+      "text": "This champion is at level {level} and needs level {top} first",
+      "params": ["level", "top"],
+      "_doc": ["A rank up asked for a champion below her rank's top level."]
+    },
+    "RANK_UP_WRONG_COUNT": {
+      "key": "backend.rankUpWrongCount",
+      "text": "This rank up takes {need} {need|one:champion|other:champions} or chickens. It got {got}.",
+      "params": ["need", "got"],
+      "_doc": ["The materials and chickens named do not add up to what the rank takes."]
+    },
+    "RANK_UP_MATERIAL_UNFIT": {
+      "key": "backend.rankUpMaterialUnfit",
+      "text": "Champion {id} cannot be used: it is {reason}",
+      "params": ["id", "reason"],
+      "_doc": ["A material the game would refuse, or one the run may not use up. `reason` is a machine word — the-target, listed-twice, wrong-rank, locked, wearing-relic, not-confirmed — evidence, not prose."]
+    },
+    "RANK_UP_CHICKENS_SHORT": {
+      "key": "backend.rankUpChickensShort",
+      "text": "This rank up takes {need} ★{rank} chickens and the account holds {have}",
+      "params": ["need", "rank", "have"],
+      "_doc": ["Fewer chickens of the target's rank than the rank up asks for (a ★1 has no chicken, so it holds 0)."]
+    },
+    "RANK_UP_SILVER_SHORT": {
+      "key": "backend.rankUpSilverShort",
+      "text": "This rank up costs {need} silver and the account holds {have}",
+      "params": ["need", "have"],
+      "_doc": ["Not enough silver for the rank up."]
+    },
+    "RANK_UP_GEAR_STAYED": {
+      "key": "backend.rankUpGearStayed",
+      "text": "The gear did not come off a champion to be used up",
+      "params": [],
+      "_doc": ["A material wore gear, the app sent it to the storage, and the material still wears it."]
+    },
+    "RANK_UP_DID_NOT_CHANGE": {
+      "key": "backend.rankUpDidNotChange",
+      "text": "The game did not take the rank up",
+      "params": [],
+      "_doc": ["The rank up was sent, and the champion read back at the old rank."]
+    },
+    "BREW_HERO_GONE": {
+      "key": "backend.brewHeroGone",
+      "text": "Champion {id} is no longer in the account",
+      "params": ["id"],
+      "_doc": ["A brew asked for a champion the roster does not hold."]
+    },
+    "BREW_AT_TOP": {
+      "key": "backend.brewAtTop",
+      "text": "This champion is already at level {top}, the top level of the rank",
+      "params": ["top"],
+      "_doc": ["A brew asked for a champion at her rank's top level: every brew would be lost."]
+    },
+    "BREW_TOO_MANY": {
+      "key": "backend.brewTooMany",
+      "text": "{count} {count|one:brew is|other:brews are} too many: {need} reach the rank's top level",
+      "params": ["count", "need"],
+      "_doc": ["One brew fewer already reaches the top level, so the last brew would be lost whole."]
+    },
+    "BREW_SHORT": {
+      "key": "backend.brewShort",
+      "text": "This takes {need} {affinity} brews and the account holds {have}",
+      "params": ["need", "affinity", "have"],
+      "_doc": ["Fewer brews of that affinity held than asked for. `affinity` is the game's own word (Magic, Force, Spirit, Void)."]
+    },
+    "BARREL_SHORT": {
+      "key": "backend.barrelShort",
+      "text": "This takes {need} XP Barrels and the account holds {have}",
+      "params": ["need", "have"],
+      "_doc": ["Fewer XP Barrels held than asked for."]
+    },
+    "BREW_DID_NOT_CHANGE": {
+      "key": "backend.brewDidNotChange",
+      "text": "The game did not take the brews",
+      "params": [],
+      "_doc": ["The brews were sent, and the champion read back at her old level and XP."]
+    },
+    "FEED_WASTED": {
+      "key": "backend.feedWasted",
+      "text": "{count} {count|one:champion is|other:champions are} too many: fewer reach the rank's top level",
+      "params": ["count"],
+      "_doc": ["Without the smallest food champion the top level is reached too, so one would be lost whole."]
+    },
+    "FEED_SILVER_SHORT": {
+      "key": "backend.feedSilverShort",
+      "text": "Feeding these champions costs {need} silver and the account holds {have}",
+      "params": ["need", "have"],
+      "_doc": ["Not enough silver to feed the named champions."]
+    },
+    "FEED_DID_NOT_CHANGE": {
+      "key": "backend.feedDidNotChange",
+      "text": "The game did not take the food champions",
+      "params": [],
+      "_doc": ["The food was sent, and the champion read back at her old level and XP."]
+    },
+    "ASCEND_NOT_NEXT": {
+      "key": "backend.ascendNotNext",
+      "text": "This champion stands at ascension {now}: the next step is {next}",
+      "params": ["now", "next"],
+      "_doc": ["An ascension asked for a level other than the champion's next one: one command ascends one step."]
+    },
+    "ASCEND_RANK_LOW": {
+      "key": "backend.ascendRankLow",
+      "text": "Ascension {next} needs rank {rank} or more",
+      "params": ["next", "rank"],
+      "_doc": ["The champion's rank does not allow the step yet: an ascension is never above the rank, and none below the game's lowest ascending rank."]
+    },
+    "ASCEND_AT_TOP": {
+      "key": "backend.ascendAtTop",
+      "text": "This champion cannot ascend any further",
+      "params": [],
+      "_doc": ["The champion's type variant lists no cost for a next step: she is at her top ascension."]
+    },
+    "ASCEND_SHORT": {
+      "key": "backend.ascendShort",
+      "text": "The account holds too few potions for this ascension",
+      "params": [],
+      "_doc": ["A resource the step costs is held in a smaller amount. The page shows which, by icon."]
+    },
+    "ASCEND_NOT_DRIVEN": {
+      "key": "backend.ascendNotDriven",
+      "text": "The app cannot ascend champions in the game yet",
+      "params": [],
+      "_doc": ["SSOT leveling.ascend.driven is false: the command has not been driven live once, so nothing is sent."]
+    },
+    "ASCEND_DID_NOT_CHANGE": {
+      "key": "backend.ascendDidNotChange",
+      "text": "The game did not ascend the champion",
+      "params": [],
+      "_doc": ["The ascension was sent, and the champion read back at her old ascension."]
+    },
+    "RELIC_FOOD_UNFIT": {
+      "key": "backend.relicFoodUnfit",
+      "text": "Relic {id} cannot be used: it is {reason}",
+      "params": ["id", "reason"],
+      "_doc": ["A relic offered to a rank up the game would refuse. `reason` is a machine word — equipped, wrong-rank, the-relic-itself, listed-twice, holds-gems — evidence, not prose."]
+    },
+    "RELIC_SHORT_OF_BASALT": {
+      "key": "backend.relicShortOfBasalt",
+      "text": "This needs {need} Basalt of rank {rank} and the account holds {have}",
+      "params": ["need", "rank", "have"],
+      "_doc": ["A rank up asked for more Basalt of the relic's rank than the account holds."]
+    },
+    "RELIC_DID_NOT_CHANGE": {
+      "key": "backend.relicDidNotChange",
+      "text": "The game did not take it",
+      "params": [],
+      "_doc": ["A level up or rank up was sent, and the relic read back unchanged."]
+    },
+    "RELIC_STORAGE_DID_NOT_OPEN": {
+      "key": "backend.relicStorageDidNotOpen",
+      "text": "The game's relic storage did not open",
+      "params": [],
+      "_doc": ["Ticking relics or gems for sale: the champion screen's relic storage never came up."]
+    },
+    "BG_SETTINGS_DID_NOT_OPEN": {
+      "key": "backend.bgSettingsDidNotOpen",
+      "text": "The Multi-Battle settings did not open",
+      "params": [],
+      "_doc": ["Starting a background run: the game's Multi-Battle overlay never showed."]
+    },
+    "BG_DID_NOT_START": {
+      "key": "backend.bgDidNotStart",
+      "text": "The background run did not start",
+      "params": [],
+      "_doc": ["The game never reported the background run as going."]
+    },
+    "BG_ALREADY_RUNNING": {
+      "key": "backend.bgAlreadyRunning",
+      "text": "A background run is already going",
+      "params": [],
+      "_doc": ["A start asked while the game already plays a background run: it would be refused, and the run going must not read as the one started."]
+    },
+    "BG_STATUS_DID_NOT_OPEN": {
+      "key": "backend.bgStatusDidNotOpen",
+      "text": "The background battle's status did not open",
+      "params": [],
+      "_doc": ["Seeing a background run's results: its status window never showed."]
+    },
+    "TEAM_NONE_ON_ACCOUNT": {
+      "key": "backend.teamNoneOnAccount",
+      "text": "None of this team's champions are on the account: {names}",
+      "params": ["names"],
+      "_doc": ["Filling the picker for a team whose every champion is gone from the account."]
+    },
+    "CLAN_BOSS_UNKNOWN": {
+      "key": "backend.clanBossUnknown",
+      "text": "No clan boss named {boss}",
+      "params": ["boss"],
+      "_doc": ["A clan boss key the SSOT does not list."]
+    },
+    "LIVE_ARENA_DID_NOT_OPEN": {
+      "key": "backend.liveArenaDidNotOpen",
+      "text": "The Live Arena screen did not open. Close any open dialog and try again.",
+      "params": [],
+      "_doc": ["The Live Arena screen never showed; an open dialog in the game is the usual cause."]
+    },
+    "ARENA_DID_NOT_OPEN": {
+      "key": "backend.arenaDidNotOpen",
+      "text": "The arena screen did not open. Close any open dialog and try again.",
+      "params": [],
+      "_doc": ["The arena screen never showed; an open dialog in the game is the usual cause."]
+    },
+    "ARENA_LIST_PRICE_UNREAD": {
+      "key": "backend.arenaListPriceUnread",
+      "text": "The app couldn't read what a new enemy list costs. Nothing was bought.",
+      "params": [],
+      "_doc": ["A paid enemy-list refresh whose price did not read."]
+    },
+    "ARENA_LIST_TOO_DEAR": {
+      "key": "backend.arenaListTooDear",
+      "text": "A new enemy list costs more than {max} {max|one:gem|other:gems} ({price}). Nothing was bought.",
+      "params": ["max", "price"],
+      "_doc": ["A paid enemy-list refresh over the gem limit the leg allows."]
+    },
+    "ARENA_TOKENS_UNREAD": {
+      "key": "backend.arenaTokensUnread",
+      "text": "The app couldn't read the tokens. No refill was used.",
+      "params": [],
+      "_doc": ["Refilling arena tokens needs the counter read first."]
+    },
+    "BATTLE_ON_SCREEN": {
+      "key": "backend.battleOnScreen",
+      "text": "A battle or a Live Arena match is on. The app does not leave it.",
+      "params": [],
+      "_doc": ["A screen change refused because the game shows a battle (one played by hand, a Live Arena match) or a Live Arena search or draft."]
+    },
+    "ARENA_TOKENS_LEFT": {
+      "key": "backend.arenaTokensLeft",
+      "text": "You still have tokens. No refill was used.",
+      "params": [],
+      "_doc": ["A refill asked for while tokens remain."]
+    },
+    "ARENA_NO_TOKEN_COUNTER": {
+      "key": "backend.arenaNoTokenCounter",
+      "text": "The token counter is not on the arena screen",
+      "params": [],
+      "_doc": ["The arena screen shows no token counter to refill."]
+    },
+    "ARENA_REFILL_DID_NOT_OPEN": {
+      "key": "backend.arenaRefillDidNotOpen",
+      "text": "The refill window did not open",
+      "params": [],
+      "_doc": ["The game's token refill window never showed."]
+    },
+    "ARENA_REFILL_KEPT": {
+      "key": "backend.arenaRefillKept",
+      "text": "The refill you have lasts {hours} more {hours|one:hour|other:hours}. The app kept it for later.",
+      "params": ["hours"],
+      "_doc": ["A timed refill item that outlasts what this leg needs is not spent."]
+    },
+    "ARENA_REFILL_KEPT_UNREAD": {
+      "key": "backend.arenaRefillKeptUnread",
+      "text": "The app could not read when the refill you have runs out. It kept it for later.",
+      "params": [],
+      "_doc": ["A held refill whose expiry did not read, where only one that soon runs out may be used."]
+    },
+    "ARENA_REFILL_NONE_HELD": {
+      "key": "backend.arenaRefillNoneHeld",
+      "text": "You have no refill. None was bought.",
+      "params": [],
+      "_doc": ["No refill item in the inbox and no gems to spend: the refill window is not opened."]
+    },
+    "ARENA_REFILL_TOO_DEAR": {
+      "key": "backend.arenaRefillTooDear",
+      "text": "A refill costs more than {max} {max|one:gem|other:gems} ({price}). Nothing was bought.",
+      "params": ["max", "price"],
+      "_doc": ["A paid token refill over the gem limit the leg allows."]
+    },
+    "ARENA_REFILL_NOT_SOLD": {
+      "key": "backend.arenaRefillNotSold",
+      "text": "The game sells no refill now. Its daily limit may be used up. Nothing was bought.",
+      "params": [],
+      "_doc": ["The refill window's buy button is off: the game's daily limit is reached, or it cannot be paid."]
+    },
+    "ARENA_REFILL_PRICE_UNREAD": {
+      "key": "backend.arenaRefillPriceUnread",
+      "text": "The app couldn't read what a refill costs. Nothing was bought.",
+      "params": [],
+      "_doc": ["A paid token refill whose price did not read."]
+    },
+    "ARENA_REFILL_NO_TOKENS": {
+      "key": "backend.arenaRefillNoTokens",
+      "text": "The refill added no tokens. Look at the game.",
+      "params": [],
+      "_doc": ["The token count did not rise after a refill."]
+    },
+    "ARENA_ENEMY_GONE": {
+      "key": "backend.arenaEnemyGone",
+      "text": "That enemy is no longer on the list",
+      "params": [],
+      "_doc": ["The enemy asked for left the arena list."]
+    },
+    "AUTO_STAYED_OFF": {
+      "key": "backend.autoStayedOff",
+      "text": "Auto stayed off. The game is not playing the battle.",
+      "params": [],
+      "_doc": ["Turning the battle's Auto on did not take."]
+    },
+    "AUTO_STAYED_ON": {
+      "key": "backend.autoStayedOn",
+      "text": "Auto stayed on. The battle is playing itself.",
+      "params": [],
+      "_doc": ["Turning the battle's Auto off did not take."]
+    },
+    "CHAMPION_NOT_IN_GAME_LIST": {
+      "key": "backend.championNotInGameList",
+      "text": "That champion is not in the game's champion list. Pick them in the game and try again.",
+      "params": [],
+      "_doc": ["The champion to show is not in the game's own list."]
+    },
+    "CHAMPION_WOULD_NOT_SWITCH": {
+      "key": "backend.championWouldNotSwitch",
+      "text": "The game would not switch to that champion",
+      "params": [],
+      "_doc": ["Selecting a champion on the champion screen did not take."]
+    },
+    "GEAR_PANEL_DID_NOT_OPEN": {
+      "key": "backend.gearPanelDidNotOpen",
+      "text": "The champion's gear panel did not open. Is a champion picked?",
+      "params": [],
+      "_doc": ["The gear panel never showed."]
+    },
+    "FITTING_ROOM_LOCKED": {
+      "key": "backend.fittingRoomLocked",
+      "text": "This account can't use the Fitting Room yet",
+      "params": [],
+      "_doc": ["The game's Fitting Room is not unlocked on this account."]
+    },
+    "FITTING_ROOM_DID_NOT_OPEN": {
+      "key": "backend.fittingRoomDidNotOpen",
+      "text": "The Fitting Room would not open",
+      "params": [],
+      "_doc": ["Turning the game's Fitting Room on did not take."]
+    },
+    "FITTING_ROOM_DID_NOT_CLOSE": {
+      "key": "backend.fittingRoomDidNotClose",
+      "text": "The Fitting Room would not close",
+      "params": [],
+      "_doc": ["Turning the game's Fitting Room off did not take."]
+    },
+    "TRY_ON_NOTHING": {
+      "key": "backend.tryOnNothing",
+      "text": "No gear to try on",
+      "params": [],
+      "_doc": ["A try-on asked for an empty list of pieces."]
+    },
+    "CHAMPION_SCREEN_DID_NOT_OPEN": {
+      "key": "backend.championScreenDidNotOpen",
+      "text": "The game would not open the champion screen",
+      "params": [],
+      "_doc": ["The game's champion screen never showed."]
+    },
+    "CHAMPION_SCREEN_EMPTY": {
+      "key": "backend.championScreenEmpty",
+      "text": "The champion screen showed no champion",
+      "params": [],
+      "_doc": ["The champion screen opened without a selected champion."]
+    },
+    "PRESET_MANAGER_OPEN": {
+      "key": "backend.presetManagerOpen",
+      "text": "The preset manager is still open in the game. Close it and try again.",
+      "params": [],
+      "_doc": ["The game's preset manager would hide where a piece lands."]
+    },
+    "DUNGEON_DID_NOT_OPEN": {
+      "key": "backend.dungeonDidNotOpen",
+      "text": "The {region} dungeon screen did not open",
+      "params": ["region"],
+      "_doc": ["A dungeon region's screen never showed. `region` is the SSOT key."]
+    },
+    "TEAM_NOT_FILLED": {
+      "key": "backend.teamNotFilled",
+      "text": "The app couldn't fill the team in the game. Only {count} {count|one:champion|other:champions} got picked.",
+      "params": ["count"],
+      "_doc": ["The game's picker never completed the team, so its start stays dead."]
+    },
+    "BATTLE_NO_FINISH": {
+      "key": "backend.battleNoFinish",
+      "text": "The battle did not reach its end screen in time",
+      "params": [],
+      "_doc": ["Waiting for a battle's finish dialog timed out."]
+    },
+    "RESULT_ACCEPT_FAILED": {
+      "key": "backend.resultAcceptFailed",
+      "text": "The result screen did not confirm",
+      "params": [],
+      "_doc": ["Accepting a battle's result did not take."]
+    },
+    "EDIT_TEAM_NO_PICKER": {
+      "key": "backend.editTeamNoPicker",
+      "text": "Edit team on the result screen did not open the game's team picker",
+      "params": [],
+      "_doc": ["The result screen's Edit team never brought the picker up."]
+    },
+    "GIVE_UP_FAILED": {
+      "key": "backend.giveUpFailed",
+      "text": "Giving up did not stop the battle",
+      "params": [],
+      "_doc": ["The give-up ran but the battle went on, and no reason was known."]
+    },
+    "GIVE_UP_NO_HUD": {
+      "key": "backend.giveUpNoHud",
+      "text": "No battle is running",
+      "params": [],
+      "_doc": ["A give-up was asked for while no battle HUD was up. Nothing was pressed."]
+    },
+    "GIVE_UP_STILL_UP": {
+      "key": "backend.giveUpStillUp",
+      "text": "The battle still ran {seconds} {seconds|one:second|other:seconds} later",
+      "params": ["seconds"],
+      "_doc": [
+        "The give-up was called, but the battle HUD stayed up for the whole wait.",
+        "The game may want its own confirmation."
+      ]
+    },
+    "RESULT_ON_SCREEN": {
+      "key": "backend.resultOnScreen",
+      "text": "A quick battle's result is still on screen. Look at the game.",
+      "params": [],
+      "_doc": ["A result that may be discarded is showing; nothing is pressed on it."]
+    },
+    "NO_CHAMPIONS_TO_FIELD": {
+      "key": "backend.noChampionsToField",
+      "text": "No champions to put on the team",
+      "params": [],
+      "_doc": ["Fielding a team from an empty list."]
+    },
+    "HYDRA_CHAMPIONS_USED": {
+      "key": "backend.hydraChampionsUsed",
+      "text": "{count} of these champions already fought the Hydra this rotation",
+      "params": ["count"],
+      "_doc": [
+        "A Hydra start refused before it reaches the game: the game takes each",
+        "champion once per rotation, on every difficulty together."
+      ]
+    },
+    "START_REFUSED_RELOGGED": {
+      "key": "backend.startRefusedRelogged",
+      "text": "The game refused the start and signed in again. Start again once it's back.",
+      "params": [],
+      "_doc": ["A start the game answered with a message box that re-logs the account."]
+    },
+    "START_REFUSED": {
+      "key": "backend.startRefused",
+      "text": "The game refused the start: {title} {text}. Answer it in the game and start again.",
+      "params": ["title", "text"],
+      "_doc": ["A start the game answered with a message box this app may not answer. `title` and `text` are the game's own words."]
+    },
+    "MESSAGE_BOX_NONE": {
+      "key": "backend.messageBoxNone",
+      "text": "No message box is open in the game",
+      "params": [],
+      "_doc": ["Answering a message box when none is open."]
+    },
+    "MESSAGE_BOX_FORBIDDEN": {
+      "key": "backend.messageBoxForbidden",
+      "text": "This app never clicks {label} in the game",
+      "params": ["label"],
+      "_doc": ["A message box answer that is on the forbidden list (report, support)."]
+    },
+    "GEAR_TAB_WOULD_NOT_SWITCH": {
+      "key": "backend.gearTabWouldNotSwitch",
+      "text": "The game would not switch the gear tab",
+      "params": [],
+      "_doc": ["Switching the gear panel's tab did not take."]
+    },
+    "SELL_BUTTON_DEAD": {
+      "key": "backend.sellButtonDead",
+      "text": "The game's Sell button can't be clicked here",
+      "params": [],
+      "_doc": ["The game greys its Sell button out on this screen."]
+    },
+    "SELL_MODE_WOULD_NOT_START": {
+      "key": "backend.sellModeWouldNotStart",
+      "text": "The game's sell screen would not open",
+      "params": [],
+      "_doc": ["Entering the game's sell mode did not take."]
+    },
+    "SELL_MODE_WOULD_NOT_END": {
+      "key": "backend.sellModeWouldNotEnd",
+      "text": "The game's sell screen would not close",
+      "params": [],
+      "_doc": ["Leaving the game's sell mode did not take."]
+    },
+    "SELL_SHOW_EQUIPPED": {
+      "key": "backend.sellShowEquipped",
+      "text": "The game would not show equipped gear",
+      "params": [],
+      "_doc": ["The gear panel's equipped filter did not take."]
+    },
+    "SELL_SHOW_STORAGE": {
+      "key": "backend.sellShowStorage",
+      "text": "The game would not show storage gear beside equipped gear",
+      "params": [],
+      "_doc": ["The gear panel's storage filter did not take."]
+    },
+    "SELL_MODE_ON": {
+      "key": "backend.sellModeOn",
+      "text": "The game's sell screen is open. A click there ticks the piece.",
+      "params": [],
+      "_doc": ["Opening a piece on the sell screen would tick it instead."]
+    },
+    "PIECE_NOT_IN_TAB": {
+      "key": "backend.pieceNotInTab",
+      "text": "That piece is not in this list. Inbox gear shows on the Inbox screen.",
+      "params": [],
+      "_doc": ["A piece that is not in the open tab's list."]
+    },
+    "PIECE_DID_NOT_OPEN": {
+      "key": "backend.pieceDidNotOpen",
+      "text": "The game did not open the piece",
+      "params": [],
+      "_doc": ["Opening a piece in the game did not take."]
+    },
+    "PIECE_GONE": {
+      "key": "backend.pieceGone",
+      "text": "That piece is no longer in your gear",
+      "params": [],
+      "_doc": ["Upgrading a piece the game no longer holds."]
+    },
+    "AGENT_API_FAILED": {
+      "key": "backend.agentApiFailed",
+      "text": "The model's API did not answer: {error}",
+      "params": ["error"],
+      "_doc": ["The chat's API brain could not be reached. `error` is the HTTP client's reason."]
+    },
+    "SELL_NOT_TICKED": {
+      "key": "backend.sellNotTicked",
+      "text": "The game did not tick it",
+      "params": [],
+      "_doc": ["A piece the sell round asked the game to tick stayed unticked."]
+    },
+    "TRY_ON_NOT_PLACED": {
+      "key": "backend.tryOnNotPlaced",
+      "text": "The game did not put it in the Fitting Room",
+      "params": [],
+      "_doc": ["A piece sent to the Fitting Room never showed there."]
+    }
+  }
+}

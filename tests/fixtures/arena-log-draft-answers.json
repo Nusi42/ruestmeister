@@ -1,0 +1,41 @@
+{
+  "battles": [
+    {
+      "id": "l1",
+      "kind": "live",
+      "atMs": 1000,
+      "enemyId": 77,
+      "enemyName": "Rival",
+      "enemyTeams": [[900]],
+      "teams": [{ "id": 0, "name": "LA", "champs": [512] }],
+      "won": true,
+      "draw": false,
+      "points": 5,
+      "rounds": [],
+      "how": "auto",
+      "fights": [],
+      "draft": {
+        "teamId": "t1",
+        "weFirst": true,
+        "steps": [
+          { "kind": "pick", "ours": true, "heroId": 12, "typeId": 512, "atMs": 9000, "by": { "k": "answer", "i": 0 } }
+        ],
+        "answers": [
+          {
+            "or": false,
+            "lines": [
+              { "k": "theyPicked", "type_id": 900, "name": "Siphi", "not": false },
+              { "k": "wePicked", "type_id": 0, "name": "", "not": true }
+            ],
+            "pick": 12
+          },
+          { "or": true, "lines": [{ "k": "weFirst", "not": false }] }
+        ],
+        "us": {},
+        "them": {}
+      }
+    }
+  ],
+  "avoided": [],
+  "gems": []
+}

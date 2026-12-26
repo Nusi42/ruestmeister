@@ -1,0 +1,16 @@
+[package]
+name = "clrhost-payload"
+description = "Injected payload that hosts CoreCLR and runs BepInEx's Doorstop entrypoint in-process (no game-folder doorstop)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+# The shipped file name. The crate keeps its descriptive name (it IS the CLR
+# host), but what lands next to the app is branded like everything else:
+# ruestmeister_Payload.dll.
+name = "ruestmeister_Payload"
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

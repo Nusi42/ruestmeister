@@ -1,0 +1,8 @@
+[submodule "vendor/sellfilecreator"]
+	path = SellfileCreator
+	url = https://github.com/Nusi42/SellfileCreator.git
+	branch = main
+[submodule "plaCast"]
+	path = plaCast
+	url = https://github.com/Nusi42/plaCast.git
+	branch = main

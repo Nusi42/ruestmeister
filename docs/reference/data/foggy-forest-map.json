@@ -1,0 +1,6288 @@
+{
+  "_comment": "The Grim Forest's FIXED map — 403 slots, their zone/sub-zone and their connections. Positions on the game's own map never change between rotations; what re-rolls is the CONTENT on each slot and which connections are open, both of which are account state read live (FoggyForestStagesWrapper). Dumped by scripts/dump-foggy-forest.mjs.",
+  "_slotNaming": "Slot ids name the zone, never an order: E* easy, M* middle, H* hard, X* nightmare, ST1/ST2 the two starts, and the E-prefixed families (EE/EMA/EMB/EMC/EMD/EH/EX) are that zone's CONNECTING slots. CONSECUTIVE NUMBERS ARE NOT NEIGHBOURS — only 1 of 22 E-pairs and 8 of 98 M-pairs are linked at all, so `E7` says nothing about where E7 sits. The shape is rooms-and-corridors: numbered slots almost never touch each other (E slots have 52 EE neighbours against 2 E ones), they are joined by chains of one or more connecting slots — which is why a player sees 'a stage, then one or more steps, then the next stage'. Connecting slots are ordinary slots and carry content too.",
+  "elementTypes": {
+    "0": "Unknown",
+    "1": "SimpleEnemy",
+    "2": "SideBoss",
+    "3": "GoldenGoblin",
+    "4": "SkullEnemy",
+    "5": "SkullBoss",
+    "6": "MythicalBoss",
+    "7": "MainBoss",
+    "8": "EmptyStage",
+    "9": "SmallChest",
+    "10": "MediumChest",
+    "11": "BigChest",
+    "12": "CurioChest",
+    "13": "Minion",
+    "14": "CurioAltar",
+    "15": "HeroAltar",
+    "16": "RefreshAltar",
+    "17": "Mimic",
+    "18": "Hidden",
+    "100": "Chest",
+    "101": "Altar"
+  },
+  "slotStates": {
+    "1": "Hidden",
+    "2": "Visible",
+    "3": "Opened",
+    "4": "Passed"
+  },
+  "randomElementsByKindId": {
+    "Mimic": "<List`1>",
+    "TreasureHunt": "<List`1>",
+    "RandomChest": "<List`1>",
+    "RandomEnemy": "<List`1>"
+  },
+  "mapElementByRandomElement": {
+    "SideBoss": "SideBoss",
+    "SimpleEnemy": "SimpleEnemy",
+    "SmallMimicChest": "SmallChest",
+    "MediumMimicChest": "MediumChest",
+    "BigMimicChest": "BigChest",
+    "SmallRandomChest": "SmallChest",
+    "MediumRandomChest": "MediumChest",
+    "BigRandomChest": "BigChest"
+  },
+  "slots": [
+    {
+      "slot": "ST1",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE18",
+        "EE29"
+      ],
+      "visible": [
+        "EE17",
+        "EE19",
+        "EE28",
+        "EE30"
+      ]
+    },
+    {
+      "slot": "E1",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E2"
+      ],
+      "visible": [
+        "EE1",
+        "EE6",
+        "EE7",
+        "M12",
+        "EMA18",
+        "EH2"
+      ]
+    },
+    {
+      "slot": "E2",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E1",
+        "EE1",
+        "EE6",
+        "EE7"
+      ],
+      "visible": [
+        "EE2",
+        "EE8",
+        "EE11",
+        "EMA19",
+        "EH3"
+      ]
+    },
+    {
+      "slot": "E3",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE3",
+        "EMB7"
+      ],
+      "visible": [
+        "EE2",
+        "EE4"
+      ]
+    },
+    {
+      "slot": "E4",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE5",
+        "EE10"
+      ],
+      "visible": [
+        "EE4",
+        "EE14",
+        "EE15",
+        "EMB13"
+      ]
+    },
+    {
+      "slot": "E5",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE2",
+        "EE4",
+        "EE13"
+      ],
+      "visible": [
+        "EE1",
+        "EE3",
+        "EE5",
+        "EE9",
+        "EE18"
+      ]
+    },
+    {
+      "slot": "E6",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE15"
+      ],
+      "visible": [
+        "EE10",
+        "EE14",
+        "EE20",
+        "M39",
+        "EMB18",
+        "EMB19",
+        "EMB27"
+      ]
+    },
+    {
+      "slot": "E7",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE11"
+      ],
+      "visible": [
+        "E10",
+        "EE6",
+        "EE12",
+        "EMA27"
+      ]
+    },
+    {
+      "slot": "E8",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE8",
+        "EE12",
+        "EE17"
+      ],
+      "visible": [
+        "EE7",
+        "EE11",
+        "EE16",
+        "EE18",
+        "EE22"
+      ]
+    },
+    {
+      "slot": "E9",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE9",
+        "EE14",
+        "EE19",
+        "EE23"
+      ],
+      "visible": [
+        "E11",
+        "EE4",
+        "EE10",
+        "EE15",
+        "EE18",
+        "EE24",
+        "EE27"
+      ]
+    },
+    {
+      "slot": "E10",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE11",
+        "EE21"
+      ],
+      "visible": [
+        "E7",
+        "E13",
+        "E14",
+        "EE6",
+        "EE12"
+      ]
+    },
+    {
+      "slot": "E11",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE23",
+        "EE27"
+      ],
+      "visible": [
+        "E9",
+        "E17"
+      ]
+    },
+    {
+      "slot": "E12",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE20",
+        "EE24"
+      ],
+      "visible": [
+        "EE15",
+        "EE23",
+        "EE27",
+        "EMB31"
+      ]
+    },
+    {
+      "slot": "E13",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE21"
+      ],
+      "visible": [
+        "E10",
+        "E14",
+        "EMA38"
+      ]
+    },
+    {
+      "slot": "E14",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE16",
+        "EE21",
+        "EE22",
+        "EE25",
+        "EE26"
+      ],
+      "visible": [
+        "E10",
+        "E13",
+        "E15",
+        "E16",
+        "EE12",
+        "EE17",
+        "EE31"
+      ]
+    },
+    {
+      "slot": "E15",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE25"
+      ],
+      "visible": [
+        "E14",
+        "EE31",
+        "EMD5"
+      ]
+    },
+    {
+      "slot": "E16",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE26",
+        "EE28",
+        "EE31",
+        "EE35",
+        "EE36"
+      ],
+      "visible": [
+        "E14",
+        "E21",
+        "EE22",
+        "EE25",
+        "EE29",
+        "EE34",
+        "EE37"
+      ]
+    },
+    {
+      "slot": "E17",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE27",
+        "EE30",
+        "EE32",
+        "EE38"
+      ],
+      "visible": [
+        "E11",
+        "E20",
+        "EE23",
+        "EE24",
+        "EE29",
+        "EE33",
+        "EE39"
+      ]
+    },
+    {
+      "slot": "E18",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE33"
+      ],
+      "visible": [
+        "EE32",
+        "EE39",
+        "M50",
+        "EMC6",
+        "EMC12"
+      ]
+    },
+    {
+      "slot": "E19",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE34"
+      ],
+      "visible": [
+        "EE31",
+        "EE40",
+        "EMD8",
+        "EMD17",
+        "EMD18"
+      ]
+    },
+    {
+      "slot": "E20",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE37",
+        "EE38",
+        "EE42",
+        "EE43"
+      ],
+      "visible": [
+        "E17",
+        "E22",
+        "E23",
+        "EE36",
+        "EE39",
+        "EMD13"
+      ]
+    },
+    {
+      "slot": "E21",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE35",
+        "EE40",
+        "EE41"
+      ],
+      "visible": [
+        "E16",
+        "E22",
+        "EE34",
+        "EMD19",
+        "EMD20"
+      ]
+    },
+    {
+      "slot": "E22",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE41",
+        "EE42"
+      ],
+      "visible": [
+        "E20",
+        "E21",
+        "EMD13"
+      ]
+    },
+    {
+      "slot": "E23",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE43"
+      ],
+      "visible": [
+        "E20",
+        "EE39",
+        "M58"
+      ]
+    },
+    {
+      "slot": "EE1",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E2",
+        "EE2"
+      ],
+      "visible": [
+        "E1",
+        "E5",
+        "EE3",
+        "EE6",
+        "EE7"
+      ]
+    },
+    {
+      "slot": "EE2",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE1",
+        "EE3",
+        "E5"
+      ],
+      "visible": [
+        "E2",
+        "E3",
+        "EE4",
+        "EE13"
+      ]
+    },
+    {
+      "slot": "EE3",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E3",
+        "EE2",
+        "EE4"
+      ],
+      "visible": [
+        "E5",
+        "EE1",
+        "EE5",
+        "EE9"
+      ]
+    },
+    {
+      "slot": "EE4",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE3",
+        "EE5",
+        "EE9",
+        "E5"
+      ],
+      "visible": [
+        "E3",
+        "E4",
+        "E9",
+        "EE2",
+        "EE13"
+      ]
+    },
+    {
+      "slot": "EE5",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E4",
+        "EE4"
+      ],
+      "visible": [
+        "E5",
+        "EE3",
+        "EE9",
+        "EE10",
+        "EMB12"
+      ]
+    },
+    {
+      "slot": "EE6",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E2",
+        "EE11"
+      ],
+      "visible": [
+        "E1",
+        "E7",
+        "E10",
+        "EE1",
+        "EE7",
+        "EE12"
+      ]
+    },
+    {
+      "slot": "EE7",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E2",
+        "EE8"
+      ],
+      "visible": [
+        "E8",
+        "EE1",
+        "EE6"
+      ]
+    },
+    {
+      "slot": "EE8",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE7",
+        "E8"
+      ],
+      "visible": [
+        "E2",
+        "EE12",
+        "EE17"
+      ]
+    },
+    {
+      "slot": "EE9",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE4",
+        "E9"
+      ],
+      "visible": [
+        "EE3",
+        "EE5",
+        "EE14",
+        "EE19",
+        "EE23"
+      ]
+    },
+    {
+      "slot": "EE10",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E4",
+        "EE14",
+        "EE15"
+      ],
+      "visible": [
+        "E6",
+        "E9",
+        "EE5",
+        "EE20",
+        "M39",
+        "EMB12"
+      ]
+    },
+    {
+      "slot": "EE11",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE6",
+        "E7",
+        "E10",
+        "EE12"
+      ],
+      "visible": [
+        "E2",
+        "E8",
+        "EE16",
+        "EE21",
+        "EMA28"
+      ]
+    },
+    {
+      "slot": "EE12",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE11",
+        "E8",
+        "EE16"
+      ],
+      "visible": [
+        "E7",
+        "E10",
+        "E14",
+        "EE6",
+        "EE8",
+        "EE17"
+      ]
+    },
+    {
+      "slot": "EE13",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E5",
+        "EE18"
+      ],
+      "visible": [
+        "ST1",
+        "EE2",
+        "EE4",
+        "EE17",
+        "EE19"
+      ]
+    },
+    {
+      "slot": "EE14",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E9",
+        "EE10",
+        "EE15"
+      ],
+      "visible": [
+        "E4",
+        "E6",
+        "EE9",
+        "EE19",
+        "EE20",
+        "EE23"
+      ]
+    },
+    {
+      "slot": "EE15",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE10",
+        "EE14",
+        "E6",
+        "EE20"
+      ],
+      "visible": [
+        "E4",
+        "E9",
+        "E12",
+        "EMB23"
+      ]
+    },
+    {
+      "slot": "EE16",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE12",
+        "E14"
+      ],
+      "visible": [
+        "E8",
+        "EE11",
+        "EE21",
+        "EE22",
+        "EE25",
+        "EE26"
+      ]
+    },
+    {
+      "slot": "EE17",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E8",
+        "EE18",
+        "EE22"
+      ],
+      "visible": [
+        "ST1",
+        "E14",
+        "EE8",
+        "EE12",
+        "EE13",
+        "EE19",
+        "EE26"
+      ]
+    },
+    {
+      "slot": "EE18",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE13",
+        "EE17",
+        "EE19",
+        "ST1"
+      ],
+      "visible": [
+        "E5",
+        "E8",
+        "E9",
+        "EE22",
+        "EE29"
+      ]
+    },
+    {
+      "slot": "EE19",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE18",
+        "E9"
+      ],
+      "visible": [
+        "ST1",
+        "EE9",
+        "EE13",
+        "EE14",
+        "EE17",
+        "EE23"
+      ]
+    },
+    {
+      "slot": "EE20",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE15",
+        "E12"
+      ],
+      "visible": [
+        "E6",
+        "EE10",
+        "EE14",
+        "EE24",
+        "EMB30"
+      ]
+    },
+    {
+      "slot": "EE21",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E10",
+        "E13",
+        "E14"
+      ],
+      "visible": [
+        "EE11",
+        "EE16",
+        "EE22",
+        "EE25",
+        "EE26",
+        "EMA39"
+      ]
+    },
+    {
+      "slot": "EE22",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE17",
+        "E14",
+        "EE26"
+      ],
+      "visible": [
+        "E8",
+        "E16",
+        "EE16",
+        "EE18",
+        "EE21",
+        "EE25"
+      ]
+    },
+    {
+      "slot": "EE23",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E9",
+        "E11",
+        "EE24",
+        "EE27"
+      ],
+      "visible": [
+        "E12",
+        "E17",
+        "EE9",
+        "EE14",
+        "EE19"
+      ]
+    },
+    {
+      "slot": "EE24",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE23",
+        "E12",
+        "EE27"
+      ],
+      "visible": [
+        "E9",
+        "E11",
+        "E17",
+        "EE20",
+        "EMB30"
+      ]
+    },
+    {
+      "slot": "EE25",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E14",
+        "E15",
+        "EE31"
+      ],
+      "visible": [
+        "E16",
+        "EE16",
+        "EE21",
+        "EE22",
+        "EE34",
+        "M76"
+      ]
+    },
+    {
+      "slot": "EE26",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E14",
+        "EE22",
+        "E16"
+      ],
+      "visible": [
+        "EE16",
+        "EE17",
+        "EE21",
+        "EE25",
+        "EE28",
+        "EE35",
+        "EE36"
+      ]
+    },
+    {
+      "slot": "EE27",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E11",
+        "EE23",
+        "EE24",
+        "E17"
+      ],
+      "visible": [
+        "E12",
+        "EE30",
+        "EE32",
+        "EE38"
+      ]
+    },
+    {
+      "slot": "EE28",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E16",
+        "EE29"
+      ],
+      "visible": [
+        "ST1",
+        "EE26",
+        "EE31",
+        "EE35",
+        "EE36"
+      ]
+    },
+    {
+      "slot": "EE29",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE28",
+        "EE30",
+        "ST1"
+      ],
+      "visible": [
+        "E16",
+        "E17"
+      ]
+    },
+    {
+      "slot": "EE30",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE29",
+        "E17"
+      ],
+      "visible": [
+        "ST1",
+        "EE27",
+        "EE28",
+        "EE32",
+        "EE38"
+      ]
+    },
+    {
+      "slot": "EE31",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE25",
+        "EE34",
+        "E16"
+      ],
+      "visible": [
+        "E14",
+        "E15",
+        "E19",
+        "EE26",
+        "EE28",
+        "EE35",
+        "EE36",
+        "EE40"
+      ]
+    },
+    {
+      "slot": "EE32",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E17",
+        "EE33",
+        "EE39"
+      ],
+      "visible": [
+        "E18",
+        "EE27",
+        "EE30",
+        "EE38",
+        "EE43"
+      ]
+    },
+    {
+      "slot": "EE33",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE32",
+        "E18",
+        "EE39"
+      ],
+      "visible": [
+        "E17",
+        "EE43",
+        "EMC5",
+        "EMC10"
+      ]
+    },
+    {
+      "slot": "EE34",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE31",
+        "E19",
+        "EE40"
+      ],
+      "visible": [
+        "E16",
+        "E21",
+        "EE25",
+        "EMD11"
+      ]
+    },
+    {
+      "slot": "EE35",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E16",
+        "E21"
+      ],
+      "visible": [
+        "EE26",
+        "EE28",
+        "EE31",
+        "EE36",
+        "EE40",
+        "EE41",
+        "EMD12"
+      ]
+    },
+    {
+      "slot": "EE36",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E16",
+        "EE37"
+      ],
+      "visible": [
+        "E20",
+        "EE26",
+        "EE28",
+        "EE31",
+        "EE35"
+      ]
+    },
+    {
+      "slot": "EE37",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE36",
+        "E20"
+      ],
+      "visible": [
+        "E16",
+        "EE38",
+        "EE42",
+        "EE43"
+      ]
+    },
+    {
+      "slot": "EE38",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E17",
+        "E20"
+      ],
+      "visible": [
+        "EE27",
+        "EE30",
+        "EE32",
+        "EE37",
+        "EE42",
+        "EE43"
+      ]
+    },
+    {
+      "slot": "EE39",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE32",
+        "EE33",
+        "EE43"
+      ],
+      "visible": [
+        "E17",
+        "E18",
+        "E20",
+        "E23"
+      ]
+    },
+    {
+      "slot": "EE40",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "EE34",
+        "E21"
+      ],
+      "visible": [
+        "E19",
+        "EE31",
+        "EE35",
+        "EE41",
+        "EMD12"
+      ]
+    },
+    {
+      "slot": "EE41",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E21",
+        "E22"
+      ],
+      "visible": [
+        "EE35",
+        "EE40",
+        "EE42",
+        "EMD12"
+      ]
+    },
+    {
+      "slot": "EE42",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E20",
+        "E22",
+        "EMD13"
+      ],
+      "visible": [
+        "EE37",
+        "EE38",
+        "EE41",
+        "EE43",
+        "M84"
+      ]
+    },
+    {
+      "slot": "EE43",
+      "zone": "FoggyForestEasyZone",
+      "subZone": null,
+      "connected": [
+        "E20",
+        "E23",
+        "EE39"
+      ],
+      "visible": [
+        "EE32",
+        "EE33",
+        "EE37",
+        "EE38",
+        "EE42",
+        "EMC15"
+      ]
+    },
+    {
+      "slot": "M1",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA2"
+      ],
+      "visible": [
+        "EMA7"
+      ]
+    },
+    {
+      "slot": "M2",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA3"
+      ],
+      "visible": [
+        "EMA4",
+        "EMA8"
+      ]
+    },
+    {
+      "slot": "M3",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA4"
+      ],
+      "visible": [
+        "EMA3",
+        "EMA9"
+      ]
+    },
+    {
+      "slot": "M4",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA1",
+        "M5"
+      ],
+      "visible": [
+        "M6"
+      ]
+    },
+    {
+      "slot": "M5",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M4"
+      ],
+      "visible": [
+        "EMA1"
+      ]
+    },
+    {
+      "slot": "M6",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA1",
+        "M11",
+        "EMA5"
+      ],
+      "visible": [
+        "M4",
+        "EMA10",
+        "EMA12",
+        "EMA13"
+      ]
+    },
+    {
+      "slot": "M7",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA6"
+      ],
+      "visible": [
+        "EMA7",
+        "EMA14"
+      ]
+    },
+    {
+      "slot": "M8",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA14"
+      ],
+      "visible": [
+        "EMA6",
+        "EMA15",
+        "EMA22"
+      ]
+    },
+    {
+      "slot": "M9",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA7",
+        "EMA8",
+        "EMA15",
+        "EMA16"
+      ],
+      "visible": [
+        "EMA2",
+        "EMA3",
+        "EMA6",
+        "EMA9",
+        "EMA14",
+        "EMA20",
+        "EMA23",
+        "EH12"
+      ]
+    },
+    {
+      "slot": "M10",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA9"
+      ],
+      "visible": [
+        "EMA4",
+        "EMA8",
+        "EMA10"
+      ]
+    },
+    {
+      "slot": "M11",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M6",
+        "EMA10"
+      ],
+      "visible": [
+        "EMA1",
+        "EMA5",
+        "EMA9",
+        "EMA11",
+        "EMA17"
+      ]
+    },
+    {
+      "slot": "M12",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA13",
+        "EMA19"
+      ],
+      "visible": [
+        "E1",
+        "EMA5",
+        "EMA12",
+        "EMA18",
+        "EH2"
+      ]
+    },
+    {
+      "slot": "M13",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA11",
+        "EMA12",
+        "EMA18",
+        "EMA21"
+      ],
+      "visible": [
+        "M18",
+        "EMA5",
+        "EMA10",
+        "EMA13",
+        "EMA19",
+        "EMA27"
+      ]
+    },
+    {
+      "slot": "M14",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M15"
+      ],
+      "visible": [
+        "EMA22",
+        "EMA24",
+        "EMA29"
+      ]
+    },
+    {
+      "slot": "M15",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M14",
+        "EMA22",
+        "EMA24",
+        "EMA29"
+      ],
+      "visible": [
+        "EMA14",
+        "EMA25",
+        "EMA32"
+      ]
+    },
+    {
+      "slot": "M16",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA23",
+        "EMA25"
+      ],
+      "visible": [
+        "EMA15",
+        "EMA24",
+        "EMA30",
+        "EH12"
+      ]
+    },
+    {
+      "slot": "M17",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA17",
+        "EMA20",
+        "EMA27"
+      ],
+      "visible": [
+        "EMA10",
+        "EMA16",
+        "EMA21",
+        "EMA26",
+        "EMA28"
+      ]
+    },
+    {
+      "slot": "M18",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA21"
+      ],
+      "visible": [
+        "M13",
+        "EMA27"
+      ]
+    },
+    {
+      "slot": "M19",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA32"
+      ],
+      "visible": [
+        "EMA29",
+        "EMA33"
+      ]
+    },
+    {
+      "slot": "M20",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA30"
+      ],
+      "visible": [
+        "M21",
+        "EMA25",
+        "EMA33"
+      ]
+    },
+    {
+      "slot": "M21",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA30",
+        "EMA35"
+      ],
+      "visible": [
+        "EMA25",
+        "EMA33",
+        "EMA34",
+        "EMA36"
+      ]
+    },
+    {
+      "slot": "M22",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA31",
+        "EMA36",
+        "EMA37"
+      ],
+      "visible": [
+        "M23",
+        "M25",
+        "EMA35",
+        "EMA38"
+      ]
+    },
+    {
+      "slot": "M23",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA26",
+        "EMA31",
+        "EMA38"
+      ],
+      "visible": [
+        "M22",
+        "EMA27",
+        "EMA37",
+        "EMA39",
+        "EH14"
+      ]
+    },
+    {
+      "slot": "M24",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA35"
+      ],
+      "visible": [
+        "M21",
+        "EMA34",
+        "EMA36"
+      ]
+    },
+    {
+      "slot": "M25",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA37"
+      ],
+      "visible": [
+        "M22",
+        "EMA38"
+      ]
+    },
+    {
+      "slot": "EMA1",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M4",
+        "M6"
+      ],
+      "visible": [
+        "M5",
+        "M11",
+        "EMA5"
+      ]
+    },
+    {
+      "slot": "EMA2",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M1",
+        "EMA7"
+      ],
+      "visible": [
+        "M9",
+        "EMA6"
+      ]
+    },
+    {
+      "slot": "EMA3",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M2",
+        "EMA4",
+        "EMA8"
+      ],
+      "visible": [
+        "M3",
+        "M9",
+        "EMA9"
+      ]
+    },
+    {
+      "slot": "EMA4",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M3",
+        "EMA3",
+        "EMA9"
+      ],
+      "visible": [
+        "M2",
+        "EMA8",
+        "EMA10"
+      ]
+    },
+    {
+      "slot": "EMA5",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M6",
+        "EMA12",
+        "EMA13"
+      ],
+      "visible": [
+        "M11",
+        "M12",
+        "M13",
+        "EMA1"
+      ]
+    },
+    {
+      "slot": "EMA6",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M7",
+        "EMA7",
+        "EMA14"
+      ],
+      "visible": [
+        "M8",
+        "M9",
+        "EMA2",
+        "EMA15",
+        "EMA22"
+      ]
+    },
+    {
+      "slot": "EMA7",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA2",
+        "EMA6",
+        "M9"
+      ],
+      "visible": [
+        "M1",
+        "M7",
+        "EMA8",
+        "EMA14",
+        "EMA15",
+        "EMA16"
+      ]
+    },
+    {
+      "slot": "EMA8",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA3",
+        "EMA9",
+        "M9"
+      ],
+      "visible": [
+        "M2",
+        "M10",
+        "EMA4",
+        "EMA7",
+        "EMA10",
+        "EMA15",
+        "EMA16"
+      ]
+    },
+    {
+      "slot": "EMA9",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA4",
+        "EMA8",
+        "EMA10",
+        "M10"
+      ],
+      "visible": [
+        "M3",
+        "M9",
+        "M11",
+        "EMA3",
+        "EMA11",
+        "EMA17"
+      ]
+    },
+    {
+      "slot": "EMA10",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M11",
+        "EMA9",
+        "EMA11",
+        "EMA17"
+      ],
+      "visible": [
+        "M6",
+        "M10",
+        "M13",
+        "M17",
+        "EMA4",
+        "EMA8"
+      ]
+    },
+    {
+      "slot": "EMA11",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA10",
+        "M13"
+      ],
+      "visible": [
+        "M11",
+        "EMA9",
+        "EMA12",
+        "EMA17",
+        "EMA18",
+        "EMA21"
+      ]
+    },
+    {
+      "slot": "EMA12",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA5",
+        "EMA13",
+        "M13"
+      ],
+      "visible": [
+        "M6",
+        "M12",
+        "EMA11",
+        "EMA18",
+        "EMA21"
+      ]
+    },
+    {
+      "slot": "EMA13",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA5",
+        "EMA12",
+        "M12"
+      ],
+      "visible": [
+        "M6",
+        "M13",
+        "EMA19",
+        "EH1"
+      ]
+    },
+    {
+      "slot": "EMA14",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M8",
+        "EMA6",
+        "EMA15",
+        "EMA22"
+      ],
+      "visible": [
+        "M7",
+        "M9",
+        "M15",
+        "EMA7",
+        "EMA23"
+      ]
+    },
+    {
+      "slot": "EMA15",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA14",
+        "M9",
+        "EMA23"
+      ],
+      "visible": [
+        "M8",
+        "M16",
+        "EMA6",
+        "EMA7",
+        "EMA8",
+        "EMA16",
+        "EMA22"
+      ]
+    },
+    {
+      "slot": "EMA16",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M9",
+        "EMA20"
+      ],
+      "visible": [
+        "M17",
+        "EMA7",
+        "EMA8",
+        "EMA15",
+        "H8",
+        "EH13"
+      ]
+    },
+    {
+      "slot": "EMA17",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA10",
+        "M17"
+      ],
+      "visible": [
+        "M11",
+        "EMA9",
+        "EMA11",
+        "EMA20",
+        "EMA27"
+      ]
+    },
+    {
+      "slot": "EMA18",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M13",
+        "EMA19"
+      ],
+      "visible": [
+        "E1",
+        "M12",
+        "EMA11",
+        "EMA12",
+        "EMA21"
+      ]
+    },
+    {
+      "slot": "EMA19",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA18",
+        "M12"
+      ],
+      "visible": [
+        "E2",
+        "M13",
+        "EMA13",
+        "EH1",
+        "EH3"
+      ]
+    },
+    {
+      "slot": "EMA20",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA16",
+        "M17"
+      ],
+      "visible": [
+        "M9",
+        "EMA17",
+        "EMA27",
+        "EH12"
+      ]
+    },
+    {
+      "slot": "EMA21",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M13",
+        "M18",
+        "EMA27"
+      ],
+      "visible": [
+        "M17",
+        "EMA11",
+        "EMA12",
+        "EMA18",
+        "EMA26",
+        "EMA28"
+      ]
+    },
+    {
+      "slot": "EMA22",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA14",
+        "M15"
+      ],
+      "visible": [
+        "M8",
+        "M14",
+        "EMA6",
+        "EMA15",
+        "EMA24",
+        "EMA29"
+      ]
+    },
+    {
+      "slot": "EMA23",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA15",
+        "M16"
+      ],
+      "visible": [
+        "M9",
+        "EMA14",
+        "EMA25",
+        "EH13"
+      ]
+    },
+    {
+      "slot": "EMA24",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M15",
+        "EMA25"
+      ],
+      "visible": [
+        "M14",
+        "M16",
+        "EMA22",
+        "EMA29",
+        "EMA30"
+      ]
+    },
+    {
+      "slot": "EMA25",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA24",
+        "M16",
+        "EMA30"
+      ],
+      "visible": [
+        "M15",
+        "M20",
+        "M21",
+        "EMA23",
+        "EMA33",
+        "EH13"
+      ]
+    },
+    {
+      "slot": "EMA26",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA27",
+        "M23"
+      ],
+      "visible": [
+        "M17",
+        "EMA21",
+        "EMA28",
+        "EMA31",
+        "EMA38",
+        "H8"
+      ]
+    },
+    {
+      "slot": "EMA27",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M17",
+        "EMA21",
+        "EMA28",
+        "EMA26"
+      ],
+      "visible": [
+        "E7",
+        "M13",
+        "M18",
+        "M23",
+        "EMA17",
+        "EMA20",
+        "EH14"
+      ]
+    },
+    {
+      "slot": "EMA28",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA27"
+      ],
+      "visible": [
+        "EE11",
+        "M17",
+        "EMA21",
+        "EMA26"
+      ]
+    },
+    {
+      "slot": "EMA29",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M15",
+        "EMA32"
+      ],
+      "visible": [
+        "M14",
+        "M19",
+        "EMA22",
+        "EMA24",
+        "EMA33"
+      ]
+    },
+    {
+      "slot": "EMA30",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA25",
+        "M20",
+        "M21",
+        "EMA33"
+      ],
+      "visible": [
+        "M16",
+        "EMA24",
+        "EMA32",
+        "EMA34",
+        "EMA35",
+        "EH15"
+      ]
+    },
+    {
+      "slot": "EMA31",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M22",
+        "M23"
+      ],
+      "visible": [
+        "EMA26",
+        "EMA36",
+        "EMA37",
+        "EMA38"
+      ]
+    },
+    {
+      "slot": "EMA32",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA29",
+        "M19",
+        "EMA33"
+      ],
+      "visible": [
+        "M15",
+        "EMA30",
+        "EMA34",
+        "EH15"
+      ]
+    },
+    {
+      "slot": "EMA33",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA32",
+        "EMA34",
+        "EMA30",
+        "EH15"
+      ],
+      "visible": [
+        "M19",
+        "M20",
+        "M21",
+        "EMA25",
+        "EMA29",
+        "EMA35",
+        "H10"
+      ]
+    },
+    {
+      "slot": "EMA34",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA33",
+        "EMA35"
+      ],
+      "visible": [
+        "M21",
+        "M24",
+        "EMA30",
+        "EMA32",
+        "EMA36",
+        "EH15"
+      ]
+    },
+    {
+      "slot": "EMA35",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA34",
+        "M24",
+        "EMA36",
+        "M21"
+      ],
+      "visible": [
+        "M22",
+        "EMA30",
+        "EMA33"
+      ]
+    },
+    {
+      "slot": "EMA36",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA35",
+        "M22"
+      ],
+      "visible": [
+        "M21",
+        "M24",
+        "EMA31",
+        "EMA34",
+        "EMA37"
+      ]
+    },
+    {
+      "slot": "EMA37",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "M22",
+        "M25",
+        "EMA38"
+      ],
+      "visible": [
+        "M23",
+        "EMA31",
+        "EMA36",
+        "EMA39"
+      ]
+    },
+    {
+      "slot": "EMA38",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA37",
+        "M23",
+        "EMA39"
+      ],
+      "visible": [
+        "E13",
+        "M22",
+        "M25",
+        "EMA26",
+        "EMA31"
+      ]
+    },
+    {
+      "slot": "EMA39",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle1",
+      "connected": [
+        "EMA38"
+      ],
+      "visible": [
+        "EE21",
+        "M23",
+        "EMA37"
+      ]
+    },
+    {
+      "slot": "M26",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB1"
+      ],
+      "visible": [
+        "M28",
+        "EMB3"
+      ]
+    },
+    {
+      "slot": "M27",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M28"
+      ],
+      "visible": [
+        "EMB1",
+        "EMB4"
+      ]
+    },
+    {
+      "slot": "M28",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M27",
+        "EMB1",
+        "EMB4"
+      ],
+      "visible": [
+        "EMB3",
+        "EMB5",
+        "EMB9"
+      ]
+    },
+    {
+      "slot": "M29",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB6"
+      ],
+      "visible": [
+        "M30",
+        "EMB10",
+        "EH4",
+        "EH7"
+      ]
+    },
+    {
+      "slot": "M30",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB6",
+        "EMB11"
+      ],
+      "visible": [
+        "M29",
+        "EMB10",
+        "EMB16",
+        "H6",
+        "EH11"
+      ]
+    },
+    {
+      "slot": "M31",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB7"
+      ],
+      "visible": [
+        "E3"
+      ]
+    },
+    {
+      "slot": "M32",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M33"
+      ],
+      "visible": [
+        "EMB3",
+        "EMB8"
+      ]
+    },
+    {
+      "slot": "M33",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M32",
+        "EMB3",
+        "EMB8"
+      ],
+      "visible": [
+        "EMB1",
+        "EMB4",
+        "EMB9",
+        "EMB13"
+      ]
+    },
+    {
+      "slot": "M34",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB5",
+        "EMB10",
+        "EMB14",
+        "EMB15"
+      ],
+      "visible": [
+        "M36",
+        "M37",
+        "M40",
+        "EMB2",
+        "EMB4",
+        "EMB6",
+        "EMB19",
+        "EMB20"
+      ]
+    },
+    {
+      "slot": "M35",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB17"
+      ],
+      "visible": [
+        "EMB16"
+      ]
+    },
+    {
+      "slot": "M36",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB9",
+        "EMB13",
+        "EMB14",
+        "EMB18"
+      ],
+      "visible": [
+        "M34",
+        "M40",
+        "EMB3",
+        "EMB4",
+        "EMB8",
+        "EMB12",
+        "EMB19",
+        "EMB23"
+      ]
+    },
+    {
+      "slot": "M37",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB10",
+        "EMB16",
+        "EMB21"
+      ],
+      "visible": [
+        "M34",
+        "EMB6",
+        "EMB11",
+        "EMB20",
+        "EMB22",
+        "EMB25"
+      ]
+    },
+    {
+      "slot": "M38",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB22"
+      ],
+      "visible": [
+        "EMB16",
+        "EMB26"
+      ]
+    },
+    {
+      "slot": "M39",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB13"
+      ],
+      "visible": [
+        "M36",
+        "EMB8",
+        "EMB12"
+      ]
+    },
+    {
+      "slot": "M40",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB14",
+        "EMB19",
+        "EMB20",
+        "M43"
+      ],
+      "visible": [
+        "M34",
+        "M36",
+        "EMB15",
+        "EMB21",
+        "EMB23",
+        "EMB24",
+        "EMB27",
+        "EMB32"
+      ]
+    },
+    {
+      "slot": "M41",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB26",
+        "M42",
+        "EMB29"
+      ],
+      "visible": [
+        "EMB22",
+        "EMB28",
+        "EMB36"
+      ]
+    },
+    {
+      "slot": "M42",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M41"
+      ],
+      "visible": [
+        "EMB26",
+        "EMB29"
+      ]
+    },
+    {
+      "slot": "M43",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M40",
+        "EMB27",
+        "EMB24",
+        "EMB32"
+      ],
+      "visible": [
+        "M46",
+        "EMB14",
+        "EMB19",
+        "EMB20",
+        "EMB23",
+        "EMB33",
+        "EMB34"
+      ]
+    },
+    {
+      "slot": "M44",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB25",
+        "EMB28",
+        "EMB33",
+        "EMB34"
+      ],
+      "visible": [
+        "M47",
+        "EMB21",
+        "EMB24",
+        "EMB26",
+        "EMB32",
+        "EMB35"
+      ]
+    },
+    {
+      "slot": "M45",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB36"
+      ],
+      "visible": [
+        "EMB29",
+        "EMB35",
+        "EH25"
+      ]
+    },
+    {
+      "slot": "M46",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB27",
+        "EMB31",
+        "EMB32"
+      ],
+      "visible": [
+        "M43",
+        "EMB23",
+        "EMB30",
+        "EMB33",
+        "EMB34"
+      ]
+    },
+    {
+      "slot": "M47",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB34"
+      ],
+      "visible": [
+        "M44",
+        "M48",
+        "EMB32",
+        "EH27"
+      ]
+    },
+    {
+      "slot": "M48",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB35"
+      ],
+      "visible": [
+        "M47",
+        "EMB28",
+        "EMB36",
+        "EH27"
+      ]
+    },
+    {
+      "slot": "EMB1",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M26",
+        "M28",
+        "EMB3"
+      ],
+      "visible": [
+        "M33",
+        "EMB4",
+        "EMB9"
+      ]
+    },
+    {
+      "slot": "EMB2",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB5"
+      ],
+      "visible": [
+        "M34",
+        "EMB4",
+        "EH4"
+      ]
+    },
+    {
+      "slot": "EMB3",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB1",
+        "M33",
+        "EMB4",
+        "EMB9"
+      ],
+      "visible": [
+        "M28",
+        "M36",
+        "EMB5",
+        "EMB8"
+      ]
+    },
+    {
+      "slot": "EMB4",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M28",
+        "EMB3",
+        "EMB5",
+        "EMB9"
+      ],
+      "visible": [
+        "M33",
+        "M34",
+        "M36",
+        "EMB2"
+      ]
+    },
+    {
+      "slot": "EMB5",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB2",
+        "EMB4",
+        "M34"
+      ],
+      "visible": [
+        "M28",
+        "EMB3",
+        "EMB9",
+        "EMB10",
+        "EMB14",
+        "EMB15",
+        "EH8"
+      ]
+    },
+    {
+      "slot": "EMB6",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M29",
+        "M30",
+        "EMB10"
+      ],
+      "visible": [
+        "M34",
+        "M37",
+        "EMB11",
+        "EH9",
+        "EH10"
+      ]
+    },
+    {
+      "slot": "EMB7",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M31",
+        "E3"
+      ],
+      "visible": [
+        "EE3"
+      ]
+    },
+    {
+      "slot": "EMB8",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M33",
+        "EMB13"
+      ],
+      "visible": [
+        "M36",
+        "EMB3",
+        "EMB12"
+      ]
+    },
+    {
+      "slot": "EMB9",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB3",
+        "EMB4",
+        "M36"
+      ],
+      "visible": [
+        "M28",
+        "M33",
+        "EMB5",
+        "EMB13",
+        "EMB14",
+        "EMB18"
+      ]
+    },
+    {
+      "slot": "EMB10",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB6",
+        "M34",
+        "M37"
+      ],
+      "visible": [
+        "M29",
+        "M30",
+        "EMB5",
+        "EMB14",
+        "EMB15",
+        "EMB16",
+        "EMB21"
+      ]
+    },
+    {
+      "slot": "EMB11",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M30",
+        "EMB16"
+      ],
+      "visible": [
+        "M37",
+        "EMB6",
+        "EMB22",
+        "EH10"
+      ]
+    },
+    {
+      "slot": "EMB12",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB13"
+      ],
+      "visible": [
+        "EE5",
+        "EE10",
+        "M36",
+        "EMB8"
+      ]
+    },
+    {
+      "slot": "EMB13",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB8",
+        "EMB12",
+        "M36",
+        "M39"
+      ],
+      "visible": [
+        "E4",
+        "M33",
+        "EMB9",
+        "EMB14",
+        "EMB18"
+      ]
+    },
+    {
+      "slot": "EMB14",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M34",
+        "M36",
+        "M40",
+        "EMB19"
+      ],
+      "visible": [
+        "M43",
+        "EMB5",
+        "EMB9",
+        "EMB10",
+        "EMB13",
+        "EMB15",
+        "EMB18",
+        "EMB20",
+        "EMB23"
+      ]
+    },
+    {
+      "slot": "EMB15",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M34",
+        "EMB20"
+      ],
+      "visible": [
+        "M40",
+        "EMB5",
+        "EMB10",
+        "EMB14",
+        "EMB21"
+      ]
+    },
+    {
+      "slot": "EMB16",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB11",
+        "M37",
+        "EMB17",
+        "EMB22"
+      ],
+      "visible": [
+        "M30",
+        "EMB10",
+        "EMB21",
+        "EMB26"
+      ]
+    },
+    {
+      "slot": "EMB17",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M35",
+        "EMB16"
+      ],
+      "visible": [
+        "M37",
+        "EMB11",
+        "EMB22"
+      ]
+    },
+    {
+      "slot": "EMB18",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M36",
+        "EMB23"
+      ],
+      "visible": [
+        "E6",
+        "M39",
+        "EMB9",
+        "EMB13",
+        "EMB14",
+        "EMB19",
+        "EMB27"
+      ]
+    },
+    {
+      "slot": "EMB19",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB14",
+        "M40",
+        "EMB23"
+      ],
+      "visible": [
+        "E6",
+        "M34",
+        "M36",
+        "M43",
+        "EMB18",
+        "EMB20",
+        "EMB27"
+      ]
+    },
+    {
+      "slot": "EMB20",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB15",
+        "M40",
+        "EMB21"
+      ],
+      "visible": [
+        "M34",
+        "M37",
+        "M43",
+        "EMB14",
+        "EMB19",
+        "EMB25"
+      ]
+    },
+    {
+      "slot": "EMB21",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB20",
+        "M37",
+        "EMB25"
+      ],
+      "visible": [
+        "M40",
+        "M44",
+        "EMB10",
+        "EMB15",
+        "EMB16",
+        "EMB24"
+      ]
+    },
+    {
+      "slot": "EMB22",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB16",
+        "M38",
+        "EMB26"
+      ],
+      "visible": [
+        "M37",
+        "M41",
+        "EMB11",
+        "EMB28"
+      ]
+    },
+    {
+      "slot": "EMB23",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB18",
+        "EMB19",
+        "EMB27"
+      ],
+      "visible": [
+        "EE15",
+        "M36",
+        "M40",
+        "M43",
+        "M46",
+        "EMB14"
+      ]
+    },
+    {
+      "slot": "EMB24",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M43",
+        "EMB25"
+      ],
+      "visible": [
+        "M40",
+        "M44",
+        "EMB21",
+        "EMB27",
+        "EMB32"
+      ]
+    },
+    {
+      "slot": "EMB25",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB21",
+        "EMB24",
+        "M44"
+      ],
+      "visible": [
+        "M37",
+        "M43",
+        "EMB20",
+        "EMB33",
+        "EMB34"
+      ]
+    },
+    {
+      "slot": "EMB26",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB22",
+        "M41",
+        "EMB28"
+      ],
+      "visible": [
+        "M44",
+        "EMB16",
+        "EMB29",
+        "EMB35"
+      ]
+    },
+    {
+      "slot": "EMB27",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB23",
+        "M43",
+        "M46"
+      ],
+      "visible": [
+        "E6",
+        "M40",
+        "EMB18",
+        "EMB19",
+        "EMB24",
+        "EMB31",
+        "EMB32"
+      ]
+    },
+    {
+      "slot": "EMB28",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB26",
+        "M44",
+        "EMB35"
+      ],
+      "visible": [
+        "M41",
+        "M48",
+        "EMB22",
+        "EMB25",
+        "EMB33",
+        "EMB34",
+        "EMB36"
+      ]
+    },
+    {
+      "slot": "EMB29",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M41",
+        "EMB36"
+      ],
+      "visible": [
+        "EMB26",
+        "EMB35",
+        "EH25"
+      ]
+    },
+    {
+      "slot": "EMB30",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB31"
+      ],
+      "visible": [
+        "EE20",
+        "EE24",
+        "M46"
+      ]
+    },
+    {
+      "slot": "EMB31",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB30",
+        "M46"
+      ],
+      "visible": [
+        "E12",
+        "EMB27",
+        "EMB32"
+      ]
+    },
+    {
+      "slot": "EMB32",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "M43",
+        "M46",
+        "EMB33",
+        "EMB34"
+      ],
+      "visible": [
+        "M40",
+        "M44",
+        "M47",
+        "EMB24",
+        "EMB27",
+        "EMB31"
+      ]
+    },
+    {
+      "slot": "EMB33",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB32",
+        "M44"
+      ],
+      "visible": [
+        "M43",
+        "M46",
+        "EMB25",
+        "EMB28",
+        "EMB34"
+      ]
+    },
+    {
+      "slot": "EMB34",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB32",
+        "M44",
+        "M47"
+      ],
+      "visible": [
+        "M43",
+        "M46",
+        "EMB25",
+        "EMB28",
+        "EMB33",
+        "EH24"
+      ]
+    },
+    {
+      "slot": "EMB35",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB28",
+        "EMB36",
+        "M48"
+      ],
+      "visible": [
+        "M44",
+        "EMB26",
+        "EMB29",
+        "EH24",
+        "EH25"
+      ]
+    },
+    {
+      "slot": "EMB36",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle2",
+      "connected": [
+        "EMB29",
+        "EMB35",
+        "M45"
+      ],
+      "visible": [
+        "M41",
+        "M48",
+        "EMB28",
+        "H15",
+        "EH26"
+      ]
+    },
+    {
+      "slot": "M49",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC1"
+      ],
+      "visible": [
+        "M50"
+      ]
+    },
+    {
+      "slot": "M50",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC1",
+        "EMC2",
+        "EMC5"
+      ],
+      "visible": [
+        "E18",
+        "M51",
+        "EMC6"
+      ]
+    },
+    {
+      "slot": "M51",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC2",
+        "EMC3"
+      ],
+      "visible": [
+        "M50",
+        "EMC6",
+        "EMC7"
+      ]
+    },
+    {
+      "slot": "M52",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC4"
+      ],
+      "visible": [
+        "M53",
+        "H15",
+        "EH24"
+      ]
+    },
+    {
+      "slot": "M53",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC4",
+        "EMC7",
+        "EMC8",
+        "EMC11"
+      ],
+      "visible": [
+        "M52",
+        "M56",
+        "EMC3",
+        "EMC6",
+        "EMC9",
+        "EMC13",
+        "EMC14"
+      ]
+    },
+    {
+      "slot": "M54",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC9"
+      ],
+      "visible": [
+        "EMC8",
+        "EH28"
+      ]
+    },
+    {
+      "slot": "M55",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC12",
+        "EMC13",
+        "EMC17"
+      ],
+      "visible": [
+        "EMC10",
+        "EMC11",
+        "EMC16",
+        "EMC18",
+        "EMC23"
+      ]
+    },
+    {
+      "slot": "M56",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC8",
+        "EMC14",
+        "M57",
+        "EMC20"
+      ],
+      "visible": [
+        "M53",
+        "EMC9",
+        "EMC11",
+        "EMC19",
+        "EMC24",
+        "EH31",
+        "EH33"
+      ]
+    },
+    {
+      "slot": "M57",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M56",
+        "EH31"
+      ],
+      "visible": [
+        "EMC8",
+        "EMC14",
+        "EMC20",
+        "H17"
+      ]
+    },
+    {
+      "slot": "M58",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC15",
+        "EMC21",
+        "EMC25",
+        "M60"
+      ],
+      "visible": [
+        "E23",
+        "M59",
+        "M67"
+      ]
+    },
+    {
+      "slot": "M59",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC16",
+        "EMC21",
+        "EMC22",
+        "EMC26"
+      ],
+      "visible": [
+        "M58",
+        "EMC12",
+        "EMC23",
+        "EMC27"
+      ]
+    },
+    {
+      "slot": "M60",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M58"
+      ],
+      "visible": [
+        "EMC15",
+        "EMC21",
+        "EMC25"
+      ]
+    },
+    {
+      "slot": "M61",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC23",
+        "EMC28",
+        "EMC30",
+        "EMC29"
+      ],
+      "visible": [
+        "M62",
+        "EMC17",
+        "EMC22",
+        "EMC27",
+        "EMC31",
+        "EMC34"
+      ]
+    },
+    {
+      "slot": "M62",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC18",
+        "EMC19",
+        "EMC30"
+      ],
+      "visible": [
+        "M61",
+        "EMC14",
+        "EMC17",
+        "EMC20",
+        "EMC31"
+      ]
+    },
+    {
+      "slot": "M63",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC24",
+        "EH33"
+      ],
+      "visible": [
+        "EMC20",
+        "EMC31",
+        "H17"
+      ]
+    },
+    {
+      "slot": "M64",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC25"
+      ],
+      "visible": [
+        "M58",
+        "M67"
+      ]
+    },
+    {
+      "slot": "M65",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC27"
+      ],
+      "visible": [
+        "EMC26",
+        "EMC28",
+        "EMC33"
+      ]
+    },
+    {
+      "slot": "M66",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC31"
+      ],
+      "visible": [
+        "EMC24",
+        "EMC30"
+      ]
+    },
+    {
+      "slot": "M67",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC25",
+        "EMC32",
+        "M68"
+      ],
+      "visible": [
+        "M58",
+        "EMC33",
+        "EH41"
+      ]
+    },
+    {
+      "slot": "M68",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M67"
+      ],
+      "visible": [
+        "EMC25",
+        "EMC32",
+        "H25",
+        "EH40"
+      ]
+    },
+    {
+      "slot": "M69",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC33",
+        "EMC36"
+      ],
+      "visible": [
+        "EMC27",
+        "EMC32",
+        "EMC34",
+        "EH41"
+      ]
+    },
+    {
+      "slot": "M70",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC36"
+      ],
+      "visible": [
+        "M69",
+        "EMC34"
+      ]
+    },
+    {
+      "slot": "M71",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC34"
+      ],
+      "visible": [
+        "EMC29",
+        "EMC33",
+        "EMC36"
+      ]
+    },
+    {
+      "slot": "M72",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC35"
+      ],
+      "visible": [
+        "EMC30"
+      ]
+    },
+    {
+      "slot": "EMC1",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M49",
+        "M50"
+      ],
+      "visible": [
+        "EMC2",
+        "EMC5"
+      ]
+    },
+    {
+      "slot": "EMC2",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M50",
+        "M51",
+        "EMC6"
+      ],
+      "visible": [
+        "EMC3",
+        "EMC5",
+        "EMC7"
+      ]
+    },
+    {
+      "slot": "EMC3",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M51",
+        "EMC7"
+      ],
+      "visible": [
+        "M53",
+        "EMC2",
+        "EMC6",
+        "EMC11"
+      ]
+    },
+    {
+      "slot": "EMC4",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M52",
+        "M53"
+      ],
+      "visible": [
+        "EMC7",
+        "EMC8",
+        "EMC11",
+        "EH27"
+      ]
+    },
+    {
+      "slot": "EMC5",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M50",
+        "EMC6"
+      ],
+      "visible": [
+        "EE33",
+        "EMC2",
+        "EMC7",
+        "EMC10"
+      ]
+    },
+    {
+      "slot": "EMC6",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC2",
+        "EMC5",
+        "EMC7"
+      ],
+      "visible": [
+        "E18",
+        "M50",
+        "M51",
+        "M53",
+        "EMC3",
+        "EMC11"
+      ]
+    },
+    {
+      "slot": "EMC7",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC3",
+        "EMC6",
+        "M53",
+        "EMC11"
+      ],
+      "visible": [
+        "M51",
+        "EMC2",
+        "EMC4",
+        "EMC5",
+        "EMC8",
+        "EMC13",
+        "EMC14"
+      ]
+    },
+    {
+      "slot": "EMC8",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M53",
+        "EMC9",
+        "M56"
+      ],
+      "visible": [
+        "M54",
+        "M57",
+        "EMC4",
+        "EMC7",
+        "EMC11",
+        "EMC14",
+        "EMC20"
+      ]
+    },
+    {
+      "slot": "EMC9",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M54",
+        "EMC8"
+      ],
+      "visible": [
+        "M53",
+        "M56",
+        "EH30"
+      ]
+    },
+    {
+      "slot": "EMC10",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC12"
+      ],
+      "visible": [
+        "EE33",
+        "M55",
+        "EMC5",
+        "EMC16"
+      ]
+    },
+    {
+      "slot": "EMC11",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC7",
+        "M53",
+        "EMC13",
+        "EMC14"
+      ],
+      "visible": [
+        "M55",
+        "M56",
+        "EMC3",
+        "EMC4",
+        "EMC6",
+        "EMC8",
+        "EMC19"
+      ]
+    },
+    {
+      "slot": "EMC12",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC10",
+        "M55",
+        "EMC16"
+      ],
+      "visible": [
+        "E18",
+        "M59",
+        "EMC13",
+        "EMC17"
+      ]
+    },
+    {
+      "slot": "EMC13",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC11",
+        "M55"
+      ],
+      "visible": [
+        "M53",
+        "EMC7",
+        "EMC12",
+        "EMC14",
+        "EMC17"
+      ]
+    },
+    {
+      "slot": "EMC14",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC11",
+        "M56",
+        "EMC19"
+      ],
+      "visible": [
+        "M53",
+        "M57",
+        "M62",
+        "EMC7",
+        "EMC8",
+        "EMC13",
+        "EMC20"
+      ]
+    },
+    {
+      "slot": "EMC15",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M58"
+      ],
+      "visible": [
+        "EE43",
+        "EMC21",
+        "EMC25"
+      ]
+    },
+    {
+      "slot": "EMC16",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC12",
+        "M59"
+      ],
+      "visible": [
+        "M55",
+        "EMC10",
+        "EMC21",
+        "EMC22",
+        "EMC26"
+      ]
+    },
+    {
+      "slot": "EMC17",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M55",
+        "EMC18",
+        "EMC23"
+      ],
+      "visible": [
+        "M61",
+        "M62",
+        "EMC12",
+        "EMC13",
+        "EMC22"
+      ]
+    },
+    {
+      "slot": "EMC18",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC17",
+        "M62"
+      ],
+      "visible": [
+        "M55",
+        "EMC19",
+        "EMC23",
+        "EMC30"
+      ]
+    },
+    {
+      "slot": "EMC19",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC14",
+        "EMC20",
+        "M62"
+      ],
+      "visible": [
+        "M56",
+        "EMC11",
+        "EMC18",
+        "EMC24",
+        "EMC30",
+        "EH33"
+      ]
+    },
+    {
+      "slot": "EMC20",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M56",
+        "EMC19",
+        "EMC24",
+        "EH33"
+      ],
+      "visible": [
+        "M57",
+        "M62",
+        "M63",
+        "EMC8",
+        "EMC14",
+        "EMC31",
+        "H17"
+      ]
+    },
+    {
+      "slot": "EMC21",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M58",
+        "M59",
+        "EH23"
+      ],
+      "visible": [
+        "EMC15",
+        "EMC16",
+        "EMC22",
+        "EMC25",
+        "EMC26"
+      ]
+    },
+    {
+      "slot": "EMC22",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M59",
+        "EMC23"
+      ],
+      "visible": [
+        "M61",
+        "EMC16",
+        "EMC17",
+        "EMC21",
+        "EMC26"
+      ]
+    },
+    {
+      "slot": "EMC23",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC22",
+        "EMC17",
+        "M61"
+      ],
+      "visible": [
+        "M55",
+        "M59",
+        "EMC18",
+        "EMC28",
+        "EMC29",
+        "EMC30"
+      ]
+    },
+    {
+      "slot": "EMC24",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC20",
+        "M63",
+        "EMC31"
+      ],
+      "visible": [
+        "M56",
+        "EMC19",
+        "EMC30",
+        "EH33"
+      ]
+    },
+    {
+      "slot": "EMC25",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M58",
+        "M64",
+        "M67"
+      ],
+      "visible": [
+        "M68",
+        "EMC15",
+        "EMC21",
+        "EMC32"
+      ]
+    },
+    {
+      "slot": "EMC26",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M59",
+        "EMC27"
+      ],
+      "visible": [
+        "EMC16",
+        "EMC21",
+        "EMC22",
+        "EMC28",
+        "EMC33"
+      ]
+    },
+    {
+      "slot": "EMC27",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC26",
+        "EMC28",
+        "EMC33",
+        "M65"
+      ],
+      "visible": [
+        "M59",
+        "M61",
+        "M69",
+        "EMC32",
+        "EMC34"
+      ]
+    },
+    {
+      "slot": "EMC28",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC27",
+        "M61"
+      ],
+      "visible": [
+        "EMC23",
+        "EMC26",
+        "EMC29",
+        "EMC30",
+        "EMC33"
+      ]
+    },
+    {
+      "slot": "EMC29",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M61",
+        "EMC34"
+      ],
+      "visible": [
+        "EMC23",
+        "EMC28",
+        "EMC30",
+        "EMC33",
+        "EMC36"
+      ]
+    },
+    {
+      "slot": "EMC30",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M62",
+        "M61",
+        "EMC31",
+        "EMC35"
+      ],
+      "visible": [
+        "EMC18",
+        "EMC19",
+        "EMC23",
+        "EMC24",
+        "EMC28",
+        "EMC29"
+      ]
+    },
+    {
+      "slot": "EMC31",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC24",
+        "EMC30",
+        "M66"
+      ],
+      "visible": [
+        "M61",
+        "M62",
+        "M63",
+        "EMC20"
+      ]
+    },
+    {
+      "slot": "EMC32",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "M67",
+        "EMC33"
+      ],
+      "visible": [
+        "M68",
+        "M69",
+        "EMC25",
+        "EMC27",
+        "EMC34"
+      ]
+    },
+    {
+      "slot": "EMC33",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC32",
+        "EMC27",
+        "EMC34",
+        "M69"
+      ],
+      "visible": [
+        "M67",
+        "EMC26",
+        "EMC28",
+        "EMC29",
+        "EMC36",
+        "EH42"
+      ]
+    },
+    {
+      "slot": "EMC34",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC29",
+        "EMC33",
+        "EMC36",
+        "M71"
+      ],
+      "visible": [
+        "M61",
+        "M69",
+        "EMC27",
+        "EMC32"
+      ]
+    },
+    {
+      "slot": "EMC35",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC30",
+        "M72"
+      ],
+      "visible": [
+        "M61",
+        "M62",
+        "EMC31"
+      ]
+    },
+    {
+      "slot": "EMC36",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle3",
+      "connected": [
+        "EMC34",
+        "M69",
+        "M70"
+      ],
+      "visible": [
+        "EMC29",
+        "EMC33",
+        "EH42"
+      ]
+    },
+    {
+      "slot": "M73",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD1"
+      ],
+      "visible": [
+        "M75",
+        "EH18"
+      ]
+    },
+    {
+      "slot": "M74",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD3"
+      ],
+      "visible": [
+        "EMD2",
+        "EMD4"
+      ]
+    },
+    {
+      "slot": "M75",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD1",
+        "EMD2",
+        "EMD6"
+      ],
+      "visible": [
+        "EMD3",
+        "EMD7",
+        "EMD9",
+        "EH18"
+      ]
+    },
+    {
+      "slot": "M76",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD5"
+      ],
+      "visible": [
+        "EE25",
+        "EMD4"
+      ]
+    },
+    {
+      "slot": "M77",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD9"
+      ],
+      "visible": [
+        "EMD6",
+        "EMD10",
+        "EMD15"
+      ]
+    },
+    {
+      "slot": "M78",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD4",
+        "EMD7",
+        "EMD8",
+        "EMD10"
+      ],
+      "visible": [
+        "EMD3",
+        "EMD5",
+        "EMD6",
+        "EMD9",
+        "EMD11",
+        "EMD16"
+      ]
+    },
+    {
+      "slot": "M79",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD14"
+      ],
+      "visible": [
+        "M86",
+        "EMD15",
+        "EH21"
+      ]
+    },
+    {
+      "slot": "M80",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD16",
+        "EMD17",
+        "EMD24",
+        "EMD30"
+      ],
+      "visible": [
+        "M87",
+        "M88",
+        "EMD10",
+        "EMD11",
+        "EMD25"
+      ]
+    },
+    {
+      "slot": "M81",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD18"
+      ],
+      "visible": [
+        "M82",
+        "EMD11"
+      ]
+    },
+    {
+      "slot": "M82",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD18",
+        "EMD19",
+        "EMD25",
+        "EMD26"
+      ],
+      "visible": [
+        "EMD11",
+        "EMD12",
+        "EMD27",
+        "EMD30",
+        "EMD31"
+      ]
+    },
+    {
+      "slot": "M83",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD20"
+      ],
+      "visible": [
+        "EMD12",
+        "EMD27"
+      ]
+    },
+    {
+      "slot": "M84",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD13",
+        "EMD28"
+      ],
+      "visible": [
+        "EE42",
+        "M90"
+      ]
+    },
+    {
+      "slot": "M85",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M86"
+      ],
+      "visible": [
+        "EMD14",
+        "EMD21"
+      ]
+    },
+    {
+      "slot": "M86",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M85",
+        "EMD14",
+        "EMD21"
+      ],
+      "visible": [
+        "M79",
+        "M87",
+        "EMD15"
+      ]
+    },
+    {
+      "slot": "M87",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD21",
+        "EMD23",
+        "EMD24",
+        "EMD29"
+      ],
+      "visible": [
+        "M80",
+        "M86",
+        "EMD15",
+        "EMD33"
+      ]
+    },
+    {
+      "slot": "M88",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD30",
+        "EMD31",
+        "EMD34"
+      ],
+      "visible": [
+        "M80",
+        "EMD25",
+        "EMD26",
+        "EMD32",
+        "EMD38",
+        "EMD39"
+      ]
+    },
+    {
+      "slot": "M89",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD27"
+      ],
+      "visible": [
+        "EMD20",
+        "EMD26",
+        "EMD32"
+      ]
+    },
+    {
+      "slot": "M90",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD28",
+        "EMD37"
+      ],
+      "visible": [
+        "M84",
+        "M98",
+        "EH39"
+      ]
+    },
+    {
+      "slot": "M91",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD22"
+      ],
+      "visible": [
+        "EMD23"
+      ]
+    },
+    {
+      "slot": "M92",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD33",
+        "EH35"
+      ],
+      "visible": [
+        "M93",
+        "EMD29"
+      ]
+    },
+    {
+      "slot": "M93",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD33",
+        "EMD38"
+      ],
+      "visible": [
+        "EMD29",
+        "EMD34",
+        "EMD40"
+      ]
+    },
+    {
+      "slot": "M94",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD33",
+        "EH36"
+      ],
+      "visible": [
+        "M93",
+        "EMD29"
+      ]
+    },
+    {
+      "slot": "M95",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD38",
+        "EMD40"
+      ],
+      "visible": [
+        "M93",
+        "M96",
+        "EMD34"
+      ]
+    },
+    {
+      "slot": "M96",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD40",
+        "EMD35",
+        "EMD39",
+        "EMD41"
+      ],
+      "visible": [
+        "M97",
+        "EMD32",
+        "EMD34",
+        "EMD38",
+        "EMD42"
+      ]
+    },
+    {
+      "slot": "M97",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD32",
+        "EMD35",
+        "EMD36"
+      ],
+      "visible": [
+        "M96",
+        "M98",
+        "EMD27",
+        "EMD31"
+      ]
+    },
+    {
+      "slot": "M98",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [],
+      "visible": [
+        "M90",
+        "M97"
+      ]
+    },
+    {
+      "slot": "M99",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD42"
+      ],
+      "visible": [
+        "EMD41",
+        "EH38"
+      ]
+    },
+    {
+      "slot": "EMD1",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M73",
+        "M75"
+      ],
+      "visible": [
+        "EMD2",
+        "EMD6",
+        "EH17"
+      ]
+    },
+    {
+      "slot": "EMD2",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M75",
+        "EMD3"
+      ],
+      "visible": [
+        "EMD1",
+        "EMD4",
+        "EMD6"
+      ]
+    },
+    {
+      "slot": "EMD3",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD2",
+        "M74",
+        "EMD4"
+      ],
+      "visible": [
+        "M75",
+        "M78",
+        "EMD5"
+      ]
+    },
+    {
+      "slot": "EMD4",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD3",
+        "EMD5",
+        "M78"
+      ],
+      "visible": [
+        "M76",
+        "EMD2",
+        "EMD7",
+        "EMD8",
+        "EMD10"
+      ]
+    },
+    {
+      "slot": "EMD5",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M76",
+        "EMD4"
+      ],
+      "visible": [
+        "E15",
+        "M78",
+        "EMD3"
+      ]
+    },
+    {
+      "slot": "EMD6",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M75",
+        "EMD7",
+        "EMD9"
+      ],
+      "visible": [
+        "M78",
+        "EMD1",
+        "EMD2",
+        "EMD10",
+        "EMD15"
+      ]
+    },
+    {
+      "slot": "EMD7",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD6",
+        "M78"
+      ],
+      "visible": [
+        "M75",
+        "EMD4",
+        "EMD8",
+        "EMD9",
+        "EMD10"
+      ]
+    },
+    {
+      "slot": "EMD8",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M78",
+        "EMD11"
+      ],
+      "visible": [
+        "E19",
+        "EMD4",
+        "EMD7",
+        "EMD10",
+        "EMD17",
+        "EMD18"
+      ]
+    },
+    {
+      "slot": "EMD9",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M77",
+        "EMD6",
+        "EMD10",
+        "EMD15"
+      ],
+      "visible": [
+        "M75",
+        "M78",
+        "EMD7",
+        "EMD14",
+        "EMD16",
+        "EMD21"
+      ]
+    },
+    {
+      "slot": "EMD10",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M78",
+        "EMD9",
+        "EMD16"
+      ],
+      "visible": [
+        "M80",
+        "EMD4",
+        "EMD6",
+        "EMD7",
+        "EMD8",
+        "EMD15"
+      ]
+    },
+    {
+      "slot": "EMD11",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD8",
+        "EMD17",
+        "EMD18"
+      ],
+      "visible": [
+        "EE34",
+        "M78",
+        "M80",
+        "M82"
+      ]
+    },
+    {
+      "slot": "EMD12",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD19",
+        "EMD20"
+      ],
+      "visible": [
+        "EE35",
+        "EE40",
+        "EE41",
+        "M82",
+        "EMD27"
+      ]
+    },
+    {
+      "slot": "EMD13",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M84",
+        "EE42"
+      ],
+      "visible": [
+        "E20",
+        "E22",
+        "EMD28"
+      ]
+    },
+    {
+      "slot": "EMD14",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M79",
+        "EMD15",
+        "M86"
+      ],
+      "visible": [
+        "EMD9",
+        "EMD21",
+        "EH22"
+      ]
+    },
+    {
+      "slot": "EMD15",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD9",
+        "EMD14",
+        "EMD21"
+      ],
+      "visible": [
+        "M79",
+        "M86",
+        "M87",
+        "EMD6",
+        "EMD10"
+      ]
+    },
+    {
+      "slot": "EMD16",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD10",
+        "M80"
+      ],
+      "visible": [
+        "M78",
+        "EMD9",
+        "EMD17",
+        "EMD24",
+        "EMD30"
+      ]
+    },
+    {
+      "slot": "EMD17",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD11",
+        "M80"
+      ],
+      "visible": [
+        "E19",
+        "EMD8",
+        "EMD16",
+        "EMD18",
+        "EMD24",
+        "EMD30"
+      ]
+    },
+    {
+      "slot": "EMD18",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD11",
+        "M81",
+        "M82"
+      ],
+      "visible": [
+        "E19",
+        "EMD8",
+        "EMD17",
+        "EMD19",
+        "EMD25",
+        "EMD26"
+      ]
+    },
+    {
+      "slot": "EMD19",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD12",
+        "M82"
+      ],
+      "visible": [
+        "E21",
+        "EMD18",
+        "EMD20",
+        "EMD25",
+        "EMD26"
+      ]
+    },
+    {
+      "slot": "EMD20",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD12",
+        "M83",
+        "EMD27"
+      ],
+      "visible": [
+        "E21",
+        "EMD19",
+        "EMD26",
+        "EMD32"
+      ]
+    },
+    {
+      "slot": "EMD21",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD15",
+        "M86",
+        "M87"
+      ],
+      "visible": [
+        "EMD9",
+        "EMD14",
+        "EMD24",
+        "EMD29"
+      ]
+    },
+    {
+      "slot": "EMD22",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M91",
+        "EMD23"
+      ],
+      "visible": [
+        "M87"
+      ]
+    },
+    {
+      "slot": "EMD23",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M87",
+        "EMD22"
+      ],
+      "visible": [
+        "EMD21",
+        "EMD24",
+        "EMD29"
+      ]
+    },
+    {
+      "slot": "EMD24",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M87",
+        "M80"
+      ],
+      "visible": [
+        "EMD16",
+        "EMD17",
+        "EMD21",
+        "EMD29",
+        "EMD30"
+      ]
+    },
+    {
+      "slot": "EMD25",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M82",
+        "EMD30"
+      ],
+      "visible": [
+        "M80",
+        "M88",
+        "EMD18",
+        "EMD19",
+        "EMD26"
+      ]
+    },
+    {
+      "slot": "EMD26",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M82",
+        "EMD27",
+        "EMD31"
+      ],
+      "visible": [
+        "M88",
+        "EMD18",
+        "EMD19",
+        "EMD20",
+        "EMD25",
+        "EMD32"
+      ]
+    },
+    {
+      "slot": "EMD27",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD20",
+        "EMD26",
+        "M89",
+        "EMD32"
+      ],
+      "visible": [
+        "M82",
+        "M97",
+        "EMD12",
+        "EMD31",
+        "EMD35"
+      ]
+    },
+    {
+      "slot": "EMD28",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M84",
+        "M90"
+      ],
+      "visible": [
+        "EMD13",
+        "EMD37",
+        "EH37"
+      ]
+    },
+    {
+      "slot": "EMD29",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M87",
+        "EMD33"
+      ],
+      "visible": [
+        "M93",
+        "EMD21",
+        "EMD24"
+      ]
+    },
+    {
+      "slot": "EMD30",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M80",
+        "EMD25",
+        "M88"
+      ],
+      "visible": [
+        "M82",
+        "EMD16",
+        "EMD17",
+        "EMD24",
+        "EMD31",
+        "EMD34"
+      ]
+    },
+    {
+      "slot": "EMD31",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD26",
+        "M88",
+        "EMD32"
+      ],
+      "visible": [
+        "M82",
+        "M97",
+        "EMD27",
+        "EMD30",
+        "EMD34",
+        "EMD35"
+      ]
+    },
+    {
+      "slot": "EMD32",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD27",
+        "EMD31",
+        "EMD35",
+        "M97"
+      ],
+      "visible": [
+        "M88",
+        "M96",
+        "EMD20",
+        "EMD26",
+        "EMD36"
+      ]
+    },
+    {
+      "slot": "EMD33",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD29",
+        "M92",
+        "M93",
+        "M94"
+      ],
+      "visible": [
+        "M87",
+        "EMD38"
+      ]
+    },
+    {
+      "slot": "EMD34",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M88",
+        "EMD39"
+      ],
+      "visible": [
+        "M93",
+        "M96",
+        "EMD30",
+        "EMD31",
+        "EMD40"
+      ]
+    },
+    {
+      "slot": "EMD35",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD32",
+        "M97",
+        "M96"
+      ],
+      "visible": [
+        "EMD27",
+        "EMD31",
+        "EMD36",
+        "EMD39",
+        "EMD40",
+        "EMD41"
+      ]
+    },
+    {
+      "slot": "EMD36",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M97"
+      ],
+      "visible": [
+        "EMD32",
+        "EMD35",
+        "EMD37"
+      ]
+    },
+    {
+      "slot": "EMD37",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M90"
+      ],
+      "visible": [
+        "EMD28",
+        "EMD36",
+        "EH37"
+      ]
+    },
+    {
+      "slot": "EMD38",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M93",
+        "M95",
+        "EMD40"
+      ],
+      "visible": [
+        "M88",
+        "EMD33",
+        "EMD39"
+      ]
+    },
+    {
+      "slot": "EMD39",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD34",
+        "M96"
+      ],
+      "visible": [
+        "M88",
+        "EMD35",
+        "EMD38",
+        "EMD40",
+        "EMD41"
+      ]
+    },
+    {
+      "slot": "EMD40",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD38",
+        "M95",
+        "M96"
+      ],
+      "visible": [
+        "M93",
+        "EMD34",
+        "EMD35",
+        "EMD39",
+        "EMD41"
+      ]
+    },
+    {
+      "slot": "EMD41",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "M96",
+        "EMD42"
+      ],
+      "visible": [
+        "EMD35",
+        "EMD39",
+        "EMD40",
+        "EH38"
+      ]
+    },
+    {
+      "slot": "EMD42",
+      "zone": "FoggyForestMiddleZone",
+      "subZone": "Middle4",
+      "connected": [
+        "EMD41",
+        "M99"
+      ],
+      "visible": [
+        "M96",
+        "H20"
+      ]
+    },
+    {
+      "slot": "H1",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H2"
+      ],
+      "visible": [
+        "EH2"
+      ]
+    },
+    {
+      "slot": "H2",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H1",
+        "EH2"
+      ],
+      "visible": [
+        "EH1",
+        "EH3"
+      ]
+    },
+    {
+      "slot": "H3",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H4"
+      ],
+      "visible": [
+        "EH4",
+        "EH5",
+        "EH7"
+      ]
+    },
+    {
+      "slot": "H4",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H3",
+        "EH4",
+        "EH5",
+        "EH7"
+      ],
+      "visible": [
+        "H6",
+        "EH6",
+        "EH8",
+        "EH9"
+      ]
+    },
+    {
+      "slot": "H5",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH6"
+      ],
+      "visible": [
+        "H7",
+        "EH5"
+      ]
+    },
+    {
+      "slot": "H6",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH7",
+        "EH10"
+      ],
+      "visible": [
+        "M30",
+        "H4",
+        "EH9",
+        "EH11"
+      ]
+    },
+    {
+      "slot": "H7",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH6",
+        "EH11"
+      ],
+      "visible": [
+        "EH5",
+        "EH10"
+      ]
+    },
+    {
+      "slot": "H8",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H9",
+        "EH12",
+        "EH14"
+      ],
+      "visible": [
+        "EMA16",
+        "EMA26",
+        "EH13"
+      ]
+    },
+    {
+      "slot": "H9",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H8"
+      ],
+      "visible": [
+        "EH12",
+        "EH14"
+      ]
+    },
+    {
+      "slot": "H10",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH15",
+        "EH17"
+      ],
+      "visible": [
+        "EMA33",
+        "H13",
+        "EH16",
+        "EH18"
+      ]
+    },
+    {
+      "slot": "H11",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH16",
+        "EH19"
+      ],
+      "visible": [
+        "EH17",
+        "EH20"
+      ]
+    },
+    {
+      "slot": "H12",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH20"
+      ],
+      "visible": [
+        "H13",
+        "EH19"
+      ]
+    },
+    {
+      "slot": "H13",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH17",
+        "EH20",
+        "EH21"
+      ],
+      "visible": [
+        "H10",
+        "EH16",
+        "EH18",
+        "EH19",
+        "EH22"
+      ]
+    },
+    {
+      "slot": "H14",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH23"
+      ],
+      "visible": [
+        "EMC21"
+      ]
+    },
+    {
+      "slot": "H15",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH25",
+        "EH27",
+        "EH28"
+      ],
+      "visible": [
+        "EMB36",
+        "M52",
+        "EH24",
+        "EH26",
+        "EH29",
+        "EH30"
+      ]
+    },
+    {
+      "slot": "H16",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH26",
+        "EH29"
+      ],
+      "visible": [
+        "EH25",
+        "EH28"
+      ]
+    },
+    {
+      "slot": "H17",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH31",
+        "EH33",
+        "EH34"
+      ],
+      "visible": [
+        "M57",
+        "M63",
+        "EMC20"
+      ]
+    },
+    {
+      "slot": "H18",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH32",
+        "EH34"
+      ],
+      "visible": [
+        "H17",
+        "EH31"
+      ]
+    },
+    {
+      "slot": "H19",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH35",
+        "EH36"
+      ],
+      "visible": [
+        "M92",
+        "M94"
+      ]
+    },
+    {
+      "slot": "H20",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH38",
+        "EH39",
+        "EH43"
+      ],
+      "visible": [
+        "EMD42",
+        "H21",
+        "EH37",
+        "EH44"
+      ]
+    },
+    {
+      "slot": "H21",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH39",
+        "EH40"
+      ],
+      "visible": [
+        "H20",
+        "H25",
+        "EH37",
+        "EH41"
+      ]
+    },
+    {
+      "slot": "H22",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH43"
+      ],
+      "visible": [
+        "H20",
+        "EH44"
+      ]
+    },
+    {
+      "slot": "H23",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH44",
+        "H24"
+      ],
+      "visible": [
+        "EH43",
+        "EH45"
+      ]
+    },
+    {
+      "slot": "H24",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H23",
+        "EH45"
+      ],
+      "visible": [
+        "H25",
+        "EH44"
+      ]
+    },
+    {
+      "slot": "H25",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH40",
+        "EH41",
+        "EH45"
+      ],
+      "visible": [
+        "M68",
+        "H21",
+        "EH42",
+        "EH44"
+      ]
+    },
+    {
+      "slot": "EH1",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH2"
+      ],
+      "visible": [
+        "EMA13",
+        "EMA19",
+        "H2",
+        "EH3"
+      ]
+    },
+    {
+      "slot": "EH2",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H2",
+        "EH1",
+        "EH3"
+      ],
+      "visible": [
+        "E1",
+        "M12",
+        "H1"
+      ]
+    },
+    {
+      "slot": "EH3",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH2"
+      ],
+      "visible": [
+        "E2",
+        "EMA19",
+        "H2",
+        "EH1"
+      ]
+    },
+    {
+      "slot": "EH4",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H4",
+        "EH8",
+        "EH9"
+      ],
+      "visible": [
+        "M29",
+        "EMB2",
+        "EH5",
+        "EH7"
+      ]
+    },
+    {
+      "slot": "EH5",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H4",
+        "EH6"
+      ],
+      "visible": [
+        "H7",
+        "EH4",
+        "EH7"
+      ]
+    },
+    {
+      "slot": "EH6",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH5",
+        "H5",
+        "H7"
+      ],
+      "visible": [
+        "H4",
+        "EH11"
+      ]
+    },
+    {
+      "slot": "EH7",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H4",
+        "EH9",
+        "H6"
+      ],
+      "visible": [
+        "M29",
+        "EH4",
+        "EH5",
+        "EH10"
+      ]
+    },
+    {
+      "slot": "EH8",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH4"
+      ],
+      "visible": [
+        "EMB5",
+        "H4",
+        "EH9"
+      ]
+    },
+    {
+      "slot": "EH9",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH4",
+        "EH7"
+      ],
+      "visible": [
+        "EMB6",
+        "H4",
+        "H6",
+        "EH8"
+      ]
+    },
+    {
+      "slot": "EH10",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H6",
+        "EH11"
+      ],
+      "visible": [
+        "EMB6",
+        "EMB11",
+        "H7",
+        "EH7"
+      ]
+    },
+    {
+      "slot": "EH11",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H7",
+        "EH10"
+      ],
+      "visible": [
+        "M30",
+        "H6",
+        "EH6"
+      ]
+    },
+    {
+      "slot": "EH12",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH13",
+        "H8"
+      ],
+      "visible": [
+        "M9",
+        "M16",
+        "EMA20",
+        "EH14"
+      ]
+    },
+    {
+      "slot": "EH13",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH12"
+      ],
+      "visible": [
+        "EMA16",
+        "EMA23",
+        "EMA25",
+        "H8"
+      ]
+    },
+    {
+      "slot": "EH14",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H8"
+      ],
+      "visible": [
+        "M23",
+        "EMA27",
+        "EH12"
+      ]
+    },
+    {
+      "slot": "EH15",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H10",
+        "EMA33"
+      ],
+      "visible": [
+        "EMA30",
+        "EMA32",
+        "EMA34",
+        "EH17"
+      ]
+    },
+    {
+      "slot": "EH16",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H11",
+        "EH17"
+      ],
+      "visible": [
+        "H10",
+        "H13",
+        "EH18",
+        "EH19"
+      ]
+    },
+    {
+      "slot": "EH17",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H10",
+        "EH16",
+        "EH18",
+        "H13"
+      ],
+      "visible": [
+        "EMD1",
+        "H11",
+        "EH15",
+        "EH20",
+        "EH21"
+      ]
+    },
+    {
+      "slot": "EH18",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH17"
+      ],
+      "visible": [
+        "M75",
+        "H10",
+        "H13",
+        "EH16"
+      ]
+    },
+    {
+      "slot": "EH19",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H11",
+        "EH20"
+      ],
+      "visible": [
+        "H13",
+        "EH16"
+      ]
+    },
+    {
+      "slot": "EH20",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH19",
+        "H13",
+        "H12"
+      ],
+      "visible": [
+        "H11",
+        "EH17",
+        "EH21"
+      ]
+    },
+    {
+      "slot": "EH21",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H13",
+        "EH22"
+      ],
+      "visible": [
+        "M79",
+        "EH17",
+        "EH20"
+      ]
+    },
+    {
+      "slot": "EH22",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH21"
+      ],
+      "visible": [
+        "EMD14",
+        "H13"
+      ]
+    },
+    {
+      "slot": "EH23",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H14",
+        "EMC21"
+      ],
+      "visible": [
+        "M58",
+        "M59"
+      ]
+    },
+    {
+      "slot": "EH24",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH27"
+      ],
+      "visible": [
+        "EMB34",
+        "EMB35",
+        "M52",
+        "H15"
+      ]
+    },
+    {
+      "slot": "EH25",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH26",
+        "H15"
+      ],
+      "visible": [
+        "EMB29",
+        "EMB35",
+        "H16",
+        "EH27",
+        "EH28"
+      ]
+    },
+    {
+      "slot": "EH26",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH25",
+        "H16"
+      ],
+      "visible": [
+        "EMB36",
+        "H15",
+        "EH29"
+      ]
+    },
+    {
+      "slot": "EH27",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH24",
+        "H15"
+      ],
+      "visible": [
+        "M47",
+        "M48",
+        "EMC4",
+        "EH25",
+        "EH28"
+      ]
+    },
+    {
+      "slot": "EH28",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H15",
+        "EH29",
+        "EH30"
+      ],
+      "visible": [
+        "M54",
+        "H16",
+        "EH25",
+        "EH27"
+      ]
+    },
+    {
+      "slot": "EH29",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H16",
+        "EH28"
+      ],
+      "visible": [
+        "H15",
+        "EH26",
+        "EH30"
+      ]
+    },
+    {
+      "slot": "EH30",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH28"
+      ],
+      "visible": [
+        "EMC9",
+        "H15",
+        "EH29"
+      ]
+    },
+    {
+      "slot": "EH31",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH32",
+        "H17",
+        "M57"
+      ],
+      "visible": [
+        "M56",
+        "EH33"
+      ]
+    },
+    {
+      "slot": "EH32",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH31",
+        "H18"
+      ],
+      "visible": [
+        "M57",
+        "H17"
+      ]
+    },
+    {
+      "slot": "EH33",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H17",
+        "EMC20",
+        "M63"
+      ],
+      "visible": [
+        "M56",
+        "EMC19",
+        "EMC24",
+        "EH31"
+      ]
+    },
+    {
+      "slot": "EH34",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H17",
+        "H18"
+      ],
+      "visible": [
+        "EH31",
+        "EH33"
+      ]
+    },
+    {
+      "slot": "EH35",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H19",
+        "M92"
+      ],
+      "visible": [
+        "EMD33"
+      ]
+    },
+    {
+      "slot": "EH36",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H19",
+        "M94"
+      ],
+      "visible": [
+        "EMD33"
+      ]
+    },
+    {
+      "slot": "EH37",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH39"
+      ],
+      "visible": [
+        "EMD28",
+        "H20",
+        "H21"
+      ]
+    },
+    {
+      "slot": "EH38",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H20"
+      ],
+      "visible": [
+        "EMD41",
+        "EH39",
+        "EH43"
+      ]
+    },
+    {
+      "slot": "EH39",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH37",
+        "H20",
+        "H21"
+      ],
+      "visible": [
+        "M90",
+        "EH38",
+        "EH40",
+        "EH43"
+      ]
+    },
+    {
+      "slot": "EH40",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H21",
+        "EH41",
+        "H25"
+      ],
+      "visible": [
+        "M68",
+        "EH39",
+        "EH42",
+        "EH45"
+      ]
+    },
+    {
+      "slot": "EH41",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH40",
+        "EH42",
+        "H25"
+      ],
+      "visible": [
+        "M67",
+        "M69",
+        "H21",
+        "EH45"
+      ]
+    },
+    {
+      "slot": "EH42",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH41"
+      ],
+      "visible": [
+        "M68",
+        "EMC33",
+        "EMC36",
+        "H25",
+        "EH40"
+      ]
+    },
+    {
+      "slot": "EH43",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H20",
+        "H22",
+        "EH44"
+      ],
+      "visible": [
+        "EH38",
+        "EH39",
+        "EH45"
+      ]
+    },
+    {
+      "slot": "EH44",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "EH43",
+        "EH45",
+        "H23"
+      ],
+      "visible": [
+        "H20",
+        "H25"
+      ]
+    },
+    {
+      "slot": "EH45",
+      "zone": "FoggyForestHardZone",
+      "subZone": null,
+      "connected": [
+        "H25",
+        "EH44",
+        "H24"
+      ],
+      "visible": [
+        "EH40",
+        "EH41",
+        "EH43"
+      ]
+    },
+    {
+      "slot": "ST2",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX7"
+      ],
+      "visible": []
+    },
+    {
+      "slot": "X1",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX1"
+      ],
+      "visible": [
+        "X4",
+        "EX2"
+      ]
+    },
+    {
+      "slot": "X2",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX2",
+        "EX3",
+        "EX5"
+      ],
+      "visible": [
+        "EX1",
+        "EX4",
+        "EX7"
+      ]
+    },
+    {
+      "slot": "X3",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX4"
+      ],
+      "visible": [
+        "X5",
+        "EX3"
+      ]
+    },
+    {
+      "slot": "X4",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX1",
+        "EX6"
+      ],
+      "visible": [
+        "X1",
+        "EX2",
+        "EX7"
+      ]
+    },
+    {
+      "slot": "X5",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX4",
+        "EX8"
+      ],
+      "visible": [
+        "X3",
+        "EX3",
+        "EX7"
+      ]
+    },
+    {
+      "slot": "EX1",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "X1",
+        "EX2",
+        "X4"
+      ],
+      "visible": [
+        "X2",
+        "EX6"
+      ]
+    },
+    {
+      "slot": "EX2",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX1",
+        "X2"
+      ],
+      "visible": [
+        "X1",
+        "X4",
+        "EX3",
+        "EX5"
+      ]
+    },
+    {
+      "slot": "EX3",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "X2",
+        "EX4"
+      ],
+      "visible": [
+        "X3",
+        "X5",
+        "EX2",
+        "EX5"
+      ]
+    },
+    {
+      "slot": "EX4",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX3",
+        "X3",
+        "X5"
+      ],
+      "visible": [
+        "X2",
+        "EX8"
+      ]
+    },
+    {
+      "slot": "EX5",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "X2",
+        "EX7"
+      ],
+      "visible": [
+        "ST2",
+        "EX2",
+        "EX6",
+        "EX8"
+      ]
+    },
+    {
+      "slot": "EX6",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "X4",
+        "EX7"
+      ],
+      "visible": [
+        "ST2",
+        "EX1",
+        "EX5",
+        "EX8"
+      ]
+    },
+    {
+      "slot": "EX7",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX6",
+        "EX5",
+        "EX8",
+        "ST2"
+      ],
+      "visible": [
+        "X2",
+        "X4",
+        "X5"
+      ]
+    },
+    {
+      "slot": "EX8",
+      "zone": "FoggyForestExtraHardZone",
+      "subZone": null,
+      "connected": [
+        "EX7",
+        "X5"
+      ],
+      "visible": [
+        "ST2",
+        "EX4",
+        "EX5",
+        "EX6"
+      ]
+    }
+  ]
+}

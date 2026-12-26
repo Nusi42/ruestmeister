@@ -1,0 +1,8 @@
+#!/bin/sh
+# The commit-msg hook (docs/git-workflow.md): the commit message rule
+# (scripts/check-commit-msg.mjs) in every checkout, then, in the master and
+# its work folders, the public identity as author and committer
+# (scripts/check-identity.mjs; a plain clone passes). The scripts are found
+# next to this hook. Never bypass with --no-verify: fix the finding.
+node "$(dirname "$0")/../scripts/check-commit-msg.mjs" "$1" || exit 1
+exec node "$(dirname "$0")/../scripts/check-identity.mjs" --commit

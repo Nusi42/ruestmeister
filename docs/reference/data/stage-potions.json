@@ -1,0 +1,9938 @@
+{
+ "_comment": "WRITTEN by scripts/dump-stage-potions.mjs from the running game (SSOT stageDrops) — do not edit. Stage id -> the ascension potions, oils, extracts and chaos items it can drop (the game's ids) and how many one win gives on average, by the game's own drop weights. A stage not listed drops none; the Event Dungeon is left out, its drops differ per event. `also`: the same for silver and the shard kinds, which no farm counts as drops. `gear`: the silver one win's gear sells for on average. `gearDrops`: the pieces of gear one win drops on average (artifacts and accessories together), and the share of them at each rank and each rarity, by the game's number (SSOT artifacts.ranks, artifacts.rarities); the Farm counts event points for drops and upgrades from them. `scrolls`: the same for the mastery scrolls, by the game's kind; one win gives one kind, the champion's next. Read by the Farm page.",
+ "stages": {
+  "2019001": {
+   "Orb_VoidLow": 1.08
+  },
+  "2019002": {
+   "Orb_VoidLow": 1.08
+  },
+  "2019003": {
+   "Orb_VoidLow": 1.08
+  },
+  "2019004": {
+   "Orb_VoidLow": 1.3388,
+   "Orb_VoidMid": 0.1892
+  },
+  "2019005": {
+   "Orb_VoidLow": 1.33,
+   "Orb_VoidMid": 0.196
+  },
+  "2019006": {
+   "Orb_VoidLow": 1.3213,
+   "Orb_VoidMid": 0.2032
+  },
+  "2019007": {
+   "Orb_VoidLow": 1.3125,
+   "Orb_VoidMid": 0.21
+  },
+  "2019008": {
+   "Orb_VoidLow": 1.5987,
+   "Orb_VoidMid": 0.32,
+   "Orb_VoidHigh": 0.0675
+  },
+  "2019009": {
+   "Orb_VoidLow": 1.5527,
+   "Orb_VoidMid": 0.34,
+   "Orb_VoidHigh": 0.0825
+  },
+  "2019010": {
+   "Orb_VoidLow": 1.5067,
+   "Orb_VoidMid": 0.36,
+   "Orb_VoidHigh": 0.0975
+  },
+  "2019011": {
+   "Orb_VoidLow": 1.4608,
+   "Orb_VoidMid": 0.38,
+   "Orb_VoidHigh": 0.1125
+  },
+  "2019012": {
+   "Orb_VoidLow": 2.8902,
+   "Orb_VoidMid": 0.47,
+   "Orb_VoidHigh": 0.1575
+  },
+  "2019013": {
+   "Orb_VoidLow": 3.3912,
+   "Orb_VoidMid": 0.4935,
+   "Orb_VoidHigh": 0.176
+  },
+  "2019014": {
+   "Orb_VoidLow": 3.8521,
+   "Orb_VoidMid": 0.5169,
+   "Orb_VoidHigh": 0.1945
+  },
+  "2019015": {
+   "Orb_VoidLow": 4.235,
+   "Orb_VoidMid": 0.5405,
+   "Orb_VoidHigh": 0.222
+  },
+  "2019016": {
+   "Orb_VoidLow": 3.85,
+   "Orb_VoidMid": 0.5875,
+   "Orb_VoidHigh": 0.2775
+  },
+  "2019017": {
+   "Orb_VoidLow": 3.4643,
+   "Orb_VoidMid": 0.9216,
+   "Orb_VoidHigh": 0.3239
+  },
+  "2019018": {
+   "Orb_VoidLow": 3.08,
+   "Orb_VoidMid": 1.005,
+   "Orb_VoidHigh": 0.37
+  },
+  "2019019": {
+   "Orb_VoidLow": 2.6945,
+   "Orb_VoidMid": 1.0891,
+   "Orb_VoidHigh": 0.4164
+  },
+  "2019020": {
+   "Orb_VoidMid": 1.8425,
+   "Orb_VoidHigh": 0.9975
+  },
+  "2029001": {
+   "Orb_SpiritLow": 1.08
+  },
+  "2029002": {
+   "Orb_SpiritLow": 1.08
+  },
+  "2029003": {
+   "Orb_SpiritLow": 1.08
+  },
+  "2029004": {
+   "Orb_SpiritLow": 1.3388,
+   "Orb_SpiritMid": 0.1892
+  },
+  "2029005": {
+   "Orb_SpiritLow": 1.33,
+   "Orb_SpiritMid": 0.196
+  },
+  "2029006": {
+   "Orb_SpiritLow": 1.3213,
+   "Orb_SpiritMid": 0.2032
+  },
+  "2029007": {
+   "Orb_SpiritLow": 1.3125,
+   "Orb_SpiritMid": 0.21
+  },
+  "2029008": {
+   "Orb_SpiritLow": 1.5987,
+   "Orb_SpiritMid": 0.32,
+   "Orb_SpiritHigh": 0.0675
+  },
+  "2029009": {
+   "Orb_SpiritLow": 1.5527,
+   "Orb_SpiritMid": 0.34,
+   "Orb_SpiritHigh": 0.0825
+  },
+  "2029010": {
+   "Orb_SpiritLow": 1.5067,
+   "Orb_SpiritMid": 0.36,
+   "Orb_SpiritHigh": 0.0975
+  },
+  "2029011": {
+   "Orb_SpiritLow": 1.4608,
+   "Orb_SpiritMid": 0.38,
+   "Orb_SpiritHigh": 0.1125
+  },
+  "2029012": {
+   "Orb_SpiritLow": 2.8902,
+   "Orb_SpiritMid": 0.47,
+   "Orb_SpiritHigh": 0.1575
+  },
+  "2029013": {
+   "Orb_SpiritLow": 3.3912,
+   "Orb_SpiritMid": 0.4935,
+   "Orb_SpiritHigh": 0.176
+  },
+  "2029014": {
+   "Orb_SpiritLow": 3.8521,
+   "Orb_SpiritMid": 0.5169,
+   "Orb_SpiritHigh": 0.1945
+  },
+  "2029015": {
+   "Orb_SpiritLow": 4.235,
+   "Orb_SpiritMid": 0.5405,
+   "Orb_SpiritHigh": 0.222
+  },
+  "2029016": {
+   "Orb_SpiritLow": 3.85,
+   "Orb_SpiritMid": 0.5875,
+   "Orb_SpiritHigh": 0.2775
+  },
+  "2029017": {
+   "Orb_SpiritLow": 3.4643,
+   "Orb_SpiritMid": 0.9216,
+   "Orb_SpiritHigh": 0.3239
+  },
+  "2029018": {
+   "Orb_SpiritLow": 3.08,
+   "Orb_SpiritMid": 1.005,
+   "Orb_SpiritHigh": 0.37
+  },
+  "2029019": {
+   "Orb_SpiritLow": 2.6945,
+   "Orb_SpiritMid": 1.0891,
+   "Orb_SpiritHigh": 0.4164
+  },
+  "2029020": {
+   "Orb_SpiritMid": 1.8425,
+   "Orb_SpiritHigh": 0.9975
+  },
+  "2039001": {
+   "Orb_MagicLow": 1.08
+  },
+  "2039002": {
+   "Orb_MagicLow": 1.08
+  },
+  "2039003": {
+   "Orb_MagicLow": 1.08
+  },
+  "2039004": {
+   "Orb_MagicLow": 1.3388,
+   "Orb_MagicMid": 0.1892
+  },
+  "2039005": {
+   "Orb_MagicLow": 1.33,
+   "Orb_MagicMid": 0.196
+  },
+  "2039006": {
+   "Orb_MagicLow": 1.3213,
+   "Orb_MagicMid": 0.2032
+  },
+  "2039007": {
+   "Orb_MagicLow": 1.3125,
+   "Orb_MagicMid": 0.21
+  },
+  "2039008": {
+   "Orb_MagicLow": 1.5987,
+   "Orb_MagicMid": 0.32,
+   "Orb_MagicHigh": 0.0675
+  },
+  "2039009": {
+   "Orb_MagicLow": 1.5527,
+   "Orb_MagicMid": 0.34,
+   "Orb_MagicHigh": 0.0825
+  },
+  "2039010": {
+   "Orb_MagicLow": 1.5067,
+   "Orb_MagicMid": 0.36,
+   "Orb_MagicHigh": 0.0975
+  },
+  "2039011": {
+   "Orb_MagicLow": 1.4608,
+   "Orb_MagicMid": 0.38,
+   "Orb_MagicHigh": 0.1125
+  },
+  "2039012": {
+   "Orb_MagicLow": 2.8902,
+   "Orb_MagicMid": 0.47,
+   "Orb_MagicHigh": 0.1575
+  },
+  "2039013": {
+   "Orb_MagicLow": 3.3912,
+   "Orb_MagicMid": 0.4935,
+   "Orb_MagicHigh": 0.176
+  },
+  "2039014": {
+   "Orb_MagicLow": 3.8521,
+   "Orb_MagicMid": 0.5169,
+   "Orb_MagicHigh": 0.1945
+  },
+  "2039015": {
+   "Orb_MagicLow": 4.235,
+   "Orb_MagicMid": 0.5405,
+   "Orb_MagicHigh": 0.222
+  },
+  "2039016": {
+   "Orb_MagicLow": 3.85,
+   "Orb_MagicMid": 0.5875,
+   "Orb_MagicHigh": 0.2775
+  },
+  "2039017": {
+   "Orb_MagicLow": 3.4643,
+   "Orb_MagicMid": 0.9216,
+   "Orb_MagicHigh": 0.3239
+  },
+  "2039018": {
+   "Orb_MagicLow": 3.08,
+   "Orb_MagicMid": 1.005,
+   "Orb_MagicHigh": 0.37
+  },
+  "2039019": {
+   "Orb_MagicLow": 2.6945,
+   "Orb_MagicMid": 1.0891,
+   "Orb_MagicHigh": 0.4164
+  },
+  "2039020": {
+   "Orb_MagicMid": 1.8425,
+   "Orb_MagicHigh": 0.9975
+  },
+  "2049001": {
+   "Orb_ForceLow": 1.08
+  },
+  "2049002": {
+   "Orb_ForceLow": 1.08
+  },
+  "2049003": {
+   "Orb_ForceLow": 1.08
+  },
+  "2049004": {
+   "Orb_ForceLow": 1.3388,
+   "Orb_ForceMid": 0.1892
+  },
+  "2049005": {
+   "Orb_ForceLow": 1.33,
+   "Orb_ForceMid": 0.196
+  },
+  "2049006": {
+   "Orb_ForceLow": 1.3213,
+   "Orb_ForceMid": 0.2032
+  },
+  "2049007": {
+   "Orb_ForceLow": 1.3125,
+   "Orb_ForceMid": 0.21
+  },
+  "2049008": {
+   "Orb_ForceLow": 1.5987,
+   "Orb_ForceMid": 0.32,
+   "Orb_ForceHigh": 0.0675
+  },
+  "2049009": {
+   "Orb_ForceLow": 1.5527,
+   "Orb_ForceMid": 0.34,
+   "Orb_ForceHigh": 0.0825
+  },
+  "2049010": {
+   "Orb_ForceLow": 1.5067,
+   "Orb_ForceMid": 0.36,
+   "Orb_ForceHigh": 0.0975
+  },
+  "2049011": {
+   "Orb_ForceLow": 1.4608,
+   "Orb_ForceMid": 0.38,
+   "Orb_ForceHigh": 0.1125
+  },
+  "2049012": {
+   "Orb_ForceLow": 2.8902,
+   "Orb_ForceMid": 0.47,
+   "Orb_ForceHigh": 0.1575
+  },
+  "2049013": {
+   "Orb_ForceLow": 3.3912,
+   "Orb_ForceMid": 0.4935,
+   "Orb_ForceHigh": 0.176
+  },
+  "2049014": {
+   "Orb_ForceLow": 3.8521,
+   "Orb_ForceMid": 0.5169,
+   "Orb_ForceHigh": 0.1945
+  },
+  "2049015": {
+   "Orb_ForceLow": 4.235,
+   "Orb_ForceMid": 0.5405,
+   "Orb_ForceHigh": 0.222
+  },
+  "2049016": {
+   "Orb_ForceLow": 3.85,
+   "Orb_ForceMid": 0.5875,
+   "Orb_ForceHigh": 0.2775
+  },
+  "2049017": {
+   "Orb_ForceLow": 3.4643,
+   "Orb_ForceMid": 0.9216,
+   "Orb_ForceHigh": 0.3239
+  },
+  "2049018": {
+   "Orb_ForceLow": 3.08,
+   "Orb_ForceMid": 1.005,
+   "Orb_ForceHigh": 0.37
+  },
+  "2049019": {
+   "Orb_ForceLow": 2.6945,
+   "Orb_ForceMid": 1.0891,
+   "Orb_ForceHigh": 0.4164
+  },
+  "2049020": {
+   "Orb_ForceMid": 1.8425,
+   "Orb_ForceHigh": 0.9975
+  },
+  "2059001": {
+   "Orb_ArcaneLow": 1.08
+  },
+  "2059002": {
+   "Orb_ArcaneLow": 1.08
+  },
+  "2059003": {
+   "Orb_ArcaneLow": 1.08
+  },
+  "2059004": {
+   "Orb_ArcaneLow": 1.3388,
+   "Orb_ArcaneMid": 0.1892
+  },
+  "2059005": {
+   "Orb_ArcaneLow": 1.33,
+   "Orb_ArcaneMid": 0.196
+  },
+  "2059006": {
+   "Orb_ArcaneLow": 1.3213,
+   "Orb_ArcaneMid": 0.2032
+  },
+  "2059007": {
+   "Orb_ArcaneLow": 1.3125,
+   "Orb_ArcaneMid": 0.21
+  },
+  "2059008": {
+   "Orb_ArcaneLow": 1.5987,
+   "Orb_ArcaneMid": 0.32,
+   "Orb_ArcaneHigh": 0.0675
+  },
+  "2059009": {
+   "Orb_ArcaneLow": 1.5527,
+   "Orb_ArcaneMid": 0.34,
+   "Orb_ArcaneHigh": 0.0825
+  },
+  "2059010": {
+   "Orb_ArcaneLow": 1.5067,
+   "Orb_ArcaneMid": 0.36,
+   "Orb_ArcaneHigh": 0.0975
+  },
+  "2059011": {
+   "Orb_ArcaneLow": 1.4608,
+   "Orb_ArcaneMid": 0.38,
+   "Orb_ArcaneHigh": 0.1125
+  },
+  "2059012": {
+   "Orb_ArcaneLow": 2.8902,
+   "Orb_ArcaneMid": 0.47,
+   "Orb_ArcaneHigh": 0.1575
+  },
+  "2059013": {
+   "Orb_ArcaneLow": 3.3912,
+   "Orb_ArcaneMid": 0.4935,
+   "Orb_ArcaneHigh": 0.176
+  },
+  "2059014": {
+   "Orb_ArcaneLow": 3.8521,
+   "Orb_ArcaneMid": 0.5169,
+   "Orb_ArcaneHigh": 0.1945
+  },
+  "2059015": {
+   "Orb_ArcaneLow": 4.235,
+   "Orb_ArcaneMid": 0.5405,
+   "Orb_ArcaneHigh": 0.222
+  },
+  "2059016": {
+   "Orb_ArcaneLow": 3.85,
+   "Orb_ArcaneMid": 0.5875,
+   "Orb_ArcaneHigh": 0.2775
+  },
+  "2059017": {
+   "Orb_ArcaneLow": 3.4643,
+   "Orb_ArcaneMid": 0.9216,
+   "Orb_ArcaneHigh": 0.3239
+  },
+  "2059018": {
+   "Orb_ArcaneLow": 3.08,
+   "Orb_ArcaneMid": 1.005,
+   "Orb_ArcaneHigh": 0.37
+  },
+  "2059019": {
+   "Orb_ArcaneLow": 2.6945,
+   "Orb_ArcaneMid": 1.0891,
+   "Orb_ArcaneHigh": 0.4164
+  },
+  "2059020": {
+   "Orb_ArcaneMid": 1.8425,
+   "Orb_ArcaneHigh": 0.9975
+  },
+  "2169001": {
+   "Orb_ArtifactLow": 4.4776
+  },
+  "2169002": {
+   "Orb_ArtifactLow": 4.9751
+  },
+  "2169003": {
+   "Orb_ArtifactLow": 5.4726
+  },
+  "2169004": {
+   "Orb_ArtifactLow": 5.9701
+  },
+  "2169005": {
+   "Orb_ArtifactLow": 6.4677
+  },
+  "2169006": {
+   "Orb_ArtifactLow": 6.9652
+  },
+  "2169007": {
+   "Orb_ArtifactLow": 7.4627
+  },
+  "2169008": {
+   "Orb_ArtifactLow": 7.9602
+  },
+  "2169009": {
+   "Orb_ArtifactLow": 8.4577
+  },
+  "2169010": {
+   "Orb_ArtifactLow": 8.505,
+   "Orb_ArtifactMid": 0.175
+  },
+  "2169011": {
+   "Orb_ArtifactLow": 9.25,
+   "Orb_ArtifactMid": 0.245
+  },
+  "2169012": {
+   "Orb_ArtifactLow": 9.955,
+   "Orb_ArtifactMid": 0.315
+  },
+  "2169013": {
+   "Orb_ArtifactLow": 10.0625,
+   "Orb_ArtifactMid": 0.42
+  },
+  "2169014": {
+   "Orb_ArtifactLow": 10.5625,
+   "Orb_ArtifactMid": 0.525
+  },
+  "2169015": {
+   "Orb_ArtifactLow": 10.595,
+   "Orb_ArtifactMid": 0.81
+  },
+  "2169016": {
+   "Orb_ArtifactLow": 10.99,
+   "Orb_ArtifactMid": 0.945
+  },
+  "2169017": {
+   "Orb_ArtifactLow": 9.825,
+   "Orb_ArtifactMid": 1.08,
+   "Orb_ArtifactHigh": 0.15
+  },
+  "2169018": {
+   "Orb_ArtifactLow": 10.2375,
+   "Orb_ArtifactMid": 1.215,
+   "Orb_ArtifactHigh": 0.21
+  },
+  "2169019": {
+   "Orb_ArtifactLow": 9.6525,
+   "Orb_ArtifactMid": 1.35,
+   "Orb_ArtifactHigh": 0.5
+  },
+  "2169020": {
+   "Orb_ArtifactLow": 7.37,
+   "Orb_ArtifactMid": 1.485,
+   "Orb_ArtifactHigh": 0.825
+  },
+  "2169021": {
+   "Orb_ArtifactLow": 8.375,
+   "Orb_ArtifactMid": 1.815,
+   "Orb_ArtifactHigh": 0.825
+  },
+  "2169022": {
+   "Orb_ArtifactLow": 9.8825,
+   "Orb_ArtifactMid": 1.98,
+   "Orb_ArtifactHigh": 0.825
+  },
+  "2169023": {
+   "Orb_ArtifactLow": 11.39,
+   "Orb_ArtifactMid": 2.145,
+   "Orb_ArtifactHigh": 0.99
+  },
+  "2169024": {
+   "Orb_ArtifactLow": 13.2325,
+   "Orb_ArtifactMid": 2.475,
+   "Orb_ArtifactHigh": 0.99
+  },
+  "2169025": {
+   "Orb_ArtifactLow": 15.9125,
+   "Orb_ArtifactMid": 2.64,
+   "Orb_ArtifactHigh": 1.32,
+   "ArtifactAscendReroll": 0.16
+  },
+  "2179001": {
+   "Orb_AccessoryLow": 4.4776
+  },
+  "2179002": {
+   "Orb_AccessoryLow": 4.9751
+  },
+  "2179003": {
+   "Orb_AccessoryLow": 5.4726
+  },
+  "2179004": {
+   "Orb_AccessoryLow": 5.9701
+  },
+  "2179005": {
+   "Orb_AccessoryLow": 6.4677
+  },
+  "2179006": {
+   "Orb_AccessoryLow": 6.9652
+  },
+  "2179007": {
+   "Orb_AccessoryLow": 7.4627
+  },
+  "2179008": {
+   "Orb_AccessoryLow": 7.9602
+  },
+  "2179009": {
+   "Orb_AccessoryLow": 8.4577
+  },
+  "2179010": {
+   "Orb_AccessoryLow": 8.505,
+   "Orb_AccessoryMid": 0.175
+  },
+  "2179011": {
+   "Orb_AccessoryLow": 9.25,
+   "Orb_AccessoryMid": 0.245
+  },
+  "2179012": {
+   "Orb_AccessoryLow": 9.955,
+   "Orb_AccessoryMid": 0.315
+  },
+  "2179013": {
+   "Orb_AccessoryLow": 10.0625,
+   "Orb_AccessoryMid": 0.42
+  },
+  "2179014": {
+   "Orb_AccessoryLow": 10.5625,
+   "Orb_AccessoryMid": 0.525
+  },
+  "2179015": {
+   "Orb_AccessoryLow": 10.595,
+   "Orb_AccessoryMid": 0.81
+  },
+  "2179016": {
+   "Orb_AccessoryLow": 10.99,
+   "Orb_AccessoryMid": 0.945
+  },
+  "2179017": {
+   "Orb_AccessoryLow": 9.825,
+   "Orb_AccessoryMid": 1.08,
+   "Orb_AccessoryHigh": 0.15
+  },
+  "2179018": {
+   "Orb_AccessoryLow": 10.2375,
+   "Orb_AccessoryMid": 1.215,
+   "Orb_AccessoryHigh": 0.21
+  },
+  "2179019": {
+   "Orb_AccessoryLow": 9.6525,
+   "Orb_AccessoryMid": 1.35,
+   "Orb_AccessoryHigh": 0.5
+  },
+  "2179020": {
+   "Orb_AccessoryLow": 7.37,
+   "Orb_AccessoryMid": 1.485,
+   "Orb_AccessoryHigh": 0.825
+  },
+  "2179021": {
+   "Orb_AccessoryLow": 8.375,
+   "Orb_AccessoryMid": 1.815,
+   "Orb_AccessoryHigh": 0.825
+  },
+  "2179022": {
+   "Orb_AccessoryLow": 9.8825,
+   "Orb_AccessoryMid": 1.98,
+   "Orb_AccessoryHigh": 0.825
+  },
+  "2179023": {
+   "Orb_AccessoryLow": 11.39,
+   "Orb_AccessoryMid": 2.145,
+   "Orb_AccessoryHigh": 0.99
+  },
+  "2179024": {
+   "Orb_AccessoryLow": 13.2325,
+   "Orb_AccessoryMid": 2.475,
+   "Orb_AccessoryHigh": 0.99
+  },
+  "2179025": {
+   "Orb_AccessoryLow": 15.9125,
+   "Orb_AccessoryMid": 2.64,
+   "Orb_AccessoryHigh": 1.32,
+   "AccessoryAscendReroll": 0.16
+  }
+ },
+ "also": {
+  "1011001": {
+   "Mystery": 0.2514,
+   "Silver": 750
+  },
+  "1011002": {
+   "Mystery": 0.2514,
+   "Silver": 800
+  },
+  "1011003": {
+   "Mystery": 0.2514,
+   "Silver": 850
+  },
+  "1011004": {
+   "Mystery": 0.2514,
+   "Silver": 900
+  },
+  "1011005": {
+   "Mystery": 0.2505,
+   "Silver": 950
+  },
+  "1011006": {
+   "Mystery": 0.2505,
+   "Silver": 1000
+  },
+  "1011007": {
+   "Mystery": 0.2505,
+   "Silver": 1200
+  },
+  "1012001": {
+   "Mystery": 0.3303,
+   "Silver": 4500
+  },
+  "1012002": {
+   "Mystery": 0.3303,
+   "Silver": 4550
+  },
+  "1012003": {
+   "Mystery": 0.3303,
+   "Silver": 4600
+  },
+  "1012004": {
+   "Mystery": 0.3303,
+   "Silver": 4650
+  },
+  "1012005": {
+   "Mystery": 0.3303,
+   "Silver": 4700
+  },
+  "1012006": {
+   "Mystery": 0.3303,
+   "Silver": 4750
+  },
+  "1012007": {
+   "Mystery": 0.3303,
+   "Silver": 4950
+  },
+  "1013001": {
+   "Mystery": 0.5,
+   "Silver": 5500
+  },
+  "1013002": {
+   "Mystery": 0.5,
+   "Silver": 5550
+  },
+  "1013003": {
+   "Mystery": 0.5,
+   "Silver": 5600
+  },
+  "1013004": {
+   "Mystery": 0.5,
+   "Silver": 5650
+  },
+  "1013005": {
+   "Mystery": 0.5,
+   "Silver": 5700
+  },
+  "1013006": {
+   "Mystery": 0.5,
+   "Silver": 5750
+  },
+  "1013007": {
+   "Mystery": 0.5,
+   "Silver": 5950
+  },
+  "1014001": {
+   "Silver": 8500
+  },
+  "1014002": {
+   "Silver": 8585
+  },
+  "1014003": {
+   "Silver": 8671
+  },
+  "1014004": {
+   "Silver": 8758
+  },
+  "1014005": {
+   "Silver": 8845
+  },
+  "1014006": {
+   "Silver": 8934
+  },
+  "1014007": {
+   "Silver": 9023
+  },
+  "1021001": {
+   "Mystery": 0.25,
+   "Silver": 1200
+  },
+  "1021002": {
+   "Mystery": 0.25,
+   "Silver": 1250
+  },
+  "1021003": {
+   "Mystery": 0.25,
+   "Silver": 1300
+  },
+  "1021004": {
+   "Mystery": 0.25,
+   "Silver": 1350
+  },
+  "1021005": {
+   "Mystery": 0.25,
+   "Silver": 1400
+  },
+  "1021006": {
+   "Mystery": 0.25,
+   "Silver": 1450
+  },
+  "1021007": {
+   "Mystery": 0.25,
+   "Silver": 1650
+  },
+  "1022001": {
+   "Mystery": 0.3303,
+   "Silver": 4950
+  },
+  "1022002": {
+   "Mystery": 0.3303,
+   "Silver": 5000
+  },
+  "1022003": {
+   "Mystery": 0.3303,
+   "Silver": 5050
+  },
+  "1022004": {
+   "Mystery": 0.3303,
+   "Silver": 5100
+  },
+  "1022005": {
+   "Mystery": 0.3303,
+   "Silver": 5150
+  },
+  "1022006": {
+   "Mystery": 0.3303,
+   "Silver": 5200
+  },
+  "1022007": {
+   "Mystery": 0.3303,
+   "Silver": 5400
+  },
+  "1023001": {
+   "Mystery": 0.5,
+   "Silver": 5950
+  },
+  "1023002": {
+   "Mystery": 0.5,
+   "Silver": 6000
+  },
+  "1023003": {
+   "Mystery": 0.5,
+   "Silver": 6050
+  },
+  "1023004": {
+   "Mystery": 0.5,
+   "Silver": 6100
+  },
+  "1023005": {
+   "Mystery": 0.5,
+   "Silver": 6150
+  },
+  "1023006": {
+   "Mystery": 0.5,
+   "Silver": 6200
+  },
+  "1023007": {
+   "Mystery": 0.5,
+   "Silver": 6400
+  },
+  "1024001": {
+   "Silver": 9023
+  },
+  "1024002": {
+   "Silver": 9113
+  },
+  "1024003": {
+   "Silver": 9204
+  },
+  "1024004": {
+   "Silver": 9296
+  },
+  "1024005": {
+   "Silver": 9389
+  },
+  "1024006": {
+   "Silver": 9483
+  },
+  "1024007": {
+   "Silver": 9578
+  },
+  "1031001": {
+   "Mystery": 0.25,
+   "Silver": 1650
+  },
+  "1031002": {
+   "Mystery": 0.25,
+   "Silver": 1700
+  },
+  "1031003": {
+   "Mystery": 0.25,
+   "Silver": 1750
+  },
+  "1031004": {
+   "Mystery": 0.25,
+   "Silver": 1800
+  },
+  "1031005": {
+   "Mystery": 0.25,
+   "Silver": 1850
+  },
+  "1031006": {
+   "Mystery": 0.25,
+   "Silver": 1900
+  },
+  "1031007": {
+   "Mystery": 0.25,
+   "Silver": 2100
+  },
+  "1032001": {
+   "Mystery": 0.33,
+   "Silver": 5400
+  },
+  "1032002": {
+   "Mystery": 0.33,
+   "Silver": 5450
+  },
+  "1032003": {
+   "Mystery": 0.33,
+   "Silver": 5500
+  },
+  "1032004": {
+   "Mystery": 0.33,
+   "Silver": 5550
+  },
+  "1032005": {
+   "Mystery": 0.33,
+   "Silver": 5600
+  },
+  "1032006": {
+   "Mystery": 0.33,
+   "Silver": 5650
+  },
+  "1032007": {
+   "Mystery": 0.33,
+   "Silver": 5850
+  },
+  "1033001": {
+   "Mystery": 0.5,
+   "Silver": 6400
+  },
+  "1033002": {
+   "Mystery": 0.5,
+   "Silver": 6450
+  },
+  "1033003": {
+   "Mystery": 0.5,
+   "Silver": 6500
+  },
+  "1033004": {
+   "Mystery": 0.5,
+   "Silver": 6550
+  },
+  "1033005": {
+   "Mystery": 0.5,
+   "Silver": 6600
+  },
+  "1033006": {
+   "Mystery": 0.5,
+   "Silver": 6650
+  },
+  "1033007": {
+   "Mystery": 0.5,
+   "Silver": 6850
+  },
+  "1034001": {
+   "Silver": 9674
+  },
+  "1034002": {
+   "Silver": 9771
+  },
+  "1034003": {
+   "Silver": 9868
+  },
+  "1034004": {
+   "Silver": 9967
+  },
+  "1034005": {
+   "Silver": 10067
+  },
+  "1034006": {
+   "Silver": 10167
+  },
+  "1034007": {
+   "Silver": 10269
+  },
+  "1041001": {
+   "Mystery": 0.25,
+   "Silver": 2100
+  },
+  "1041002": {
+   "Mystery": 0.25,
+   "Silver": 2150
+  },
+  "1041003": {
+   "Mystery": 0.25,
+   "Silver": 2200
+  },
+  "1041004": {
+   "Mystery": 0.25,
+   "Silver": 2250
+  },
+  "1041005": {
+   "Mystery": 0.25,
+   "Silver": 2300
+  },
+  "1041006": {
+   "Mystery": 0.25,
+   "Silver": 2350
+  },
+  "1041007": {
+   "Mystery": 0.25,
+   "Silver": 2550
+  },
+  "1042001": {
+   "Mystery": 0.33,
+   "Silver": 5850
+  },
+  "1042002": {
+   "Mystery": 0.33,
+   "Silver": 5900
+  },
+  "1042003": {
+   "Mystery": 0.33,
+   "Silver": 5950
+  },
+  "1042004": {
+   "Mystery": 0.33,
+   "Silver": 6000
+  },
+  "1042005": {
+   "Mystery": 0.33,
+   "Silver": 6050
+  },
+  "1042006": {
+   "Mystery": 0.33,
+   "Silver": 6100
+  },
+  "1042007": {
+   "Mystery": 0.33,
+   "Silver": 6300
+  },
+  "1043001": {
+   "Mystery": 0.5,
+   "Silver": 6850
+  },
+  "1043002": {
+   "Mystery": 0.5,
+   "Silver": 6900
+  },
+  "1043003": {
+   "Mystery": 0.5,
+   "Silver": 6950
+  },
+  "1043004": {
+   "Mystery": 0.5,
+   "Silver": 7000
+  },
+  "1043005": {
+   "Mystery": 0.5,
+   "Silver": 7050
+  },
+  "1043006": {
+   "Mystery": 0.5,
+   "Silver": 7100
+  },
+  "1043007": {
+   "Mystery": 0.5,
+   "Silver": 7300
+  },
+  "1044001": {
+   "Silver": 10372
+  },
+  "1044002": {
+   "Silver": 10475
+  },
+  "1044003": {
+   "Silver": 10580
+  },
+  "1044004": {
+   "Silver": 10686
+  },
+  "1044005": {
+   "Silver": 10793
+  },
+  "1044006": {
+   "Silver": 10901
+  },
+  "1044007": {
+   "Silver": 11010
+  },
+  "1051001": {
+   "Mystery": 0.25,
+   "Silver": 2550
+  },
+  "1051002": {
+   "Mystery": 0.25,
+   "Silver": 2600
+  },
+  "1051003": {
+   "Mystery": 0.25,
+   "Silver": 2650
+  },
+  "1051004": {
+   "Mystery": 0.25,
+   "Silver": 2700
+  },
+  "1051005": {
+   "Mystery": 0.25,
+   "Silver": 2750
+  },
+  "1051006": {
+   "Mystery": 0.25,
+   "Silver": 2800
+  },
+  "1051007": {
+   "Mystery": 0.25,
+   "Silver": 3000
+  },
+  "1052001": {
+   "Mystery": 0.33,
+   "Silver": 6300
+  },
+  "1052002": {
+   "Mystery": 0.33,
+   "Silver": 6350
+  },
+  "1052003": {
+   "Mystery": 0.33,
+   "Silver": 6400
+  },
+  "1052004": {
+   "Mystery": 0.33,
+   "Silver": 6450
+  },
+  "1052005": {
+   "Mystery": 0.33,
+   "Silver": 6500
+  },
+  "1052006": {
+   "Mystery": 0.33,
+   "Silver": 6550
+  },
+  "1052007": {
+   "Mystery": 0.33,
+   "Silver": 6750
+  },
+  "1053001": {
+   "Mystery": 0.5,
+   "Silver": 7300
+  },
+  "1053002": {
+   "Mystery": 0.5,
+   "Silver": 7350
+  },
+  "1053003": {
+   "Mystery": 0.5,
+   "Silver": 7400
+  },
+  "1053004": {
+   "Mystery": 0.5,
+   "Silver": 7450
+  },
+  "1053005": {
+   "Mystery": 0.5,
+   "Silver": 7500
+  },
+  "1053006": {
+   "Mystery": 0.5,
+   "Silver": 7550
+  },
+  "1053007": {
+   "Mystery": 0.5,
+   "Silver": 7750
+  },
+  "1054001": {
+   "Silver": 11120
+  },
+  "1054002": {
+   "Silver": 11231
+  },
+  "1054003": {
+   "Silver": 11343
+  },
+  "1054004": {
+   "Silver": 11457
+  },
+  "1054005": {
+   "Silver": 11571
+  },
+  "1054006": {
+   "Silver": 11687
+  },
+  "1054007": {
+   "Silver": 11804
+  },
+  "1061001": {
+   "Mystery": 0.25,
+   "Silver": 3000
+  },
+  "1061002": {
+   "Mystery": 0.25,
+   "Silver": 3050
+  },
+  "1061003": {
+   "Mystery": 0.25,
+   "Silver": 3100
+  },
+  "1061004": {
+   "Mystery": 0.25,
+   "Silver": 3150
+  },
+  "1061005": {
+   "Mystery": 0.25,
+   "Silver": 3200
+  },
+  "1061006": {
+   "Mystery": 0.25,
+   "Silver": 3250
+  },
+  "1061007": {
+   "Mystery": 0.25,
+   "Silver": 3450
+  },
+  "1062001": {
+   "Mystery": 0.33,
+   "Silver": 6750
+  },
+  "1062002": {
+   "Mystery": 0.33,
+   "Silver": 6800
+  },
+  "1062003": {
+   "Mystery": 0.33,
+   "Silver": 6850
+  },
+  "1062004": {
+   "Mystery": 0.33,
+   "Silver": 6900
+  },
+  "1062005": {
+   "Mystery": 0.33,
+   "Silver": 6950
+  },
+  "1062006": {
+   "Mystery": 0.33,
+   "Silver": 7000
+  },
+  "1062007": {
+   "Mystery": 0.33,
+   "Silver": 7200
+  },
+  "1063001": {
+   "Mystery": 0.3,
+   "Silver": 7750
+  },
+  "1063002": {
+   "Mystery": 0.3,
+   "Silver": 7800
+  },
+  "1063003": {
+   "Mystery": 0.3,
+   "Silver": 7850
+  },
+  "1063004": {
+   "Mystery": 0.3,
+   "Silver": 7900
+  },
+  "1063005": {
+   "Mystery": 0.3,
+   "Silver": 7950
+  },
+  "1063006": {
+   "Mystery": 0.3,
+   "Silver": 8000
+  },
+  "1063007": {
+   "Mystery": 0.3,
+   "Silver": 8200
+  },
+  "1064001": {
+   "Silver": 11922
+  },
+  "1064002": {
+   "Silver": 12041
+  },
+  "1064003": {
+   "Silver": 12162
+  },
+  "1064004": {
+   "Silver": 12283
+  },
+  "1064005": {
+   "Silver": 12406
+  },
+  "1064006": {
+   "Silver": 12530
+  },
+  "1064007": {
+   "Silver": 12655
+  },
+  "1071001": {
+   "Mystery": 0.2503,
+   "Silver": 3450
+  },
+  "1071002": {
+   "Mystery": 0.2503,
+   "Silver": 3500
+  },
+  "1071003": {
+   "Mystery": 0.25,
+   "Silver": 3550
+  },
+  "1071004": {
+   "Mystery": 0.2503,
+   "Silver": 3600
+  },
+  "1071005": {
+   "Mystery": 0.2503,
+   "Silver": 3650
+  },
+  "1071006": {
+   "Mystery": 0.2503,
+   "Silver": 3700
+  },
+  "1071007": {
+   "Mystery": 0.2503,
+   "Silver": 3900
+  },
+  "1072001": {
+   "Mystery": 0.3302,
+   "Silver": 7200
+  },
+  "1072002": {
+   "Mystery": 0.3302,
+   "Silver": 7250
+  },
+  "1072003": {
+   "Mystery": 0.3302,
+   "Silver": 7300
+  },
+  "1072004": {
+   "Mystery": 0.3302,
+   "Silver": 7350
+  },
+  "1072005": {
+   "Mystery": 0.3302,
+   "Silver": 7400
+  },
+  "1072006": {
+   "Mystery": 0.3302,
+   "Silver": 7450
+  },
+  "1072007": {
+   "Mystery": 0.3302,
+   "Silver": 7650
+  },
+  "1073001": {
+   "Mystery": 0.5,
+   "Silver": 8200
+  },
+  "1073002": {
+   "Mystery": 0.5,
+   "Silver": 8250
+  },
+  "1073003": {
+   "Mystery": 0.5,
+   "Silver": 8300
+  },
+  "1073004": {
+   "Mystery": 0.5,
+   "Silver": 8350
+  },
+  "1073005": {
+   "Mystery": 0.5,
+   "Silver": 8400
+  },
+  "1073006": {
+   "Mystery": 0.5,
+   "Silver": 8450
+  },
+  "1073007": {
+   "Mystery": 0.5,
+   "Silver": 8650
+  },
+  "1074001": {
+   "Silver": 12782
+  },
+  "1074002": {
+   "Silver": 12910
+  },
+  "1074003": {
+   "Silver": 13039
+  },
+  "1074004": {
+   "Silver": 13169
+  },
+  "1074005": {
+   "Silver": 13301
+  },
+  "1074006": {
+   "Silver": 13434
+  },
+  "1074007": {
+   "Silver": 13568
+  },
+  "1081001": {
+   "Mystery": 0.25,
+   "Silver": 3900
+  },
+  "1081002": {
+   "Mystery": 0.25,
+   "Silver": 3950
+  },
+  "1081003": {
+   "Mystery": 0.25,
+   "Silver": 4000
+  },
+  "1081004": {
+   "Mystery": 0.25,
+   "Silver": 4050
+  },
+  "1081005": {
+   "Mystery": 0.25,
+   "Silver": 4100
+  },
+  "1081006": {
+   "Mystery": 0.25,
+   "Silver": 4150
+  },
+  "1081007": {
+   "Mystery": 0.25,
+   "Silver": 4350
+  },
+  "1082001": {
+   "Mystery": 0.33,
+   "Silver": 7650
+  },
+  "1082002": {
+   "Mystery": 0.33,
+   "Silver": 7700
+  },
+  "1082003": {
+   "Mystery": 0.33,
+   "Silver": 7750
+  },
+  "1082004": {
+   "Mystery": 0.33,
+   "Silver": 7800
+  },
+  "1082005": {
+   "Mystery": 0.33,
+   "Silver": 7850
+  },
+  "1082006": {
+   "Mystery": 0.33,
+   "Silver": 7900
+  },
+  "1082007": {
+   "Mystery": 0.33,
+   "Silver": 8100
+  },
+  "1083001": {
+   "Mystery": 0.5,
+   "Silver": 8650
+  },
+  "1083002": {
+   "Mystery": 0.5,
+   "Silver": 8700
+  },
+  "1083003": {
+   "Mystery": 0.5,
+   "Silver": 8750
+  },
+  "1083004": {
+   "Mystery": 0.5,
+   "Silver": 8800
+  },
+  "1083005": {
+   "Mystery": 0.5,
+   "Silver": 8850
+  },
+  "1083006": {
+   "Mystery": 0.5,
+   "Silver": 8900
+  },
+  "1083007": {
+   "Mystery": 0.5,
+   "Silver": 9100
+  },
+  "1084001": {
+   "Silver": 13704
+  },
+  "1084002": {
+   "Silver": 13841
+  },
+  "1084003": {
+   "Silver": 13979
+  },
+  "1084004": {
+   "Silver": 14119
+  },
+  "1084005": {
+   "Silver": 14260
+  },
+  "1084006": {
+   "Silver": 14403
+  },
+  "1084007": {
+   "Silver": 14547
+  },
+  "1091001": {
+   "Mystery": 0.25,
+   "Silver": 4350
+  },
+  "1091002": {
+   "Mystery": 0.25,
+   "Silver": 4400
+  },
+  "1091003": {
+   "Mystery": 0.25,
+   "Silver": 4450
+  },
+  "1091004": {
+   "Mystery": 0.25,
+   "Silver": 4500
+  },
+  "1091005": {
+   "Mystery": 0.25,
+   "Silver": 4550
+  },
+  "1091006": {
+   "Mystery": 0.25,
+   "Silver": 4600
+  },
+  "1091007": {
+   "Mystery": 0.25,
+   "Silver": 4800
+  },
+  "1092001": {
+   "Mystery": 0.3299,
+   "Silver": 8100
+  },
+  "1092002": {
+   "Mystery": 0.3299,
+   "Silver": 8150
+  },
+  "1092003": {
+   "Mystery": 0.3299,
+   "Silver": 8200
+  },
+  "1092004": {
+   "Mystery": 0.3299,
+   "Silver": 8250
+  },
+  "1092005": {
+   "Mystery": 0.3299,
+   "Silver": 8300
+  },
+  "1092006": {
+   "Mystery": 0.3299,
+   "Silver": 8350
+  },
+  "1092007": {
+   "Mystery": 0.3299,
+   "Silver": 8550
+  },
+  "1093001": {
+   "Mystery": 0.5,
+   "Silver": 9100
+  },
+  "1093002": {
+   "Mystery": 0.5,
+   "Silver": 9150
+  },
+  "1093003": {
+   "Mystery": 0.5,
+   "Silver": 9200
+  },
+  "1093004": {
+   "Mystery": 0.5025,
+   "Silver": 9250
+  },
+  "1093005": {
+   "Mystery": 0.5,
+   "Silver": 9300
+  },
+  "1093006": {
+   "Mystery": 0.5,
+   "Silver": 9350
+  },
+  "1093007": {
+   "Mystery": 0.5,
+   "Silver": 9550
+  },
+  "1094001": {
+   "Silver": 14692
+  },
+  "1094002": {
+   "Silver": 14839
+  },
+  "1094003": {
+   "Silver": 14988
+  },
+  "1094004": {
+   "Silver": 15138
+  },
+  "1094005": {
+   "Silver": 15289
+  },
+  "1094006": {
+   "Silver": 15442
+  },
+  "1094007": {
+   "Silver": 15596
+  },
+  "1101001": {
+   "Mystery": 0.25,
+   "Silver": 4800
+  },
+  "1101002": {
+   "Mystery": 0.25,
+   "Silver": 4850
+  },
+  "1101003": {
+   "Mystery": 0.25,
+   "Silver": 4900
+  },
+  "1101004": {
+   "Mystery": 0.25,
+   "Silver": 4950
+  },
+  "1101005": {
+   "Mystery": 0.25,
+   "Silver": 5000
+  },
+  "1101006": {
+   "Mystery": 0.25,
+   "Silver": 5050
+  },
+  "1101007": {
+   "Mystery": 0.25,
+   "Silver": 5250
+  },
+  "1102001": {
+   "Mystery": 0.33,
+   "Silver": 8550
+  },
+  "1102002": {
+   "Mystery": 0.33,
+   "Silver": 8600
+  },
+  "1102003": {
+   "Mystery": 0.33,
+   "Silver": 8650
+  },
+  "1102004": {
+   "Mystery": 0.33,
+   "Silver": 8700
+  },
+  "1102005": {
+   "Mystery": 0.33,
+   "Silver": 8750
+  },
+  "1102006": {
+   "Mystery": 0.33,
+   "Silver": 8800
+  },
+  "1102007": {
+   "Mystery": 0.33,
+   "Silver": 9000
+  },
+  "1103001": {
+   "Mystery": 0.5,
+   "Silver": 9550
+  },
+  "1103002": {
+   "Mystery": 0.5,
+   "Silver": 9600
+  },
+  "1103003": {
+   "Mystery": 0.5,
+   "Silver": 9650
+  },
+  "1103004": {
+   "Mystery": 0.5,
+   "Silver": 9700
+  },
+  "1103005": {
+   "Mystery": 0.5,
+   "Silver": 9750
+  },
+  "1103006": {
+   "Mystery": 0.5,
+   "Silver": 9800
+  },
+  "1103007": {
+   "Mystery": 0.5,
+   "Silver": 10000
+  },
+  "1104001": {
+   "Silver": 15752
+  },
+  "1104002": {
+   "Silver": 15910
+  },
+  "1104003": {
+   "Silver": 16069
+  },
+  "1104004": {
+   "Silver": 16230
+  },
+  "1104005": {
+   "Silver": 16392
+  },
+  "1104006": {
+   "Silver": 16556
+  },
+  "1104007": {
+   "Silver": 16721
+  },
+  "1111001": {
+   "Mystery": 0.25,
+   "Silver": 5250
+  },
+  "1111002": {
+   "Mystery": 0.25,
+   "Silver": 5300
+  },
+  "1111003": {
+   "Mystery": 0.25,
+   "Silver": 5350
+  },
+  "1111004": {
+   "Mystery": 0.25,
+   "Silver": 5400
+  },
+  "1111005": {
+   "Mystery": 0.25,
+   "Silver": 5450
+  },
+  "1111006": {
+   "Mystery": 0.25,
+   "Silver": 5500
+  },
+  "1111007": {
+   "Mystery": 0.25,
+   "Silver": 5700
+  },
+  "1112001": {
+   "Mystery": 0.33,
+   "Silver": 9000
+  },
+  "1112002": {
+   "Mystery": 0.33,
+   "Silver": 9050
+  },
+  "1112003": {
+   "Mystery": 0.33,
+   "Silver": 9100
+  },
+  "1112004": {
+   "Mystery": 0.33,
+   "Silver": 9150
+  },
+  "1112005": {
+   "Mystery": 0.3304,
+   "Silver": 9200
+  },
+  "1112006": {
+   "Mystery": 0.33,
+   "Silver": 9250
+  },
+  "1112007": {
+   "Mystery": 0.33,
+   "Silver": 9450
+  },
+  "1113001": {
+   "Mystery": 0.5,
+   "Silver": 10000
+  },
+  "1113002": {
+   "Mystery": 0.5,
+   "Silver": 10050
+  },
+  "1113003": {
+   "Mystery": 0.5,
+   "Silver": 10100
+  },
+  "1113004": {
+   "Mystery": 0.5,
+   "Silver": 10150
+  },
+  "1113005": {
+   "Mystery": 0.5,
+   "Silver": 10200
+  },
+  "1113006": {
+   "Mystery": 0.5,
+   "Silver": 10250
+  },
+  "1113007": {
+   "Mystery": 0.5,
+   "Silver": 10450
+  },
+  "1114001": {
+   "Silver": 16889
+  },
+  "1114002": {
+   "Silver": 17057
+  },
+  "1114003": {
+   "Silver": 17228
+  },
+  "1114004": {
+   "Silver": 17400
+  },
+  "1114005": {
+   "Silver": 17574
+  },
+  "1114006": {
+   "Silver": 17750
+  },
+  "1114007": {
+   "Silver": 17928
+  },
+  "1121001": {
+   "Mystery": 0.25,
+   "Silver": 5700
+  },
+  "1121002": {
+   "Mystery": 0.25,
+   "Silver": 5750
+  },
+  "1121003": {
+   "Mystery": 0.25,
+   "Silver": 5800
+  },
+  "1121004": {
+   "Mystery": 0.25,
+   "Silver": 5850
+  },
+  "1121005": {
+   "Mystery": 0.25,
+   "Silver": 5900
+  },
+  "1121006": {
+   "Mystery": 0.25,
+   "Silver": 5950
+  },
+  "1121007": {
+   "Mystery": 0.2269,
+   "Silver": 6150
+  },
+  "1122001": {
+   "Mystery": 0.33,
+   "Silver": 9450
+  },
+  "1122002": {
+   "Mystery": 0.33,
+   "Silver": 9500
+  },
+  "1122003": {
+   "Mystery": 0.33,
+   "Silver": 9550
+  },
+  "1122004": {
+   "Mystery": 0.33,
+   "Silver": 9600
+  },
+  "1122005": {
+   "Mystery": 0.33,
+   "Silver": 9650
+  },
+  "1122006": {
+   "Mystery": 0.33,
+   "Silver": 9700
+  },
+  "1122007": {
+   "Mystery": 0.2987,
+   "Silver": 9900
+  },
+  "1123001": {
+   "Mystery": 0.5,
+   "Silver": 10450
+  },
+  "1123002": {
+   "Mystery": 0.5,
+   "Silver": 10500
+  },
+  "1123003": {
+   "Mystery": 0.5,
+   "Silver": 10550
+  },
+  "1123004": {
+   "Mystery": 0.5,
+   "Silver": 10600
+  },
+  "1123005": {
+   "Mystery": 0.5,
+   "Silver": 10650
+  },
+  "1123006": {
+   "Mystery": 0.5,
+   "Silver": 10700
+  },
+  "1123007": {
+   "Mystery": 0.4506,
+   "Silver": 10900
+  },
+  "1124001": {
+   "Silver": 18107
+  },
+  "1124002": {
+   "Silver": 18288
+  },
+  "1124003": {
+   "Silver": 18471
+  },
+  "1124004": {
+   "Silver": 18656
+  },
+  "1124005": {
+   "Silver": 18842
+  },
+  "1124006": {
+   "Silver": 19031
+  },
+  "1124007": {
+   "Silver": 19221
+  },
+  "2019001": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1100
+  },
+  "2019002": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1450
+  },
+  "2019003": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1800
+  },
+  "2019004": {
+   "Mystery": 0.057,
+   "Ancient": 0.005,
+   "Silver": 2150
+  },
+  "2019005": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 2500
+  },
+  "2019006": {
+   "Mystery": 0.0712,
+   "Ancient": 0.005,
+   "Silver": 2850
+  },
+  "2019007": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2019008": {
+   "Mystery": 0.0855,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2019009": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 3900
+  },
+  "2019010": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4250
+  },
+  "2019011": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4600
+  },
+  "2019012": {
+   "Mystery": 0.114,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2019013": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5300
+  },
+  "2019014": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5650
+  },
+  "2019015": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6000
+  },
+  "2019016": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6350
+  },
+  "2019017": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2019018": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7050
+  },
+  "2019019": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 7400
+  },
+  "2019020": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7750
+  },
+  "2029001": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1100
+  },
+  "2029002": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1450
+  },
+  "2029003": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1800
+  },
+  "2029004": {
+   "Mystery": 0.057,
+   "Ancient": 0.005,
+   "Silver": 2150
+  },
+  "2029005": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 2500
+  },
+  "2029006": {
+   "Mystery": 0.0712,
+   "Ancient": 0.005,
+   "Silver": 2850
+  },
+  "2029007": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2029008": {
+   "Mystery": 0.0855,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2029009": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 3900
+  },
+  "2029010": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4250
+  },
+  "2029011": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4600
+  },
+  "2029012": {
+   "Mystery": 0.114,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2029013": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5300
+  },
+  "2029014": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5650
+  },
+  "2029015": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6000
+  },
+  "2029016": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6350
+  },
+  "2029017": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2029018": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7050
+  },
+  "2029019": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 7400
+  },
+  "2029020": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7750
+  },
+  "2039001": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1100
+  },
+  "2039002": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1450
+  },
+  "2039003": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1800
+  },
+  "2039004": {
+   "Mystery": 0.057,
+   "Ancient": 0.005,
+   "Silver": 2150
+  },
+  "2039005": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 2500
+  },
+  "2039006": {
+   "Mystery": 0.0712,
+   "Ancient": 0.005,
+   "Silver": 2850
+  },
+  "2039007": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2039008": {
+   "Mystery": 0.0855,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2039009": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 3900
+  },
+  "2039010": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4250
+  },
+  "2039011": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4600
+  },
+  "2039012": {
+   "Mystery": 0.114,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2039013": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5300
+  },
+  "2039014": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5650
+  },
+  "2039015": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6000
+  },
+  "2039016": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6350
+  },
+  "2039017": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2039018": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7050
+  },
+  "2039019": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 7400
+  },
+  "2039020": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7750
+  },
+  "2049001": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1100
+  },
+  "2049002": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1450
+  },
+  "2049003": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1800
+  },
+  "2049004": {
+   "Mystery": 0.057,
+   "Ancient": 0.005,
+   "Silver": 2150
+  },
+  "2049005": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 2500
+  },
+  "2049006": {
+   "Mystery": 0.0712,
+   "Ancient": 0.005,
+   "Silver": 2850
+  },
+  "2049007": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2049008": {
+   "Mystery": 0.0855,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2049009": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 3900
+  },
+  "2049010": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4250
+  },
+  "2049011": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4600
+  },
+  "2049012": {
+   "Mystery": 0.114,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2049013": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5300
+  },
+  "2049014": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5650
+  },
+  "2049015": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6000
+  },
+  "2049016": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6350
+  },
+  "2049017": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2049018": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7050
+  },
+  "2049019": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 7400
+  },
+  "2049020": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7750
+  },
+  "2059001": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1100
+  },
+  "2059002": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1450
+  },
+  "2059003": {
+   "Mystery": 0.0428,
+   "Ancient": 0.005,
+   "Silver": 1800
+  },
+  "2059004": {
+   "Mystery": 0.057,
+   "Ancient": 0.005,
+   "Silver": 2150
+  },
+  "2059005": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 2500
+  },
+  "2059006": {
+   "Mystery": 0.0712,
+   "Ancient": 0.005,
+   "Silver": 2850
+  },
+  "2059007": {
+   "Mystery": 0.0713,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2059008": {
+   "Mystery": 0.0855,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2059009": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 3900
+  },
+  "2059010": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4250
+  },
+  "2059011": {
+   "Mystery": 0.0997,
+   "Ancient": 0.005,
+   "Silver": 4600
+  },
+  "2059012": {
+   "Mystery": 0.114,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2059013": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5300
+  },
+  "2059014": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 5650
+  },
+  "2059015": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6000
+  },
+  "2059016": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 6350
+  },
+  "2059017": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2059018": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7050
+  },
+  "2059019": {
+   "Mystery": 0.1282,
+   "Ancient": 0.005,
+   "Silver": 7400
+  },
+  "2059020": {
+   "Mystery": 0.1283,
+   "Ancient": 0.005,
+   "Silver": 7750
+  },
+  "2062001": {
+   "Ancient": 0.005,
+   "Silver": 13950
+  },
+  "2062002": {
+   "Ancient": 0.005,
+   "Silver": 14400
+  },
+  "2062003": {
+   "Ancient": 0.005,
+   "Silver": 14850
+  },
+  "2062004": {
+   "Ancient": 0.005,
+   "Silver": 15300
+  },
+  "2062005": {
+   "Ancient": 0.005,
+   "Silver": 15750
+  },
+  "2062006": {
+   "Ancient": 0.005,
+   "Silver": 16200
+  },
+  "2062007": {
+   "Ancient": 0.005,
+   "Silver": 16650
+  },
+  "2062008": {
+   "Ancient": 0.005,
+   "Silver": 17100
+  },
+  "2062009": {
+   "Ancient": 0.005,
+   "Silver": 17550
+  },
+  "2062010": {
+   "Ancient": 0.005,
+   "Silver": 18000
+  },
+  "2069001": {
+   "Mystery": 0.1507,
+   "Ancient": 0.005,
+   "Silver": 2700
+  },
+  "2069002": {
+   "Mystery": 0.1477,
+   "Ancient": 0.005,
+   "Silver": 3150
+  },
+  "2069003": {
+   "Mystery": 0.1447,
+   "Ancient": 0.005,
+   "Silver": 3600
+  },
+  "2069004": {
+   "Mystery": 0.189,
+   "Ancient": 0.005,
+   "Silver": 4050
+  },
+  "2069005": {
+   "Mystery": 0.2313,
+   "Ancient": 0.005,
+   "Silver": 4500
+  },
+  "2069006": {
+   "Mystery": 0.2263,
+   "Ancient": 0.005,
+   "Silver": 4950
+  },
+  "2069007": {
+   "Mystery": 0.2213,
+   "Ancient": 0.005,
+   "Silver": 5400
+  },
+  "2069008": {
+   "Mystery": 0.2595,
+   "Ancient": 0.005,
+   "Silver": 5850
+  },
+  "2069009": {
+   "Mystery": 0.2958,
+   "Ancient": 0.005,
+   "Silver": 6300
+  },
+  "2069010": {
+   "Mystery": 0.2888,
+   "Ancient": 0.005,
+   "Silver": 6750
+  },
+  "2069011": {
+   "Mystery": 0.2818,
+   "Ancient": 0.005,
+   "Silver": 7200
+  },
+  "2069012": {
+   "Mystery": 0.314,
+   "Ancient": 0.005,
+   "Silver": 7650
+  },
+  "2069013": {
+   "Mystery": 0.3443,
+   "Ancient": 0.005,
+   "Silver": 8100
+  },
+  "2069014": {
+   "Mystery": 0.3352,
+   "Ancient": 0.005,
+   "Silver": 8550
+  },
+  "2069015": {
+   "Mystery": 0.3262,
+   "Ancient": 0.005,
+   "Silver": 9000
+  },
+  "2069016": {
+   "Ancient": 0.005,
+   "Silver": 9450
+  },
+  "2069017": {
+   "Ancient": 0.005,
+   "Silver": 9900
+  },
+  "2069018": {
+   "Ancient": 0.005,
+   "Silver": 10350
+  },
+  "2069019": {
+   "Ancient": 0.005,
+   "Silver": 10800
+  },
+  "2069020": {
+   "Ancient": 0.005,
+   "Silver": 11250
+  },
+  "2069021": {
+   "Ancient": 0.005,
+   "Silver": 11700
+  },
+  "2069022": {
+   "Ancient": 0.005,
+   "Silver": 12150
+  },
+  "2069023": {
+   "Ancient": 0.005,
+   "Silver": 12600
+  },
+  "2069024": {
+   "Ancient": 0.005,
+   "Silver": 13050
+  },
+  "2069025": {
+   "Ancient": 0.005,
+   "Silver": 13500
+  },
+  "2072001": {
+   "Ancient": 0.005,
+   "Silver": 11350
+  },
+  "2072002": {
+   "Ancient": 0.005,
+   "Silver": 11740
+  },
+  "2072003": {
+   "Ancient": 0.005,
+   "Silver": 12130
+  },
+  "2072004": {
+   "Ancient": 0.005,
+   "Silver": 12520
+  },
+  "2072005": {
+   "Ancient": 0.005,
+   "Silver": 12910
+  },
+  "2072006": {
+   "Ancient": 0.005,
+   "Silver": 13300
+  },
+  "2072007": {
+   "Ancient": 0.005,
+   "Silver": 13690
+  },
+  "2072008": {
+   "Ancient": 0.005,
+   "Silver": 14080
+  },
+  "2072009": {
+   "Ancient": 0.005,
+   "Silver": 14470
+  },
+  "2072010": {
+   "Ancient": 0.005,
+   "Silver": 14860
+  },
+  "2079001": {
+   "Mystery": 0.1507,
+   "Ancient": 0.005,
+   "Silver": 1600
+  },
+  "2079002": {
+   "Mystery": 0.1477,
+   "Ancient": 0.005,
+   "Silver": 1990
+  },
+  "2079003": {
+   "Mystery": 0.1447,
+   "Ancient": 0.005,
+   "Silver": 2380
+  },
+  "2079004": {
+   "Mystery": 0.189,
+   "Ancient": 0.005,
+   "Silver": 2770
+  },
+  "2079005": {
+   "Mystery": 0.2313,
+   "Ancient": 0.005,
+   "Silver": 3160
+  },
+  "2079006": {
+   "Mystery": 0.2263,
+   "Ancient": 0.005,
+   "Silver": 3550
+  },
+  "2079007": {
+   "Mystery": 0.2213,
+   "Ancient": 0.005,
+   "Silver": 3940
+  },
+  "2079008": {
+   "Mystery": 0.2595,
+   "Ancient": 0.005,
+   "Silver": 4330
+  },
+  "2079009": {
+   "Mystery": 0.2958,
+   "Ancient": 0.005,
+   "Silver": 4720
+  },
+  "2079010": {
+   "Mystery": 0.2888,
+   "Ancient": 0.005,
+   "Silver": 5110
+  },
+  "2079011": {
+   "Mystery": 0.2818,
+   "Ancient": 0.005,
+   "Silver": 5500
+  },
+  "2079012": {
+   "Mystery": 0.314,
+   "Ancient": 0.005,
+   "Silver": 5890
+  },
+  "2079013": {
+   "Mystery": 0.3443,
+   "Ancient": 0.005,
+   "Silver": 6280
+  },
+  "2079014": {
+   "Mystery": 0.3352,
+   "Ancient": 0.005,
+   "Silver": 6670
+  },
+  "2079015": {
+   "Mystery": 0.3262,
+   "Ancient": 0.005,
+   "Silver": 7060
+  },
+  "2079016": {
+   "Ancient": 0.005,
+   "Silver": 7450
+  },
+  "2079017": {
+   "Ancient": 0.005,
+   "Silver": 7840
+  },
+  "2079018": {
+   "Ancient": 0.005,
+   "Silver": 8230
+  },
+  "2079019": {
+   "Ancient": 0.005,
+   "Silver": 8620
+  },
+  "2079020": {
+   "Ancient": 0.005,
+   "Silver": 9010
+  },
+  "2079021": {
+   "Ancient": 0.005,
+   "Silver": 9400
+  },
+  "2079022": {
+   "Ancient": 0.005,
+   "Silver": 9790
+  },
+  "2079023": {
+   "Ancient": 0.005,
+   "Silver": 10180
+  },
+  "2079024": {
+   "Ancient": 0.005,
+   "Silver": 10570
+  },
+  "2079025": {
+   "Ancient": 0.005,
+   "Silver": 10960
+  },
+  "2082001": {
+   "Ancient": 0.005,
+   "Silver": 15200
+  },
+  "2082002": {
+   "Ancient": 0.005,
+   "Silver": 15680
+  },
+  "2082003": {
+   "Ancient": 0.005,
+   "Silver": 16160
+  },
+  "2082004": {
+   "Ancient": 0.005,
+   "Silver": 16640
+  },
+  "2082005": {
+   "Ancient": 0.005,
+   "Silver": 17120
+  },
+  "2082006": {
+   "Ancient": 0.005,
+   "Silver": 17600
+  },
+  "2082007": {
+   "Ancient": 0.005,
+   "Silver": 18080
+  },
+  "2082008": {
+   "Ancient": 0.005,
+   "Silver": 18560
+  },
+  "2082009": {
+   "Ancient": 0.005,
+   "Silver": 19040
+  },
+  "2082010": {
+   "Ancient": 0.005,
+   "Silver": 19520
+  },
+  "2089001": {
+   "Mystery": 0.1507,
+   "Ancient": 0.005,
+   "Silver": 3200
+  },
+  "2089002": {
+   "Mystery": 0.1477,
+   "Ancient": 0.005,
+   "Silver": 3680
+  },
+  "2089003": {
+   "Mystery": 0.1447,
+   "Ancient": 0.005,
+   "Silver": 4160
+  },
+  "2089004": {
+   "Mystery": 0.189,
+   "Ancient": 0.005,
+   "Silver": 4640
+  },
+  "2089005": {
+   "Mystery": 0.2313,
+   "Ancient": 0.005,
+   "Silver": 5120
+  },
+  "2089006": {
+   "Mystery": 0.2263,
+   "Ancient": 0.005,
+   "Silver": 5600
+  },
+  "2089007": {
+   "Mystery": 0.2213,
+   "Ancient": 0.005,
+   "Silver": 6080
+  },
+  "2089008": {
+   "Mystery": 0.3027,
+   "Ancient": 0.005,
+   "Silver": 6560
+  },
+  "2089009": {
+   "Mystery": 0.2958,
+   "Ancient": 0.005,
+   "Silver": 7040
+  },
+  "2089010": {
+   "Mystery": 0.2888,
+   "Ancient": 0.005,
+   "Silver": 7520
+  },
+  "2089011": {
+   "Mystery": 0.2818,
+   "Ancient": 0.005,
+   "Silver": 8000
+  },
+  "2089012": {
+   "Mystery": 0.314,
+   "Ancient": 0.005,
+   "Silver": 8480
+  },
+  "2089013": {
+   "Mystery": 0.3443,
+   "Ancient": 0.005,
+   "Silver": 8960
+  },
+  "2089014": {
+   "Mystery": 0.3352,
+   "Ancient": 0.005,
+   "Silver": 9440
+  },
+  "2089015": {
+   "Mystery": 0.3262,
+   "Ancient": 0.005,
+   "Silver": 9920
+  },
+  "2089016": {
+   "Ancient": 0.005,
+   "Silver": 10400
+  },
+  "2089017": {
+   "Ancient": 0.005,
+   "Silver": 10880
+  },
+  "2089018": {
+   "Ancient": 0.005,
+   "Silver": 11360
+  },
+  "2089019": {
+   "Ancient": 0.005,
+   "Silver": 11840
+  },
+  "2089020": {
+   "Ancient": 0.005,
+   "Silver": 12320
+  },
+  "2089021": {
+   "Ancient": 0.005,
+   "Silver": 12800
+  },
+  "2089022": {
+   "Ancient": 0.005,
+   "Silver": 13280
+  },
+  "2089023": {
+   "Ancient": 0.005,
+   "Silver": 13760
+  },
+  "2089024": {
+   "Ancient": 0.005,
+   "Silver": 14240
+  },
+  "2089025": {
+   "Ancient": 0.005,
+   "Silver": 14720
+  },
+  "2092001": {
+   "Ancient": 0.005,
+   "Silver": 11800
+  },
+  "2092002": {
+   "Ancient": 0.005,
+   "Silver": 12140
+  },
+  "2092003": {
+   "Ancient": 0.005,
+   "Silver": 12480
+  },
+  "2092004": {
+   "Ancient": 0.005,
+   "Silver": 12820
+  },
+  "2092005": {
+   "Ancient": 0.005,
+   "Silver": 13160
+  },
+  "2092006": {
+   "Ancient": 0.005,
+   "Silver": 13500
+  },
+  "2092007": {
+   "Ancient": 0.005,
+   "Silver": 13840
+  },
+  "2092008": {
+   "Ancient": 0.005,
+   "Silver": 14180
+  },
+  "2092009": {
+   "Ancient": 0.005,
+   "Silver": 14520
+  },
+  "2092010": {
+   "Ancient": 0.005,
+   "Silver": 14860
+  },
+  "2099001": {
+   "Mystery": 0.1507,
+   "Ancient": 0.005,
+   "Silver": 3300
+  },
+  "2099002": {
+   "Mystery": 0.1477,
+   "Ancient": 0.005,
+   "Silver": 3640
+  },
+  "2099003": {
+   "Mystery": 0.1447,
+   "Ancient": 0.005,
+   "Silver": 3980
+  },
+  "2099004": {
+   "Mystery": 0.189,
+   "Ancient": 0.005,
+   "Silver": 4320
+  },
+  "2099005": {
+   "Mystery": 0.2313,
+   "Ancient": 0.005,
+   "Silver": 4660
+  },
+  "2099006": {
+   "Mystery": 0.2263,
+   "Ancient": 0.005,
+   "Silver": 5000
+  },
+  "2099007": {
+   "Mystery": 0.2213,
+   "Ancient": 0.005,
+   "Silver": 5340
+  },
+  "2099008": {
+   "Mystery": 0.2595,
+   "Ancient": 0.005,
+   "Silver": 5680
+  },
+  "2099009": {
+   "Mystery": 0.2958,
+   "Ancient": 0.005,
+   "Silver": 6020
+  },
+  "2099010": {
+   "Mystery": 0.2888,
+   "Ancient": 0.005,
+   "Silver": 6360
+  },
+  "2099011": {
+   "Mystery": 0.2818,
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2099012": {
+   "Mystery": 0.314,
+   "Ancient": 0.005,
+   "Silver": 7040
+  },
+  "2099013": {
+   "Mystery": 0.3443,
+   "Ancient": 0.005,
+   "Silver": 7380
+  },
+  "2099014": {
+   "Mystery": 0.3352,
+   "Ancient": 0.005,
+   "Silver": 7720
+  },
+  "2099015": {
+   "Mystery": 0.3262,
+   "Ancient": 0.005,
+   "Silver": 8060
+  },
+  "2099016": {
+   "Ancient": 0.005,
+   "Silver": 8400
+  },
+  "2099017": {
+   "Ancient": 0.005,
+   "Silver": 8740
+  },
+  "2099018": {
+   "Ancient": 0.005,
+   "Silver": 9080
+  },
+  "2099019": {
+   "Ancient": 0.005,
+   "Silver": 9420
+  },
+  "2099020": {
+   "Ancient": 0.005,
+   "Silver": 9760
+  },
+  "2099021": {
+   "Ancient": 0.005,
+   "Silver": 10100
+  },
+  "2099022": {
+   "Ancient": 0.005,
+   "Silver": 10440
+  },
+  "2099023": {
+   "Ancient": 0.005,
+   "Silver": 10780
+  },
+  "2099024": {
+   "Ancient": 0.005,
+   "Silver": 11120
+  },
+  "2099025": {
+   "Ancient": 0.005,
+   "Silver": 11460
+  },
+  "2109001": {
+   "Silver": 2100
+  },
+  "2109002": {
+   "Silver": 2480
+  },
+  "2109003": {
+   "Silver": 2860
+  },
+  "2109004": {
+   "Silver": 3240
+  },
+  "2109005": {
+   "Silver": 3620
+  },
+  "2109006": {
+   "Silver": 4000
+  },
+  "2109007": {
+   "Silver": 4380
+  },
+  "2109008": {
+   "Silver": 4760
+  },
+  "2109009": {
+   "Silver": 5140
+  },
+  "2109010": {
+   "Silver": 5520
+  },
+  "2109011": {
+   "Silver": 5900
+  },
+  "2109012": {
+   "Silver": 6280
+  },
+  "2109013": {
+   "Silver": 6660
+  },
+  "2109014": {
+   "Silver": 7040
+  },
+  "2109015": {
+   "Silver": 7420
+  },
+  "2119001": {
+   "Silver": 2800
+  },
+  "2119002": {
+   "Silver": 3280
+  },
+  "2119003": {
+   "Silver": 3760
+  },
+  "2119004": {
+   "Silver": 4240
+  },
+  "2119005": {
+   "Silver": 4720
+  },
+  "2119006": {
+   "Silver": 5200
+  },
+  "2119007": {
+   "Silver": 5680
+  },
+  "2119008": {
+   "Silver": 6160
+  },
+  "2119009": {
+   "Silver": 6640
+  },
+  "2119010": {
+   "Silver": 7120
+  },
+  "2119011": {
+   "Silver": 7600
+  },
+  "2119012": {
+   "Silver": 8080
+  },
+  "2119013": {
+   "Silver": 8560
+  },
+  "2119014": {
+   "Silver": 9040
+  },
+  "2119015": {
+   "Silver": 9520
+  },
+  "2129001": {
+   "Silver": 2800
+  },
+  "2129002": {
+   "Silver": 3280
+  },
+  "2129003": {
+   "Silver": 3760
+  },
+  "2129004": {
+   "Silver": 4240
+  },
+  "2129005": {
+   "Silver": 4720
+  },
+  "2129006": {
+   "Silver": 5200
+  },
+  "2129007": {
+   "Silver": 5680
+  },
+  "2129008": {
+   "Silver": 6160
+  },
+  "2129009": {
+   "Silver": 6640
+  },
+  "2129010": {
+   "Silver": 7120
+  },
+  "2129011": {
+   "Silver": 7600
+  },
+  "2129012": {
+   "Silver": 8080
+  },
+  "2129013": {
+   "Silver": 8560
+  },
+  "2129014": {
+   "Silver": 9040
+  },
+  "2129015": {
+   "Silver": 9520
+  },
+  "2139001": {
+   "Silver": 2800
+  },
+  "2139002": {
+   "Silver": 3280
+  },
+  "2139003": {
+   "Silver": 3760
+  },
+  "2139004": {
+   "Silver": 4240
+  },
+  "2139005": {
+   "Silver": 4720
+  },
+  "2139006": {
+   "Silver": 5200
+  },
+  "2139007": {
+   "Silver": 5680
+  },
+  "2139008": {
+   "Silver": 6160
+  },
+  "2139009": {
+   "Silver": 6640
+  },
+  "2139010": {
+   "Silver": 7120
+  },
+  "2139011": {
+   "Silver": 7600
+  },
+  "2139012": {
+   "Silver": 8080
+  },
+  "2139013": {
+   "Silver": 8560
+  },
+  "2139014": {
+   "Silver": 9040
+  },
+  "2139015": {
+   "Silver": 9520
+  },
+  "2149001": {
+   "Silver": 2800
+  },
+  "2149002": {
+   "Silver": 3280
+  },
+  "2149003": {
+   "Silver": 3760
+  },
+  "2149004": {
+   "Silver": 4240
+  },
+  "2149005": {
+   "Silver": 4720
+  },
+  "2149006": {
+   "Silver": 5200
+  },
+  "2149007": {
+   "Silver": 5680
+  },
+  "2149008": {
+   "Silver": 6160
+  },
+  "2149009": {
+   "Silver": 6640
+  },
+  "2149010": {
+   "Silver": 7120
+  },
+  "2149011": {
+   "Silver": 7600
+  },
+  "2149012": {
+   "Silver": 8080
+  },
+  "2149013": {
+   "Silver": 8560
+  },
+  "2149014": {
+   "Silver": 9040
+  },
+  "2149015": {
+   "Silver": 9520
+  },
+  "2169001": {
+   "Ancient": 0.005,
+   "Silver": 3300
+  },
+  "2169002": {
+   "Ancient": 0.005,
+   "Silver": 3640
+  },
+  "2169003": {
+   "Ancient": 0.005,
+   "Silver": 3980
+  },
+  "2169004": {
+   "Ancient": 0.005,
+   "Silver": 4320
+  },
+  "2169005": {
+   "Ancient": 0.005,
+   "Silver": 4660
+  },
+  "2169006": {
+   "Ancient": 0.005,
+   "Silver": 5000
+  },
+  "2169007": {
+   "Ancient": 0.005,
+   "Silver": 5340
+  },
+  "2169008": {
+   "Ancient": 0.005,
+   "Silver": 5680
+  },
+  "2169009": {
+   "Ancient": 0.005,
+   "Silver": 6020
+  },
+  "2169010": {
+   "Ancient": 0.005,
+   "Silver": 6360
+  },
+  "2169011": {
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2169012": {
+   "Ancient": 0.005,
+   "Silver": 7040
+  },
+  "2169013": {
+   "Ancient": 0.005,
+   "Silver": 7380
+  },
+  "2169014": {
+   "Ancient": 0.005,
+   "Silver": 7720
+  },
+  "2169015": {
+   "Ancient": 0.005,
+   "Silver": 8060
+  },
+  "2169016": {
+   "Ancient": 0.005,
+   "Silver": 8400
+  },
+  "2169017": {
+   "Ancient": 0.005,
+   "Silver": 8740
+  },
+  "2169018": {
+   "Ancient": 0.005,
+   "Silver": 9080
+  },
+  "2169019": {
+   "Ancient": 0.005,
+   "Silver": 9420
+  },
+  "2169020": {
+   "Ancient": 0.005,
+   "Silver": 9760
+  },
+  "2169021": {
+   "Ancient": 0.005,
+   "Silver": 10100
+  },
+  "2169022": {
+   "Ancient": 0.005,
+   "Silver": 10440
+  },
+  "2169023": {
+   "Ancient": 0.005,
+   "Silver": 10780
+  },
+  "2169024": {
+   "Ancient": 0.005,
+   "Silver": 11120
+  },
+  "2169025": {
+   "Ancient": 0.005,
+   "Silver": 11460
+  },
+  "2179001": {
+   "Ancient": 0.005,
+   "Silver": 3300
+  },
+  "2179002": {
+   "Ancient": 0.005,
+   "Silver": 3640
+  },
+  "2179003": {
+   "Ancient": 0.005,
+   "Silver": 3980
+  },
+  "2179004": {
+   "Ancient": 0.005,
+   "Silver": 4320
+  },
+  "2179005": {
+   "Ancient": 0.005,
+   "Silver": 4660
+  },
+  "2179006": {
+   "Ancient": 0.005,
+   "Silver": 5000
+  },
+  "2179007": {
+   "Ancient": 0.005,
+   "Silver": 5340
+  },
+  "2179008": {
+   "Ancient": 0.005,
+   "Silver": 5680
+  },
+  "2179009": {
+   "Ancient": 0.005,
+   "Silver": 6020
+  },
+  "2179010": {
+   "Ancient": 0.005,
+   "Silver": 6360
+  },
+  "2179011": {
+   "Ancient": 0.005,
+   "Silver": 6700
+  },
+  "2179012": {
+   "Ancient": 0.005,
+   "Silver": 7040
+  },
+  "2179013": {
+   "Ancient": 0.005,
+   "Silver": 7380
+  },
+  "2179014": {
+   "Ancient": 0.005,
+   "Silver": 7720
+  },
+  "2179015": {
+   "Ancient": 0.005,
+   "Silver": 8060
+  },
+  "2179016": {
+   "Ancient": 0.005,
+   "Silver": 8400
+  },
+  "2179017": {
+   "Ancient": 0.005,
+   "Silver": 8740
+  },
+  "2179018": {
+   "Ancient": 0.005,
+   "Silver": 9080
+  },
+  "2179019": {
+   "Ancient": 0.005,
+   "Silver": 9420
+  },
+  "2179020": {
+   "Ancient": 0.005,
+   "Silver": 9760
+  },
+  "2179021": {
+   "Ancient": 0.005,
+   "Silver": 10100
+  },
+  "2179022": {
+   "Ancient": 0.005,
+   "Silver": 10440
+  },
+  "2179023": {
+   "Ancient": 0.005,
+   "Silver": 10780
+  },
+  "2179024": {
+   "Ancient": 0.005,
+   "Silver": 11120
+  },
+  "2179025": {
+   "Ancient": 0.005,
+   "Silver": 11460
+  }
+ },
+ "gear": {
+  "1011001": 770,
+  "1011002": 608,
+  "1011003": 811,
+  "1011004": 689,
+  "1011005": 582,
+  "1011006": 655,
+  "1011007": 713,
+  "1012001": 1311,
+  "1012002": 1035,
+  "1012003": 1380,
+  "1012004": 1173,
+  "1012005": 1104,
+  "1012006": 1242,
+  "1012007": 1353,
+  "1013001": 2475,
+  "1013002": 1954,
+  "1013003": 2605,
+  "1013004": 2214,
+  "1013005": 2084,
+  "1013006": 2344,
+  "1013007": 2554,
+  "1014001": 4782,
+  "1014002": 3775,
+  "1014003": 5034,
+  "1014004": 4279,
+  "1014005": 4027,
+  "1014006": 4530,
+  "1014007": 4935,
+  "1021001": 689,
+  "1021002": 544,
+  "1021003": 726,
+  "1021004": 617,
+  "1021005": 581,
+  "1021006": 653,
+  "1021007": 712,
+  "1022001": 1311,
+  "1022002": 1035,
+  "1022003": 1380,
+  "1022004": 1173,
+  "1022005": 1104,
+  "1022006": 1242,
+  "1022007": 1353,
+  "1023001": 2475,
+  "1023002": 1954,
+  "1023003": 2605,
+  "1023004": 2214,
+  "1023005": 2084,
+  "1023006": 2344,
+  "1023007": 2554,
+  "1024001": 4782,
+  "1024002": 3775,
+  "1024003": 5034,
+  "1024004": 4279,
+  "1024005": 4027,
+  "1024006": 4530,
+  "1024007": 4935,
+  "1031001": 827,
+  "1031002": 653,
+  "1031003": 871,
+  "1031004": 740,
+  "1031005": 697,
+  "1031006": 784,
+  "1031007": 854,
+  "1032001": 1571,
+  "1032002": 1240,
+  "1032003": 1654,
+  "1032004": 1406,
+  "1032005": 1323,
+  "1032006": 1489,
+  "1032007": 1622,
+  "1033001": 2970,
+  "1033002": 2344,
+  "1033003": 3126,
+  "1033004": 2657,
+  "1033005": 2501,
+  "1033006": 2813,
+  "1033007": 3065,
+  "1034001": 5738,
+  "1034002": 4530,
+  "1034003": 6040,
+  "1034004": 5134,
+  "1034005": 4832,
+  "1034006": 5436,
+  "1034007": 5922,
+  "1041001": 827,
+  "1041002": 653,
+  "1041003": 871,
+  "1041004": 740,
+  "1041005": 697,
+  "1041006": 784,
+  "1041007": 854,
+  "1042001": 1571,
+  "1042002": 1240,
+  "1042003": 1654,
+  "1042004": 1406,
+  "1042005": 1323,
+  "1042006": 1489,
+  "1042007": 1622,
+  "1043001": 2970,
+  "1043002": 2344,
+  "1043003": 3126,
+  "1043004": 2657,
+  "1043005": 2501,
+  "1043006": 2813,
+  "1043007": 3065,
+  "1044001": 5738,
+  "1044002": 4530,
+  "1044003": 6040,
+  "1044004": 5134,
+  "1044005": 4832,
+  "1044006": 5436,
+  "1044007": 5922,
+  "1051001": 827,
+  "1051002": 653,
+  "1051003": 871,
+  "1051004": 740,
+  "1051005": 697,
+  "1051006": 784,
+  "1051007": 854,
+  "1052001": 1571,
+  "1052002": 1241,
+  "1052003": 1654,
+  "1052004": 1406,
+  "1052005": 1323,
+  "1052006": 1489,
+  "1052007": 1622,
+  "1053001": 2970,
+  "1053002": 2344,
+  "1053003": 3126,
+  "1053004": 2657,
+  "1053005": 2501,
+  "1053006": 2813,
+  "1053007": 3065,
+  "1054001": 5738,
+  "1054002": 4530,
+  "1054003": 6040,
+  "1054004": 5134,
+  "1054005": 4832,
+  "1054006": 5436,
+  "1054007": 5922,
+  "1061001": 1034,
+  "1061002": 817,
+  "1061003": 1089,
+  "1061004": 925,
+  "1061005": 871,
+  "1061006": 980,
+  "1061007": 1067,
+  "1062001": 1964,
+  "1062002": 1551,
+  "1062003": 2068,
+  "1062004": 1758,
+  "1062005": 1654,
+  "1062006": 1861,
+  "1062007": 2027,
+  "1063001": 3712,
+  "1063002": 2931,
+  "1063003": 3907,
+  "1063004": 3321,
+  "1063005": 3126,
+  "1063006": 3517,
+  "1063007": 3831,
+  "1064001": 7173,
+  "1064002": 5663,
+  "1064003": 7550,
+  "1064004": 6418,
+  "1064005": 6040,
+  "1064006": 6795,
+  "1064007": 7403,
+  "1071001": 1035,
+  "1071002": 817,
+  "1071003": 1089,
+  "1071004": 926,
+  "1071005": 872,
+  "1071006": 981,
+  "1071007": 1068,
+  "1072001": 1965,
+  "1072002": 1552,
+  "1072003": 2069,
+  "1072004": 1758,
+  "1072005": 1655,
+  "1072006": 1862,
+  "1072007": 2028,
+  "1073001": 3712,
+  "1073002": 2931,
+  "1073003": 3907,
+  "1073004": 3321,
+  "1073005": 3126,
+  "1073006": 3517,
+  "1073007": 3831,
+  "1074001": 7173,
+  "1074002": 5663,
+  "1074003": 7550,
+  "1074004": 6418,
+  "1074005": 6040,
+  "1074006": 6795,
+  "1074007": 7403,
+  "1081001": 1034,
+  "1081002": 817,
+  "1081003": 1089,
+  "1081004": 925,
+  "1081005": 871,
+  "1081006": 980,
+  "1081007": 1067,
+  "1082001": 1964,
+  "1082002": 1551,
+  "1082003": 2067,
+  "1082004": 1757,
+  "1082005": 1654,
+  "1082006": 1861,
+  "1082007": 2027,
+  "1083001": 3712,
+  "1083002": 2931,
+  "1083003": 3907,
+  "1083004": 3321,
+  "1083005": 3126,
+  "1083006": 3517,
+  "1083007": 3831,
+  "1084001": 7173,
+  "1084002": 5663,
+  "1084003": 7550,
+  "1084004": 6418,
+  "1084005": 6040,
+  "1084006": 6795,
+  "1084007": 7403,
+  "1091001": 1310,
+  "1091002": 1034,
+  "1091003": 1379,
+  "1091004": 1172,
+  "1091005": 1103,
+  "1091006": 1241,
+  "1091007": 1352,
+  "1092001": 2488,
+  "1092002": 1964,
+  "1092003": 2619,
+  "1092004": 2226,
+  "1092005": 2095,
+  "1092006": 2357,
+  "1092007": 2567,
+  "1093001": 4702,
+  "1093002": 3712,
+  "1093003": 4949,
+  "1093004": 4228,
+  "1093005": 3959,
+  "1093006": 4454,
+  "1093007": 4852,
+  "1094001": 9086,
+  "1094002": 7173,
+  "1094003": 9564,
+  "1094004": 8129,
+  "1094005": 7651,
+  "1094006": 8607,
+  "1094007": 9377,
+  "1101001": 1310,
+  "1101002": 1034,
+  "1101003": 1379,
+  "1101004": 1172,
+  "1101005": 1103,
+  "1101006": 1241,
+  "1101007": 1352,
+  "1102001": 2488,
+  "1102002": 1964,
+  "1102003": 2619,
+  "1102004": 2226,
+  "1102005": 2095,
+  "1102006": 2357,
+  "1102007": 2568,
+  "1103001": 4702,
+  "1103002": 3712,
+  "1103003": 4949,
+  "1103004": 4207,
+  "1103005": 3959,
+  "1103006": 4454,
+  "1103007": 4852,
+  "1104001": 9086,
+  "1104002": 7173,
+  "1104003": 9564,
+  "1104004": 8129,
+  "1104005": 7651,
+  "1104006": 8607,
+  "1104007": 9377,
+  "1111001": 1310,
+  "1111002": 1034,
+  "1111003": 1379,
+  "1111004": 1172,
+  "1111005": 1103,
+  "1111006": 1241,
+  "1111007": 1352,
+  "1112001": 2488,
+  "1112002": 1964,
+  "1112003": 2619,
+  "1112004": 2226,
+  "1112005": 2098,
+  "1112006": 2357,
+  "1112007": 2568,
+  "1113001": 4702,
+  "1113002": 3712,
+  "1113003": 4949,
+  "1113004": 4207,
+  "1113005": 3959,
+  "1113006": 4454,
+  "1113007": 4852,
+  "1114001": 9086,
+  "1114002": 7173,
+  "1114003": 9564,
+  "1114004": 8129,
+  "1114005": 7651,
+  "1114006": 8607,
+  "1114007": 9377,
+  "1121001": 1655,
+  "1121002": 1306,
+  "1121003": 1742,
+  "1121004": 1481,
+  "1121005": 1393,
+  "1121006": 1568,
+  "1121007": 1800,
+  "1122001": 3143,
+  "1122002": 2481,
+  "1122003": 3308,
+  "1122004": 2812,
+  "1122005": 2647,
+  "1122006": 2977,
+  "1122007": 3204,
+  "1123001": 5939,
+  "1123002": 4689,
+  "1123003": 6252,
+  "1123004": 5314,
+  "1123005": 5001,
+  "1123006": 5627,
+  "1123007": 5856,
+  "1124001": 11477,
+  "1124002": 9060,
+  "1124003": 12081,
+  "1124004": 10269,
+  "1124005": 9664,
+  "1124006": 10873,
+  "1124007": 12031,
+  "2062001": 36335,
+  "2062002": 38202,
+  "2062003": 37014,
+  "2062004": 37353,
+  "2062005": 38659,
+  "2062006": 38033,
+  "2062007": 38372,
+  "2062008": 38712,
+  "2062009": 39051,
+  "2062010": 39391,
+  "2069001": 2308,
+  "2069002": 3033,
+  "2069003": 4792,
+  "2069004": 6661,
+  "2069005": 7794,
+  "2069006": 8193,
+  "2069007": 10399,
+  "2069008": 11434,
+  "2069009": 12396,
+  "2069010": 14263,
+  "2069011": 15714,
+  "2069012": 16437,
+  "2069013": 18339,
+  "2069014": 19185,
+  "2069015": 19959,
+  "2069016": 23626,
+  "2069017": 24994,
+  "2069018": 26588,
+  "2069019": 28016,
+  "2069020": 33065,
+  "2069021": 34007,
+  "2069022": 34332,
+  "2069023": 35092,
+  "2069024": 35421,
+  "2069025": 35995,
+  "2072001": 28930,
+  "2072002": 29200,
+  "2072003": 29471,
+  "2072004": 29741,
+  "2072005": 30011,
+  "2072006": 30282,
+  "2072007": 30631,
+  "2072008": 30900,
+  "2072009": 31093,
+  "2072010": 31363,
+  "2079001": 1837,
+  "2079002": 2415,
+  "2079003": 3816,
+  "2079004": 5303,
+  "2079005": 6206,
+  "2079006": 6524,
+  "2079007": 8280,
+  "2079008": 9104,
+  "2079009": 9869,
+  "2079010": 11356,
+  "2079011": 12511,
+  "2079012": 13087,
+  "2079013": 14601,
+  "2079014": 15275,
+  "2079015": 15891,
+  "2079016": 18811,
+  "2079017": 19901,
+  "2079018": 21169,
+  "2079019": 22306,
+  "2079020": 26327,
+  "2079021": 27077,
+  "2079022": 27335,
+  "2079023": 27940,
+  "2079024": 28203,
+  "2079025": 28660,
+  "2082001": 43567,
+  "2082002": 43974,
+  "2082003": 44381,
+  "2082004": 44789,
+  "2082005": 45196,
+  "2082006": 45603,
+  "2082007": 46010,
+  "2082008": 46417,
+  "2082009": 46825,
+  "2082010": 47232,
+  "2089001": 2767,
+  "2089002": 3637,
+  "2089003": 5746,
+  "2089004": 7986,
+  "2089005": 9346,
+  "2089006": 9824,
+  "2089007": 12469,
+  "2089008": 13710,
+  "2089009": 14863,
+  "2089010": 17102,
+  "2089011": 18841,
+  "2089012": 19709,
+  "2089013": 21989,
+  "2089014": 23003,
+  "2089015": 23932,
+  "2089016": 28329,
+  "2089017": 29970,
+  "2089018": 31880,
+  "2089019": 33593,
+  "2089020": 39647,
+  "2089021": 40776,
+  "2089022": 41166,
+  "2089023": 42077,
+  "2089024": 42472,
+  "2089025": 43160,
+  "2092001": 65535,
+  "2092002": 66148,
+  "2092003": 66760,
+  "2092004": 67373,
+  "2092005": 67985,
+  "2092006": 68598,
+  "2092007": 69210,
+  "2092008": 69823,
+  "2092009": 70435,
+  "2092010": 71048,
+  "2099001": 2680,
+  "2099002": 3523,
+  "2099003": 5566,
+  "2099004": 7772,
+  "2099005": 9135,
+  "2099006": 11546,
+  "2099007": 14719,
+  "2099008": 16473,
+  "2099009": 18172,
+  "2099010": 30847,
+  "2099011": 27576,
+  "2099012": 29134,
+  "2099013": 32853,
+  "2099014": 34602,
+  "2099015": 35999,
+  "2099016": 42613,
+  "2099017": 45081,
+  "2099018": 47955,
+  "2099019": 50531,
+  "2099020": 59638,
+  "2099021": 61337,
+  "2099022": 61923,
+  "2099023": 63293,
+  "2099024": 63888,
+  "2099025": 64923
+ },
+ "gearDrops": {
+  "1011001": {
+   "pieces": 0.7486,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011002": {
+   "pieces": 0.7486,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011003": {
+   "pieces": 0.7486,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011004": {
+   "pieces": 0.7486,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011005": {
+   "pieces": 0.6713,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011006": {
+   "pieces": 0.6713,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1011007": {
+   "pieces": 0.6713,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1012001": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012002": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012003": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012004": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012005": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012006": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1012007": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1013001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1013007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1014001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1014007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1021001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1021007": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1022001": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022002": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022003": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022004": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022005": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022006": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1022007": {
+   "pieces": 0.7007,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1023001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1023007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1024001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1024007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1031001": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031002": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031003": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031004": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031005": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031006": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1031007": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1032001": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032002": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032003": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032004": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032005": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032006": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1032007": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1033001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1033007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1034001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1034007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1041001": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041002": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041003": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041004": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041005": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041006": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1041007": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1042001": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042002": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042003": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042004": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042005": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042006": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1042007": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1043001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1043007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1044001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1044007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1051001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1051007": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1052001": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052002": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052003": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052004": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052005": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052006": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1052007": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1053001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1053007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1054001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1054007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1061001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1061007": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1062001": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062002": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062003": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062004": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062005": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062006": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1062007": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1063001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1063007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1064001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1064007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1071001": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071002": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071003": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071004": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071005": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071006": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1071007": {
+   "pieces": 0.6707,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1072001": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072002": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072003": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072004": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072005": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072006": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1072007": {
+   "pieces": 0.7004,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1073001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1073007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1074001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1074007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1081001": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081002": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081003": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081004": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081005": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081006": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1081007": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1082001": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082002": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082003": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082004": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082005": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082006": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1082007": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1083001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1083007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1084001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1084007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1091001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1091007": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1092001": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092002": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092003": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092004": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092005": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092006": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1092007": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1093001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093004": {
+   "pieces": 0.7236,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1093007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1094001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1094007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1101001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1101007": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1102001": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102002": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102003": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102004": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102005": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102006": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1102007": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1103001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1103007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1104001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1104007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1111001": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111002": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111003": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111004": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111005": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111006": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1111007": {
+   "pieces": 0.6701,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1112001": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112002": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112003": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112004": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112005": {
+   "pieces": 0.7008,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112006": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1112007": {
+   "pieces": 0.6999,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1113001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1113007": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1114001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1114007": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "1121001": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121002": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121003": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121004": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121005": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121006": {
+   "pieces": 0.67,
+   "rank": {
+    "1": 0.5,
+    "2": 0.4,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1121007": {
+   "pieces": 0.6931,
+   "rank": {
+    "1": 0.5411,
+    "2": 0.3726,
+    "3": 0.0863
+   },
+   "rarity": {
+    "1": 0.5068,
+    "2": 0.35,
+    "3": 0.1432
+   }
+  },
+  "1122001": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122002": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122003": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122004": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122005": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122006": {
+   "pieces": 0.7,
+   "rank": {
+    "2": 0.5,
+    "3": 0.4,
+    "4": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1122007": {
+   "pieces": 0.7213,
+   "rank": {
+    "1": 0.1043,
+    "2": 0.4609,
+    "3": 0.3478,
+    "4": 0.087
+   },
+   "rarity": {
+    "1": 0.5065,
+    "2": 0.35,
+    "3": 0.1435
+   }
+  },
+  "1123001": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123002": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123003": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123004": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123005": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123006": {
+   "pieces": 0.72,
+   "rank": {
+    "3": 0.5,
+    "4": 0.4,
+    "5": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1123007": {
+   "pieces": 0.7389,
+   "rank": {
+    "1": 0.0976,
+    "2": 0.0244,
+    "3": 0.439,
+    "4": 0.3512,
+    "5": 0.0878
+   },
+   "rarity": {
+    "1": 0.5061,
+    "2": 0.35,
+    "3": 0.1439
+   }
+  },
+  "1124001": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124002": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124003": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124004": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124005": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124006": {
+   "pieces": 0.87,
+   "rank": {
+    "3": 0.1,
+    "4": 0.55,
+    "5": 0.25,
+    "6": 0.1
+   },
+   "rarity": {
+    "1": 0.85,
+    "2": 0.15
+   }
+  },
+  "1124007": {
+   "pieces": 0.92,
+   "rank": {
+    "1": 0.038,
+    "2": 0.0109,
+    "3": 0.1,
+    "4": 0.5201,
+    "5": 0.2364,
+    "6": 0.0946
+   },
+   "rarity": {
+    "1": 0.5136,
+    "2": 0.3418,
+    "3": 0.1446
+   }
+  },
+  "2062001": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.54,
+    "4": 0.32,
+    "5": 0.135,
+    "6": 0.005
+   }
+  },
+  "2062002": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.4688,
+    "4": 0.3333,
+    "5": 0.1875,
+    "6": 0.0104
+   }
+  },
+  "2062003": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.52,
+    "4": 0.32,
+    "5": 0.145,
+    "6": 0.015
+   }
+  },
+  "2062004": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.51,
+    "4": 0.32,
+    "5": 0.15,
+    "6": 0.02
+   }
+  },
+  "2062005": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.4615,
+    "4": 0.3282,
+    "5": 0.1846,
+    "6": 0.0256
+   }
+  },
+  "2062006": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.49,
+    "4": 0.32,
+    "5": 0.16,
+    "6": 0.03
+   }
+  },
+  "2062007": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.48,
+    "4": 0.32,
+    "5": 0.165,
+    "6": 0.035
+   }
+  },
+  "2062008": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.47,
+    "4": 0.32,
+    "5": 0.17,
+    "6": 0.04
+   }
+  },
+  "2062009": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.46,
+    "4": 0.32,
+    "5": 0.175,
+    "6": 0.045
+   }
+  },
+  "2062010": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.45,
+    "4": 0.32,
+    "5": 0.18,
+    "6": 0.05
+   }
+  },
+  "2069001": {
+   "pieces": 0.794,
+   "rank": {
+    "1": 0.6,
+    "2": 0.4
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2069002": {
+   "pieces": 0.798,
+   "rank": {
+    "1": 0.3,
+    "2": 0.6,
+    "3": 0.1
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2069003": {
+   "pieces": 0.802,
+   "rank": {
+    "2": 0.45,
+    "3": 0.55
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2069004": {
+   "pieces": 0.806,
+   "rank": {
+    "2": 0.15,
+    "3": 0.6,
+    "4": 0.25
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2069005": {
+   "pieces": 0.81,
+   "rank": {
+    "3": 0.58,
+    "4": 0.42
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2069006": {
+   "pieces": 0.814,
+   "rank": {
+    "3": 0.5,
+    "4": 0.5
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2069007": {
+   "pieces": 0.818,
+   "rank": {
+    "3": 0.345,
+    "4": 0.53,
+    "5": 0.125
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2069008": {
+   "pieces": 0.822,
+   "rank": {
+    "3": 0.27,
+    "4": 0.55,
+    "5": 0.18
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2069009": {
+   "pieces": 0.826,
+   "rank": {
+    "3": 0.2,
+    "4": 0.57,
+    "5": 0.23
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2069010": {
+   "pieces": 0.83,
+   "rank": {
+    "4": 0.69,
+    "5": 0.31
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2069011": {
+   "pieces": 0.834,
+   "rank": {
+    "4": 0.6,
+    "5": 0.4
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2069012": {
+   "pieces": 0.838,
+   "rank": {
+    "4": 0.55,
+    "5": 0.45
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2069013": {
+   "pieces": 0.842,
+   "rank": {
+    "4": 0.45,
+    "5": 0.5,
+    "6": 0.05
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2069014": {
+   "pieces": 0.846,
+   "rank": {
+    "4": 0.4,
+    "5": 0.54,
+    "6": 0.06
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2069015": {
+   "pieces": 0.85,
+   "rank": {
+    "4": 0.36,
+    "5": 0.565,
+    "6": 0.075
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2069016": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.398,
+    "5": 0.5203,
+    "6": 0.0817
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2069017": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.3301,
+    "5": 0.5655,
+    "6": 0.1044
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2069018": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.252,
+    "5": 0.616,
+    "6": 0.132
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2069019": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.199,
+    "5": 0.623,
+    "6": 0.178
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2069020": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.73,
+    "6": 0.27
+   },
+   "rarity": {
+    "3": 0.675,
+    "4": 0.25,
+    "5": 0.075
+   }
+  },
+  "2069021": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.72,
+    "6": 0.28
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.29,
+    "5": 0.09
+   }
+  },
+  "2069022": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.71,
+    "6": 0.29
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.28,
+    "5": 0.1
+   }
+  },
+  "2069023": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.7,
+    "6": 0.3
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.315,
+    "5": 0.11
+   }
+  },
+  "2069024": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.69,
+    "6": 0.31
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.305,
+    "5": 0.12
+   }
+  },
+  "2069025": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.55,
+    "4": 0.32,
+    "5": 0.13
+   }
+  },
+  "2072001": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.54,
+    "4": 0.32,
+    "5": 0.135,
+    "6": 0.005
+   }
+  },
+  "2072002": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.53,
+    "4": 0.32,
+    "5": 0.14,
+    "6": 0.01
+   }
+  },
+  "2072003": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.52,
+    "4": 0.32,
+    "5": 0.145,
+    "6": 0.015
+   }
+  },
+  "2072004": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.51,
+    "4": 0.32,
+    "5": 0.15,
+    "6": 0.02
+   }
+  },
+  "2072005": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.5,
+    "4": 0.32,
+    "5": 0.155,
+    "6": 0.025
+   }
+  },
+  "2072006": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.49,
+    "4": 0.32,
+    "5": 0.16,
+    "6": 0.03
+   }
+  },
+  "2072007": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.4776,
+    "4": 0.3184,
+    "5": 0.1692,
+    "6": 0.0348
+   }
+  },
+  "2072008": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.4677,
+    "4": 0.3184,
+    "5": 0.1741,
+    "6": 0.0398
+   }
+  },
+  "2072009": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.46,
+    "4": 0.32,
+    "5": 0.175,
+    "6": 0.045
+   }
+  },
+  "2072010": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.45,
+    "4": 0.32,
+    "5": 0.18,
+    "6": 0.05
+   }
+  },
+  "2079001": {
+   "pieces": 0.794,
+   "rank": {
+    "1": 0.6,
+    "2": 0.4
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2079002": {
+   "pieces": 0.798,
+   "rank": {
+    "1": 0.3,
+    "2": 0.6,
+    "3": 0.1
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2079003": {
+   "pieces": 0.802,
+   "rank": {
+    "2": 0.45,
+    "3": 0.55
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2079004": {
+   "pieces": 0.806,
+   "rank": {
+    "2": 0.15,
+    "3": 0.6,
+    "4": 0.25
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2079005": {
+   "pieces": 0.81,
+   "rank": {
+    "3": 0.58,
+    "4": 0.42
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2079006": {
+   "pieces": 0.814,
+   "rank": {
+    "3": 0.5,
+    "4": 0.5
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2079007": {
+   "pieces": 0.818,
+   "rank": {
+    "3": 0.345,
+    "4": 0.53,
+    "5": 0.125
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2079008": {
+   "pieces": 0.822,
+   "rank": {
+    "3": 0.27,
+    "4": 0.55,
+    "5": 0.18
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2079009": {
+   "pieces": 0.826,
+   "rank": {
+    "3": 0.2,
+    "4": 0.57,
+    "5": 0.23
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2079010": {
+   "pieces": 0.83,
+   "rank": {
+    "4": 0.69,
+    "5": 0.31
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2079011": {
+   "pieces": 0.834,
+   "rank": {
+    "4": 0.6,
+    "5": 0.4
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2079012": {
+   "pieces": 0.838,
+   "rank": {
+    "4": 0.55,
+    "5": 0.45
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2079013": {
+   "pieces": 0.842,
+   "rank": {
+    "4": 0.45,
+    "5": 0.5,
+    "6": 0.05
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2079014": {
+   "pieces": 0.846,
+   "rank": {
+    "4": 0.4,
+    "5": 0.54,
+    "6": 0.06
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2079015": {
+   "pieces": 0.85,
+   "rank": {
+    "4": 0.36,
+    "5": 0.565,
+    "6": 0.075
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2079016": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.398,
+    "5": 0.5203,
+    "6": 0.0817
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2079017": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.3301,
+    "5": 0.5655,
+    "6": 0.1044
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2079018": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.252,
+    "5": 0.616,
+    "6": 0.132
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2079019": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.199,
+    "5": 0.623,
+    "6": 0.178
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2079020": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.73,
+    "6": 0.27
+   },
+   "rarity": {
+    "3": 0.675,
+    "4": 0.25,
+    "5": 0.075
+   }
+  },
+  "2079021": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.72,
+    "6": 0.28
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.29,
+    "5": 0.09
+   }
+  },
+  "2079022": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.71,
+    "6": 0.29
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.28,
+    "5": 0.1
+   }
+  },
+  "2079023": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.7,
+    "6": 0.3
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.315,
+    "5": 0.11
+   }
+  },
+  "2079024": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.69,
+    "6": 0.31
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.305,
+    "5": 0.12
+   }
+  },
+  "2079025": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.55,
+    "4": 0.32,
+    "5": 0.13
+   }
+  },
+  "2082001": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.54,
+    "4": 0.32,
+    "5": 0.135,
+    "6": 0.005
+   }
+  },
+  "2082002": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.53,
+    "4": 0.32,
+    "5": 0.14,
+    "6": 0.01
+   }
+  },
+  "2082003": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.52,
+    "4": 0.32,
+    "5": 0.145,
+    "6": 0.015
+   }
+  },
+  "2082004": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.51,
+    "4": 0.32,
+    "5": 0.15,
+    "6": 0.02
+   }
+  },
+  "2082005": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.5,
+    "4": 0.32,
+    "5": 0.155,
+    "6": 0.025
+   }
+  },
+  "2082006": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.49,
+    "4": 0.32,
+    "5": 0.16,
+    "6": 0.03
+   }
+  },
+  "2082007": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.48,
+    "4": 0.32,
+    "5": 0.165,
+    "6": 0.035
+   }
+  },
+  "2082008": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.47,
+    "4": 0.32,
+    "5": 0.17,
+    "6": 0.04
+   }
+  },
+  "2082009": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.46,
+    "4": 0.32,
+    "5": 0.175,
+    "6": 0.045
+   }
+  },
+  "2082010": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.45,
+    "4": 0.32,
+    "5": 0.18,
+    "6": 0.05
+   }
+  },
+  "2089001": {
+   "pieces": 0.794,
+   "rank": {
+    "1": 0.6,
+    "2": 0.4
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2089002": {
+   "pieces": 0.798,
+   "rank": {
+    "1": 0.3,
+    "2": 0.6,
+    "3": 0.1
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2089003": {
+   "pieces": 0.802,
+   "rank": {
+    "2": 0.45,
+    "3": 0.55
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2089004": {
+   "pieces": 0.806,
+   "rank": {
+    "2": 0.15,
+    "3": 0.6,
+    "4": 0.25
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2089005": {
+   "pieces": 0.81,
+   "rank": {
+    "3": 0.58,
+    "4": 0.42
+   },
+   "rarity": {
+    "3": 0.8,
+    "4": 0.19,
+    "5": 0.01
+   }
+  },
+  "2089006": {
+   "pieces": 0.814,
+   "rank": {
+    "3": 0.5,
+    "4": 0.5
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2089007": {
+   "pieces": 0.818,
+   "rank": {
+    "3": 0.345,
+    "4": 0.53,
+    "5": 0.125
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2089008": {
+   "pieces": 0.822,
+   "rank": {
+    "3": 0.27,
+    "4": 0.55,
+    "5": 0.18
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2089009": {
+   "pieces": 0.826,
+   "rank": {
+    "3": 0.2,
+    "4": 0.57,
+    "5": 0.23
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2089010": {
+   "pieces": 0.83,
+   "rank": {
+    "4": 0.69,
+    "5": 0.31
+   },
+   "rarity": {
+    "3": 0.79,
+    "4": 0.195,
+    "5": 0.015
+   }
+  },
+  "2089011": {
+   "pieces": 0.834,
+   "rank": {
+    "4": 0.6,
+    "5": 0.4
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2089012": {
+   "pieces": 0.838,
+   "rank": {
+    "4": 0.55,
+    "5": 0.45
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2089013": {
+   "pieces": 0.842,
+   "rank": {
+    "4": 0.45,
+    "5": 0.5,
+    "6": 0.05
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2089014": {
+   "pieces": 0.846,
+   "rank": {
+    "4": 0.4,
+    "5": 0.54,
+    "6": 0.06
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2089015": {
+   "pieces": 0.85,
+   "rank": {
+    "4": 0.36,
+    "5": 0.565,
+    "6": 0.075
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2089016": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.398,
+    "5": 0.5203,
+    "6": 0.0817
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2089017": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.3301,
+    "5": 0.5655,
+    "6": 0.1044
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2089018": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.252,
+    "5": 0.616,
+    "6": 0.132
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2089019": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.199,
+    "5": 0.623,
+    "6": 0.178
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2089020": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.73,
+    "6": 0.27
+   },
+   "rarity": {
+    "3": 0.675,
+    "4": 0.25,
+    "5": 0.075
+   }
+  },
+  "2089021": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.72,
+    "6": 0.28
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.29,
+    "5": 0.09
+   }
+  },
+  "2089022": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.71,
+    "6": 0.29
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.28,
+    "5": 0.1
+   }
+  },
+  "2089023": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.7,
+    "6": 0.3
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.315,
+    "5": 0.11
+   }
+  },
+  "2089024": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.69,
+    "6": 0.31
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.305,
+    "5": 0.12
+   }
+  },
+  "2089025": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.55,
+    "4": 0.32,
+    "5": 0.13
+   }
+  },
+  "2092001": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.54,
+    "4": 0.32,
+    "5": 0.135,
+    "6": 0.005
+   }
+  },
+  "2092002": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.53,
+    "4": 0.32,
+    "5": 0.14,
+    "6": 0.01
+   }
+  },
+  "2092003": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.52,
+    "4": 0.32,
+    "5": 0.145,
+    "6": 0.015
+   }
+  },
+  "2092004": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.51,
+    "4": 0.32,
+    "5": 0.15,
+    "6": 0.02
+   }
+  },
+  "2092005": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.5,
+    "4": 0.32,
+    "5": 0.155,
+    "6": 0.025
+   }
+  },
+  "2092006": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.49,
+    "4": 0.32,
+    "5": 0.16,
+    "6": 0.03
+   }
+  },
+  "2092007": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.48,
+    "4": 0.32,
+    "5": 0.165,
+    "6": 0.035
+   }
+  },
+  "2092008": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.47,
+    "4": 0.32,
+    "5": 0.17,
+    "6": 0.04
+   }
+  },
+  "2092009": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.46,
+    "4": 0.32,
+    "5": 0.175,
+    "6": 0.045
+   }
+  },
+  "2092010": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.45,
+    "4": 0.32,
+    "5": 0.18,
+    "6": 0.05
+   }
+  },
+  "2099001": {
+   "pieces": 0.794,
+   "rank": {
+    "1": 0.6,
+    "2": 0.4
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "2099002": {
+   "pieces": 0.798,
+   "rank": {
+    "1": 0.3,
+    "2": 0.6,
+    "3": 0.1
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "2099003": {
+   "pieces": 0.802,
+   "rank": {
+    "2": 0.45,
+    "3": 0.55
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "2099004": {
+   "pieces": 0.806,
+   "rank": {
+    "2": 0.15,
+    "3": 0.6,
+    "4": 0.25
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "2099005": {
+   "pieces": 0.81,
+   "rank": {
+    "3": 0.58,
+    "4": 0.42
+   },
+   "rarity": {
+    "1": 0.5,
+    "2": 0.35,
+    "3": 0.15
+   }
+  },
+  "2099006": {
+   "pieces": 0.814,
+   "rank": {
+    "3": 0.5,
+    "4": 0.5
+   },
+   "rarity": {
+    "2": 0.6,
+    "3": 0.3,
+    "4": 0.1
+   }
+  },
+  "2099007": {
+   "pieces": 0.818,
+   "rank": {
+    "3": 0.345,
+    "4": 0.53,
+    "5": 0.125
+   },
+   "rarity": {
+    "2": 0.6,
+    "3": 0.3,
+    "4": 0.1
+   }
+  },
+  "2099008": {
+   "pieces": 0.822,
+   "rank": {
+    "3": 0.27,
+    "4": 0.55,
+    "5": 0.18
+   },
+   "rarity": {
+    "2": 0.6,
+    "3": 0.3,
+    "4": 0.1
+   }
+  },
+  "2099009": {
+   "pieces": 0.826,
+   "rank": {
+    "3": 0.2,
+    "4": 0.57,
+    "5": 0.23
+   },
+   "rarity": {
+    "2": 0.6,
+    "3": 0.3,
+    "4": 0.1
+   }
+  },
+  "2099010": {
+   "pieces": 0.83,
+   "rank": {
+    "4": 0.1821,
+    "5": 0.8179
+   },
+   "rarity": {
+    "2": 0.6,
+    "3": 0.3,
+    "4": 0.1
+   }
+  },
+  "2099011": {
+   "pieces": 0.834,
+   "rank": {
+    "4": 0.6,
+    "5": 0.4
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2099012": {
+   "pieces": 0.838,
+   "rank": {
+    "4": 0.55,
+    "5": 0.45
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2099013": {
+   "pieces": 0.842,
+   "rank": {
+    "4": 0.45,
+    "5": 0.5,
+    "6": 0.05
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2099014": {
+   "pieces": 0.846,
+   "rank": {
+    "4": 0.4,
+    "5": 0.54,
+    "6": 0.06
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2099015": {
+   "pieces": 0.85,
+   "rank": {
+    "4": 0.36,
+    "5": 0.565,
+    "6": 0.075
+   },
+   "rarity": {
+    "3": 0.77,
+    "4": 0.2,
+    "5": 0.03
+   }
+  },
+  "2099016": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.398,
+    "5": 0.5203,
+    "6": 0.0817
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2099017": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.3301,
+    "5": 0.5655,
+    "6": 0.1044
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2099018": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.252,
+    "5": 0.616,
+    "6": 0.132
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2099019": {
+   "pieces": 0.995,
+   "rank": {
+    "4": 0.199,
+    "5": 0.623,
+    "6": 0.178
+   },
+   "rarity": {
+    "3": 0.7,
+    "4": 0.25,
+    "5": 0.05
+   }
+  },
+  "2099020": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.73,
+    "6": 0.27
+   },
+   "rarity": {
+    "3": 0.675,
+    "4": 0.25,
+    "5": 0.075
+   }
+  },
+  "2099021": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.72,
+    "6": 0.28
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.29,
+    "5": 0.09
+   }
+  },
+  "2099022": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.71,
+    "6": 0.29
+   },
+   "rarity": {
+    "3": 0.62,
+    "4": 0.28,
+    "5": 0.1
+   }
+  },
+  "2099023": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.7,
+    "6": 0.3
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.315,
+    "5": 0.11
+   }
+  },
+  "2099024": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.69,
+    "6": 0.31
+   },
+   "rarity": {
+    "3": 0.575,
+    "4": 0.305,
+    "5": 0.12
+   }
+  },
+  "2099025": {
+   "pieces": 0.995,
+   "rank": {
+    "5": 0.68,
+    "6": 0.32
+   },
+   "rarity": {
+    "3": 0.55,
+    "4": 0.32,
+    "5": 0.13
+   }
+  }
+ },
+ "scrolls": {
+  "2109001": {
+   "Bronze": 3
+  },
+  "2109002": {
+   "Bronze": 3.5
+  },
+  "2109003": {
+   "Bronze": 4.5
+  },
+  "2109004": {
+   "Bronze": 5
+  },
+  "2109005": {
+   "Bronze": 5.5
+  },
+  "2109006": {
+   "Bronze": 6,
+   "Silver": 1
+  },
+  "2109007": {
+   "Bronze": 7,
+   "Silver": 1.5
+  },
+  "2109008": {
+   "Bronze": 10,
+   "Silver": 2
+  },
+  "2109009": {
+   "Bronze": 11.5,
+   "Silver": 3.5
+  },
+  "2109010": {
+   "Bronze": 13.5,
+   "Silver": 4.5
+  },
+  "2109011": {
+   "Bronze": 15,
+   "Silver": 5.5,
+   "Gold": 2
+  },
+  "2109012": {
+   "Bronze": 19,
+   "Silver": 7,
+   "Gold": 3
+  },
+  "2109013": {
+   "Bronze": 21,
+   "Silver": 10,
+   "Gold": 4
+  },
+  "2109014": {
+   "Bronze": 24,
+   "Silver": 11.5,
+   "Gold": 7
+  },
+  "2109015": {
+   "Bronze": 28,
+   "Silver": 13.5,
+   "Gold": 9
+  }
+ }
+}

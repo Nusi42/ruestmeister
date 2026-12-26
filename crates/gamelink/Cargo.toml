@@ -1,0 +1,31 @@
+[package]
+name = "gamelink"
+description = "HTTP bridge to the in-game automation plugin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# Strips the SSOT's annotation keys before it is embedded (see build.rs).
+[build-dependencies]
+serde_json.workspace = true
+
+[dependencies]
+combat = { path = "../combat" }
+# `std`: `future::Shared`, the one /artifacts read every caller joins.
+getrandom.workspace = true
+futures-util = { workspace = true, features = ["std"] }
+log.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+# Examples only. The library stays runtime-agnostic (callers bring their own)
+# and knows no default port — that lives in appconfig, which the bridge_port
+# diagnostic reads to report on the port the app actually uses.
+[dev-dependencies]
+appconfig = { path = "../appconfig" }
+tokio.workspace = true
+
+[lints]
+workspace = true

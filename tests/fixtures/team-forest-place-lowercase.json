@@ -1,0 +1,13 @@
+{
+  "order": ["t1"],
+  "teams": {
+    "t1": {
+      "name": "Forest pool",
+      "battle": {
+        "place": { "t": "grimForest", "difficulty": "normal", "stage": null, "stageId": null },
+        "plan": [],
+        "named": []
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[package]
+name = "probe-payload"
+description = "Minimal proof-of-injection payload: a DLL that records it was loaded"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

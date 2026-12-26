@@ -1,0 +1,11 @@
+#!/bin/sh
+# The pre-push hook (scripts/pre-push.mjs, docs/git-workflow.md): chooses the
+# guards from the checkout's role and the remote's URL; it runs no tests.
+# Every push: the private-data guard, the public identity and the message
+# rule on the pushed commits, no merge commits. Into the master only main, by
+# fast-forward; to the public remote only the master, only main and release
+# tags, and the guard on every tracked file too; a work folder's push to a
+# network remote is refused. The scripts are found next to this hook, the
+# checks run in the pushing checkout. Never bypass with --no-verify: fix the
+# finding instead.
+exec node "$(dirname "$0")/../scripts/pre-push.mjs" "$@"

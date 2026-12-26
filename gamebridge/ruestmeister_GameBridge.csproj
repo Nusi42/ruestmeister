@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- Must match the BepInEx runtime (.NET 6.0.7); a net8 assembly won't load there. -->
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>ruestmeister_GameBridge</AssemblyName>
+    <RootNamespace>Ruestmeister.GameBridge</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <!-- refs/ holds machine-local, game-version-specific interop DLLs; never referenced transitively. -->
+    <AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+
+  <!-- The cross-language SSOT, embedded so the plugin shares the SAME manifest as
+       Rust (include_str!) and TS (import) — no game constant is hardcoded here.
+
+       Embedded STRIPPED: every `_`-prefixed key in that file is an annotation for
+       whoever maintains it after a game update (including notes from live
+       probing), and none of it belongs in a distributed DLL. Same rule, same
+       script as the TS bundle; Rust does it in gamelink/build.rs. -->
+  <Target Name="StripSurfaceAnnotations" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <StrippedSurface>$(IntermediateOutputPath)game-surface.json</StrippedSurface>
+    </PropertyGroup>
+    <Exec Command="node &quot;$(MSBuildProjectDirectory)\..\scripts\strip-json-comments.mjs&quot; &quot;$(MSBuildProjectDirectory)\..\shared\game-surface.json&quot; &quot;$(StrippedSurface)&quot;" />
+    <!-- Backstop: never embed a manifest the strip did not produce. The step
+         above exits non-zero if it cannot strip, so this only catches the case
+         where nothing was written at all — but a missing file would otherwise
+         embed whatever stale intermediate sat in obj/, which is exactly how a
+         release once shipped a bridge whose embedded surface predated the code
+         reading it, failing only at runtime with a missing key. -->
+    <Error Condition="!Exists('$(StrippedSurface)')"
+           Text="strip produced no $(StrippedSurface) — the manifest was not embedded" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(StrippedSurface)">
+        <LogicalName>game-surface.json</LogicalName>
+      </EmbeddedResource>
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <Reference Include="BepInEx.Core"><HintPath>refs\BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>refs\BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>refs\BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>refs\Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>refs\Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>refs\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>refs\UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>refs\UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>refs\UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>refs\Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>refs\Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Core"><HintPath>refs\Il2CppSystem.Core.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

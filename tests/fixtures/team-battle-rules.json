@@ -1,0 +1,19 @@
+{
+  "order": ["t1"],
+  "teams": {
+    "t1": {
+      "name": "Crew",
+      "battle": {
+        "place": null,
+        "plan": [],
+        "named": [],
+        "rules": {
+          "during": [],
+          "atEnd": [{ "id": "r1", "cond": { "t": "group", "id": "g1", "op": "and", "terms": [] }, "action": { "a": "retry" } }],
+          "otherwise": "stopQueue",
+          "retry": { "max": 2, "then": "accept" }
+        }
+      }
+    }
+  }
+}

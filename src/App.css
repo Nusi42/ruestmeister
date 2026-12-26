@@ -1,0 +1,8 @@
+/* Styling lives in the MUI theme (src/theme.ts, mirrored from
+   SellfileCreator). This file only covers what CSS-in-JS cannot. */
+
+html,
+body,
+#root {
+  height: 100%;
+}

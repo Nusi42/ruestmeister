@@ -1,0 +1,212 @@
+# Rüstmeister configuration.
+#
+# Installed with these defaults on first run; your edits are never overwritten by
+# an update. Empty values mean "use a sensible automatic default" — fill them in
+# only to override. Paths use normal Windows form, e.g. C:\Games\Raid.
+
+[paths]
+# Game install "build" folder (the one containing Raid.exe).
+# Empty = auto-detect under %LOCALAPPDATA%\PlariumPlay\StandAloneApps.
+game_dir = ""
+
+# The launcher the game is started through.
+# Empty = %LOCALAPPDATA%\PlariumPlay\PlariumPlay.exe.
+# Independent of game_dir: one launcher can own several installs, and a game
+# moved elsewhere still starts through the launcher that installed it.
+launcher_exe = ""
+
+# BepInEx runtime bundle used by the "inject" launch mode (nothing is written to
+# the game folder in that mode). Empty = %LOCALAPPDATA%\ruestmeister\bridge-runtime.
+bundle_dir = ""
+
+[launch]
+# How the in-game bridge is loaded:
+#   "inject"   — inject into a stock Raid.exe at runtime; nothing is written to
+#                the game folder. This is the default and the only mode in a
+#                released build.
+#   "doorstop" — BepInEx loader in the game folder. DEV-ONLY fast path (handy to
+#                read data quickly against a brand-new game version); ignored by
+#                release builds, which always inject.
+mode = "inject"
+# Start the game by ourselves when the app opens and no bridge answers. Off by
+# default: starting Raid kills any running launcher and takes the screen for a
+# minute or two, and someone who opened this app to read their roster did not
+# ask for a game. A game already running WITHOUT a bridge is attached to
+# rather than restarted.
+autostart = false
+
+[ports]
+# In-game bridge HTTP port (the plugin listens here, the app connects). If it
+# is taken when the game starts, the app steps to the next free port on its
+# own — set this only to pin a specific one.
+bridge = 42790
+# SellfileCreator WebSocket server port. Rüstmeister speaks RSL Helper's protocol
+# but deliberately not on RSL Helper's own 8080, so both can run at once — the
+# creator needs this number entered in its RSL Helper setting once.
+sfc = 42590
+# The agent endpoint ([agent] below): the MCP server and the local model's
+# OpenAI-compatible door, on 127.0.0.1 only.
+agent = 42792
+
+[recorder]
+# How many past fights the archive keeps on disk (so you can go back through
+# earlier fights, and study a skill across a dozen real examples). Oldest is
+# dropped beyond this.
+max_fights = 1000
+# The same for ARENA battles (Classic, Tag Team, Live Arena, Siege), counted
+# apart: max_fights above does not count them.
+max_arena_fights = 1000
+# The archive's disk budget, in megabytes. The count above does not bound size
+# — a long fight is megabytes, a short one kilobytes — so whichever limit runs
+# out first drops the oldest fights. 0 = no byte limit.
+max_archive_mb = 10240
+# When a piece of gear or a champion was last used in a recorded fight is kept
+# per account. One a sync no longer finds (sold, or a bad read) is forgotten
+# after this many days.
+usage_keep_days = 28
+# What each routine step said (the Routine page's log) is kept this many days.
+routine_log_keep_days = 360
+# The Farm page's History keeps a run this many days, with the gear it brought in.
+farm_history_keep_days = 60
+
+[optimizer]
+# How many of the best builds a gear-optimizer run keeps for its results list.
+results_shown = 5
+# A converged run (this many quiet seconds with no better build during the full
+# search) stops itself instead of proving on.
+auto_finish = true
+converge_seconds = 60
+# CPU cores the exhaustive search may use. 0 = auto, which is every core this
+# machine has MINUS ONE, so the box stays answerable while a long run proves.
+# Set a number to go lower still, or to claim that last core as well; it
+# changes only how fast a run gets there, never which build it finds.
+threads = 0
+# How many past runs the optimizer's history keeps (the list beside the
+# champion picker — every run not cancelled within its first seconds, results
+# included). Oldest is dropped beyond this, when the next run is added.
+history_runs = 1000
+# How many unnamed teams (drafts the Optimizer stored in order to run them)
+# stay around while nothing uses them. One that is the Optimizer's subject,
+# sits in the run queue or is worn by a lineup is kept regardless; beyond
+# that the oldest go when the Optimizer stores a new one. 0 keeps none.
+unnamed_teams_kept = 10
+
+[selection]
+# With "Selected only" on, how many seconds an unticked row stays on screen
+# before it leaves, so a misclick can be ticked again. 0 = it leaves at once;
+# at most 10.
+grace_seconds = 4
+
+[battles]
+# Seconds from one battle's start to the next one's, in every run: a farm's,
+# a routine's, the Battle page's, a retry too. A battle that took longer
+# starts the next one at once; 0 = no wait, at most 600.
+gap_seconds = 5
+
+[sfc]
+# Show the "Sellfile creator" entry in the sidebar, above Settings. The creator
+# ships with the app; this only decides whether it is offered. On by default —
+# a bundled feature nothing offers is one nobody finds.
+embed = true
+# Open the creator's WebSocket port (ports.sfc) when the app starts. The
+# creator dials in as a client, so the app listens from boot and one opened at
+# any moment finds someone answering; an unused listener does no work. Turn it
+# off to bind no port at all. Takes effect at the next app start.
+serve = true
+# Open the embedded creator in its streamlined view: the note dialog is the
+# whole UI, the rule builder and preview stay hidden. On by default — opened
+# from here, the creator is a way to GET a sellfile. The creator's own expert
+# toggle is the way to the full builder. Applies to the embedded page only.
+simple = true
+# Build the creator's frame when the app starts, hidden, so the first visit
+# finds it already connected instead of waiting through a cold start. OFF by
+# default: offer the page, don't pay for it until asked — a preload runs a
+# whole second application at every boot for a feature you may never open.
+# Turn it on if you use the creator often and would rather not wait on the
+# first visit. Needs `embed` — a page the sidebar does not offer has nothing
+# to warm up. This never navigates anywhere.
+autostart = false
+
+[profile]
+# Carrying YOUR OWN WORK between two PCs (the same player, one machine after
+# the other). Point both installs at the SAME shared folder — one in OneDrive,
+# Dropbox, or on a network share — and each writes what it did there and picks
+# up what the other left.
+#
+# What travels: gear presets, saved and locked builds, per-champion optimizer
+# settings, optimizer history, the tasks/queue/plans document, your champion
+# and gear tags, and this configuration. In short, everything you AUTHORED.
+#
+# What does not: the vault, the roster, stat bonuses and champion icons. All of
+# that is read back from the game by one sync on the other machine, so copying
+# it would only carry a staler version of what is already there. Nor do the
+# paths in [paths] or the ports above — those describe THIS machine.
+#
+# Empty = the app's own data folder (%APPDATA%\ruestmeister). This is never "off":
+# your work has to live somewhere either way, so the only question is WHERE.
+# Naming a folder inside OneDrive, Dropbox or a network share is what makes it
+# reach your other PC. Change it and the app offers to move what is already
+# there — you can decline, and the old folder is then left untouched.
+dir = ""
+
+# Write your work to the shared folder as you go. Two files, with two jobs:
+# "profile.json.zst" is the current copy and is simply overwritten, while
+# "backups/" keeps the history under the cooldown below.
+auto_backup = true
+
+# What to do when the shared folder holds work NEWER than this machine's:
+#   "prompt" — ask, naming both times (recommended: it can never lose work)
+#   "silent" — load it without asking
+#   "never"  — ignore it (backups are still written; only reading is off)
+auto_restore = "prompt"
+
+# Smallest gap between kept backups, in minutes. The app saves constantly, so
+# without this an evening would leave dozens of near-identical files. A backup
+# is kept only when something actually changed and the last one is older than
+# this. Old ones are then thinned: everything from the last day, then one per
+# day for two weeks, one per week for two months, and one per month after that.
+# The current copy above is unaffected — it is always up to date.
+backup_cooldown_minutes = 15
+
+# Keep recorded fights at all. They live in the folder above with everything
+# else, so they travel with it — there is no separate copy step.
+#
+# Off = fights are still recorded (the Battle page replays the session's own),
+# but they go to a temporary folder that is DELETED when the app closes, so
+# nothing accumulates. This is far and away the largest thing the app stores:
+# hundreds of megabytes against kilobytes for everything else.
+keep_fights = true
+
+[agent]
+# Let agents drive Rüstmeister: an MCP server on 127.0.0.1:<ports.agent> that
+# Claude Code, Claude Desktop, Cursor, VS Code, Codex or the app's own chat
+# window connect to. Off = no socket at all. Settings shows the URL, the token
+# and a "Copy setup for…" per client.
+enabled = false
+# Offer the AI chat window (sidebar entry and the card's button). It reaches
+# the app inside the process, never through the port above, so it needs nothing
+# open to the outside — it is off here because it is a feature to ask for, not
+# one to be greeted by. Turn it on in Settings and the sidebar entry appears.
+ai_chat = false
+# The bearer token every request must carry. Filled in by the app when the
+# server is first switched on; Regenerate in Settings replaces it. It belongs
+# to THIS machine and never travels in a profile bundle.
+token = ""
+# Reads are always allowed once enabled. These three each allow more:
+# change your own data (presets, teams, tags, settings — undoable from a
+# backup; a deletion asks the agent's client when it can ask),
+allow_write = false
+# act in the game (sell, equip, upgrade, open screens, start fights — every
+# action is confirmed by a human first, in the agent's client or here),
+allow_game = false
+# and read game internals by path (large dumps, game-internal names).
+allow_bridge_inspect = false
+# The chat window's other brain: an OpenAI-shaped chat API instead of the
+# local model — OpenAI, OpenRouter, Ollama, LM Studio. The base URL up to /v1
+# (http://localhost:11434/v1), the key it wants (empty for a local server),
+# the model name, and the context window the chat budgets it at, in tokens.
+# Set from the chat window's model picker; the key stays on this machine.
+api_url = ""
+api_key = ""
+api_model = ""
+api_context = 32768

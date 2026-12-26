@@ -1,0 +1,16 @@
+{
+  "_doc": "An optimizer UI document as an older build stored it: the draft (scratchPlan) holds ONE member and her shared enemy. Made-up ids.",
+  "lastChampionId": 101,
+  "lastTeamId": null,
+  "scratchPlan": {
+    "members": [{ "heroId": 101, "presetId": null, "settings": null }],
+    "enemy": { "name": "made-up target", "def": 1000 },
+    "context": null,
+    "pool": null,
+    "reserveTop": 3,
+    "autoEquip": false,
+    "tagId": null,
+    "autoTagOn": false,
+    "refreshSnapshot": true
+  }
+}

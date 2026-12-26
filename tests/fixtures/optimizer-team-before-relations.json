@@ -1,0 +1,239 @@
+{
+  "_comment": "Stored shapes from before team-mate relations (F16): a team plan whose member settings carry stat rows without minRel/maxRel, a saved run without teamBounds, and a queue outcome without totals. Made-up ids. `singleMate`: a relation as stored before relations named a list: one team-mate as `mate`.",
+  "plan": {
+    "members": [
+      {
+        "heroId": 1,
+        "presetId": null,
+        "settings": {
+          "stats": [
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 50,
+              "min": 260,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": 1,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            }
+          ]
+        },
+        "linkedAura": true,
+        "linkedEnemy": true,
+        "linkedPool": true
+      },
+      {
+        "heroId": 2,
+        "presetId": null,
+        "settings": null,
+        "linkedAura": true,
+        "linkedEnemy": true
+      }
+    ],
+    "enemy": null,
+    "context": null,
+    "reserveTop": 1,
+    "autoEquip": false,
+    "tagId": null,
+    "autoTagOn": false,
+    "refreshSnapshot": false
+  },
+  "run": {
+    "championId": 1,
+    "builds": [
+      {
+        "score": 1,
+        "totals": [
+          0,
+          0,
+          0,
+          262,
+          0,
+          0,
+          0,
+          0
+        ],
+        "piece_ids": [],
+        "sets": [],
+        "damage": null
+      }
+    ],
+    "survival": false,
+    "damageRun": false,
+    "complete": true,
+    "stoppedConverged": false,
+    "currentDamage": null,
+    "currentScore": 0.5,
+    "settings": {},
+    "finishedMs": 1700000000000,
+    "elapsedSeconds": 12,
+    "gearChangedMs": 1,
+    "inputDigest": "00",
+    "poolPieces": 2
+  },
+  "queue": {
+    "entries": [
+      {
+        "id": "a",
+        "kind": "single",
+        "state": "done",
+        "heroId": 1,
+        "presetId": null,
+        "teamCopy": null,
+        "reserves": true,
+        "reserveTop": 1,
+        "outcome": {
+          "score": 1,
+          "base": 0.5,
+          "builds": 1,
+          "finishedMs": 1,
+          "pieces": [
+            5
+          ]
+        },
+        "skipped": false
+      }
+    ],
+    "reserved": {},
+    "held": {}
+  },
+  "singleMate": {
+    "members": [
+      {
+        "heroId": 1,
+        "presetId": null,
+        "settings": {
+          "stats": [
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 50,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false,
+              "minRel": {
+                "mate": 2,
+                "by": 10,
+                "unit": "flat",
+                "at": 5
+              },
+              "maxRel": null
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            },
+            {
+              "priority": 0,
+              "min": null,
+              "max": null,
+              "cap": null,
+              "withBuffs": false
+            }
+          ]
+        },
+        "linkedAura": true,
+        "linkedEnemy": true,
+        "linkedPool": true
+      },
+      {
+        "heroId": 2,
+        "presetId": null,
+        "settings": null,
+        "linkedAura": true,
+        "linkedEnemy": true
+      }
+    ],
+    "enemy": null,
+    "context": null,
+    "reserveTop": 1,
+    "autoEquip": false,
+    "tagId": null,
+    "autoTagOn": false,
+    "refreshSnapshot": false
+  }
+}

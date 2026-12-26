@@ -1,0 +1,16 @@
+Rüstmeister as you got it
+
+The maintainer of Rüstmeister puts this program together and hands it out.
+
+Copyright (C) 2026 the Rüstmeister authors.
+
+Its source code is public under the GNU Affero General Public License,
+version 3 or later (LICENSE.txt):
+
+    https://github.com/Nusi42/ruestmeister
+
+This program also holds material that is not part of that source and not
+under that license: the game's pictures, which belong to Plarium.
+
+The programs of others it uses, and their licenses, are listed in
+THIRD_PARTY_NOTICES.txt. It comes without any warranty (DISCLAIMER.txt).

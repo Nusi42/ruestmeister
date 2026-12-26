@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/app-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rüstmeister</title>
+    <!-- Dark background before React mounts; matches theme.ts background.default
+         (same convention as SellfileCreator). -->
+    <style>
+      body {
+        background-color: #0f1216;
+        color-scheme: dark;
+      }
+    </style>
+    <!-- The ground of the theme the user chose last time (`useApplyTheme`,
+         theme.ts, writes it), so a light theme does not start with a dark
+         flash. None stored: the dark above, as before. -->
+    <script>
+      try {
+        var ground = localStorage.getItem("ruestmeister.ground");
+        if (ground) {
+          var style = document.createElement("style");
+          style.textContent =
+            "body{background-color:" +
+            ground.split("|")[0] +
+            ";color-scheme:" +
+            ground.split("|")[1] +
+            "}";
+          document.head.appendChild(style);
+        }
+      } catch (e) {
+        /* no storage: the dark above */
+      }
+    </script>
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

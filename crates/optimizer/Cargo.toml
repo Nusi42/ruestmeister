@@ -1,0 +1,27 @@
+[package]
+name = "optimizer"
+description = "Gear-build search: scorers (balanced / eHP), branch-and-bound over the artifact pool, precision tiers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+# The pool module decodes the store's raw bridge JSON (pure JSON-in/data-out).
+serde_json.workspace = true
+# The damage pseudo-stat compiles through combat's linear probe (the estimate
+# pipeline stays the one damage implementation).
+combat = { path = "../combat" }
+# The SSOT the pool's game constants come from (`GameRules::from_surface`).
+# Already in the tree through appconfig, so it adds no weight.
+gamelink = { path = "../gamelink" }
+# The picker-row markers the UI matches (shared/app-consts.json, generated).
+appconfig = { path = "../appconfig" }
+
+[dev-dependencies]
+tokio.workspace = true
+# The store_run example reads the app's per-account store (index.db).
+rusqlite.workspace = true
+
+[lints]
+workspace = true

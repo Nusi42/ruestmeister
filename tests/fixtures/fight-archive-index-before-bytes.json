@@ -1,0 +1,48 @@
+{
+  "fights": [
+    {
+      "key": "0000000001000-stage1250",
+      "startedMs": 1000,
+      "turns": 9,
+      "stageId": 1250,
+      "engineVersion": 11700,
+      "allies": ["A", "B"],
+      "allyTypeIds": [100, 200],
+      "allyHeroIds": [1, 2],
+      "enemies": ["C"],
+      "enemyTypeIds": [300],
+      "allyUnitIds": [0, 1],
+      "enemyUnitIds": [5],
+      "hasBoss": true,
+      "skillsCast": [403],
+      "effectsSeen": ["Stun"],
+      "victory": true,
+      "allyGear": [{"1": 11}, {}],
+      "allySetup": [null, null],
+      "enemySetup": [null],
+      "teamId": null
+    },
+    {
+      "key": "0000000002000-stage1250",
+      "startedMs": 2000,
+      "turns": 7,
+      "stageId": 1250,
+      "engineVersion": 11700,
+      "allies": ["A", "B"],
+      "allyTypeIds": [100, 200],
+      "allyHeroIds": [1, 2],
+      "enemies": ["C"],
+      "enemyTypeIds": [300],
+      "allyUnitIds": [0, 1],
+      "enemyUnitIds": [5],
+      "hasBoss": true,
+      "skillsCast": [403],
+      "effectsSeen": [],
+      "victory": false,
+      "allyGear": [{"1": 11}, {}],
+      "allySetup": [null, null],
+      "enemySetup": [null],
+      "teamId": null
+    }
+  ]
+}

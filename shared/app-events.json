@@ -1,0 +1,173 @@
+{
+  "_comment": "SSOT for every Tauri event name — the wire between the Rust backend and the web UI. A name written twice is a name that can drift, and a drifted event does not fail a build or a test: the emitter fires into the void and the listener simply never hears it. So the name and its explanation live HERE once, and scripts/gen-app-events.mjs emits both `src/appEvents.ts` and `src-tauri/src/app_events.rs` from this file. Neither generated file is edited by hand; `npm run gen:events` rewrites them and `npm run check:events` (part of the build) fails if they are stale or if a source file spells an event name literally. Keys are the shared symbol name in SCREAMING_SNAKE; `name` is the wire string; `_doc` is the annotation carrying the doc comment into both languages (it is an annotation because it never reaches an artifact — the generated file holds it as a comment, not as data).",
+  "events": {
+    "GAME_NAMES_EVENT": {
+      "name": "game://names",
+      "_doc": [
+        "The game-names store changed state (`src-tauri/src/game_names.rs`): a",
+        "read started, moved on, ended, or another language became the one shown.",
+        "The payload is the store's status; the UI re-reads the names when no",
+        "read is running."
+      ]
+    },
+    "UPDATE_PROGRESS_EVENT": {
+      "name": "update://progress",
+      "_doc": [
+        "How far the newer version's installer is fetched (`src-tauri/src/updates.rs`),",
+        "in percent."
+      ]
+    },
+    "SYNC_PROGRESS_EVENT": {
+      "name": "store://sync-progress",
+      "_doc": [
+        "How far a long read of the account is (`store::SyncProgress`): the whole",
+        "vault, then the stats of the champions not read yet. Null when it ended.",
+        "A sync that reads little says nothing."
+      ]
+    },
+    "SFC_SELLFILE_EVENT": {
+      "name": "sfc://sellfile",
+      "_doc": [
+        "SellfileCreator has handed over a sellfile (its export button): the",
+        "verdicts for the account it judges are new. The Gear screen and the",
+        "optimizer's candidates re-read them on THIS, not on the account sync",
+        "epoch — a sync re-decodes the whole account, and a sellfile changes",
+        "no gear (a new sellfile must never rebuild the",
+        "Gear screen)."
+      ]
+    },
+    "SFC_SELECT_EVENT": {
+      "name": "sfc://select-artifacts",
+      "_doc": [
+        "Gear ids SellfileCreator just selected in its own inspector. SFC pushes",
+        "its whole selection on every click; the gear page highlights the same",
+        "pieces, REPLACING rather than adding to what was selected here.",
+        "",
+        "Heard at APP level, never on the screen: the creator is clicked",
+        "whatever page this app is showing, and a push that landed while the",
+        "Gear screen was unmounted used to be lost. The app holds the last",
+        "one and the screen adopts it when it mounts.",
+        "",
+        "The payload carries the picker's MODE beside the ids (`sell`), because",
+        "we announce SFC's `autoSellSupported`: its picker is then a sell/view",
+        "state rather than a multi/single one, and Mirror acts on it — sell",
+        "stages those pieces in the game, view opens the one piece and cancels",
+        "any sell. The flag is a mode, never a length limit, so the ids are",
+        "always read in full.",
+        "",
+        "One-way by necessity: SFC has no inbound handler for a selection, so our",
+        "own gear selection cannot drive the creator's."
+      ]
+    },
+    "OPTIMIZER_PROGRESS_EVENT": {
+      "name": "optimizer://progress",
+      "_doc": [
+        "Event channel the optimizer run pushes progress on (throttled)."
+      ]
+    },
+    "OPTIMIZER_DONE_EVENT": {
+      "name": "optimizer://done",
+      "_doc": [
+        "Fired with the full run result when a run finishes — a UI that reloaded",
+        "mid-run (the invoke reply has no receiver anymore) picks the result up",
+        "here or via `optimizer_status`."
+      ]
+    },
+    "OPTIMIZER_TOP_EVENT": {
+      "name": "optimizer://top",
+      "_doc": [
+        "Interim top builds while a run is active, every ~5 s — the Results tab",
+        "shows the best-so-far without waiting for the search to finish."
+      ]
+    },
+    "SYNC_BULK_READY_EVENT": {
+      "name": "store://sync-bulk-ready",
+      "_doc": [
+        "Fired mid-sync once the vault + roster are stored, before the (slower)",
+        "per-champion stat capture — the gear/champion screens reload on THIS so",
+        "a gear or level change shows as soon as it has been read."
+      ]
+    },
+    "AGENT_CALL_EVENT": {
+      "name": "agent://call",
+      "_doc": [
+        "An agent wants something done: the MCP server (or the chat window,",
+        "through the same door) hands ONE JSON-RPC request to the MAIN window,",
+        "which owns the tool registry (`src/agentTools.ts`) and answers with",
+        "the `agent_reply` command. Payload: `{ id, method, params, elicit }` —",
+        "`id` is Rust's ticket for the pending call, `method` is `tools/list`",
+        "or `tools/call`, and `elicit` says whether the calling client can be",
+        "asked a question mid-call (MCP elicitation) — without it, a game",
+        "action asks in the app's own dialog instead."
+      ]
+    },
+    "AGENT_CHAT_EVENT": {
+      "name": "agent://chat",
+      "_doc": [
+        "An OpenAI-shaped chat request for the CHAT window's local model, from",
+        "the `/v1/chat/completions` door the agent server opens. Payload:",
+        "`{ id, request }`; the window answers with `agent_reply` (one JSON",
+        "response) or, for a streaming request, `agent_reply_chunk` per delta",
+        "and `agent_reply` to close."
+      ]
+    },
+    "FIGHT_CHANGED_EVENT": {
+      "name": "recorder://fight-changed",
+      "_doc": [
+        "The recorder's set of fights changed: one just STARTED (its first turn",
+        "landed, so it can seed a team) or one was archived. Surfaces built from",
+        "past fights listen on this — without it a list fetched once at mount",
+        "stays at its mount-time answer for the life of the page, which is why",
+        "a battle fought with the Teams page open never appeared in it.",
+        "",
+        "Carries nothing: every listener re-reads the list it actually wants",
+        "(memory, archive, or both), and a payload would only be a second copy",
+        "of an answer they each have to fetch anyway."
+      ]
+    },
+    "SEARCH_TREE_SAVED_EVENT": {
+      "name": "search-tree://saved",
+      "_doc": [
+        "A Best move search's tree was written (Settings › Best move › Record",
+        "Best move trees). Sent to the search-tree window only; the payload is",
+        "the key of the fight it was kept with, which that window reads again."
+      ]
+    },
+    "SEARCH_TREE_SHOW_EVENT": {
+      "name": "search-tree://show",
+      "_doc": [
+        "The open search-tree window is asked to show one fight's trees (the",
+        "Battle page's button, `search_tree_open`); the payload is the fight's",
+        "key. A window opened by that ask reads the key from its address."
+      ]
+    },
+    "PACE_DATA_EVENT": {
+      "name": "pace://data",
+      "webOnly": true,
+      "_doc": [
+        "The main window hands the pace graph's numbers to the graph's own",
+        "window: the series, its champions, the place's shape and turn cap. Sent",
+        "on every change while the Battle page shows a fight, and in answer to",
+        "PACE_READY_EVENT."
+      ]
+    },
+    "PACE_READY_EVENT": {
+      "name": "pace://ready",
+      "webOnly": true,
+      "_doc": [
+        "The pace graph's window has loaded and asks the main window for the",
+        "numbers it has now (a PACE_DATA_EVENT in answer)."
+      ]
+    },
+    "SUMMONS_CHANGED_EVENT": {
+      "name": "summons://changed",
+      "_doc": [
+        "The Summons page's document changed for one account: the app saw a",
+        "summon (a shard count fell and new champions came), read the game's",
+        "summon rules or events, or a count was set by hand. The payload is the",
+        "account id; the page re-reads that account's document when it is the",
+        "one shown."
+      ]
+    }
+  }
+}

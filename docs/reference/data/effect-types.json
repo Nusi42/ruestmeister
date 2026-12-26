@@ -1,0 +1,699 @@
+{
+ "effectTypes": {
+  "10": {
+   "name": "Stun",
+   "family": "Stun",
+   "category": "StatusDebuff"
+  },
+  "20": {
+   "name": "Freeze",
+   "family": "Freeze",
+   "category": "StatusDebuff"
+  },
+  "30": {
+   "name": "Sleep",
+   "family": "Sleep",
+   "category": "StatusDebuff"
+  },
+  "40": {
+   "name": "Provoke",
+   "family": "Provoke",
+   "category": "StatusDebuff"
+  },
+  "50": {
+   "name": "StatusCounterattack",
+   "family": "Counterattack",
+   "category": "StatusBuff"
+  },
+  "60": {
+   "name": "BlockDamage",
+   "family": "BlockDamage",
+   "category": "StatusBuff"
+  },
+  "70": {
+   "name": "BlockHeal",
+   "family": "BlockHeal100p",
+   "category": "StatusDebuff"
+  },
+  "71": {
+   "name": "BlockHeal",
+   "family": "BlockHeal100p",
+   "category": "StatusDebuff"
+  },
+  "80": {
+   "name": "ContinuousDamage",
+   "family": "ContinuousDamage5p",
+   "category": "StatusDebuff"
+  },
+  "81": {
+   "name": "ContinuousDamage",
+   "family": "ContinuousDamage5p",
+   "category": "StatusDebuff"
+  },
+  "90": {
+   "name": "ContinuousHeal",
+   "family": "ContinuousHeal075p",
+   "category": "StatusBuff"
+  },
+  "91": {
+   "name": "ContinuousHeal",
+   "family": "ContinuousHeal075p",
+   "category": "StatusBuff"
+  },
+  "100": {
+   "name": "BlockDebuff",
+   "family": "BlockDebuff",
+   "category": "StatusBuff"
+  },
+  "110": {
+   "name": "BlockBuffs",
+   "family": "BlockBuffs",
+   "category": "StatusDebuff"
+  },
+  "120": {
+   "name": "StatusIncreaseAttack",
+   "family": "IncreaseAttack25",
+   "category": "StatusBuff"
+  },
+  "121": {
+   "name": "StatusIncreaseAttack",
+   "family": "IncreaseAttack25",
+   "category": "StatusBuff"
+  },
+  "130": {
+   "name": "StatusReduceAttack",
+   "family": "DecreaseAttack25",
+   "category": "StatusDebuff"
+  },
+  "131": {
+   "name": "StatusReduceAttack",
+   "family": "DecreaseAttack25",
+   "category": "StatusDebuff"
+  },
+  "140": {
+   "name": "StatusIncreaseDefence",
+   "family": "IncreaseDefence30",
+   "category": "StatusBuff"
+  },
+  "141": {
+   "name": "StatusIncreaseDefence",
+   "family": "IncreaseDefence30",
+   "category": "StatusBuff"
+  },
+  "150": {
+   "name": "StatusReduceDefence",
+   "family": "DecreaseDefence30",
+   "category": "StatusDebuff"
+  },
+  "151": {
+   "name": "StatusReduceDefence",
+   "family": "DecreaseDefence30",
+   "category": "StatusDebuff"
+  },
+  "160": {
+   "name": "StatusIncreaseSpeed",
+   "family": "IncreaseSpeed15",
+   "category": "StatusBuff"
+  },
+  "161": {
+   "name": "StatusIncreaseSpeed",
+   "family": "IncreaseSpeed15",
+   "category": "StatusBuff"
+  },
+  "170": {
+   "name": "StatusReduceSpeed",
+   "family": "DecreaseSpeed15",
+   "category": "StatusDebuff"
+  },
+  "171": {
+   "name": "StatusReduceSpeed",
+   "family": "DecreaseSpeed15",
+   "category": "StatusDebuff"
+  },
+  "220": {
+   "name": "StatusIncreaseAccuracy",
+   "family": "IncreaseAccuracy25",
+   "category": "StatusBuff"
+  },
+  "221": {
+   "name": "StatusIncreaseAccuracy",
+   "family": "IncreaseAccuracy25",
+   "category": "StatusBuff"
+  },
+  "230": {
+   "name": "StatusReduceAccuracy",
+   "family": "DecreaseAccuracy25",
+   "category": "StatusDebuff"
+  },
+  "231": {
+   "name": "StatusReduceAccuracy",
+   "family": "DecreaseAccuracy25",
+   "category": "StatusDebuff"
+  },
+  "240": {
+   "name": "StatusIncreaseCriticalChance",
+   "family": "IncreaseCriticalChance15",
+   "category": "StatusBuff"
+  },
+  "241": {
+   "name": "StatusIncreaseCriticalChance",
+   "family": "IncreaseCriticalChance15",
+   "category": "StatusBuff"
+  },
+  "250": {
+   "name": "StatusReduceCriticalChance",
+   "family": "DecreaseCriticalChance15",
+   "category": "StatusDebuff"
+  },
+  "251": {
+   "name": "StatusReduceCriticalChance",
+   "family": "DecreaseCriticalChance15",
+   "category": "StatusDebuff"
+  },
+  "260": {
+   "name": "StatusIncreaseCriticalDamage",
+   "family": "IncreaseCriticalDamage15",
+   "category": "StatusBuff"
+  },
+  "261": {
+   "name": "StatusIncreaseCriticalDamage",
+   "family": "IncreaseCriticalDamage15",
+   "category": "StatusBuff"
+  },
+  "270": {
+   "name": "StatusReduceCriticalDamage",
+   "family": "DecreaseCriticalDamage15p",
+   "category": "StatusDebuff"
+  },
+  "271": {
+   "name": "StatusReduceCriticalDamage",
+   "family": "DecreaseCriticalDamage15p",
+   "category": "StatusDebuff"
+  },
+  "280": {
+   "name": "Shield",
+   "family": "Shield",
+   "category": "StatusBuff"
+  },
+  "290": {
+   "name": "BlockActiveSkills",
+   "family": "BlockActiveSkills",
+   "category": "StatusDebuff"
+  },
+  "300": {
+   "name": "ReviveOnDeath",
+   "family": "ReviveOnDeath",
+   "category": "StatusBuff"
+  },
+  "310": {
+   "name": "ShareDamage",
+   "family": "ShareDamage50",
+   "category": "StatusBuff"
+  },
+  "311": {
+   "name": "ShareDamage",
+   "family": "ShareDamage50",
+   "category": "StatusBuff"
+  },
+  "320": {
+   "name": "Unkillable",
+   "family": "Unkillable",
+   "category": "StatusBuff"
+  },
+  "330": {
+   "name": "TimeBomb",
+   "family": "TimeBomb",
+   "category": "StatusDebuff"
+  },
+  "340": {
+   "name": "DamageCounter",
+   "family": "DamageCounter",
+   "category": "StatusBuff"
+  },
+  "350": {
+   "name": "IncreaseDamageTaken",
+   "family": "IncreaseDamageTaken25",
+   "category": "StatusDebuff"
+  },
+  "351": {
+   "name": "IncreaseDamageTaken",
+   "family": "IncreaseDamageTaken25",
+   "category": "StatusDebuff"
+  },
+  "360": {
+   "name": "BlockRevive",
+   "family": "BlockRevive",
+   "category": "StatusDebuff"
+  },
+  "370": {
+   "name": "Shield",
+   "family": "ArtifactSet_Shield",
+   "category": "StatusBuff"
+  },
+  "410": {
+   "name": "ReflectDamage",
+   "family": "ReflectDamage15",
+   "category": "StatusBuff"
+  },
+  "411": {
+   "name": "ReflectDamage",
+   "family": "ReflectDamage15",
+   "category": "StatusBuff"
+  },
+  "420": {
+   "name": "StatusChangeDamageMultiplier",
+   "family": "MinotaurIncreaseDamage",
+   "category": "StatusBuff"
+  },
+  "430": {
+   "name": "IncreaseDamageTaken",
+   "family": "MinotaurIncreaseDamageTaken",
+   "category": "StatusDebuff"
+  },
+  "431": {
+   "name": "IncreaseDamageTaken",
+   "family": "MinotaurIncreaseDamageTaken",
+   "category": "StatusDebuff"
+  },
+  "440": {
+   "name": "Mark",
+   "family": "Mark",
+   "category": "StatusDebuff"
+  },
+  "450": {
+   "name": "HitCounterShield",
+   "family": "HitCounterShield",
+   "category": "StatusBuff"
+  },
+  "460": {
+   "name": "LifeDrainOnDamage",
+   "family": "LifeDrainOnDamage10p",
+   "category": "StatusDebuff"
+  },
+  "470": {
+   "name": "AoEContinuousDamage",
+   "family": "Burn",
+   "category": "StatusDebuff"
+  },
+  "480": {
+   "name": "Invisible",
+   "family": "Invisible1",
+   "category": "StatusBuff"
+  },
+  "481": {
+   "name": "Invisible",
+   "family": "Invisible1",
+   "category": "StatusBuff"
+  },
+  "490": {
+   "name": "Fear",
+   "family": "Fear1",
+   "category": "StatusDebuff"
+  },
+  "491": {
+   "name": "Fear",
+   "family": "Fear1",
+   "category": "StatusDebuff"
+  },
+  "500": {
+   "name": "IncreasePoisoning",
+   "family": "IncreasePoisoning25",
+   "category": "StatusDebuff"
+  },
+  "501": {
+   "name": "IncreasePoisoning",
+   "family": "IncreasePoisoning25",
+   "category": "StatusDebuff"
+  },
+  "510": {
+   "name": "ReduceDamageTaken",
+   "family": "ReduceDamageTaken15",
+   "category": "StatusBuff"
+  },
+  "511": {
+   "name": "ReduceDamageTaken",
+   "family": "ReduceDamageTaken15",
+   "category": "StatusBuff"
+  },
+  "520": {
+   "name": "CrabShell",
+   "family": "CrabShell",
+   "category": "StatusBuff"
+  },
+  "530": {
+   "name": "CritShield",
+   "family": "CritShield25",
+   "category": "StatusBuff"
+  },
+  "531": {
+   "name": "CritShield",
+   "family": "CritShield25",
+   "category": "StatusBuff"
+  },
+  "532": {
+   "name": "CritShield",
+   "family": "CritShield25",
+   "category": "StatusBuff"
+  },
+  "533": {
+   "name": "CritShield",
+   "family": "CritShield25",
+   "category": "StatusBuff"
+  },
+  "540": {
+   "name": "SkyWrath",
+   "family": "SkyWrath",
+   "category": "Counter"
+  },
+  "550": {
+   "name": "Enrage",
+   "family": "Enrage",
+   "category": "StatusBuff"
+  },
+  "560": {
+   "name": "BlockPassiveSkills",
+   "family": "BlockPassiveSkills",
+   "category": "StatusDebuff"
+  },
+  "570": {
+   "name": "StatusBanish",
+   "family": "StatusBanish",
+   "category": "9"
+  },
+  "580": {
+   "name": "VoidAbyss",
+   "family": "VoidAbyss",
+   "category": "Counter"
+  },
+  "590": {
+   "name": "ElectricMark",
+   "family": "ElectricMark",
+   "category": "StatusDebuff"
+  },
+  "600": {
+   "name": "Cocoon",
+   "family": "Cocoon",
+   "category": "StatusBuff"
+  },
+  "610": {
+   "name": "PoisonCloud",
+   "family": "PoisonCloud",
+   "category": "StatusBuff"
+  },
+  "620": {
+   "name": "StoneSkin",
+   "family": "SimpleStoneSkin",
+   "category": "StatusBuff"
+  },
+  "621": {
+   "name": "StoneSkin",
+   "family": "SimpleStoneSkin",
+   "category": "StatusBuff"
+  },
+  "630": {
+   "name": "Petrification",
+   "family": "Petrification",
+   "category": "StatusDebuff"
+  },
+  "640": {
+   "name": "MirrorDamage",
+   "family": "MirrorDamage",
+   "category": "StatusDebuff"
+  },
+  "650": {
+   "name": "StatusChangeDamageMultiplier",
+   "family": "BloodRage",
+   "category": "StatusBuff"
+  },
+  "660": {
+   "name": "HydraHitCounter",
+   "family": "HydraHitCounter",
+   "category": "Counter"
+  },
+  "670": {
+   "name": "NewbieDefence",
+   "family": "NewbieDefence",
+   "category": "StatusBuff"
+  },
+  "680": {
+   "name": "HungerCounter",
+   "family": "HungerCounter",
+   "category": "9"
+  },
+  "690": {
+   "name": "Devoured",
+   "family": "Devoured",
+   "category": "9"
+  },
+  "700": {
+   "name": "Digestion",
+   "family": "Digestion",
+   "category": "9"
+  },
+  "710": {
+   "name": "StatusIncreaseResistance",
+   "family": "IncreaseResistance25",
+   "category": "StatusBuff"
+  },
+  "711": {
+   "name": "StatusIncreaseResistance",
+   "family": "IncreaseResistance25",
+   "category": "StatusBuff"
+  },
+  "720": {
+   "name": "StatusReduceResistance",
+   "family": "DecreaseResistance25",
+   "category": "StatusDebuff"
+  },
+  "721": {
+   "name": "StatusReduceResistance",
+   "family": "DecreaseResistance25",
+   "category": "StatusDebuff"
+  },
+  "730": {
+   "name": "BoneShield",
+   "family": "BoneShield20",
+   "category": "StatusBuff"
+  },
+  "731": {
+   "name": "BoneShield",
+   "family": "BoneShield20",
+   "category": "StatusBuff"
+  },
+  "740": {
+   "name": "FireMark",
+   "family": "FireMark",
+   "category": "StatusDebuff"
+  },
+  "750": {
+   "name": "MarkOfMadness",
+   "family": "MarkOfMadness",
+   "category": "StatusDebuff"
+  },
+  "760": {
+   "name": "LightOrbs",
+   "family": "LightOrbs",
+   "category": "StatusBuff"
+  },
+  "770": {
+   "name": "Polymorph",
+   "family": "Polymorph",
+   "category": "StatusDebuff"
+  },
+  "780": {
+   "name": "Taunt",
+   "family": "Taunt",
+   "category": "StatusBuff"
+  },
+  "790": {
+   "name": "SleepCounter",
+   "family": "SleepCounter",
+   "category": "Counter"
+  },
+  "800": {
+   "name": "SoulCounter",
+   "family": "SoulCounter",
+   "category": "Counter"
+  },
+  "810": {
+   "name": "Enfeeble",
+   "family": "Enfeeble",
+   "category": "StatusDebuff"
+  },
+  "820": {
+   "name": "Eclipse",
+   "family": "Eclipse",
+   "category": "StatusBuff"
+  },
+  "830": {
+   "name": "Seal",
+   "family": "LesserSeal",
+   "category": "StatusDebuff"
+  },
+  "831": {
+   "name": "Seal",
+   "family": "LesserSeal",
+   "category": "StatusDebuff"
+  },
+  "840": {
+   "name": "Negator",
+   "family": "Negator",
+   "category": "StatusBuff"
+  },
+  "850": {
+   "name": "Rage",
+   "family": "Rage",
+   "category": "StatusDebuff"
+  },
+  "860": {
+   "name": "HuntersMark",
+   "family": "HuntersMark",
+   "category": "StatusDebuff"
+  },
+  "870": {
+   "name": "Inspiration",
+   "family": "Inspiration",
+   "category": "StatusBuff"
+  },
+  "880": {
+   "name": "Shield",
+   "family": "MagmaShield",
+   "category": "StatusBuff"
+  },
+  "890": {
+   "name": "Thunder",
+   "family": "Thunder",
+   "category": "StatusBuff"
+  },
+  "900": {
+   "name": "ThunderStunApplier",
+   "family": "ThunderStunApplier",
+   "category": "Technical"
+  },
+  "910": {
+   "name": "DuelTargetMark",
+   "family": "DuelTargetMark",
+   "category": "StatusNeutral"
+  },
+  "920": {
+   "name": "DuelProducerMark",
+   "family": "DuelProducerMark",
+   "category": "StatusNeutral"
+  },
+  "930": {
+   "name": "NecrosisSource",
+   "family": "NecrosisSource",
+   "category": "StatusDebuff"
+  },
+  "940": {
+   "name": "Necrosis",
+   "family": "Necrosis",
+   "category": "StatusDebuff"
+  },
+  "950": {
+   "name": "MarkOfDeath",
+   "family": "MarkOfDeath",
+   "category": "StatusDebuff"
+  },
+  "960": {
+   "name": "Ensnare",
+   "family": "Ensnare50",
+   "category": "StatusDebuff"
+  },
+  "961": {
+   "name": "Ensnare",
+   "family": "Ensnare50",
+   "category": "StatusDebuff"
+  },
+  "970": {
+   "name": "Fatigue",
+   "family": "Fatigue",
+   "category": "StatusDebuff"
+  },
+  "980": {
+   "name": "Fortify",
+   "family": "Fortify15",
+   "category": "StatusBuff"
+  },
+  "981": {
+   "name": "Fortify",
+   "family": "Fortify15",
+   "category": "StatusBuff"
+  },
+  "990": {
+   "name": "Brutality",
+   "family": "Brutality075",
+   "category": "StatusBuff"
+  },
+  "991": {
+   "name": "Brutality",
+   "family": "Brutality075",
+   "category": "StatusBuff"
+  },
+  "1000": {
+   "name": "Nullifier",
+   "family": "Nullifier",
+   "category": "StatusDebuff"
+  },
+  "1010": {
+   "name": "Chrono",
+   "family": "Chrono",
+   "category": "StatusBuff"
+  },
+  "1020": {
+   "name": "DelayedDamage",
+   "family": "DelayedDamage",
+   "category": "StatusNeutral"
+  },
+  "1030": {
+   "name": "Grabbed",
+   "family": "Grabbed",
+   "category": "10"
+  },
+  "1040": {
+   "name": "Chewing",
+   "family": "Chewing",
+   "category": "StatusNeutral"
+  },
+  "1050": {
+   "name": "GoldenArmor",
+   "family": "GoldenArmor",
+   "category": "StatusBuff"
+  },
+  "1060": {
+   "name": "Entangle",
+   "family": "Entangle",
+   "category": "StatusDebuff"
+  },
+  "1070": {
+   "name": "Syphon",
+   "family": "Syphon",
+   "category": "StatusDebuff"
+  },
+  "1080": {
+   "name": "Infest",
+   "family": "Infest",
+   "category": "StatusDebuff"
+  },
+  "1090": {
+   "name": "OnGuard",
+   "family": "OnGuard",
+   "category": "StatusBuff"
+  },
+  "1100": {
+   "name": "AffinityShield",
+   "family": "AffinityShield",
+   "category": "StatusBuff"
+  },
+  "1110": {
+   "name": "Blind",
+   "family": "Blind",
+   "category": "StatusDebuff"
+  },
+  "1120": {
+   "name": "TrueStrike",
+   "family": "TrueStrike",
+   "category": "StatusBuff"
+  }
+ }
+}

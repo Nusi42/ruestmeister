@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Dev-only browser harness for the piece inspector (BACKLOG F1d(c)):
+     `npm run dev` serves this page with the REAL PoolInspectorDialog over
+     generated mock data, so layout regressions reproduce in a plain browser
+     (WebView2 rejects synthetic input; the packaged app can't be driven).
+     Never part of the build — rollup only bundles index.html. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>poolInspector harness</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/dev/inspectorHarness.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+{
+  "_comment": "An optimizer run queue as stored before the queue gained Solo and gear groups: every entry carried a `reserves` flag and there was no `groups` list. Entries a (reserving team), b (free single), c (reserving single) and d (free team) are in that order, so the migration must put a and c in the Gear group in that order and b and d in Solo in theirs. Ids are made up.",
+  "entries": [
+    {
+      "id": "a",
+      "kind": "team",
+      "state": "done",
+      "teamId": "t1",
+      "members": { "1": "done", "2": "done" },
+      "skippedMembers": [],
+      "skipped": false,
+      "reserves": true,
+      "outcomes": {
+        "1": { "score": 2, "base": 1, "builds": 1, "finishedMs": 1760000000000, "pieces": [10] },
+        "2": { "score": 2, "base": 1, "builds": 1, "finishedMs": 1760000000000, "pieces": [20] }
+      }
+    },
+    {
+      "id": "b",
+      "kind": "single",
+      "state": "waiting",
+      "heroId": 7,
+      "presetId": null,
+      "teamCopy": null,
+      "reserves": false,
+      "reserveTop": 0,
+      "outcome": null,
+      "skipped": false
+    },
+    {
+      "id": "c",
+      "kind": "single",
+      "state": "waiting",
+      "heroId": 8,
+      "presetId": null,
+      "teamCopy": null,
+      "reserves": true,
+      "reserveTop": 1,
+      "outcome": null,
+      "skipped": false
+    },
+    {
+      "id": "d",
+      "kind": "team",
+      "state": "waiting",
+      "teamId": "t2",
+      "members": {},
+      "skippedMembers": [],
+      "skipped": false,
+      "reserves": false,
+      "outcomes": {}
+    }
+  ],
+  "reserved": { "a:1": [10], "a:2": [20] },
+  "held": { "a:1": [[10]], "a:2": [[20]] },
+  "wornClaims": []
+}

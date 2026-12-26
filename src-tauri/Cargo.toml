@@ -1,0 +1,98 @@
+[package]
+name = "ruestmeister"
+description = "Personal Raid: Shadow Legends autopilot"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+# The `_lib` suffix keeps the lib name distinct from the bin name on Windows,
+# see https://github.com/rust-lang/cargo/issues/8519
+name = "ruestmeister_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+# Strips the reference corpora's annotation keys before they are embedded
+# (see build.rs).
+serde_json.workspace = true
+
+[dependencies]
+# protocol-asset: lets the webview load a file off disk through the asset
+# protocol, whose scope (tauri.conf.json) is exactly ONE file — the embedded
+# SellfileCreator that the "Sellfile creator" page frames.
+# image-png: `Image::from_bytes` decodes the PNG the Battle screen's picture
+# button hands the clipboard. Without it those bytes fail to decode at RUN
+# time, not at compile time.
+tauri = { version = "2.13", features = ["protocol-asset", "image-png"] }
+tauri-plugin-log = "2"
+# Native folder/file pickers (src/filepick.rs says why not the dialog plugin).
+rfd = "0.18"
+# Copies a picture of the cards to the clipboard (Battle screen). The
+# webview's own `navigator.clipboard.write` cannot do it: in WebView2 an
+# image write fails on the host window's focus state, silently.
+tauri-plugin-clipboard-manager = "2"
+# Starting the app a second time focuses the running one: one process owns
+# the account store and the bridge connections.
+tauri-plugin-single-instance = "2"
+# Newer versions of the app (updates.rs). native-tls for the reason `reqwest`
+# below has it; the `zip` default is for archives this app never ships.
+tauri-plugin-updater = { version = "2.13", default-features = false, features = ["native-tls", "system-proxy"] }
+log.workspace = true
+autopilot = { path = "../crates/autopilot" }
+injector = { path = "../crates/injector" }
+appconfig = { path = "../crates/appconfig" }
+combat = { path = "../crates/combat" }
+gameart = { path = "../plaCast/crates/gameart" }
+gamelink = { path = "../crates/gamelink" }
+optimizer = { path = "../crates/optimizer" }
+sfclink = { path = "../crates/sfclink" }
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "macros"] }
+axum.workspace = true
+# The chat's API brain (`llm_request`): a real vendor is HTTPS, which the
+# plain bridge client never needed. native-tls is SChannel on Windows: no
+# OpenSSL to ship. Not rustls: reqwest 0.13's `rustls` brings aws-lc-rs (a C
+# build for one HTTPS call), and `rustls-no-provider` unifies onto gamelink's
+# bridge client too, which then panics until a provider is installed.
+reqwest = { workspace = true, features = ["native-tls"] }
+# The game screenshot tool (`game_screenshot`): PrintWindow → PNG.
+png = "0.18"
+tokio-stream.workspace = true
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+# Local wall-clock for the daily queue trigger.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Export payloads (rendered replay videos) arrive base64-encoded over IPC.
+base64 = "0.23"
+# Checks an add-on's signature (modules.rs); the updater brings it anyway.
+minisign-verify = "0.3"
+# Fight archive captures are zstd-packed (`fightarchive::capture_path`):
+# its long window catches a capture's turn-to-turn repeats, 40-90x where
+# gzip managed 10-17x, and it packs and unpacks faster.
+zstd = "0.14"
+rusqlite.workspace = true
+
+# Windows only: the Sellfile Creator reset (`sfc_reset`) drives the WebView2
+# DevTools protocol to clear the creator's OWN localStorage. WebView2's native
+# clear API (`ICoreWebView2Profile2::ClearBrowsingData`) has no per-origin
+# form — its only granularity is data kind and time range — so clearing the
+# creator that way would take our own origin's keys with it. Evaluating in the
+# frame's own session is the one route that is exactly as narrow as we need.
+# Already in the lock file at this version via tauri-runtime-wry, so this
+# unifies rather than adding a second copy to the graph.
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+# The COM plumbing the above is built on — pinned to the SAME version
+# webview2-com-sys links, or the interface types would not unify.
+windows = { workspace = true, features = [
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Graphics_Gdi",
+    "Win32_Foundation",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+    "Win32_Storage_Xps",
+] }
+
+[lints]
+workspace = true

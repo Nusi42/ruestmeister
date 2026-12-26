@@ -1,0 +1,27 @@
+[package]
+name = "sfclink"
+description = "SellfileCreator link: apply .hsf sellfiles and serve SFC over WebSocket"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+appconfig = { path = "../appconfig" }
+gamelink = { path = "../gamelink" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+log.workspace = true
+tokio = { workspace = true, features = ["net", "macros", "io-util"] }
+tokio-tungstenite = "0.30"
+futures-util = { workspace = true, features = ["sink"] }
+
+# Loading the decision library SFC builds (`sfc_engine.dll`). LoadLibraryW +
+# GetProcAddress is three calls, so this reuses the `windows` crate the
+# injector already depends on rather than adding a loader crate for them.
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = ["Win32_Foundation", "Win32_System_LibraryLoader"]
+
+[lints]
+workspace = true

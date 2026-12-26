@@ -1,0 +1,4194 @@
+{
+ "_comment": "WRITTEN by scripts/dump-resource-icons.mjs from the running game (SSOT resourceIds) — do not edit. Resource id (ResourceTypeId member) -> the sprite the game draws it with (src/assets/resources/<icon>.webp) and the game's own name for it in the account's language (null where the game has none) and `nameKey`, the l10n key that name is (the game's names in another client language are read by it: docs/ssot.md, \"Game names\"); `order` is the game's own number for the id (the board sorts by it); `variant` (faction / difficulty / rarity) tells apart the resources that share one name. `shards` holds the summoning shards the same way, keyed by the game's shard kind (not a resource — SSOT shards), then the summon currencies held as black-market items (Prism Crystals, by item id); `art` names the icon family its picture ships in. `items` holds every black-market item (BlackMarketItemId member -> its number as `order`, the sprite the game draws it with as `icon` (src/assets/items/<icon>.webp; many items share one), its asset `path` (where scripts/sync-bundle-icons.mjs takes it from), the game's own name, and `shard`: the shard kind whose picture an item with no picture of its own wears, matched by the game's name). Read by the Home board and the Farm page's milestone tiles.",
+ "resources": {
+  "Energy": {
+   "order": 1,
+   "icon": "Energy",
+   "name": "Energy",
+   "nameKey": "l10n:prize/resource/energy#name"
+  },
+  "Silver": {
+   "order": 2,
+   "icon": "Silver",
+   "name": "Silver",
+   "nameKey": "l10n:prize/resource/silver#name"
+  },
+  "Token": {
+   "order": 3,
+   "icon": "Token",
+   "name": "Classic Arena Tokens",
+   "nameKey": "l10n:prize/resource/tokens#name"
+  },
+  "Gem": {
+   "order": 4,
+   "icon": "Gem",
+   "name": "Gems",
+   "nameKey": "l10n:prize/resource/gems#name"
+  },
+  "Arena3X3ShopCurrency": {
+   "order": 5,
+   "icon": "Arena3X3ShopCurrency",
+   "name": "Gold Bars",
+   "nameKey": "l10n:prize/resource/arena3x3-shop_currency#name"
+  },
+  "Arena3x3Token": {
+   "order": 6,
+   "icon": "Arena3x3Token",
+   "name": "Tag Arena Tokens",
+   "nameKey": "l10n:prize/resource/arena3x3-tokens#name"
+  },
+  "LiveArenaToken": {
+   "order": 7,
+   "icon": "LiveArenaToken",
+   "name": "Live Arena Tokens",
+   "nameKey": "l10n:prize/resource/live-arena-tokens#name"
+  },
+  "LiveBossKeys": {
+   "order": 8,
+   "icon": "LiveBossKeys",
+   "name": "Abyss Keys",
+   "nameKey": "l10n:prize/resource/live-boss-keys#name"
+  },
+  "Orb_MagicLow": {
+   "order": 101,
+   "icon": "Orb_MagicLow",
+   "name": "Lesser Magic Potion",
+   "nameKey": "l10n:prize/essense/MagicLow#name"
+  },
+  "Orb_MagicMid": {
+   "order": 102,
+   "icon": "Orb_MagicMid",
+   "name": "Greater Magic Potion",
+   "nameKey": "l10n:prize/essense/MagicMid#name"
+  },
+  "Orb_MagicHigh": {
+   "order": 103,
+   "icon": "Orb_MagicHigh",
+   "name": "Superior Magic Potion",
+   "nameKey": "l10n:prize/essense/MagicHigh#name"
+  },
+  "Orb_ForceLow": {
+   "order": 111,
+   "icon": "Orb_ForceLow",
+   "name": "Lesser Force Potion",
+   "nameKey": "l10n:prize/essense/ForceLow#name"
+  },
+  "Orb_ForceMid": {
+   "order": 112,
+   "icon": "Orb_ForceMid",
+   "name": "Greater Force Potion",
+   "nameKey": "l10n:prize/essense/ForceMid#name"
+  },
+  "Orb_ForceHigh": {
+   "order": 113,
+   "icon": "Orb_ForceHigh",
+   "name": "Superior Force Potion",
+   "nameKey": "l10n:prize/essense/ForceHigh#name"
+  },
+  "Orb_SpiritLow": {
+   "order": 121,
+   "icon": "Orb_SpiritLow",
+   "name": "Lesser Spirit Potion",
+   "nameKey": "l10n:prize/essense/SpiritLow#name"
+  },
+  "Orb_SpiritMid": {
+   "order": 122,
+   "icon": "Orb_SpiritMid",
+   "name": "Greater Spirit Potion",
+   "nameKey": "l10n:prize/essense/SpiritMid#name"
+  },
+  "Orb_SpiritHigh": {
+   "order": 123,
+   "icon": "Orb_SpiritHigh",
+   "name": "Superior Spirit Potion",
+   "nameKey": "l10n:prize/essense/SpiritHigh#name"
+  },
+  "Orb_VoidLow": {
+   "order": 131,
+   "icon": "Orb_VoidLow",
+   "name": "Lesser Void Potion",
+   "nameKey": "l10n:prize/essense/VoidLow#name"
+  },
+  "Orb_VoidMid": {
+   "order": 132,
+   "icon": "Orb_VoidMid",
+   "name": "Greater Void Potion",
+   "nameKey": "l10n:prize/essense/VoidMid#name"
+  },
+  "Orb_VoidHigh": {
+   "order": 133,
+   "icon": "Orb_VoidHigh",
+   "name": "Superior Void Potion",
+   "nameKey": "l10n:prize/essense/VoidHigh#name"
+  },
+  "Orb_ArcaneLow": {
+   "order": 141,
+   "icon": "Orb_ArcaneLow",
+   "name": "Lesser Arcane Potion",
+   "nameKey": "l10n:prize/essense/NeutralLow#name"
+  },
+  "Orb_ArcaneMid": {
+   "order": 142,
+   "icon": "Orb_ArcaneMid",
+   "name": "Greater Arcane Potion",
+   "nameKey": "l10n:prize/essense/NeutralMid#name"
+  },
+  "Orb_ArcaneHigh": {
+   "order": 143,
+   "icon": "Orb_ArcaneHigh",
+   "name": "Superior Arcane Potion",
+   "nameKey": "l10n:prize/essense/NeutralHigh#name"
+  },
+  "Medal_Bronze": {
+   "order": 201,
+   "icon": "Medal_Bronze",
+   "name": "Bronze Medal",
+   "nameKey": "l10n:arena/medal/bronze#name"
+  },
+  "Medal_Silver": {
+   "order": 202,
+   "icon": "Medal_Silver",
+   "name": "Silver Medal",
+   "nameKey": "l10n:arena/medal/silver#name"
+  },
+  "Medal_Gold": {
+   "order": 203,
+   "icon": "Medal_Gold",
+   "name": "Gold Medal",
+   "nameKey": "l10n:arena/medal/gold#name"
+  },
+  "AllianceBossKey": {
+   "order": 300,
+   "icon": "AllianceBossKey",
+   "name": "Demon Lord Keys",
+   "nameKey": "l10n:resource/boss-key#name"
+  },
+  "AutoBattleTicket": {
+   "order": 400,
+   "icon": "AutoBattleTicket",
+   "name": "Multi-Battle Attempts",
+   "nameKey": "l10n:resource/auto-battle#name"
+  },
+  "FractionWarKey_BannerLords": {
+   "order": 501,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Banner Lords"
+   }
+  },
+  "FractionWarKey_HighElves": {
+   "order": 502,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "High Elves"
+   }
+  },
+  "FractionWarKey_SacredOrder": {
+   "order": 503,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Sacred Order"
+   }
+  },
+  "FractionWarKey_CovenOfMagic": {
+   "order": 504,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name"
+  },
+  "FractionWarKey_OgrynTribes": {
+   "order": 505,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Ogryn Tribes"
+   }
+  },
+  "FractionWarKey_LizardMen": {
+   "order": 506,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Lizardmen"
+   }
+  },
+  "FractionWarKey_Skinwalkers": {
+   "order": 507,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Skinwalkers"
+   }
+  },
+  "FractionWarKey_Orcs": {
+   "order": 508,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Orcs"
+   }
+  },
+  "FractionWarKey_Demonspawn": {
+   "order": 509,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Demonspawn"
+   }
+  },
+  "FractionWarKey_UndeadHordes": {
+   "order": 510,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Undead Hordes"
+   }
+  },
+  "FractionWarKey_DarkElves": {
+   "order": 511,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Dark Elves"
+   }
+  },
+  "FractionWarKey_KnightsRevenant": {
+   "order": 512,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Knights Revenant"
+   }
+  },
+  "FractionWarKey_Barbarians": {
+   "order": 513,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Barbarians"
+   }
+  },
+  "FractionWarKey_SylvanWatchers": {
+   "order": 514,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Sylvan Watchers"
+   }
+  },
+  "FractionWarKey_Samurai": {
+   "order": 515,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Shadowkin"
+   }
+  },
+  "FractionWarKey_Dwarves": {
+   "order": 516,
+   "icon": "FractionWarKey",
+   "name": "Crypt Keys",
+   "nameKey": "l10n:prize/resource/fraction#name",
+   "variant": {
+    "faction": "Dwarves"
+   }
+  },
+  "Forge_Magisteel": {
+   "order": 601,
+   "icon": "Forge_Magisteel",
+   "name": "Magisteel",
+   "nameKey": "l10n:prize/forge/material/ArenaMaterial#name"
+  },
+  "Forge_Corehammer": {
+   "order": 602,
+   "icon": "Forge_Corehammer",
+   "name": "Corehammer",
+   "nameKey": "l10n:prize/forge/material/EventMaterial#name"
+  },
+  "Forge_SoulstoneRare": {
+   "order": 611,
+   "icon": "Forge_SoulstoneRare",
+   "name": "Willstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars1#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_SoulstoneEpic": {
+   "order": 612,
+   "icon": "Forge_SoulstoneEpic",
+   "name": "Willstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars1#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_SoulstoneLeg": {
+   "order": 613,
+   "icon": "Forge_SoulstoneLeg",
+   "name": "Willstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars1#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_BloodstoneRare": {
+   "order": 621,
+   "icon": "Forge_BloodstoneRare",
+   "name": "Bloodstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars2#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_BloodstoneEpic": {
+   "order": 622,
+   "icon": "Forge_BloodstoneEpic",
+   "name": "Bloodstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars2#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_BloodstoneLeg": {
+   "order": 623,
+   "icon": "Forge_BloodstoneLeg",
+   "name": "Bloodstone",
+   "nameKey": "l10n:prize/forge/material/fraction_wars2#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_NetherSpiderEggsRare": {
+   "order": 631,
+   "icon": "Forge_NetherSpiderEggsRare",
+   "name": "Nether Eggs",
+   "nameKey": "l10n:prize/forge/material/NetherSpiderEggs#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_NetherSpiderEggsEpic": {
+   "order": 632,
+   "icon": "Forge_NetherSpiderEggsEpic",
+   "name": "Nether Eggs",
+   "nameKey": "l10n:prize/forge/material/NetherSpiderEggs#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_NetherSpiderEggsLeg": {
+   "order": 633,
+   "icon": "Forge_NetherSpiderEggsLeg",
+   "name": "Nether Eggs",
+   "nameKey": "l10n:prize/forge/material/NetherSpiderEggs#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_ScarabClawsRare": {
+   "order": 641,
+   "icon": "Forge_ScarabClawsRare",
+   "name": "Scarab Claws",
+   "nameKey": "l10n:prize/forge/material/ScarabClaws#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_ScarabClawsEpic": {
+   "order": 642,
+   "icon": "Forge_ScarabClawsEpic",
+   "name": "Scarab Claws",
+   "nameKey": "l10n:prize/forge/material/ScarabClaws#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_ScarabClawsLeg": {
+   "order": 643,
+   "icon": "Forge_ScarabClawsLeg",
+   "name": "Scarab Claws",
+   "nameKey": "l10n:prize/forge/material/ScarabClaws#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_MagmaDragonCoresRare": {
+   "order": 651,
+   "icon": "Forge_MagmaDragonCoresRare",
+   "name": "Magma Cores",
+   "nameKey": "l10n:prize/forge/material/MagmaDragonCores#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_MagmaDragonCoresEpic": {
+   "order": 652,
+   "icon": "Forge_MagmaDragonCoresEpic",
+   "name": "Magma Cores",
+   "nameKey": "l10n:prize/forge/material/MagmaDragonCores#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_MagmaDragonCoresLeg": {
+   "order": 653,
+   "icon": "Forge_MagmaDragonCoresLeg",
+   "name": "Magma Cores",
+   "nameKey": "l10n:prize/forge/material/MagmaDragonCores#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_FrostSpiderSpinesRare": {
+   "order": 661,
+   "icon": "Forge_FrostSpiderSpinesRare",
+   "name": "Frost Spines",
+   "nameKey": "l10n:prize/forge/material/FrostSpiderSpines#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_FrostSpiderSpinesEpic": {
+   "order": 662,
+   "icon": "Forge_FrostSpiderSpinesEpic",
+   "name": "Frost Spines",
+   "nameKey": "l10n:prize/forge/material/FrostSpiderSpines#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_FrostSpiderSpinesLeg": {
+   "order": 663,
+   "icon": "Forge_FrostSpiderSpinesLeg",
+   "name": "Frost Spines",
+   "nameKey": "l10n:prize/forge/material/FrostSpiderSpines#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_DragonBoneRare": {
+   "order": 671,
+   "icon": "Forge_DragonBoneRare",
+   "name": "Dragon Bones",
+   "nameKey": "l10n:prize/forge/material/DragonBone#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_DragonBoneEpic": {
+   "order": 672,
+   "icon": "Forge_DragonBoneEpic",
+   "name": "Dragon Bones",
+   "nameKey": "l10n:prize/forge/material/DragonBone#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_DragonBoneLeg": {
+   "order": 673,
+   "icon": "Forge_DragonBoneLeg",
+   "name": "Dragon Bones",
+   "nameKey": "l10n:prize/forge/material/DragonBone#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_GriffinFeatherRare": {
+   "order": 681,
+   "icon": "Forge_GriffinFeatherRare",
+   "name": "Griffin Feathers",
+   "nameKey": "l10n:prize/forge/material/GriffinFeather#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_GriffinFeatherEpic": {
+   "order": 682,
+   "icon": "Forge_GriffinFeatherEpic",
+   "name": "Griffin Feathers",
+   "nameKey": "l10n:prize/forge/material/GriffinFeather#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_GriffinFeatherLeg": {
+   "order": 683,
+   "icon": "Forge_GriffinFeatherLeg",
+   "name": "Griffin Feathers",
+   "nameKey": "l10n:prize/forge/material/GriffinFeather#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_DreadhornPlatesRare": {
+   "order": 684,
+   "icon": "Forge_DreadhornPlatesRare",
+   "name": "Dreadhorn Plates",
+   "nameKey": "l10n:prize/forge/material/DreadhornPlates#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_DreadhornPlatesEpic": {
+   "order": 685,
+   "icon": "Forge_DreadhornPlatesEpic",
+   "name": "Dreadhorn Plates",
+   "nameKey": "l10n:prize/forge/material/DreadhornPlates#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_DreadhornPlatesLeg": {
+   "order": 686,
+   "icon": "Forge_DreadhornPlatesLeg",
+   "name": "Dreadhorn Plates",
+   "nameKey": "l10n:prize/forge/material/DreadhornPlates#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_FaeSpheresRare": {
+   "order": 687,
+   "icon": "Forge_FaeSpheresRare",
+   "name": "Fae Spheres",
+   "nameKey": "l10n:prize/forge/material/FaeSpheres#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_FaeSpheresEpic": {
+   "order": 688,
+   "icon": "Forge_FaeSpheresEpic",
+   "name": "Fae Spheres",
+   "nameKey": "l10n:prize/forge/material/FaeSpheres#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_FaeSpheresLeg": {
+   "order": 689,
+   "icon": "Forge_FaeSpheresLeg",
+   "name": "Fae Spheres",
+   "nameKey": "l10n:prize/forge/material/FaeSpheres#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_InstinctStonesRare": {
+   "order": 697,
+   "icon": "Forge_InstinctStonesRare",
+   "name": "Instinct Stones",
+   "nameKey": "l10n:prize/forge/material/InstinctStones#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_InstinctStonesEpic": {
+   "order": 698,
+   "icon": "Forge_InstinctStonesEpic",
+   "name": "Instinct Stones",
+   "nameKey": "l10n:prize/forge/material/InstinctStones#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_InstinctStonesLeg": {
+   "order": 699,
+   "icon": "Forge_InstinctStonesLeg",
+   "name": "Instinct Stones",
+   "nameKey": "l10n:prize/forge/material/InstinctStones#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "DoomTowerGoldKey": {
+   "order": 700,
+   "icon": "DoomTowerGoldKey",
+   "name": "Gold Keys",
+   "nameKey": "l10n:prize/resource/tower-gold-key#name"
+  },
+  "DoomTowerSilverKey": {
+   "order": 701,
+   "icon": "DoomTowerSilverKey",
+   "name": "Silver Keys",
+   "nameKey": "l10n:prize/resource/tower-silver-key#name"
+  },
+  "AllianceCoin": {
+   "order": 800,
+   "icon": "AllianceCoin",
+   "name": "Clan Gold",
+   "nameKey": "l10n:prize/resource/alliance-coin-key#name"
+  },
+  "LifeToken": {
+   "order": 900,
+   "icon": "LifeToken",
+   "name": "Life Tokens",
+   "nameKey": "l10n:prize/resource/academy-life-token-key#name"
+  },
+  "AllianceHydraKey": {
+   "order": 1000,
+   "icon": "AllianceHydraKey",
+   "name": "Hydra Keys",
+   "nameKey": "l10n:prize/resource/hydra-key#name"
+  },
+  "AllianceChimeraKey": {
+   "order": 1050,
+   "icon": "AllianceChimeraKey",
+   "name": "Chimera Keys",
+   "nameKey": "l10n:prize/resource/chimera-key#name"
+  },
+  "DoubleAscend_FortressKey": {
+   "order": 1101,
+   "icon": "DoubleAscend_FortressKey",
+   "name": "Fortress Keys",
+   "nameKey": "l10n:prize/resource/fortress-key#name"
+  },
+  "DoubleAscend_MortalSoulCoin": {
+   "order": 1111,
+   "icon": "DoubleAscend_MortalSoulCoin",
+   "name": "Mortal Soul Coin",
+   "nameKey": "l10n:prize/resource/mortal-soul-coin#name"
+  },
+  "DoubleAscend_ImmortalSoulCoin": {
+   "order": 1112,
+   "icon": "DoubleAscend_ImmortalSoulCoin",
+   "name": "Immortal Soul Coin",
+   "nameKey": "l10n:prize/resource/immortal-soul-coin#name"
+  },
+  "DoubleAscend_EternalSoulCoin": {
+   "order": 1113,
+   "icon": "DoubleAscend_EternalSoulCoin",
+   "name": "Eternal Soul Coin",
+   "nameKey": "l10n:prize/resource/eternal-soul-coin#name"
+  },
+  "DoubleAscend_ImmortalSoulEssence": {
+   "order": 1121,
+   "icon": "DoubleAscend_ImmortalSoulEssence",
+   "name": "Immortal Soul Essence",
+   "nameKey": "l10n:prize/resource/immortal-soul-essence#name"
+  },
+  "DoubleAscend_EternalSoulEssence": {
+   "order": 1122,
+   "icon": "DoubleAscend_EternalSoulEssence",
+   "name": "Eternal Soul Essence",
+   "nameKey": "l10n:prize/resource/eternal-soul-essence#name"
+  },
+  "LiveArenaMedal_Bronze": {
+   "order": 1201,
+   "icon": "LiveArenaMedal_Bronze",
+   "name": "Bronze Crest",
+   "nameKey": "l10n:live-arena/medal/bronze#name"
+  },
+  "LiveArenaMedal_Silver": {
+   "order": 1202,
+   "icon": "LiveArenaMedal_Silver",
+   "name": "Silver Crest",
+   "nameKey": "l10n:live-arena/medal/silver#name"
+  },
+  "LiveArenaMedal_Gold": {
+   "order": 1203,
+   "icon": "LiveArenaMedal_Gold",
+   "name": "Gold Crest",
+   "nameKey": "l10n:live-arena/medal/gold#name"
+  },
+  "CursedCity_Key": {
+   "order": 1301,
+   "icon": "CursedCity_Key",
+   "name": "Cursed City Keys",
+   "nameKey": "l10n:prize/cursed-city-key#name"
+  },
+  "CursedCity_QuestPoint_Normal": {
+   "order": 1302,
+   "icon": "CursedCity_QuestPoint_Normal",
+   "name": "Cursed Candles",
+   "nameKey": "l10n:prize/cursed-city-quest-points-normal#name"
+  },
+  "CursedCity_QuestPoint_Hard": {
+   "order": 1303,
+   "icon": "CursedCity_QuestPoint_Hard",
+   "name": "Occult Cursed Candles",
+   "nameKey": "l10n:prize/cursed-city-quest-points-hard#name"
+  },
+  "UsaPromoTicket": {
+   "order": 2001,
+   "icon": "UsaPromoTicket",
+   "name": "Ticket",
+   "nameKey": "l10n:prize/usa-promo-ticket#name"
+  },
+  "MythicalDust": {
+   "order": 3000,
+   "icon": "MythicalDust",
+   "name": "Primal Quartz",
+   "nameKey": "l10n:prize/mythical-dust#name"
+  },
+  "BrokenHeroPart": {
+   "order": 3100,
+   "icon": "BrokenHeroPart",
+   "name": null,
+   "nameKey": "l10n:prize/broken-hero-part#name"
+  },
+  "Meteor": {
+   "order": 4000,
+   "icon": "Meteor",
+   "name": "Starstone",
+   "nameKey": "l10n:prize/relics/meteor#name"
+  },
+  "RelicCraftMaterial_Chimera_Rare": {
+   "order": 4100,
+   "icon": "RelicCraftMaterial_Chimera",
+   "name": "Ocular Masses",
+   "nameKey": "l10n:prize/relics/material-chimera#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Chimera_Epic": {
+   "order": 4101,
+   "icon": "RelicCraftMaterial_Chimera",
+   "name": "Ocular Masses",
+   "nameKey": "l10n:prize/relics/material-chimera#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Chimera_Legendary": {
+   "order": 4102,
+   "icon": "RelicCraftMaterial_Chimera",
+   "name": "Ocular Masses",
+   "nameKey": "l10n:prize/relics/material-chimera#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Chimera_Mythical": {
+   "order": 4103,
+   "icon": "RelicCraftMaterial_Chimera",
+   "name": "Ocular Masses",
+   "nameKey": "l10n:prize/relics/material-chimera#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Event_Alice_Rare": {
+   "order": 4110,
+   "icon": "RelicCraftMaterial_Event_Alice",
+   "name": "Regal Masques",
+   "nameKey": "l10n:prize/relics/material-event#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Event_Alice_Epic": {
+   "order": 4111,
+   "icon": "RelicCraftMaterial_Event_Alice",
+   "name": "Regal Masques",
+   "nameKey": "l10n:prize/relics/material-event#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Event_Alice_Legendary": {
+   "order": 4112,
+   "icon": "RelicCraftMaterial_Event_Alice",
+   "name": "Regal Masques",
+   "nameKey": "l10n:prize/relics/material-event#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Event_Alice_Mythical": {
+   "order": 4113,
+   "icon": "RelicCraftMaterial_Event_Alice",
+   "name": "Regal Masques",
+   "nameKey": "l10n:prize/relics/material-event#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Alliance_Rare": {
+   "order": 4120,
+   "icon": "RelicCraftMaterial_Alliance",
+   "name": "Gilded Medallions",
+   "nameKey": "l10n:prize/relics/material-alliance#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Alliance_Epic": {
+   "order": 4121,
+   "icon": "RelicCraftMaterial_Alliance",
+   "name": "Gilded Medallions",
+   "nameKey": "l10n:prize/relics/material-alliance#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Alliance_Legendary": {
+   "order": 4122,
+   "icon": "RelicCraftMaterial_Alliance",
+   "name": "Gilded Medallions",
+   "nameKey": "l10n:prize/relics/material-alliance#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Alliance_Mythical": {
+   "order": 4123,
+   "icon": "RelicCraftMaterial_Alliance",
+   "name": "Gilded Medallions",
+   "nameKey": "l10n:prize/relics/material-alliance#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_LiveArena_Rare": {
+   "order": 4130,
+   "icon": "RelicCraftMaterial_LiveArena",
+   "name": "Runed Obsidian",
+   "nameKey": "l10n:prize/relics/material-live-arena#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_LiveArena_Epic": {
+   "order": 4131,
+   "icon": "RelicCraftMaterial_LiveArena",
+   "name": "Runed Obsidian",
+   "nameKey": "l10n:prize/relics/material-live-arena#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_LiveArena_Legendary": {
+   "order": 4132,
+   "icon": "RelicCraftMaterial_LiveArena",
+   "name": "Runed Obsidian",
+   "nameKey": "l10n:prize/relics/material-live-arena#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_LiveArena_Mythical": {
+   "order": 4133,
+   "icon": "RelicCraftMaterial_LiveArena",
+   "name": "Runed Obsidian",
+   "nameKey": "l10n:prize/relics/material-live-arena#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_FactionWars_Rare": {
+   "order": 4140,
+   "icon": "RelicCraftMaterial_FactionWars",
+   "name": "Spiteful Remains",
+   "nameKey": "l10n:prize/relics/material-faction-wars#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_FactionWars_Epic": {
+   "order": 4141,
+   "icon": "RelicCraftMaterial_FactionWars",
+   "name": "Spiteful Remains",
+   "nameKey": "l10n:prize/relics/material-faction-wars#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_FactionWars_Legendary": {
+   "order": 4142,
+   "icon": "RelicCraftMaterial_FactionWars",
+   "name": "Spiteful Remains",
+   "nameKey": "l10n:prize/relics/material-faction-wars#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_FactionWars_Mythical": {
+   "order": 4143,
+   "icon": "RelicCraftMaterial_FactionWars",
+   "name": "Spiteful Remains",
+   "nameKey": "l10n:prize/relics/material-faction-wars#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_DemonInvasion_Rare": {
+   "order": 4150,
+   "icon": "RelicCraftMaterial_DemonInvasion",
+   "name": "Twysted Horns",
+   "nameKey": "l10n:prize/relics/material-demon-invasion#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_DemonInvasion_Epic": {
+   "order": 4151,
+   "icon": "RelicCraftMaterial_DemonInvasion",
+   "name": "Twysted Horns",
+   "nameKey": "l10n:prize/relics/material-demon-invasion#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_DemonInvasion_Legendary": {
+   "order": 4152,
+   "icon": "RelicCraftMaterial_DemonInvasion",
+   "name": "Twysted Horns",
+   "nameKey": "l10n:prize/relics/material-demon-invasion#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_DemonInvasion_Mythical": {
+   "order": 4153,
+   "icon": "RelicCraftMaterial_DemonInvasion",
+   "name": "Twysted Horns",
+   "nameKey": "l10n:prize/relics/material-demon-invasion#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Summer_Rare": {
+   "order": 4160,
+   "icon": "RelicCraftMaterial_Summer",
+   "name": "Radiant Sunlily",
+   "nameKey": "l10n:prize/relics/material-summer#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Summer_Epic": {
+   "order": 4161,
+   "icon": "RelicCraftMaterial_Summer",
+   "name": "Radiant Sunlily",
+   "nameKey": "l10n:prize/relics/material-summer#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Summer_Legendary": {
+   "order": 4162,
+   "icon": "RelicCraftMaterial_Summer",
+   "name": "Radiant Sunlily",
+   "nameKey": "l10n:prize/relics/material-summer#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Summer_Mythical": {
+   "order": 4163,
+   "icon": "RelicCraftMaterial_Summer",
+   "name": "Radiant Sunlily",
+   "nameKey": "l10n:prize/relics/material-summer#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_ForgePass_Rare": {
+   "order": 4170,
+   "icon": "RelicCraftMaterial_ForgePass",
+   "name": "Gleaming Fyrgems",
+   "nameKey": "l10n:prize/relics/material-forge-pass#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_ForgePass_Epic": {
+   "order": 4171,
+   "icon": "RelicCraftMaterial_ForgePass",
+   "name": "Gleaming Fyrgems",
+   "nameKey": "l10n:prize/relics/material-forge-pass#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_ForgePass_Legendary": {
+   "order": 4172,
+   "icon": "RelicCraftMaterial_ForgePass",
+   "name": "Gleaming Fyrgems",
+   "nameKey": "l10n:prize/relics/material-forge-pass#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_ForgePass_Mythical": {
+   "order": 4173,
+   "icon": "RelicCraftMaterial_ForgePass",
+   "name": "Gleaming Fyrgems",
+   "nameKey": "l10n:prize/relics/material-forge-pass#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Forest_Rare": {
+   "order": 4180,
+   "icon": "RelicCraftMaterial_Forest",
+   "name": "Bloodbriars",
+   "nameKey": "l10n:prize/relics/material-forest#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Forest_Epic": {
+   "order": 4181,
+   "icon": "RelicCraftMaterial_Forest",
+   "name": "Bloodbriars",
+   "nameKey": "l10n:prize/relics/material-forest#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Forest_Legendary": {
+   "order": 4182,
+   "icon": "RelicCraftMaterial_Forest",
+   "name": "Bloodbriars",
+   "nameKey": "l10n:prize/relics/material-forest#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Forest_Mythical": {
+   "order": 4183,
+   "icon": "RelicCraftMaterial_Forest",
+   "name": "Bloodbriars",
+   "nameKey": "l10n:prize/relics/material-forest#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Winter_Rare": {
+   "order": 4190,
+   "icon": "RelicCraftMaterial_Winter",
+   "name": "Celestial Crystals",
+   "nameKey": "l10n:prize/relics/material-winter#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Winter_Epic": {
+   "order": 4191,
+   "icon": "RelicCraftMaterial_Winter",
+   "name": "Celestial Crystals",
+   "nameKey": "l10n:prize/relics/material-winter#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Winter_Legendary": {
+   "order": 4192,
+   "icon": "RelicCraftMaterial_Winter",
+   "name": "Celestial Crystals",
+   "nameKey": "l10n:prize/relics/material-winter#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Winter_Mythical": {
+   "order": 4193,
+   "icon": "RelicCraftMaterial_Winter",
+   "name": "Celestial Crystals",
+   "nameKey": "l10n:prize/relics/material-winter#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_Faction_Rare": {
+   "order": 4200,
+   "icon": "RelicCraftMaterial_Faction",
+   "name": "Floral Amberstone",
+   "nameKey": "l10n:prize/relics/material-faction#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_Faction_Epic": {
+   "order": 4201,
+   "icon": "RelicCraftMaterial_Faction",
+   "name": "Floral Amberstone",
+   "nameKey": "l10n:prize/relics/material-faction#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_Faction_Legendary": {
+   "order": 4202,
+   "icon": "RelicCraftMaterial_Faction",
+   "name": "Floral Amberstone",
+   "nameKey": "l10n:prize/relics/material-faction#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_Faction_Mythical": {
+   "order": 4203,
+   "icon": "RelicCraftMaterial_Faction",
+   "name": "Floral Amberstone",
+   "nameKey": "l10n:prize/relics/material-faction#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "RelicCraftMaterial_LiveBoss_Rare": {
+   "order": 4210,
+   "icon": "RelicCraftMaterial_LiveBoss",
+   "name": "Fanged Tentacles",
+   "nameKey": "l10n:prize/relics/material-live-boss#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "RelicCraftMaterial_LiveBoss_Epic": {
+   "order": 4211,
+   "icon": "RelicCraftMaterial_LiveBoss",
+   "name": "Fanged Tentacles",
+   "nameKey": "l10n:prize/relics/material-live-boss#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "RelicCraftMaterial_LiveBoss_Legendary": {
+   "order": 4212,
+   "icon": "RelicCraftMaterial_LiveBoss",
+   "name": "Fanged Tentacles",
+   "nameKey": "l10n:prize/relics/material-live-boss#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "RelicCraftMaterial_LiveBoss_Mythical": {
+   "order": 4213,
+   "icon": "RelicCraftMaterial_LiveBoss",
+   "name": "Fanged Tentacles",
+   "nameKey": "l10n:prize/relics/material-live-boss#name",
+   "variant": {
+    "rarity": "Mythical"
+   }
+  },
+  "Forge_BolsterStonesRare": {
+   "order": 6900,
+   "icon": "Forge_BolsterStonesRare",
+   "name": "Bolster Stones",
+   "nameKey": "l10n:prize/forge/material/BolsterStones#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_BolsterStonesEpic": {
+   "order": 6901,
+   "icon": "Forge_BolsterStonesEpic",
+   "name": "Bolster Stones",
+   "nameKey": "l10n:prize/forge/material/BolsterStones#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_BolsterStonesLeg": {
+   "order": 6902,
+   "icon": "Forge_BolsterStonesLeg",
+   "name": "Bolster Stones",
+   "nameKey": "l10n:prize/forge/material/BolsterStones#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_DefiantChunksRare": {
+   "order": 6910,
+   "icon": "Forge_DefiantChunksRare",
+   "name": "Defiant Chunks",
+   "nameKey": "l10n:prize/forge/material/Stalwart2Stones#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_DefiantChunksEpic": {
+   "order": 6911,
+   "icon": "Forge_DefiantChunksEpic",
+   "name": "Defiant Chunks",
+   "nameKey": "l10n:prize/forge/material/Stalwart2Stones#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_DefiantChunksLeg": {
+   "order": 6912,
+   "icon": "Forge_DefiantChunksLeg",
+   "name": "Defiant Chunks",
+   "nameKey": "l10n:prize/forge/material/Stalwart2Stones#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_RighteousChunksRare": {
+   "order": 6920,
+   "icon": "Forge_RighteousChunksRare",
+   "name": "Righteous Alloy",
+   "nameKey": "l10n:prize/forge/material/RighteousStones#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_RighteousChunksEpic": {
+   "order": 6921,
+   "icon": "Forge_RighteousChunksEpic",
+   "name": "Righteous Alloy",
+   "nameKey": "l10n:prize/forge/material/RighteousStones#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_RighteousChunksLeg": {
+   "order": 6922,
+   "icon": "Forge_RighteousChunksLeg",
+   "name": "Righteous Alloy",
+   "nameKey": "l10n:prize/forge/material/RighteousStones#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Forge_MonsterHunterChunksRare": {
+   "order": 6923,
+   "icon": "Forge_MonsterHunterChunksRare",
+   "name": "Slayer Scales",
+   "nameKey": "l10n:prize/forge/material/MonsterHunter#name",
+   "variant": {
+    "rarity": "Rare"
+   }
+  },
+  "Forge_MonsterHunterChunksEpic": {
+   "order": 6924,
+   "icon": "Forge_MonsterHunterChunksEpic",
+   "name": "Slayer Scales",
+   "nameKey": "l10n:prize/forge/material/MonsterHunter#name",
+   "variant": {
+    "rarity": "Epic"
+   }
+  },
+  "Forge_MonsterHunterChunksLeg": {
+   "order": 6925,
+   "icon": "Forge_MonsterHunterChunksLeg",
+   "name": "Slayer Scales",
+   "nameKey": "l10n:prize/forge/material/MonsterHunter#name",
+   "variant": {
+    "rarity": "Legendary"
+   }
+  },
+  "Orb_ArtifactLow": {
+   "order": 7001,
+   "icon": "Orb_ArtifactLow",
+   "name": "Lesser Oil",
+   "nameKey": "l10n:prize/orb/artifact-low#name"
+  },
+  "Orb_ArtifactMid": {
+   "order": 7002,
+   "icon": "Orb_ArtifactMid",
+   "name": "Greater Oil",
+   "nameKey": "l10n:prize/orb/artifact-mid#name"
+  },
+  "Orb_ArtifactHigh": {
+   "order": 7003,
+   "icon": "Orb_ArtifactHigh",
+   "name": "Superior Oil",
+   "nameKey": "l10n:prize/orb/artifact-high#name"
+  },
+  "Orb_AccessoryLow": {
+   "order": 7011,
+   "icon": "Orb_AccessoryLow",
+   "name": "Lesser Extract",
+   "nameKey": "l10n:prize/orb/accessory-low#name"
+  },
+  "Orb_AccessoryMid": {
+   "order": 7012,
+   "icon": "Orb_AccessoryMid",
+   "name": "Greater Extract",
+   "nameKey": "l10n:prize/orb/accessory-mid#name"
+  },
+  "Orb_AccessoryHigh": {
+   "order": 7013,
+   "icon": "Orb_AccessoryHigh",
+   "name": "Superior Extract",
+   "nameKey": "l10n:prize/orb/accessory-high#name"
+  },
+  "PlariumPoint": {
+   "order": 8000,
+   "icon": "PlariumPoint",
+   "name": "Plarium Points",
+   "nameKey": "l10n:prize/plarium-points#name"
+  },
+  "ParticleSummon": {
+   "order": 8100,
+   "icon": "ParticleSummon",
+   "name": "Cursed Remnants",
+   "nameKey": "l10n:prize/resource/particle-summon#name"
+  },
+  "Siege_Stone": {
+   "order": 9100,
+   "icon": "Siege_Stone",
+   "name": "Florins",
+   "nameKey": "l10n:prize/siege/stone#name"
+  },
+  "Siege_Mana": {
+   "order": 9101,
+   "icon": "Siege_Mana",
+   "name": "Mana Orb",
+   "nameKey": "l10n:prize/siege/mana#name"
+  },
+  "Siege_DefenseScroll": {
+   "order": 9102,
+   "icon": "Siege_DefenseScroll",
+   "name": "Siege DEF Scrolls",
+   "nameKey": "l10n:prize/siege/defense-scroll#name"
+  },
+  "Siege_BattleScroll": {
+   "order": 9103,
+   "icon": "Siege_BattleScroll",
+   "name": "Siege ATK Scrolls",
+   "nameKey": "l10n:prize/siege/battle-scroll#name"
+  },
+  "Siege_RematchScroll": {
+   "order": 9104,
+   "icon": "Siege_RematchScroll",
+   "name": "Siege Rematch Scrolls",
+   "nameKey": "l10n:prize/siege/rematch-scroll#name"
+  },
+  "FoggyForest_Energy": {
+   "order": 10000,
+   "icon": "FoggyForest_Energy",
+   "name": "Distorted Energy",
+   "nameKey": "l10n:prize/foggy-forest/energy#name"
+  },
+  "FoggyForest_Normal_Coin": {
+   "order": 10101,
+   "icon": "FoggyForest_Normal_Coin",
+   "name": "Grim Coins",
+   "nameKey": "l10n:prize/foggy-forest/normal/coin#name"
+  },
+  "FoggyForest_Normal_Gold": {
+   "order": 10102,
+   "icon": "FoggyForest_Normal_Gold",
+   "name": "Grim Gold",
+   "nameKey": "l10n:prize/foggy-forest/normal/gold#name"
+  },
+  "FoggyForest_Normal_MainBossKey": {
+   "order": 10103,
+   "icon": "FoggyForest_Normal_MainBossKey",
+   "name": "Grim Crowns",
+   "nameKey": "l10n:prize/foggy-forest/normal/main-boss-key#name"
+  },
+  "FoggyForest_Normal_RollRefresh": {
+   "order": 10104,
+   "icon": "FoggyForest_Normal_RollRefresh",
+   "name": "Redraw Token",
+   "nameKey": "l10n:prize/foggy-forest/normal/roll-refresh#name",
+   "variant": {
+    "difficulty": "normal"
+   }
+  },
+  "FoggyForest_Normal_TreasureHuntPart": {
+   "order": 10105,
+   "icon": "FoggyForest_Normal_TreasureHuntPart",
+   "name": "Grim Charms",
+   "nameKey": "l10n:prize/foggy-forest/normal/treasure-hunt-part#name"
+  },
+  "FoggyForest_Hard_Coin": {
+   "order": 10201,
+   "icon": "FoggyForest_Hard_Coin",
+   "name": "Extra Grim Coins",
+   "nameKey": "l10n:prize/foggy-forest/hard/coin#name"
+  },
+  "FoggyForest_Hard_Gold": {
+   "order": 10202,
+   "icon": "FoggyForest_Hard_Gold",
+   "name": "Extra Grim Gold",
+   "nameKey": "l10n:prize/foggy-forest/hard/gold#name"
+  },
+  "FoggyForest_Hard_MainBossKey": {
+   "order": 10203,
+   "icon": "FoggyForest_Hard_MainBossKey",
+   "name": "Extra Grim Crown",
+   "nameKey": "l10n:prize/foggy-forest/hard/main-boss-key#name"
+  },
+  "FoggyForest_Hard_RollRefresh": {
+   "order": 10204,
+   "icon": "FoggyForest_Hard_RollRefresh",
+   "name": "Redraw Token",
+   "nameKey": "l10n:prize/foggy-forest/hard/roll-refresh#name",
+   "variant": {
+    "difficulty": "hard"
+   }
+  },
+  "FoggyForest_Hard_TreasureHuntPart": {
+   "order": 10205,
+   "icon": "FoggyForest_Hard_TreasureHuntPart",
+   "name": "Extra Grim Charms",
+   "nameKey": "l10n:prize/foggy-forest/hard/treasure-hunt-part#name"
+  },
+  "PlariumTicket_Silver": {
+   "order": 10300,
+   "icon": "PlariumTicket_Silver",
+   "name": "Silver Ticket",
+   "nameKey": "l10n:prize/platform-tickets/silver-ticket#name"
+  },
+  "PlariumTicket_Gold": {
+   "order": 10301,
+   "icon": "PlariumTicket_Gold",
+   "name": "Gold Ticket",
+   "nameKey": "l10n:prize/platform-tickets/gold-ticket#name"
+  },
+  "LiveArenaWinStreakTicket": {
+   "order": 10400,
+   "icon": "LiveArenaWinStreakTicket",
+   "name": "Win Streak Ticket",
+   "nameKey": "l10n:prize/live-arena/win-streak-ticket#name"
+  },
+  "ChampionJourney_Key": {
+   "order": 11000,
+   "icon": "ChampionJourney_Key",
+   "name": "Proving Key",
+   "nameKey": "l10n:prize/champion-journey/key#name"
+  },
+  "ChampionJourney_RerunKey": {
+   "order": 11001,
+   "icon": "ChampionJourney_RerunKey",
+   "name": "Rematch Key",
+   "nameKey": "l10n:prize/champion-journey/rerun-key#name"
+  },
+  "TalentTree_Core_Opener": {
+   "order": 11100,
+   "icon": "TalentTree_Core_Opener",
+   "name": "Bitter Eye",
+   "nameKey": "l10n:prize/resource/talent-tree-core-opener#name"
+  },
+  "TalentTree_Upgrade_Amplifier": {
+   "order": 11101,
+   "icon": "TalentTree_Upgrade_Amplifier",
+   "name": "Scorched Visage",
+   "nameKey": "l10n:prize/resource/talent-tree-upgrade-amplifier#name"
+  },
+  "Academy_DivideCoin": {
+   "order": 11200,
+   "icon": "Academy_DivideCoin",
+   "name": "Unempowerment Coin",
+   "nameKey": "l10n:resource/divide-coin#name"
+  }
+ },
+ "shards": {
+  "Mystery": {
+   "order": 1,
+   "art": "shard",
+   "icon": "shard_1",
+   "name": "Mystery Shard"
+  },
+  "Ancient": {
+   "order": 3,
+   "art": "shard",
+   "icon": "shard_3",
+   "name": "Ancient Shard"
+  },
+  "Legendary": {
+   "order": 5,
+   "art": "shard",
+   "icon": "shard_5",
+   "name": "Sacred Shard"
+  },
+  "Void": {
+   "order": 6,
+   "art": "shard",
+   "icon": "shard_6",
+   "name": "Void Shard"
+  },
+  "Mythical": {
+   "order": 7,
+   "art": "shard",
+   "icon": "shard_7",
+   "name": "Primal Shard"
+  },
+  "HeroSummonToken": {
+   "order": 1000,
+   "art": "item",
+   "icon": "HeroSummonToken",
+   "name": "Prism Crystals"
+  }
+ },
+ "items": {
+  "ResourceEnergyMax": {
+   "order": 1,
+   "icon": "ResourceEnergyMax",
+   "path": "UI/Icons/Bmi/ResourceEnergyMax",
+   "name": "Full Energy"
+  },
+  "ResourceTokensMax": {
+   "order": 2,
+   "icon": "ResourceTokensMax",
+   "path": "UI/Icons/Bmi/ResourceTokensMax",
+   "name": "Classic Arena Refill"
+  },
+  "ResourceArena3X3TokensMax": {
+   "order": 3,
+   "icon": "ResourceArena3X3TokensMax",
+   "path": "UI/Icons/Bmi/ResourceArena3X3TokensMax",
+   "name": "Tag Arena Refill"
+  },
+  "ResourceFortressKeysMax": {
+   "order": 4,
+   "icon": "fortress_keys",
+   "path": "UI/Icons/DoubleAscend/fortress_keys",
+   "name": "Fortress Key Refill"
+  },
+  "ResourceLiveArenaTokensMax": {
+   "order": 5,
+   "icon": "ResourceLiveArenaTokensMax",
+   "path": "UI/Icons/Bmi/ResourceLiveArenaTokensMax",
+   "name": "Live Arena Refill"
+  },
+  "ShardMystery": {
+   "order": 1001,
+   "icon": "ShardMystery",
+   "path": "UI/Icons/Bmi/ShardMystery",
+   "name": "Mystery Shard",
+   "shard": "Mystery"
+  },
+  "ShardAncient": {
+   "order": 1002,
+   "icon": "ShardAncient",
+   "path": "UI/Icons/Bmi/ShardAncient",
+   "name": "Ancient Shard",
+   "shard": "Ancient"
+  },
+  "ShardLegendary": {
+   "order": 1003,
+   "icon": "ShardLegendary",
+   "path": "UI/Icons/Bmi/ShardLegendary",
+   "name": "Sacred Shard",
+   "shard": "Legendary"
+  },
+  "ShardVoid": {
+   "order": 1004,
+   "icon": "ShardVoid",
+   "path": "UI/Icons/Bmi/ShardVoid",
+   "name": "Void Shard"
+  },
+  "ShardMythical": {
+   "order": 1005,
+   "icon": "ShardMythical",
+   "path": "UI/Icons/Bmi/ShardMythical",
+   "name": "Primal Shard"
+  },
+  "HeroXpBooster100P_1Day": {
+   "order": 3001,
+   "icon": "XpBooster1Day",
+   "path": "UI/Icons/Bmi/XpBooster1Day",
+   "name": "+100% XP Boost (1 d.)"
+  },
+  "HeroXpBooster100P_3Days": {
+   "order": 3002,
+   "icon": "XpBooster3Days",
+   "path": "UI/Icons/Bmi/XpBooster3Days",
+   "name": "+100% XP Boost (3 d.)"
+  },
+  "HeroXpBooster200P_6Hours": {
+   "order": 3003,
+   "icon": "XpBooster1Day",
+   "path": "UI/Icons/Bmi/XpBooster1Day",
+   "name": "+200% XP Boost (6 h.)"
+  },
+  "HeroXpBooster200P_3Days": {
+   "order": 3004,
+   "icon": "XpBooster3Days",
+   "path": "UI/Icons/Bmi/XpBooster3Days",
+   "name": "+200% XP Boost (3 d.)"
+  },
+  "UserChangeName": {
+   "order": 4001,
+   "icon": "UserChangeName",
+   "path": "UI/Icons/Bmi/UserChangeName",
+   "name": "Name Changer"
+  },
+  "UserChangeAvatar": {
+   "order": 4002,
+   "icon": "UserChangeAvatar",
+   "path": "UI/Icons/Bmi/UserChangeAvatar",
+   "name": "Avatar Changer"
+  },
+  "SkillUpgradeItemRare": {
+   "order": 5001,
+   "icon": "SkillUpgradeItemRare",
+   "path": "UI/Icons/Bmi/SkillUpgradeItemRare",
+   "name": "Rare Skill Tome"
+  },
+  "SkillUpgradeItemEpic": {
+   "order": 5002,
+   "icon": "SkillUpgradeItemEpic",
+   "path": "UI/Icons/Bmi/SkillUpgradeItemEpic",
+   "name": "Epic Skill Tome"
+  },
+  "SkillUpgradeItemLegendary": {
+   "order": 5003,
+   "icon": "SkillUpgradeItemLegendary",
+   "path": "UI/Icons/Bmi/SkillUpgradeItemLegendary",
+   "name": "Legendary Skill Tome"
+  },
+  "SkillUpgradeItemMythical": {
+   "order": 5004,
+   "icon": "SkillUpgradeItemMythical",
+   "path": "UI/Icons/Bmi/SkillUpgradeItemMythical",
+   "name": "Mythical Skill Tome"
+  },
+  "HeroLevelUpItemMagic": {
+   "order": 5501,
+   "icon": "HeroLevelUpItemMagic",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemMagic",
+   "name": "Magic Brew"
+  },
+  "HeroLevelUpItemForce": {
+   "order": 5502,
+   "icon": "HeroLevelUpItemForce",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemForce",
+   "name": "Force Brew"
+  },
+  "HeroLevelUpItemSpirit": {
+   "order": 5503,
+   "icon": "HeroLevelUpItemSpirit",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemSpirit",
+   "name": "Spirit Brew"
+  },
+  "HeroLevelUpItemVoid": {
+   "order": 5504,
+   "icon": "HeroLevelUpItemVoid",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemVoid",
+   "name": "Void Brew"
+  },
+  "HeroLevelUpItemRandom": {
+   "order": 5505,
+   "icon": "HeroLevelUpItemRandom",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemRandom",
+   "name": "XP Brew"
+  },
+  "HeroLevelUpItemMax": {
+   "order": 5506,
+   "icon": "HeroLevelUpItemMax",
+   "path": "UI/Icons/Bmi/HeroLevelUpItemMax",
+   "name": "XP Barrel"
+  },
+  "MasteryPointsForTopHero_Bronze": {
+   "order": 6001,
+   "icon": "BronzeMasteryPoint",
+   "path": "UI/Icons/BronzeMasteryPoint",
+   "name": "Basic Scrolls for strongest Champion"
+  },
+  "HeroRankUpItemGrade2": {
+   "order": 6501,
+   "icon": "HeroRankUpItem",
+   "path": "UI/Icons/Bmi/HeroRankUpItem",
+   "name": "Rank 2 Chicken"
+  },
+  "HeroRankUpItemGrade3": {
+   "order": 6502,
+   "icon": "HeroRankUpItem",
+   "path": "UI/Icons/Bmi/HeroRankUpItem",
+   "name": "Rank 3 Chicken"
+  },
+  "HeroRankUpItemGrade4": {
+   "order": 6503,
+   "icon": "HeroRankUpItem",
+   "path": "UI/Icons/Bmi/HeroRankUpItem",
+   "name": "Rank 4 Chicken"
+  },
+  "HeroRankUpItemGrade5": {
+   "order": 6504,
+   "icon": "HeroRankUpItem",
+   "path": "UI/Icons/Bmi/HeroRankUpItem",
+   "name": "Rank 5 Chicken"
+  },
+  "HeroRankUpItemMax": {
+   "order": 6505,
+   "icon": "HeroRankUpItemMax",
+   "path": "UI/Icons/Bmi/HeroRankUpItemMax",
+   "name": "Feast"
+  },
+  "PowerUpItemHealthFlatGrade1": {
+   "order": 7001,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade2": {
+   "order": 7002,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade3": {
+   "order": 7003,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade4": {
+   "order": 7004,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade5": {
+   "order": 7005,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade6": {
+   "order": 7006,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade6Rare": {
+   "order": 7007,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade6Epic": {
+   "order": 7008,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthFlatGrade6Legendary": {
+   "order": 7009,
+   "icon": "PowerUpItemHealthFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthFlat",
+   "name": "Health Glyph"
+  },
+  "PowerUpItemHealthPercGrade1": {
+   "order": 7011,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade2": {
+   "order": 7012,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade3": {
+   "order": 7013,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade4": {
+   "order": 7014,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade5": {
+   "order": 7015,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade6": {
+   "order": 7016,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade6Rare": {
+   "order": 7017,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade6Epic": {
+   "order": 7018,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemHealthPercGrade6Legendary": {
+   "order": 7019,
+   "icon": "PowerUpItemHealthPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemHealthPerc",
+   "name": "Vitality Glyph"
+  },
+  "PowerUpItemAttackFlatGrade1": {
+   "order": 7021,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade2": {
+   "order": 7022,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade3": {
+   "order": 7023,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade4": {
+   "order": 7024,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade5": {
+   "order": 7025,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade6": {
+   "order": 7026,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade6Rare": {
+   "order": 7027,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade6Epic": {
+   "order": 7028,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackFlatGrade6Legendary": {
+   "order": 7029,
+   "icon": "PowerUpItemAttackFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackFlat",
+   "name": "Attack Glyph"
+  },
+  "PowerUpItemAttackPercGrade1": {
+   "order": 7031,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade2": {
+   "order": 7032,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade3": {
+   "order": 7033,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade4": {
+   "order": 7034,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade5": {
+   "order": 7035,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade6": {
+   "order": 7036,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade6Rare": {
+   "order": 7037,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade6Epic": {
+   "order": 7038,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemAttackPercGrade6Legendary": {
+   "order": 7039,
+   "icon": "PowerUpItemAttackPerc",
+   "path": "UI/Icons/Bmi/PowerUpItemAttackPerc",
+   "name": "Strike Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade1": {
+   "order": 7041,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade2": {
+   "order": 7042,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade3": {
+   "order": 7043,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade4": {
+   "order": 7044,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade5": {
+   "order": 7045,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade6": {
+   "order": 7046,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade6Rare": {
+   "order": 7047,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade6Epic": {
+   "order": 7048,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefenceFlatGrade6Legendary": {
+   "order": 7049,
+   "icon": "PowerUpItemDefenceFlat",
+   "path": "UI/Icons/Bmi/PowerUpItemDefenceFlat",
+   "name": "Defense Glyph"
+  },
+  "PowerUpItemDefencePercGrade1": {
+   "order": 7051,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade2": {
+   "order": 7052,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade3": {
+   "order": 7053,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade4": {
+   "order": 7054,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade5": {
+   "order": 7055,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade6": {
+   "order": 7056,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade6Rare": {
+   "order": 7057,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade6Epic": {
+   "order": 7058,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemDefencePercGrade6Legendary": {
+   "order": 7059,
+   "icon": "PowerUpItemDefencePerc",
+   "path": "UI/Icons/Bmi/PowerUpItemDefencePerc",
+   "name": "Endurance Glyph"
+  },
+  "PowerUpItemSpeedGrade1": {
+   "order": 7061,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade2": {
+   "order": 7062,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade3": {
+   "order": 7063,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade4": {
+   "order": 7064,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade5": {
+   "order": 7065,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade6": {
+   "order": 7066,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade6Rare": {
+   "order": 7067,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade6Epic": {
+   "order": 7068,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemSpeedGrade6Legendary": {
+   "order": 7069,
+   "icon": "PowerUpItemSpeed",
+   "path": "UI/Icons/Bmi/PowerUpItemSpeed",
+   "name": "Haste Glyph"
+  },
+  "PowerUpItemResistanceGrade1": {
+   "order": 7071,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade2": {
+   "order": 7072,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade3": {
+   "order": 7073,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade4": {
+   "order": 7074,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade5": {
+   "order": 7075,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade6": {
+   "order": 7076,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyphs"
+  },
+  "PowerUpItemResistanceGrade6Rare": {
+   "order": 7077,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyph"
+  },
+  "PowerUpItemResistanceGrade6Epic": {
+   "order": 7078,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyph"
+  },
+  "PowerUpItemResistanceGrade6Legendary": {
+   "order": 7079,
+   "icon": "PowerUpItemResist",
+   "path": "UI/Icons/Bmi/PowerUpItemResist",
+   "name": "Resistance Glyph"
+  },
+  "PowerUpItemAccuracyGrade1": {
+   "order": 7081,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade2": {
+   "order": 7082,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade3": {
+   "order": 7083,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade4": {
+   "order": 7084,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade5": {
+   "order": 7085,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade6": {
+   "order": 7086,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade6Rare": {
+   "order": 7087,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade6Epic": {
+   "order": 7088,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemAccuracyGrade6Legendary": {
+   "order": 7089,
+   "icon": "PowerUpItemAccuracy",
+   "path": "UI/Icons/Bmi/PowerUpItemAccuracy",
+   "name": "Precision Glyph"
+  },
+  "PowerUpItemGrade1Random": {
+   "order": 7301,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade2Random": {
+   "order": 7302,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade3Random": {
+   "order": 7303,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade4Random": {
+   "order": 7304,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade5Random": {
+   "order": 7305,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade6Random": {
+   "order": 7306,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade6RandomRare": {
+   "order": 7307,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade6RandomEpic": {
+   "order": 7308,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "PowerUpItemGrade6RandomLegendary": {
+   "order": 7309,
+   "icon": "PowerUpItemRandom",
+   "path": "UI/Icons/Bmi/PowerUpItemRandom",
+   "name": "Glyph"
+  },
+  "ForgeRankCharm": {
+   "order": 8001,
+   "icon": "ForgeRankCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/ForgeRankCharm",
+   "name": "Rank Charm"
+  },
+  "ForgeRarityCharm": {
+   "order": 8002,
+   "icon": "ForgeRarityCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/ForgeRarityCharm",
+   "name": "Rarity Charm"
+  },
+  "ForgeMythicalCharm": {
+   "order": 8003,
+   "icon": "ForgeMythicalCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/ForgeMythicalCharm",
+   "name": "Mythical Charm"
+  },
+  "ForgeTypeCharm": {
+   "order": 8050,
+   "icon": "ForgeTypeCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeTypeCharm",
+   "name": "Type Charm"
+  },
+  "ForgeWeaponCharm": {
+   "order": 8051,
+   "icon": "ForgeWeaponCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeWeaponCharm",
+   "name": "Weapon Charm"
+  },
+  "ForgeHelmetCharm": {
+   "order": 8052,
+   "icon": "ForgeHelmetCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeHelmetCharm",
+   "name": "Helmet Charm"
+  },
+  "ForgeShieldCharm": {
+   "order": 8053,
+   "icon": "ForgeShieldCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeShieldCharm",
+   "name": "Shield Charm"
+  },
+  "ForgeGlovesCharm": {
+   "order": 8054,
+   "icon": "ForgeGlovesCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeGlovesCharm",
+   "name": "Gauntlets Charm"
+  },
+  "ForgeChestCharm": {
+   "order": 8055,
+   "icon": "ForgeChestCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeChestCharm",
+   "name": "Chestplate Charm"
+  },
+  "ForgeBootsCharm": {
+   "order": 8056,
+   "icon": "ForgeBootsCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Type/ForgeBootsCharm",
+   "name": "Boots Charm"
+  },
+  "ForgeSubstatCharm": {
+   "order": 8100,
+   "icon": "ForgeSubstatCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeSubstatCharm",
+   "name": "Substat Charm"
+  },
+  "ForgeHPCharm": {
+   "order": 8101,
+   "icon": "ForgeHPCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeHPCharm",
+   "name": "HP Charm"
+  },
+  "ForgeAttackCharm": {
+   "order": 8102,
+   "icon": "ForgeAttackCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeAttackCharm",
+   "name": "Attack Charm"
+  },
+  "ForgeDefenseCharm": {
+   "order": 8103,
+   "icon": "ForgeDefenseCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeDefenseCharm",
+   "name": "Defense Charm"
+  },
+  "ForgeSpeedCharm": {
+   "order": 8104,
+   "icon": "ForgeSpeedCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeSpeedCharm",
+   "name": "Speed Charm"
+  },
+  "ForgeCritRateCharm": {
+   "order": 8105,
+   "icon": "ForgeCritRateCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeCritRateCharm",
+   "name": "Crit Rate Charm"
+  },
+  "ForgeCritDamageCharm": {
+   "order": 8106,
+   "icon": "ForgeCritDamageCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeCritDamageCharm",
+   "name": "Crit Damage Charm"
+  },
+  "ForgeResistanceCharm": {
+   "order": 8107,
+   "icon": "ForgeResistanceCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeResistanceCharm",
+   "name": "Resistance Charm"
+  },
+  "ForgeAccuracyCharm": {
+   "order": 8108,
+   "icon": "ForgeAccuracyCharm",
+   "path": "UI/Icons/Bmi/ForgeCharms/Substats/ForgeAccuracyCharm",
+   "name": "Accuracy Charm"
+  },
+  "ForgeCharmBox1": {
+   "order": 8301,
+   "icon": "ForgeCharmBox1",
+   "path": "UI/Icons/Bmi/ForgeCharmBox1",
+   "name": "Charm Chest"
+  },
+  "FractionWarKey_AllActive": {
+   "order": 9000,
+   "icon": "FractionWarKey",
+   "path": "UI/ResourceIcons/FractionWarKey",
+   "name": "Crypt Key"
+  },
+  "AutoBattleTicketsX10": {
+   "order": 10000,
+   "icon": "AutoBattleTicketsX10",
+   "path": "UI/Icons/Bmi/AutoBattle/AutoBattleTicketsX10",
+   "name": "10 Multi-Battle attempts"
+  },
+  "AutoBattleTicketsX20": {
+   "order": 10001,
+   "icon": "AutoBattleTicketsX20",
+   "path": "UI/Icons/Bmi/AutoBattle/AutoBattleTicketsX20",
+   "name": "20 Multi-Battle attempts"
+  },
+  "AutoBattleTicketsX50": {
+   "order": 10002,
+   "icon": "AutoBattleTicketsX50",
+   "path": "UI/Icons/Bmi/AutoBattle/AutoBattleTicketsX50",
+   "name": "50 Multi-Battle attempts"
+  },
+  "OpenAllDungeonsBooster_1Day": {
+   "order": 10100,
+   "icon": "OpenAllDungeonsBooster_1Day",
+   "path": "UI/Icons/Bmi/OpenAllDungeonsBooster_1Day",
+   "name": "Open All Potion Keeps"
+  },
+  "OpenAllFractionWarsBooster_1Day": {
+   "order": 10101,
+   "icon": "OpenAllFractionWarsBooster_1Day",
+   "path": "UI/Icons/Bmi/OpenAllFractionWarsBooster_1Day",
+   "name": "Open All Faction Crypts"
+  },
+  "SilverBoosterInAllRegions50P_1Day": {
+   "order": 10200,
+   "icon": "SilverBoosterInAllRegions50P_1Day",
+   "path": "UI/Icons/Bmi/SilverBoosterInAllRegions50P_1Day",
+   "name": "+50% Battle Silver Boost"
+  },
+  "ReduceArtifactRemovalPrice50P_1Day": {
+   "order": 10300,
+   "icon": "ReduceArtifactRemovalPrice50P_1Day",
+   "path": "UI/Icons/Bmi/ReduceArtifactRemovalPrice50P_1Day",
+   "name": "-50% Gear Removal Cost"
+  },
+  "ReduceArtifactRemovalPrice100P_1Hour": {
+   "order": 10301,
+   "icon": "ReduceArtifactRemovalPrice100P_1Hour",
+   "path": "UI/Icons/Bmi/ReduceArtifactRemovalPrice100P_1Hour",
+   "name": "1h Free Gear Removal"
+  },
+  "ReduceArtifactRemovalPrice100P_3Hours": {
+   "order": 10302,
+   "icon": "ReduceArtifactRemovalPrice100P_3Hours",
+   "path": "UI/Icons/Bmi/ReduceArtifactRemovalPrice100P_3Hours",
+   "name": "3h Free Gear Removal"
+  },
+  "ThreeLineCurrency": {
+   "order": 10400,
+   "icon": "ThreelineEventDefaultPoints",
+   "path": "UI/Icons/ThreelineEventDefaultPoints",
+   "name": "Hero Coins"
+  },
+  "ThreeLineKey": {
+   "order": 10401,
+   "icon": "ThreelineEventKey",
+   "path": "UI/Icons/ThreelineEventKey",
+   "name": "Path Key"
+  },
+  "BingoCurrency": {
+   "order": 10500,
+   "icon": "DefaultBingoCurrency",
+   "path": "UI/Icons/DefaultBingoCurrency",
+   "name": null
+  },
+  "UniversalPoints": {
+   "order": 10600,
+   "icon": "UniversalEventDefaultPoints",
+   "path": "UI/Icons/UniversalEventDefaultPoints",
+   "name": "Titan Points"
+  },
+  "HeroSummonToken": {
+   "order": 10650,
+   "icon": "HeroSummonToken",
+   "path": "UI/Icons/Bmi/HeroSummonToken",
+   "name": "Prism Crystals"
+  },
+  "SoulSummonToken": {
+   "order": 10700,
+   "icon": "SoulSummonToken",
+   "path": "UI/Icons/Bmi/SoulSummonToken",
+   "name": "Prism Jewels"
+  },
+  "ClassicCooperationEventPoints": {
+   "order": 10800,
+   "icon": "CooperationEventDefaultPoints",
+   "path": "UI/Icons/CooperationEventDefaultPoints",
+   "name": null
+  },
+  "WorldBossCooperationEventPoints": {
+   "order": 10801,
+   "icon": "CooperationEventDefaultPoints",
+   "path": "UI/Icons/CooperationEventDefaultPoints",
+   "name": null
+  },
+  "ArtifactRerollItemGrade6Legendary": {
+   "order": 11000,
+   "icon": "RerollItemLegendary",
+   "path": "UI/Icons/Bmi/RerollItemLegendary",
+   "name": "6* Legendary Chaos Ore"
+  },
+  "ArtifactRerollItemGrade5Legendary": {
+   "order": 11001,
+   "icon": "RerollItemLegendary",
+   "path": "UI/Icons/Bmi/RerollItemLegendary",
+   "name": "5* Legendary Chaos Ore"
+  },
+  "ArtifactRerollItemGrade6Epic": {
+   "order": 11002,
+   "icon": "RerollItemEpic",
+   "path": "UI/Icons/Bmi/RerollItemEpic",
+   "name": "6* Epic Chaos Ore"
+  },
+  "ArtifactRerollItemGrade5Epic": {
+   "order": 11003,
+   "icon": "RerollItemEpic",
+   "path": "UI/Icons/Bmi/RerollItemEpic",
+   "name": "5* Epic Chaos Ore"
+  },
+  "ArtifactRerollItemGrade6Mythical": {
+   "order": 11004,
+   "icon": "RerollItemMythical",
+   "path": "UI/Icons/Bmi/RerollItemMythical",
+   "name": "6* Mythical Chaos Ore"
+  },
+  "ArtifactRerollItemGrade5Mythical": {
+   "order": 11005,
+   "icon": "RerollItemMythical",
+   "path": "UI/Icons/Bmi/RerollItemMythical",
+   "name": "5* Mythical Chaos Ore"
+  },
+  "ArtifactAscendReroll": {
+   "order": 11600,
+   "icon": "ArtifactAscendBonusRerollItem",
+   "path": "UI/Icons/Bmi/ArtifactAscendBonusRerollItem",
+   "name": "Chaos Dust"
+  },
+  "AccessoryAscendReroll": {
+   "order": 11601,
+   "icon": "AccessoryAscendBonusRerollItem",
+   "path": "UI/Icons/Bmi/AccessoryAscendBonusRerollItem",
+   "name": "Chaos Powder"
+  },
+  "MortalSoulStone": {
+   "order": 12001,
+   "icon": "MortalSoulStone",
+   "path": "UI/Icons/Bmi/SoulStones/MortalSoulStone",
+   "name": "Mortal Soulstone"
+  },
+  "ImmortalSoulStone": {
+   "order": 12002,
+   "icon": "ImmortalSoulStone",
+   "path": "UI/Icons/Bmi/SoulStones/ImmortalSoulStone",
+   "name": "Immortal Soulstone"
+  },
+  "EternalSoulStone": {
+   "order": 12003,
+   "icon": "EternalSoulStone",
+   "path": "UI/Icons/Bmi/SoulStones/EternalSoulStone",
+   "name": "Eternal Soulstone"
+  },
+  "RandomChest_Bronze1": {
+   "order": 15101,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze2": {
+   "order": 15102,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze3": {
+   "order": 15103,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze4": {
+   "order": 15104,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze5": {
+   "order": 15105,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze6": {
+   "order": 15106,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze7": {
+   "order": 15107,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze8": {
+   "order": 15108,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze9": {
+   "order": 15109,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze10": {
+   "order": 15110,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze11": {
+   "order": 15111,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze12": {
+   "order": 15112,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze13": {
+   "order": 15113,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Bronze14": {
+   "order": 15114,
+   "icon": "BronzeRandomChest",
+   "path": "UI/Icons/Bmi/BronzeRandomChest",
+   "name": "Bronze Chest"
+  },
+  "RandomChest_Silver1": {
+   "order": 15201,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver2": {
+   "order": 15202,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver3": {
+   "order": 15203,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver4": {
+   "order": 15204,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver5": {
+   "order": 15205,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver6": {
+   "order": 15206,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver7": {
+   "order": 15207,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver8": {
+   "order": 15208,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver9": {
+   "order": 15209,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver10": {
+   "order": 15210,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver11": {
+   "order": 15211,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver12": {
+   "order": 15212,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver13": {
+   "order": 15213,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver14": {
+   "order": 15214,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver15": {
+   "order": 15215,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver16": {
+   "order": 15216,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Silver17": {
+   "order": 15217,
+   "icon": "SilverRandomChest",
+   "path": "UI/Icons/Bmi/SilverRandomChest",
+   "name": "Silver Chest"
+  },
+  "RandomChest_Gold1": {
+   "order": 15301,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold2": {
+   "order": 15302,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold3": {
+   "order": 15303,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold4": {
+   "order": 15304,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold5": {
+   "order": 15305,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold6": {
+   "order": 15306,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold7": {
+   "order": 15307,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold8": {
+   "order": 15308,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold9": {
+   "order": 15309,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold10": {
+   "order": 15310,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold11": {
+   "order": 15311,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold12": {
+   "order": 15312,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold13": {
+   "order": 15313,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold14": {
+   "order": 15314,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold15": {
+   "order": 15315,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold16": {
+   "order": 15316,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold17": {
+   "order": 15317,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold18": {
+   "order": 15318,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold19": {
+   "order": 15319,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold20": {
+   "order": 15320,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold21": {
+   "order": 15321,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold22": {
+   "order": 15322,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Gold23": {
+   "order": 15323,
+   "icon": "GoldRandomChest",
+   "path": "UI/Icons/Bmi/GoldRandomChest",
+   "name": "Gold Chest"
+  },
+  "RandomChest_Platinum1": {
+   "order": 15401,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum2": {
+   "order": 15402,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum3": {
+   "order": 15403,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum4": {
+   "order": 15404,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum5": {
+   "order": 15405,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum6": {
+   "order": 15406,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum7": {
+   "order": 15407,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum8": {
+   "order": 15408,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum9": {
+   "order": 15409,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum10": {
+   "order": 15410,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum11": {
+   "order": 15411,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum12": {
+   "order": 15412,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum13": {
+   "order": 15413,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum14": {
+   "order": 15414,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum15": {
+   "order": 15415,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Platinum16": {
+   "order": 15416,
+   "icon": "PlatinumRandomChest",
+   "path": "UI/Icons/Bmi/PlatinumRandomChest",
+   "name": "Platinum Chest"
+  },
+  "RandomChest_Magic1": {
+   "order": 15501,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic2": {
+   "order": 15502,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic3": {
+   "order": 15503,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic4": {
+   "order": 15504,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic5": {
+   "order": 15505,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic6": {
+   "order": 15506,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic7": {
+   "order": 15507,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic8": {
+   "order": 15508,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic9": {
+   "order": 15509,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic10": {
+   "order": 15510,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic11": {
+   "order": 15511,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic12": {
+   "order": 15512,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic13": {
+   "order": 15513,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic14": {
+   "order": 15514,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic15": {
+   "order": 15515,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic16": {
+   "order": 15516,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic17": {
+   "order": 15517,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic18": {
+   "order": 15518,
+   "icon": "MagicRandomChest",
+   "path": "UI/Icons/Bmi/MagicRandomChest",
+   "name": "Diamond Chest"
+  },
+  "RandomChest_Magic19": {
+   "order": 15519,
+   "icon": "SubscriptionDiamondChest",
+   "path": "UI/Icons/Bmi/SubscriptionDiamondChest",
+   "name": "Raid Card Chest Reward"
+  },
+  "ArenaGoldVTicket": {
+   "order": 16001,
+   "icon": "ArenaGoldVTicket",
+   "path": "UI/Icons/Bmi/ArenaGoldVTicket",
+   "name": "Golden Classic Arena Ticket"
+  },
+  "CursedCity_RewardChest_Artifact_1": {
+   "order": 17101,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 1"
+  },
+  "CursedCity_RewardChest_Artifact_2": {
+   "order": 17102,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 2"
+  },
+  "CursedCity_RewardChest_Artifact_3": {
+   "order": 17103,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 3"
+  },
+  "CursedCity_RewardChest_Artifact_4": {
+   "order": 17104,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 4"
+  },
+  "CursedCity_RewardChest_Artifact_5": {
+   "order": 17105,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 5"
+  },
+  "CursedCity_RewardChest_Artifact_6": {
+   "order": 17106,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 6"
+  },
+  "CursedCity_RewardChest_Artifact_7": {
+   "order": 17107,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 7"
+  },
+  "CursedCity_RewardChest_Artifact_8": {
+   "order": 17108,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 8"
+  },
+  "CursedCity_RewardChest_Artifact_9": {
+   "order": 17109,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 9"
+  },
+  "CursedCity_RewardChest_Artifact_10": {
+   "order": 17110,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 10"
+  },
+  "CursedCity_RewardChest_Artifact_11": {
+   "order": 17111,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Flexible chest artifact 11"
+  },
+  "CursedCity_RewardChest_Accessory_1": {
+   "order": 17201,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Flexible chest accessory 1"
+  },
+  "CursedCity_RewardChest_Accessory_2": {
+   "order": 17202,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Flexible chest accessory 2"
+  },
+  "CursedCity_RewardChest_Accessory_3": {
+   "order": 17203,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Flexible chest accessory 3"
+  },
+  "CursedCity_RewardChest_Accessory_4": {
+   "order": 17204,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Flexible chest accessory 4"
+  },
+  "ArtifactsGachaChest_1": {
+   "order": 18101,
+   "icon": "ArtifactsGachaChestDragonSilver",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestDragonSilver",
+   "name": "Dragon Artifact Chest"
+  },
+  "ArtifactsGachaChest_2": {
+   "order": 18102,
+   "icon": "ArtifactsGachaChestIceGolemSilver",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestIceGolemSilver",
+   "name": "Ice Golem Artifact Chest"
+  },
+  "ArtifactsGachaChest_3": {
+   "order": 18103,
+   "icon": "ArtifactsGachaChestFireKnightSilver",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestFireKnightSilver",
+   "name": "Fire Knight Artifact Chest"
+  },
+  "ArtifactsGachaChest_4": {
+   "order": 18104,
+   "icon": "ArtifactsGachaChestDragonGold",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestDragonGold",
+   "name": "Elite Dragon Artifact Chest"
+  },
+  "ArtifactsGachaChest_5": {
+   "order": 18105,
+   "icon": "ArtifactsGachaChestIceGolemGold",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestIceGolemGold",
+   "name": "Elite Ice Golem Artifact Chest"
+  },
+  "ArtifactsGachaChest_6": {
+   "order": 18106,
+   "icon": "ArtifactsGachaChestFireKnightGold",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestFireKnightGold",
+   "name": "Elite Fire Knight Artifact Chest"
+  },
+  "ArtifactsGachaChest_Premium_1": {
+   "order": 18201,
+   "icon": "ArtifactsGachaChestCustomBronze",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestCustomBronze",
+   "name": "Exquisite Artifact Chest"
+  },
+  "ArtifactsGachaChest_Premium_2": {
+   "order": 18202,
+   "icon": "ArtifactsGachaChestCustomSilver",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestCustomSilver",
+   "name": "Magnificent Artifact Chest"
+  },
+  "ArtifactsGachaChest_Premium_3": {
+   "order": 18203,
+   "icon": "ArtifactsGachaChestCustomGold",
+   "path": "UI/Icons/Bmi/ArtifactsGachaChestCustomGold",
+   "name": "Supreme Artifact Chest"
+  },
+  "Carbon_Rank1": {
+   "order": 19001,
+   "icon": "Carbon",
+   "path": "UI/Icons/Bmi/Carbon",
+   "name": "Rank 1 Basalt"
+  },
+  "Carbon_Rank2": {
+   "order": 19002,
+   "icon": "Carbon",
+   "path": "UI/Icons/Bmi/Carbon",
+   "name": "Rank 2 Basalt"
+  },
+  "Carbon_Rank3": {
+   "order": 19003,
+   "icon": "Carbon",
+   "path": "UI/Icons/Bmi/Carbon",
+   "name": "Rank 3 Basalt"
+  },
+  "Carbon_Rank4": {
+   "order": 19004,
+   "icon": "Carbon",
+   "path": "UI/Icons/Bmi/Carbon",
+   "name": "Rank 4 Basalt"
+  },
+  "Carbon_Rank5": {
+   "order": 19005,
+   "icon": "Carbon",
+   "path": "UI/Icons/Bmi/Carbon",
+   "name": "Rank 5 Basalt"
+  },
+  "HydraCompetition_MilestoneChest_Accessory_1": {
+   "order": 20101,
+   "icon": "HydraCompetitionMilestoneChestAccessory1",
+   "path": "UI/Icons/Bmi/HydraCompetitionMilestoneChestAccessory1",
+   "name": "Serpentine Chest"
+  },
+  "HydraCompetition_MilestoneChest_Accessory_2": {
+   "order": 20102,
+   "icon": "HydraCompetitionMilestoneChestAccessory2",
+   "path": "UI/Icons/Bmi/HydraCompetitionMilestoneChestAccessory2",
+   "name": "Ornate Serpentine Chest"
+  },
+  "HydraCompetition_MilestoneChest_Accessory_3": {
+   "order": 20103,
+   "icon": "HydraCompetitionMilestoneChestAccessory3",
+   "path": "UI/Icons/Bmi/HydraCompetitionMilestoneChestAccessory3",
+   "name": "Gilded Serpentine Chest"
+  },
+  "HydraCompetition_MilestoneChest_Accessory_4": {
+   "order": 20104,
+   "icon": "HydraCompetitionMilestoneChestAccessory4",
+   "path": "UI/Icons/Bmi/HydraCompetitionMilestoneChestAccessory4",
+   "name": "Ultimate Serpentine Chest"
+  },
+  "LiveArena_BronzeChest_Artifacts": {
+   "order": 21101,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifacts"
+  },
+  "LiveArena_SilverChest_Artifacts": {
+   "order": 21102,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifacts"
+  },
+  "LiveArena_GoldChest_Artifacts": {
+   "order": 21103,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifacts"
+  },
+  "LiveArena_SeasonalArtifactChest_VersionOfSeason0": {
+   "order": 21121,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifact Chest"
+  },
+  "LiveArena_SeasonalAccessoryChest_VersionOfSeason0": {
+   "order": 21122,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Accessory Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop1ArtifactDrop_VersionOfSeason0": {
+   "order": 21123,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifact Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop1AccessoryDrop_VersionOfSeason0": {
+   "order": 21124,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Accessory Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop10ArtifactDrop_VersionOfSeason0": {
+   "order": 21125,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifact Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop10AccessoryDrop_VersionOfSeason0": {
+   "order": 21126,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Accessory Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop100ArtifactDrop_VersionOfSeason0": {
+   "order": 21127,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifact Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop100AccessoryDrop_VersionOfSeason0": {
+   "order": 21128,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Accessory Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop500ArtifactDrop_VersionOfSeason7": {
+   "order": 21129,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Artifact Chest"
+  },
+  "LiveArena_SeasonalLeaderboardTop500AccessoryDrop_VersionOfSeason7": {
+   "order": 21130,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Accessory Chest"
+  },
+  "LiveArena_WinStreak_Tier1_Legendary_Chest1": {
+   "order": 21501,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier1_Legendary_Chest2": {
+   "order": 21502,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier1_Legendary_Chest3": {
+   "order": 21503,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier1_Legendary_Chest4": {
+   "order": 21504,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier1_Mythic_Chest": {
+   "order": 21505,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "LiveArena_WinStreak_Tier2_Legendary_Chest1": {
+   "order": 21511,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier2_Legendary_Chest2": {
+   "order": 21512,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier2_Legendary_Chest3": {
+   "order": 21513,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier2_Legendary_Chest4": {
+   "order": 21514,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier2_Mythic_Chest": {
+   "order": 21515,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "LiveArena_WinStreak_Tier3_Legendary_Chest1": {
+   "order": 21521,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier3_Legendary_Chest2": {
+   "order": 21522,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier3_Legendary_Chest3": {
+   "order": 21523,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier3_Legendary_Chest4": {
+   "order": 21524,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier3_Mythic_Chest": {
+   "order": 21525,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "LiveArena_WinStreak_Tier4_Legendary_Chest1": {
+   "order": 21531,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier4_Legendary_Chest2": {
+   "order": 21532,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier4_Legendary_Chest3": {
+   "order": 21533,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier4_Legendary_Chest4": {
+   "order": 21534,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier4_Mythic_Chest": {
+   "order": 21535,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "LiveArena_WinStreak_Tier5_Legendary_Chest1": {
+   "order": 21541,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier5_Legendary_Chest2": {
+   "order": 21542,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier5_Legendary_Chest3": {
+   "order": 21543,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier5_Legendary_Chest4": {
+   "order": 21544,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier5_Mythic_Chest": {
+   "order": 21545,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "LiveArena_WinStreak_Tier6_Legendary_Chest1": {
+   "order": 21551,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier6_Legendary_Chest2": {
+   "order": 21552,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier6_Legendary_Chest3": {
+   "order": 21553,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier6_Legendary_Chest4": {
+   "order": 21554,
+   "icon": "LiveArenaWinStreakLegendaryChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakLegendaryChest",
+   "name": "Gladiatorial Chest"
+  },
+  "LiveArena_WinStreak_Tier6_Mythic_Chest": {
+   "order": 21555,
+   "icon": "LiveArenaWinStreakMythicChest",
+   "path": "UI/Icons/Bmi/LiveArenaWinStreakMythicChest",
+   "name": "Warlord Chest"
+  },
+  "AdventCalendar_ArtifactChest1": {
+   "order": 22001,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Advent calendar artifact chest 1"
+  },
+  "AdventCalendar_ArtifactChest2": {
+   "order": 22002,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Advent calendar artifact chest 2"
+  },
+  "AdventCalendar_ArtifactChest3": {
+   "order": 22003,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Advent calendar artifact chest 3"
+  },
+  "AdventCalendar_ArtifactChest4": {
+   "order": 22004,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Advent calendar artifact chest 4"
+  },
+  "AdventCalendar_ArtifactChest5_Lethal1": {
+   "order": 22005,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest5_Lethal1"
+  },
+  "AdventCalendar_ArtifactChest6_Lethal2": {
+   "order": 22006,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest6_Lethal2"
+  },
+  "AdventCalendar_ArtifactChest7_Lethal3": {
+   "order": 22007,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest7_Lethal3"
+  },
+  "AdventCalendar_ArtifactChest8_Merciless1": {
+   "order": 22008,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest8_Merciless1"
+  },
+  "AdventCalendar_ArtifactChest9_Merciless2": {
+   "order": 22009,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest9_Merciless2"
+  },
+  "AdventCalendar_ArtifactChest10_Merciless3": {
+   "order": 22010,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest10_Merciless3"
+  },
+  "AdventCalendar_ArtifactChest11_Merciless4": {
+   "order": 22011,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest11_Merciless4"
+  },
+  "AdventCalendar_ArtifactChest12_Merciless5": {
+   "order": 22012,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest12_Merciless5"
+  },
+  "AdventCalendar_ArtifactChest13_Merciless6": {
+   "order": 22013,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest13_Merciless6"
+  },
+  "AdventCalendar_ArtifactChest14": {
+   "order": 22014,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest14"
+  },
+  "AdventCalendar_ArtifactChest15_Merciless7": {
+   "order": 22015,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest15_Merciless7"
+  },
+  "AdventCalendar_ArtifactChest16_Merciless8": {
+   "order": 22016,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest16_Merciless8"
+  },
+  "AdventCalendar_ArtifactChest17_Merciless9": {
+   "order": 22017,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name AdventCalendar_ArtifactChest17_Merciless9"
+  },
+  "AdventCalendar_ArtifactChest18_SwiftParryAccessory6Epic": {
+   "order": 22018,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest18_SwiftParryAccessory6Epic"
+  },
+  "AdventCalendar_ArtifactChest19_SwiftParryArtifact6EpicBootsWeapon": {
+   "order": 22019,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest19_SwiftParryArtifact6EpicBootsWeapon"
+  },
+  "AdventCalendar_ArtifactChest20_SwiftParryArtifact6EpicGlovesShield": {
+   "order": 22020,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest20_SwiftParryArtifact6EpicGlovesShield"
+  },
+  "AdventCalendar_ArtifactChest21_SwiftParryArtifact6LegendaryBootsWeapon": {
+   "order": 22021,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest21_SwiftParryArtifact6LegendaryBootsWeapon"
+  },
+  "AdventCalendar_ArtifactChest22_SwiftParryAccessory5Epic": {
+   "order": 22022,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest22_SwiftParryAccessory5Epic"
+  },
+  "AdventCalendar_ArtifactChest23_SwiftParryArtifact6EpicHelmetChest": {
+   "order": 22023,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest23_SwiftParryArtifact6EpicHelmetChest"
+  },
+  "AdventCalendar_ArtifactChest24_SwiftParryAccessory6Legendary": {
+   "order": 22024,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest24_SwiftParryAccessory6Legendary"
+  },
+  "AdventCalendar_ArtifactChest25_SwiftParryArtifact6LegendaryGlovesShield": {
+   "order": 22025,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest25_SwiftParryArtifact6LegendaryGlovesShield"
+  },
+  "AdventCalendar_ArtifactChest26_SwiftParryArtifact6LegendaryHelmetChest": {
+   "order": 22026,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest26_SwiftParryArtifact6LegendaryHelmetChest"
+  },
+  "AdventCalendar_ArtifactChest27_SwiftParryAccessory5Legendary": {
+   "order": 22027,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "AdventCalendar_ArtifactChest27_SwiftParryAccessory5Legendary"
+  },
+  "FoggyForest_Normal_CurioChest": {
+   "order": 23001,
+   "icon": "FoggyForestCurioChest",
+   "path": "UI/MapIcons/FoggyForestCurioChest",
+   "name": "Name FoggyForest_Normal_CurioChest"
+  },
+  "FoggyForest_Hard_CurioChest": {
+   "order": 23002,
+   "icon": "FoggyForestCurioChest",
+   "path": "UI/MapIcons/FoggyForestCurioChest",
+   "name": "Name FoggyForest_Hard_CurioChest"
+  },
+  "FoggyForest_ChangeHero": {
+   "order": 23011,
+   "icon": "FoggyForest_ChangeHero",
+   "path": "UI/Icons/Bmi/FoggyForest_ChangeHero",
+   "name": "Name FoggyForest_ChangeHero"
+  },
+  "FoggyForest_Normal_SmallMapChest": {
+   "order": 23101,
+   "icon": "FoggyForest_Normal_SmallMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_SmallMapChest",
+   "name": "Name FoggyForest_Normal_SmallMapChest"
+  },
+  "FoggyForest_Normal_MediumMapChest": {
+   "order": 23102,
+   "icon": "FoggyForest_Normal_MediumMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_MediumMapChest",
+   "name": "Name FoggyForest_Normal_MediumMapChest"
+  },
+  "FoggyForest_Normal_BigMapChest": {
+   "order": 23103,
+   "icon": "FoggyForest_Normal_BigMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_BigMapChest",
+   "name": "Name FoggyForest_Normal_BigMapChest"
+  },
+  "FoggyForest_Normal_EasyZone_MimicChest": {
+   "order": 23111,
+   "icon": "FoggyForest_Normal_EasyZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_EasyZone_MimicChest",
+   "name": "Name FoggyForest_Normal_EasyZone_MimicChest"
+  },
+  "FoggyForest_Normal_MiddleZone_MimicChest": {
+   "order": 23112,
+   "icon": "FoggyForest_Normal_MiddleZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_MiddleZone_MimicChest",
+   "name": "Name FoggyForest_Normal_MiddleZone_MimicChest"
+  },
+  "FoggyForest_Normal_HardZone_MimicChest": {
+   "order": 23113,
+   "icon": "FoggyForest_Normal_HardZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_HardZone_MimicChest",
+   "name": "Name FoggyForest_Normal_HardZone_MimicChest"
+  },
+  "FoggyForest_Hard_SmallMapChest": {
+   "order": 23201,
+   "icon": "FoggyForest_Hard_SmallMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_SmallMapChest",
+   "name": "Name FoggyForest_Hard_SmallMapChest"
+  },
+  "FoggyForest_Hard_MediumMapChest": {
+   "order": 23202,
+   "icon": "FoggyForest_Hard_MediumMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_MediumMapChest",
+   "name": "Name FoggyForest_Hard_MediumMapChest"
+  },
+  "FoggyForest_Hard_BigMapChest": {
+   "order": 23203,
+   "icon": "FoggyForest_Hard_BigMapChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_BigMapChest",
+   "name": "Name FoggyForest_Hard_BigMapChest"
+  },
+  "FoggyForest_Hard_EasyZone_MimicChest": {
+   "order": 23211,
+   "icon": "FoggyForest_Hard_EasyZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_EasyZone_MimicChest",
+   "name": "Name FoggyForest_Hard_EasyZone_MimicChest"
+  },
+  "FoggyForest_Hard_MiddleZone_MimicChest": {
+   "order": 23212,
+   "icon": "FoggyForest_Hard_MiddleZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_MiddleZone_MimicChest",
+   "name": "Name FoggyForest_Hard_MiddleZone_MimicChest"
+  },
+  "FoggyForest_Hard_HardZone_MimicChest": {
+   "order": 23213,
+   "icon": "FoggyForest_Hard_HardZone_MimicChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_HardZone_MimicChest",
+   "name": "Name FoggyForest_Hard_HardZone_MimicChest"
+  },
+  "FoggyForest_Normal_MainBoss_ArtifactChest": {
+   "order": 23301,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_MainBoss_ArtifactChest"
+  },
+  "FoggyForest_Normal_MainBoss_JewelryChest": {
+   "order": 23302,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name FoggyForest_Normal_MainBoss_JewelryChest"
+  },
+  "FoggyForest_Normal_Minion_ArtifactChest": {
+   "order": 23303,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_Minion_ArtifactChest"
+  },
+  "FoggyForest_Normal_MythicalBoss_ArtifactChest": {
+   "order": 23311,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_MythicalBoss_ArtifactChest"
+  },
+  "FoggyForest_Normal_MiddleZone_SkullBoss_ArtifactChest": {
+   "order": 23321,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_MiddleZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Normal_HardZone_SkullBoss_ArtifactChest": {
+   "order": 23323,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_HardZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Normal_ExtraHardZone_SkullBoss_ArtifactChest": {
+   "order": 23325,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Normal_ExtraHardZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Normal_SmallShopChest": {
+   "order": 23331,
+   "icon": "FoggyForest_Normal_SmallShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_SmallShopChest",
+   "name": "Name FoggyForest_Normal_SmallShopChest"
+  },
+  "FoggyForest_Normal_MediumShopChest": {
+   "order": 23332,
+   "icon": "FoggyForest_Normal_MediumShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_MediumShopChest",
+   "name": "Name FoggyForest_Normal_MediumShopChest"
+  },
+  "FoggyForest_Normal_BigShopChest": {
+   "order": 23333,
+   "icon": "FoggyForest_Normal_BigShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Normal_BigShopChest",
+   "name": "Name FoggyForest_Normal_BigShopChest"
+  },
+  "FoggyForest_Hard_MainBoss_ArtifactChest": {
+   "order": 23401,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_MainBoss_ArtifactChest"
+  },
+  "FoggyForest_Hard_MainBoss_JewelryChest": {
+   "order": 23402,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name FoggyForest_Hard_MainBoss_JewelryChest"
+  },
+  "FoggyForest_Hard_Minion_ArtifactChest": {
+   "order": 23403,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_Minion_ArtifactChest"
+  },
+  "FoggyForest_Hard_MythicalBoss_ArtifactChest": {
+   "order": 23411,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_MythicalBoss_ArtifactChest"
+  },
+  "FoggyForest_Hard_MiddleZone_SkullBoss_ArtifactChest": {
+   "order": 23421,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_MiddleZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Hard_MiddleZone_SkullBoss_JewelryChest": {
+   "order": 23422,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name FoggyForest_Hard_MiddleZone_SkullBoss_JewelryChest"
+  },
+  "FoggyForest_Hard_HardZone_SkullBoss_ArtifactChest": {
+   "order": 23423,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_HardZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Hard_HardZone_SkullBoss_JewelryChest": {
+   "order": 23424,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name FoggyForest_Hard_HardZone_SkullBoss_JewelryChest"
+  },
+  "FoggyForest_Hard_ExtraHardZone_SkullBoss_ArtifactChest": {
+   "order": 23425,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "Name FoggyForest_Hard_ExtraHardZone_SkullBoss_ArtifactChest"
+  },
+  "FoggyForest_Hard_ExtraHardZone_SkullBoss_JewelryChest": {
+   "order": 23426,
+   "icon": "Unknown_Unknown",
+   "path": "UI/Accessories/Unknown_Unknown",
+   "name": "Name FoggyForest_Hard_ExtraHardZone_SkullBoss_JewelryChest"
+  },
+  "FoggyForest_Hard_SmallShopChest": {
+   "order": 23431,
+   "icon": "FoggyForest_Hard_SmallShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_SmallShopChest",
+   "name": "Name FoggyForest_Hard_SmallShopChest"
+  },
+  "FoggyForest_Hard_MediumShopChest": {
+   "order": 23432,
+   "icon": "FoggyForest_Hard_MediumShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_MediumShopChest",
+   "name": "Name FoggyForest_Hard_MediumShopChest"
+  },
+  "FoggyForest_Hard_BigShopChest": {
+   "order": 23433,
+   "icon": "FoggyForest_Hard_BigShopChest",
+   "path": "UI/Icons/Bmi/FoggyForest_Hard_BigShopChest",
+   "name": "Name FoggyForest_Hard_BigShopChest"
+  },
+  "SwapFusionHeroBadge": {
+   "order": 24100,
+   "icon": "SwapFusionHeroBadge",
+   "path": "UI/Icons/Bmi/SwapFusionHeroBadge",
+   "name": "Fusion Tokens"
+  },
+  "ReactivationReferralProgramMentorQuestPoints": {
+   "order": 24200,
+   "icon": "ActivatorPointsIcon",
+   "path": "UI/ActivatorPointsIcon",
+   "name": "Mentor Points"
+  },
+  "ReactivationReferralProgramReactivatedUserQuestPoints": {
+   "order": 24201,
+   "icon": "ReactivationPointsIcon",
+   "path": "UI/ReactivationPointsIcon",
+   "name": "Homecoming Points"
+  },
+  "ReactivationReferralProgram_RewardChest": {
+   "order": 24202,
+   "icon": "clan_activity_chest",
+   "path": "clan_activity_chest",
+   "name": "Reward Chest"
+  },
+  "LiveBoss_ArtifactChest_1": {
+   "order": 24301,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_1"
+  },
+  "LiveBoss_ArtifactChest_2": {
+   "order": 24302,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_2"
+  },
+  "LiveBoss_ArtifactChest_3": {
+   "order": 24303,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_3"
+  },
+  "LiveBoss_ArtifactChest_4": {
+   "order": 24304,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_4"
+  },
+  "LiveBoss_ArtifactChest_5": {
+   "order": 24305,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_5"
+  },
+  "LiveBoss_ArtifactChest_6": {
+   "order": 24306,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_6"
+  },
+  "LiveBoss_ArtifactChest_7": {
+   "order": 24307,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_7"
+  },
+  "LiveBoss_ArtifactChest_8": {
+   "order": 24308,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_8"
+  },
+  "LiveBoss_ArtifactChest_9": {
+   "order": 24309,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_9"
+  },
+  "LiveBoss_ArtifactChest_10": {
+   "order": 24310,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_10"
+  },
+  "LiveBoss_ArtifactChest_11": {
+   "order": 24311,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_11"
+  },
+  "LiveBoss_ArtifactChest_12": {
+   "order": 24312,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_12"
+  },
+  "LiveBoss_ArtifactChest_13": {
+   "order": 24313,
+   "icon": "Every_Unknown",
+   "path": "UI/Artifacts/Every_Unknown",
+   "name": "LiveBoss_ArtifactChest_13"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_1": {
+   "order": 24321,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_1"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_2": {
+   "order": 24322,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_2"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_3": {
+   "order": 24323,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_3"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_4": {
+   "order": 24324,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_4"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_5": {
+   "order": 24325,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_5"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_6": {
+   "order": 24326,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_6"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_7": {
+   "order": 24327,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_7"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_8": {
+   "order": 24328,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_8"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_9": {
+   "order": 24329,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_9"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_10": {
+   "order": 24330,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_10"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_11": {
+   "order": 24331,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_11"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_12": {
+   "order": 24332,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_12"
+  },
+  "LiveBoss_RelicCraftMaterialDrops_13": {
+   "order": 24333,
+   "icon": "RelicCraftMaterialsChest",
+   "path": "UI/Icons/RelicCraftMaterials/RelicCraftMaterialsChest",
+   "name": "LiveBoss_RelicCraftMaterialDrops_13"
+  },
+  "ChampionJourney_CorruptedJewelryChest_1_1": {
+   "order": 25001,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_1_2": {
+   "order": 25002,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_1_3": {
+   "order": 25003,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_2_1": {
+   "order": 25004,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_2_2": {
+   "order": 25005,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_2_3": {
+   "order": 25006,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_3_1": {
+   "order": 25007,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_3_2": {
+   "order": 25008,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_3_3": {
+   "order": 25009,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ChampionJourney_CorruptedJewelryChest_3_4": {
+   "order": 25010,
+   "icon": "Unknown_Accessories",
+   "path": "UI/Accessories/Unknown_Accessories",
+   "name": "Proving Grounds Chest"
+  },
+  "ConquestEvent_Point": {
+   "order": 26000,
+   "icon": "ConquestEventPoints",
+   "path": "UI/Icons/ConquestEventPoints",
+   "name": "Frontier Points"
+  }
+ }
+}

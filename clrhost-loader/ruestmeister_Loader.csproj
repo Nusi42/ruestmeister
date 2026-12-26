@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>ruestmeister_Loader</AssemblyName>
+    <RootNamespace>RuestmeisterLoader</RootNamespace>
+    <!-- Compile-only references to the game's BepInEx; never redistribute them. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <!-- The shim is ALWAYS built `-c Release` (dev inject included), so DEBUG is
+         never a usable gate here. Dev builds pass
+         `-p:ExtraDefineConstants=RUESTMEISTER_TRACE` to keep LateTrigger's %TEMP%
+         trace; scripts/release/release-win.ps1 omits it, so shipped builds are silent. -->
+    <DefineConstants Condition="'$(ExtraDefineConstants)' != ''">$(DefineConstants);$(ExtraDefineConstants)</DefineConstants>
+  </PropertyGroup>
+
+  <!-- Compile-only refs from the plugin's machine-local refs/ folder (gitignored,
+       game-version-specific); never redistributed. Same set the plugin uses. -->
+  <PropertyGroup>
+    <Refs>$(MSBuildProjectDirectory)\..\gamebridge\refs</Refs>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx.Unity.IL2CPP">
+      <HintPath>$(Refs)\BepInEx.Unity.IL2CPP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(Refs)\BepInEx.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(Refs)\Il2CppInterop.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="MonoMod.RuntimeDetour">
+      <HintPath>$(Refs)\MonoMod.RuntimeDetour.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+</Project>

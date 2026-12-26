@@ -1,0 +1,47 @@
+# Generated files: `npm run check:events` byte-compares these against what
+# scripts/gen-app-events.mjs would emit (`existing === content`, exact string
+# equality). Formatting one fails `npm run build` permanently — the fix would
+# be to revert the format or rewrite the generator, neither of which is worth
+# it. The generator's own output style is the SSOT for these five files.
+src/appEvents.ts
+src/appConsts.ts
+
+# The nested SellfileCreator checkout is a SEPARATE project with its own repo,
+# its own package.json and its own ESLint config. It is untracked here. Left
+# alone for the same reason eslint.config.js ignores it.
+SellfileCreator/
+
+# An agent's worktree: a whole second checkout, not this one's source.
+.claude/worktrees/
+
+# Not ours / not source.
+node_modules/
+dist/
+target/
+vendor/
+hero-icons/
+releases/
+test-results/
+playwright-report/
+blob-report/
+package-lock.json
+
+# DATA, not code — Prettier is here for source files only.
+#
+# Left alone deliberately. These are hand-maintained manifests and captured
+# reference corpora; several are embedded verbatim into shipped binaries
+# (shared/embedded-manifests.json lists them), and the optimizer gear cases are
+# round-tripped float-for-float — serde_json carries the `float_roundtrip`
+# feature specifically so parse(print(x)) == x holds for them. Restyling any of
+# that buys nothing and risks a diff nobody can review.
+*.json
+!package.json
+!tsconfig*.json
+!.prettierrc.json
+!src-tauri/tauri.conf.json
+
+# Prose. Reformatting Markdown rewraps paragraphs and renumbers lists, which
+# turns a one-line docs edit into a whole-file diff — the exact noise this
+# whole setup exists to remove.
+*.md
+tests/fixtures/art-names.json

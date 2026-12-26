@@ -1,0 +1,97 @@
+{
+  "_comment": "Every JSON manifest that gets COMPILED INTO a shipped artifact — the exe, the plugin DLL, the web bundle. Each is embedded stripped: a key named `_foo` is an annotation and never ships; a key named `__foo` is game data and always survives (artifact-sets.json's `__type` is the reason that distinction exists). Read by scripts/strip-json-comments.mjs, the vite plugin, gamelink/build.rs, src-tauri/build.rs and scripts/check-manifests.mjs — so adding an embedded manifest means adding it HERE, and the guard then holds the code to it. Paths are relative to the repo root.",
+  "manifests": [
+    {
+      "path": "shared/game-surface.json",
+      "embeddedBy": ["crates/gamelink/build.rs", "vite.config.ts", "gamebridge/ruestmeister_GameBridge.csproj"]
+    },
+    {
+      "path": "docs/reference/data/skill-formulas.json",
+      "embeddedBy": ["src-tauri/build.rs"]
+    },
+    {
+      "path": "docs/reference/data/hero-affinities.json",
+      "embeddedBy": ["src-tauri/build.rs"]
+    },
+    {
+      "path": "docs/reference/data/picture-files.json",
+      "embeddedBy": ["src-tauri/build.rs"]
+    },
+    {
+      "path": "docs/reference/data/stage-tuning.json",
+      "embeddedBy": ["src-tauri/build.rs"]
+    },
+    {
+      "path": "docs/reference/data/artifact-sets.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/mastery-tree.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/blessings.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/relics.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/skill-books.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/skill-slots.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/skill-icons.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/stage-potions.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/resource-icons.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/artifact-stat-ranges.json",
+      "embeddedBy": ["src-tauri/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/stages.json",
+      "embeddedBy": ["crates/gamelink/build.rs", "vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/hero-stat-scale.json",
+      "embeddedBy": ["vite.config.ts", "src-tauri/build.rs"]
+    },
+    {
+      "path": "docs/reference/data/stage-lineups.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/area-bonuses.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/foggy-forest-nodes.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/foggy-forest-map.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "docs/reference/data/foggy-forest-cards.json",
+      "embeddedBy": ["vite.config.ts"]
+    },
+    {
+      "path": "src/assets/setDescriptions.json",
+      "embeddedBy": ["vite.config.ts"]
+    }
+  ]
+}

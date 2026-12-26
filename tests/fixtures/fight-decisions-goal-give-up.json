@@ -1,0 +1,10 @@
+{
+  "started_ms": 1700000000000,
+  "turns": [],
+  "result": [],
+  "decisions_by_row": true,
+  "decisions": {
+    "2": { "kind": "goalGiveUp", "rule": "hp < 10%", "detail": "ended", "fired": true },
+    "4": { "kind": "cast", "skill": "A1", "target": "Senna", "fired": true }
+  }
+}

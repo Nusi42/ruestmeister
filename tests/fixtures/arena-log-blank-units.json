@@ -1,0 +1,28 @@
+{
+  "battles": [
+    {
+      "id": "t1",
+      "kind": "tagTeam",
+      "atMs": 1000,
+      "enemyId": 77,
+      "enemyName": "Rival",
+      "enemyTeams": [[900]],
+      "teams": [],
+      "won": true,
+      "how": "quick",
+      "fights": [
+        {
+          "key": "f1",
+          "turns": 0,
+          "quick": true,
+          "units": [
+            { "typeId": 512, "ally": true, "dealt": 10 },
+            { "typeId": 0, "ally": false },
+            { "typeId": 0, "ally": true }
+          ],
+          "builds": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "_comment": "The Grim Forest's trait cards: a squad level-up offers three, the one taken (or ranked up, when already held) adds its stats to every champion of that difficulty. Two stats a card, three on a Legendary; Ignore DEF comes only on Legendary cards. Dumped by scripts/dump-foggy-forest.mjs.",
+  "cards": [
+    {
+      "id": 101,
+      "rarity": "Uncommon",
+      "stats": [
+        "Health",
+        "Speed"
+      ]
+    },
+    {
+      "id": 102,
+      "rarity": "Uncommon",
+      "stats": [
+        "Health",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 103,
+      "rarity": "Uncommon",
+      "stats": [
+        "Health",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 104,
+      "rarity": "Uncommon",
+      "stats": [
+        "Attack",
+        "Speed"
+      ]
+    },
+    {
+      "id": 105,
+      "rarity": "Uncommon",
+      "stats": [
+        "Attack",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 106,
+      "rarity": "Uncommon",
+      "stats": [
+        "Attack",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 107,
+      "rarity": "Uncommon",
+      "stats": [
+        "Defence",
+        "Speed"
+      ]
+    },
+    {
+      "id": 108,
+      "rarity": "Uncommon",
+      "stats": [
+        "Defence",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 109,
+      "rarity": "Uncommon",
+      "stats": [
+        "Defence",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 110,
+      "rarity": "Uncommon",
+      "stats": [
+        "Speed",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 111,
+      "rarity": "Uncommon",
+      "stats": [
+        "Speed",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 112,
+      "rarity": "Uncommon",
+      "stats": [
+        "CriticalDamage",
+        "CriticalChance"
+      ]
+    },
+    {
+      "id": 201,
+      "rarity": "Rare",
+      "stats": [
+        "Health",
+        "Speed"
+      ]
+    },
+    {
+      "id": 202,
+      "rarity": "Rare",
+      "stats": [
+        "Health",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 203,
+      "rarity": "Rare",
+      "stats": [
+        "Health",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 204,
+      "rarity": "Rare",
+      "stats": [
+        "Attack",
+        "Speed"
+      ]
+    },
+    {
+      "id": 205,
+      "rarity": "Rare",
+      "stats": [
+        "Attack",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 206,
+      "rarity": "Rare",
+      "stats": [
+        "Attack",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 207,
+      "rarity": "Rare",
+      "stats": [
+        "Defence",
+        "Speed"
+      ]
+    },
+    {
+      "id": 208,
+      "rarity": "Rare",
+      "stats": [
+        "Defence",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 209,
+      "rarity": "Rare",
+      "stats": [
+        "Defence",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 210,
+      "rarity": "Rare",
+      "stats": [
+        "Speed",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 211,
+      "rarity": "Rare",
+      "stats": [
+        "Speed",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 212,
+      "rarity": "Rare",
+      "stats": [
+        "CriticalDamage",
+        "CriticalChance"
+      ]
+    },
+    {
+      "id": 301,
+      "rarity": "Epic",
+      "stats": [
+        "Health",
+        "Speed"
+      ]
+    },
+    {
+      "id": 302,
+      "rarity": "Epic",
+      "stats": [
+        "Health",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 303,
+      "rarity": "Epic",
+      "stats": [
+        "Health",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 304,
+      "rarity": "Epic",
+      "stats": [
+        "Attack",
+        "Speed"
+      ]
+    },
+    {
+      "id": 305,
+      "rarity": "Epic",
+      "stats": [
+        "Attack",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 306,
+      "rarity": "Epic",
+      "stats": [
+        "Attack",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 307,
+      "rarity": "Epic",
+      "stats": [
+        "Defence",
+        "Speed"
+      ]
+    },
+    {
+      "id": 308,
+      "rarity": "Epic",
+      "stats": [
+        "Defence",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 309,
+      "rarity": "Epic",
+      "stats": [
+        "Defence",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 310,
+      "rarity": "Epic",
+      "stats": [
+        "Speed",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 311,
+      "rarity": "Epic",
+      "stats": [
+        "Speed",
+        "Accuracy"
+      ]
+    },
+    {
+      "id": 312,
+      "rarity": "Epic",
+      "stats": [
+        "CriticalDamage",
+        "CriticalChance"
+      ]
+    },
+    {
+      "id": 401,
+      "rarity": "Legendary",
+      "stats": [
+        "Speed",
+        "Accuracy",
+        "Defence"
+      ]
+    },
+    {
+      "id": 402,
+      "rarity": "Legendary",
+      "stats": [
+        "Attack",
+        "IgnoreDefence",
+        "CriticalDamage"
+      ]
+    },
+    {
+      "id": 403,
+      "rarity": "Legendary",
+      "stats": [
+        "Health",
+        "IgnoreDefence",
+        "CriticalDamage"
+      ]
+    },
+    {
+      "id": 404,
+      "rarity": "Legendary",
+      "stats": [
+        "Defence",
+        "IgnoreDefence",
+        "CriticalDamage"
+      ]
+    },
+    {
+      "id": 405,
+      "rarity": "Legendary",
+      "stats": [
+        "Speed",
+        "Accuracy",
+        "Resistance"
+      ]
+    },
+    {
+      "id": 406,
+      "rarity": "Legendary",
+      "stats": [
+        "Speed",
+        "IgnoreDefence",
+        "CriticalDamage"
+      ]
+    }
+  ]
+}

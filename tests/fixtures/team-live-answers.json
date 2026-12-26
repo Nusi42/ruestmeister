@@ -1,0 +1,32 @@
+{
+  "order": ["t1"],
+  "teams": {
+    "t1": {
+      "name": "Live",
+      "order": [11, -2],
+      "absent": { "-2": { "typeId": 4560, "name": "Duchess", "champ": null } },
+      "battle": {
+        "place": { "t": "liveArena" },
+        "plan": [],
+        "live": {
+          "answers": [
+            {
+              "id": "a1",
+              "op": "and",
+              "lines": [
+                { "k": "theyPicked", "type_id": 7770, "name": "Siphi", "not": false },
+                { "k": "wePicked", "type_id": 0, "name": "", "not": true },
+                { "k": "pickNo", "cmp": "eq", "value": 2 }
+              ],
+              "pick": 11
+            },
+            { "id": "a2", "op": "or", "lines": [{ "k": "weFirst", "not": false }], "pick": -2 },
+            { "id": "a3", "op": "and", "lines": [], "pick": null }
+          ],
+          "bans": [{ "type_id": 7770, "name": "Siphi" }],
+          "leaders": [1000]
+        }
+      }
+    }
+  }
+}
