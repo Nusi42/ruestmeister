@@ -1181,11 +1181,11 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   admissible). Interim answer: damage objective +
   HP/DEF min floors prunes fine.
   Context: Read `docs/reference/optimizer-performance.md` before touching the search; later features are gated via `src/capabilities.ts`.
-- **F1 Damage of a skill that multiplies two stats is slow to prove**
-  (ATK × SPD, e.g. Razelvarg; a skill with a rider too): the damage profiles
-  stand down, so its Prepare goal still runs to `PRODUCT_GHOST_DEADLINE` and
-  its divisor can depend on the PC. Open: how that goal ends, and a joint
-  bound for the product, the way the eHP profile holds HP and DEF.
+- **F1 Damage of a skill that multiplies two stats is slow to prove** on a
+  pool without a set requirement (ATK × SPD, e.g. Razelvarg): even with the
+  additive cover its Prepare goal can take minutes on every core, so it stops
+  at `PRODUCT_GHOST_CHECKS`. Open: a joint bound over three axes
+  (both stats and C.DMG).
   Context: `docs/reference/optimizer-performance.md`, "What makes a Prepare ghost slow".
 - **F1 Skill coverage** — 97.4% of kit skills scoreable (measure with
   `cargo run -p combat --example profile_sweep --release`, reference in

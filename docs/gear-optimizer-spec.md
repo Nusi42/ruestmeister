@@ -18,7 +18,8 @@ caps. What is still open is in `docs/BACKLOG.md` (F1, F1h).
   honoring them made ghosts intractable on real vaults), found
   by a ghost single-stat run before the real search — so the score is "fraction of achievable" per
   axis (0..1 overall, except that the damage ghost of a skill that
-  multiplies two stats, the only one with a time limit, may leave a best-so-far divisor, which can push its axis a little
+  multiplies two stats stops at a fixed amount of
+  work, the same on every PC, and may leave a best-so-far divisor, which can push its axis a little
   past 1) and a SPD point and an HP point compare fairly.
   Raw-point weighting is gone.
 - **Damage** — rank by damage of a **chosen skill** (e.g. "A1"): this is our

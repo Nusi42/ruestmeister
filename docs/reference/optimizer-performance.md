@@ -127,9 +127,9 @@ leaves, best score and the per-check cost proxies (direction evals,
 profile point scans). `scripts/cpu-time.ps1` is there when cpu time is
 worth reading on a quiet machine.
 
-One GHOST is still wall-clock: the damage goal of a skill that multiplies two
-stats (ATK × SPD) or carries a rider, blended with a stat or eHP. It runs to
-its 30 s `PRODUCT_GHOST_DEADLINE`, so its divisor can depend on the PC.
+No GHOST reads the clock: each runs to its end, except the damage goal of a
+skill that multiplies two stats, which stops at `PRODUCT_GHOST_CHECKS` on one
+core. Its divisor is the same on every PC.
 
 ## What makes a Prepare ghost slow
 
@@ -143,10 +143,18 @@ In all of them the best build showed up within seconds; the rest was proof.
   had been 1.8% too low.
 - **A max ceiling on the scored stat**: the walk hunts for the sum that lands
   exactly on it. Without the ceiling, and clamped to it: at once.
-- **A product of two stats**: the damage profiles stand down. Splitting into
-  narrow SPD bands does not help (the band's own floor is the slow part); a
-  tangent plane instead of the product finds the same build from any start but
-  does not finish either. Open: `docs/BACKLOG.md`.
+- **A product of two stats** (ATK × SPD): not a sum over the pieces, so the
+  damage profiles had to stand down. They now walk an additive cover of it
+  (`DamageObjective::product_covers`, `X·Y ≤ ((k·X + Y/k)/2)²`): one goal
+  went from 19.2G checks and 124 s to 0.6G and 19 s on 24 cores, others from
+  8 s to under 1 s. ONE cover beats three on the hard goals: each is scanned
+  at every node. A k fitted to the best build gains little; finer curve buckets
+  and larger point sets gain nothing. Tried and dropped: narrow SPD bands
+  (each band's own floor is the slow part) and a tangent plane, which finds
+  the same build from any start but is no faster to prove.
+- **A rider** (Phantom Touch, `3.5×ATK` outside the hit's factors) stood the
+  profiles down too. It adds up piece by piece, so it rides their linear
+  share: a quarter of the checks.
 - **One core per goal** left the others idle: 85 s became 6.7 s on 24 cores.
 
 `ghost_probe` prints the time of every goal of a frozen case.

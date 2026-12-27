@@ -963,11 +963,39 @@ impl DamageObjective {
         }
     }
 
-    /// Whether every piece adds its own share to the damage: no product of
-    /// two stats, no rider beside the formula. The damage profiles, the
-    /// strongest bound of a damage run, need it.
-    fn is_additive(&self) -> bool {
-        self.cross.is_none() && self.rider.is_none()
+    /// Additive covers of an L that multiplies two stats. With
+    /// `L = q·X·Y + c` (X and Y the two stats, each shifted by the other's own
+    /// coefficient), any scale k gives `X·Y ≤ ((k·X + Y/k) / 2)²`: the
+    /// `M = √q/2·(k·X + Y/k)` adds up piece by piece and `L ≤ M² + c`. Exact
+    /// where `k²·X = Y`, 1% loose where the two sides differ by a fifth, so k
+    /// sits in the middle of the Y/X the pool can reach. Empty when a third
+    /// stat scales the damage too. Returns (M's constant, M's coefficients, c).
+    fn product_covers(
+        &self,
+        x: combat::CrossTerm,
+        start: &[f64; STATS],
+        reach: impl Fn(usize) -> f64,
+    ) -> Vec<(f64, [f64; STATS], Option<f64>)> {
+        let third = (0..STATS).any(|s| s != x.a && s != x.b && self.coeff[s] != 0.0);
+        if third || x.q <= 0.0 {
+            return Vec::new();
+        }
+        let (shift_a, shift_b) = (self.coeff[x.b] / x.q, self.coeff[x.a] / x.q);
+        let c = self.c0 - self.coeff[x.a] * self.coeff[x.b] / x.q;
+        let top = |s: usize| reach(s).max(start[s]);
+        let lo = (start[x.b] + shift_b).max(1e-9) / (top(x.a) + shift_a).max(1e-9);
+        let hi = (top(x.b) + shift_b).max(1e-9) / (start[x.a] + shift_a).max(1e-9);
+        let half = x.q.sqrt() / 2.0;
+        (0..PRODUCT_COVERS)
+            .map(|i| {
+                let at = (i as f64 + 0.5) / PRODUCT_COVERS as f64;
+                let k = (lo * (hi / lo).powf(at)).sqrt();
+                let mut coeff = [0.0; STATS];
+                coeff[x.a] = half * k;
+                coeff[x.b] = half / k;
+                (half * (k * shift_a + shift_b / k), coeff, Some(c))
+            })
+            .collect()
     }
 
     /// A crit axis the objective actually reads: C.DMG unless crits never
@@ -1149,7 +1177,7 @@ pub struct Settings {
     /// ceilings (see [`stat_potentials`]) — found by ghost runs. The
     /// balanced score is then a fraction-of-potential per axis — a SPD point
     /// and an HP point compare fairly, and the total score lands in 0..1,
-    /// except that a ghost cut off by [`PRODUCT_GHOST_DEADLINE`] leaves its
+    /// except that a ghost stopped at [`PRODUCT_GHOST_CHECKS`] leaves its
     /// best-so-far as the divisor (a lower bound on the true maximum), so
     /// that axis can exceed 1 a little. 1.0 on unweighted axes (and
     /// everywhere until the ghosts ran).
@@ -3247,6 +3275,11 @@ fn gate_max(a: &RunGate, b: &RunGate) -> RunGate {
     RunGate { gain: a.gain.max(b.gain), lin: a.lin.max(b.lin), floors }
 }
 
+/// How many covers a damage that multiplies two stats gets
+/// ([`DamageObjective::product_covers`]): each doubles as a full set of
+/// profiles every node may scan.
+const PRODUCT_COVERS: usize = 1;
+
 /// Which multiplicative (curved) score share a [`CurveProfile`] bounds.
 /// Both have the shape `scale · (gain0 + gain) · g(curve0 + bΔ)` with g
 /// non-decreasing — which is exactly what the shared frontier DP needs.
@@ -3266,7 +3299,18 @@ enum ProfileKind {
     /// shift — folded into the RUNNING cd (clamped at 0) before the
     /// non-negative completion buckets add on, which upper-bounds the true
     /// clamped multiplier.
-    Damage { wm: f64, kappa: f64, c0: f64, coeff: [f64; STATS], delta: f64, cd_delta: f64 },
+    ///
+    /// `square` = Some(c): L multiplies two stats, and the gain axis is the
+    /// additive M of a cover `L ≤ M² + c` ([`DamageObjective::product_covers`]).
+    Damage {
+        wm: f64,
+        kappa: f64,
+        c0: f64,
+        coeff: [f64; STATS],
+        delta: f64,
+        cd_delta: f64,
+        square: Option<f64>,
+    },
 }
 
 /// A JOINT completion bound over (gain axis) × (curved axis) × the linear
@@ -3442,6 +3486,8 @@ impl CurveProfile {
         gain_of: impl Fn(&[f64; STATS]) -> f64,
         extra_of: impl Fn(&Cand) -> f64,
         amp_of: impl Fn(&Cand) -> f64,
+        // The rider's score per stat point (all 0 without one).
+        rider: &[f64; STATS],
         floor_axes: &[(usize, f64)],
         st: &Settings,
         amort: bool,
@@ -3466,6 +3512,7 @@ impl CurveProfile {
                 .filter(|&s| st.rules[s].weight > 0.0)
                 .map(|s| st.rules[s].weight * pot[s].max(0.0) / st.potentials[s].max(1e-9))
                 .sum::<f64>()
+                + (0..STATS).map(|s| rider[s] * pot[s].max(0.0)).sum::<f64>()
         };
         // Floor pots CLAMP at the floor's own threshold — running totals are
         // never negative, so "pot ≥ min" and "pot = min" pass the check
@@ -3582,6 +3629,8 @@ impl CurveProfile {
         gain_of: impl Fn(&[f64; STATS]) -> f64,
         extra_of: impl Fn(&Cand) -> f64,
         amp_of: impl Fn(&Cand) -> f64,
+        // The rider's score per stat point (all 0 without one).
+        rider: &[f64; STATS],
         cfloor: (usize, f64),
         floor_axes: &[(usize, f64)],
         st: &Settings,
@@ -3610,6 +3659,7 @@ impl CurveProfile {
                 .filter(|&s| st.rules[s].weight > 0.0)
                 .map(|s| st.rules[s].weight * pot[s].max(0.0) / st.potentials[s].max(1e-9))
                 .sum::<f64>()
+                + (0..STATS).map(|s| rider[s] * pot[s].max(0.0)).sum::<f64>()
         };
         let side_floors: Vec<(usize, f64)> =
             floor_axes.iter().filter(|&&(a, _)| a != caxis).take(PROFILE_FLOORS).copied().collect();
@@ -5055,6 +5105,13 @@ impl Search<'_> {
             }
             lin_run += wgt * v / self.st.potentials[s].max(1e-9);
         }
+        // The rider is additive and outside every factor of the hit, so it is
+        // a linear share like a weighted stat; the points carry its gains.
+        if let (ProfileKind::Damage { wm, .. }, Some(r)) =
+            (&p.kind, self.st.damage.as_ref().and_then(|d| d.rider))
+        {
+            lin_run += wm * r.at(run).max(0.0);
+        }
         // Per-kind run constants, hoisted out of the frontier scan.
         let (gain_run, curve_run) = match &p.kind {
             ProfileKind::Ehp { rate, .. } => (run[HP], (-rate * run[DEF]).exp()),
@@ -5068,6 +5125,14 @@ impl Search<'_> {
                 (l, (run[CD] + cd_delta).max(0.0))
             }
         };
+        // The gain total as the curve multiplies it. A square is convex and
+        // rising, so the hull points the DP keeps still hold its maximum; the
+        // hair on top covers its rounding.
+        let square = match &p.kind {
+            ProfileKind::Damage { square, .. } => *square,
+            ProfileKind::Ehp { .. } => None,
+        };
+        let lift = |m: f64| square.map_or(m, |c| m.max(0.0).powi(2) * (1.0 + 1e-12) + c);
         // O(1) frontier gate first: per-coordinate maxima over EVERY run's
         // points at the top bucket — fails ⇒ no completion class at any
         // bucket can lift this sheet over the floor (or a folded min
@@ -5096,7 +5161,7 @@ impl Search<'_> {
                     break;
                 }
             }
-            if dead || lin_run + fg.lin + (gain_run + fg.gain) * g_end * m0 <= thr {
+            if dead || lin_run + fg.lin + lift(gain_run + fg.gain) * g_end * m0 <= thr {
                 return false;
             }
         }
@@ -5129,7 +5194,7 @@ impl Search<'_> {
                         continue 'runs2;
                     }
                 }
-                if lin_run + gate.lin + (gain_run + gate.gain) * g * m_cap <= thr {
+                if lin_run + gate.lin + lift(gain_run + gate.gain) * g * m_cap <= thr {
                     continue 'runs2;
                 }
                 'points2: for &(gain, extra, pamp, lin, floors) in &per_k[k_req] {
@@ -5147,7 +5212,7 @@ impl Search<'_> {
                     }
                     // g carries the NODE amp ceiling; the confirm pass
                     // swaps in this class's banked amp.
-                    let curve_part = (gain_run + gain) * g;
+                    let curve_part = lift(gain_run + gain) * g;
                     if lin_run + lin + curve_part * m_cap <= thr {
                         continue 'points2;
                     }
@@ -5188,7 +5253,7 @@ impl Search<'_> {
                     continue 'runs;
                 }
             }
-            if lin_run + gate.lin + (gain_run + gate.gain) * g * m0 <= thr {
+            if lin_run + gate.lin + lift(gain_run + gate.gain) * g * m0 <= thr {
                 continue 'runs;
             }
             'points: for &(gain, extra, pamp, lin, floors) in points {
@@ -5210,7 +5275,7 @@ impl Search<'_> {
                 // Cheap ceiling pass first (mitigation scales only the
                 // curve term); failing it, the exact per-class factors
                 // can't pass either.
-                let curve_part = (gain_run + gain) * g;
+                let curve_part = lift(gain_run + gain) * g;
                 if lin_run + lin + curve_part * m0 <= thr {
                     continue 'points;
                 }
@@ -5910,7 +5975,7 @@ fn optimize_sub(
     // A mini runs INSIDE the parent's seeding phase, on the parent's
     // thread — splitting it would fight the parent for the same cores over
     // a shortlist that finishes in seconds anyway.
-    optimize_impl(pool, fixed, sets, ctx, st, false, 1, |p: Progress<'_>| {
+    optimize_impl(pool, fixed, sets, ctx, st, Warm::Waves, 1, |p: Progress<'_>| {
         // The mini searches a SHORTLIST, so its `covered` is a fraction of
         // that narrow space — forwarding it would report the real run as
         // nearly done while the true search has not started (it misled the
@@ -5938,7 +6003,7 @@ pub fn optimize_ghost(
     // A ghost is a bounded single-objective probe that the caller runs many
     // of, back to back — it stays on one thread so a ceilings scan doesn't
     // spawn a fleet per probe.
-    optimize_impl(pool, fixed, sets, ctx, st, false, 1, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Warm::Waves, 1, on_progress)
 }
 
 /// Runs the exact search on ONE thread. `fixed` are kept-slot pieces (in
@@ -5955,7 +6020,7 @@ pub fn optimize(
     st: &Settings,
     on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, true, 1, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Warm::Minis, 1, on_progress)
 }
 
 /// [`optimize`] with the exhaustive pass split across `threads` workers
@@ -5976,11 +6041,23 @@ pub fn optimize_with(
     threads: usize,
     on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, true, threads, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Warm::Minis, threads, on_progress)
 }
 
-/// [`optimize`] body. `mini` arms the mini-search warm start — true only
-/// for the TOP-LEVEL search (ghost runs and the mini itself skip it).
+/// What runs before the exhaustive pass, each on top of the one before.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Warm {
+    /// The dives alone: no part of the run reads the clock, so a run stopped
+    /// at a check count ends the same on every PC.
+    Dives,
+    /// And the discrepancy waves, within their time budget.
+    Waves,
+    /// And the mini searches: the TOP-LEVEL search only (ghost runs and the
+    /// mini itself skip them).
+    Minis,
+}
+
+/// [`optimize`] body; `warm` says what runs ahead of the exhaustive pass.
 /// `threads` splits the exhaustive pass (1 = sequential).
 fn optimize_impl(
     pool: &[Piece],
@@ -5988,7 +6065,7 @@ fn optimize_impl(
     sets: &[SetDef],
     ctx: &ChampionCtx,
     st: &Settings,
-    mini: bool,
+    warm: Warm,
     threads: usize,
     mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
@@ -6943,6 +7020,7 @@ fn optimize_impl(
                 |pot| pot[HP],
                 |_| 0.0,
                 |_| 1.0,
+                &[0.0; STATS],
                 &profile_floors,
                 st,
                 amort,
@@ -6951,16 +7029,19 @@ fn optimize_impl(
         }
     }
     if let Some(d) = &st.damage {
-        // A cross-term L is not per-candidate additive — the profile DP's
-        // `gain` accounting (linear L walked incrementally) would UNDERcount
-        // it and cut live branches, so those runs keep only the score bound
-        // and the McCormick planes. A DILUTION rides fine: its node-level
-        // ceiling (`dil_node`, at exact running HP) multiplies the damage
-        // arms like the mitigation ceiling — root-loose, admissible, and it
-        // tightens exactly where the nodes are.
-        // A rider is not part of `L` — its gains sit outside the frontier's
-        // L-and-crit accounting, so those runs stand the profiles down too.
-        if d.weight > 0.0 && d.is_additive() {
+        // A DILUTION rides fine: its node-level ceiling (`dil_node`, at exact
+        // running HP) multiplies the damage arms like the mitigation ceiling
+        // — root-loose, admissible, and it tightens exactly where the nodes
+        // are. A cross-term L is not per-candidate additive, so its profiles
+        // walk an additive cover of it instead.
+        let forms = match d.cross {
+            None => vec![(d.c0, d.coeff, None)],
+            Some(x) => d.product_covers(x, &start, reach),
+        };
+        for (c0, coeff, square) in forms {
+            if d.weight <= 0.0 {
+                break;
+            }
             // Mitigation is NOT folded here — the node check multiplies the
             // per-class/depth-refined factor in, which is what makes the
             // damage profile actually cut (the root-level ig ceiling alone
@@ -6968,7 +7049,7 @@ fn optimize_impl(
             let wm = d.weight / d.potential.max(1e-9);
             let kappa = d.kappa();
             let cd_delta = d.crit_damage_delta;
-            let (c0, coeff) = (d.c0, d.coeff);
+            let rider = d.rider.map_or([0.0; STATS], |r| r.coeff.map(|c| wm * c.max(0.0)));
             // The BUCKETED constraint floors, hardest-first by relative
             // gear need at the root: EACH binding floor gets its own 2D
             // frontier per arm (that axis bucketed, the others folded).
@@ -7004,10 +7085,19 @@ fn optimize_impl(
                         DMG_PROFILE_BUCKETS,
                         CD,
                         cd_total,
-                        |delta| ProfileKind::Damage { wm, kappa, c0, coeff, delta, cd_delta },
+                        |delta| ProfileKind::Damage {
+                            wm,
+                            kappa,
+                            c0,
+                            coeff,
+                            delta,
+                            cd_delta,
+                            square,
+                        },
                         gain,
                         extra,
                         ampf,
+                        &rider,
                         &profile_floors,
                         st,
                         amort,
@@ -7023,10 +7113,19 @@ fn optimize_impl(
                             &slots,
                             CD,
                             cd_total,
-                            |delta| ProfileKind::Damage { wm, kappa, c0, coeff, delta, cd_delta },
+                            |delta| ProfileKind::Damage {
+                                wm,
+                                kappa,
+                                c0,
+                                coeff,
+                                delta,
+                                cd_delta,
+                                square,
+                            },
                             gain,
                             extra,
                             ampf,
+                            &rider,
                             cf,
                             &profile_floors,
                             st,
@@ -7202,7 +7301,7 @@ fn optimize_impl(
     // has to arm the bounds; past that it is competing with the search it
     // exists to help.
     let budget = prep_budget(prep_cost);
-    let mini_seed = mini
+    let mini_seed = warm == Warm::Minis
         && !budget.is_zero()
         && st.damage.as_ref().is_some_and(|d| d.weight > 0.0)
         && (0..STATS).any(|s| st.rules[s].min.is_some());
@@ -7472,7 +7571,10 @@ fn optimize_impl(
     let wave_secs = wave_deadline.saturating_duration_since(wave_started).as_secs_f64().max(1e-9);
     search.phase = SearchPhase::Waves;
     for &wave in LDS_WAVES.iter() {
-        if search.is_cancelled() || std::time::Instant::now() >= wave_deadline {
+        if warm == Warm::Dives
+            || search.is_cancelled()
+            || std::time::Instant::now() >= wave_deadline
+        {
             break;
         }
         // The deadline binds INSIDE a wave too — one ring on a wide pool can
@@ -7860,12 +7962,13 @@ impl Potentials {
     }
 }
 
-/// Time limit of a damage ghost whose skill is not a sum of stats
-/// ([`DamageObjective::is_additive`]): the damage profiles stand down there,
-/// and proving the maximum of an ATK × SPD skill takes minutes on every core.
-/// Cut off, the best build found so far is the divisor. Every other ghost
-/// runs to its end.
-const PRODUCT_GHOST_DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
+/// Bound checks after which the damage ghost of a skill that multiplies two
+/// stats stops, on one core and without the time-budgeted waves: a fixed
+/// amount of WORK, so every PC gets the same divisor. Even with its own
+/// profiles ([`DamageObjective::product_covers`]) proving such a maximum can
+/// take minutes on every core, while seven real goals all had their maximum
+/// (proven once in full) inside this count. Every other ghost runs to its end.
+const PRODUCT_GHOST_CHECKS: u64 = 100_000_000;
 
 /// Wall-clock budget per Reachable-panel ghost: each stat axis and the eHP
 /// row. Time, not checks: a
@@ -7922,8 +8025,8 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// found NOTHING best-so-far (a cold ghost has no warm start), and left the
 /// 1.0 fallback, which un-normalizes the whole blend. A floor-free maximum
 /// is still an upper bound on the floored one (gear is non-negative), so
-/// floor-stripping itself keeps each term's fraction ≤ 1 — a ghost cut off
-/// by [`PRODUCT_GHOST_DEADLINE`] is the one thing that can undershoot a divisor
+/// floor-stripping itself keeps each term's fraction ≤ 1 — a ghost stopped
+/// at [`PRODUCT_GHOST_CHECKS`] is the one thing that can undershoot a divisor
 /// and push its axis past 1 (see below); the blend's calibration shifts
 /// only by the floors' compression (measured ~0.78 on sieg's damage axis).
 /// Dividing the pool score by these makes
@@ -7945,9 +8048,9 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// times the pieces; its bonus counts at its best case, which puts the
 /// divisor at most that bonus too high.
 ///
-/// No ghost has a time limit except the one [`PRODUCT_GHOST_DEADLINE`]
-/// names: a divisor cut off early depends on how fast the PC is, and so would
-/// the ranking. `threads` splits each ghost's walk and never changes the
+/// No ghost has a time limit: a divisor cut off by the clock depends on how
+/// fast the PC is, and so would the ranking. The one kind that is not run to
+/// its end stops at a fixed amount of work ([`PRODUCT_GHOST_CHECKS`]). `threads` splits each ghost's walk and never changes the
 /// divisor of a ghost that finishes.
 ///
 /// `keep_going(done, total)`
@@ -8053,15 +8156,16 @@ pub fn stat_potentials(
     // pause or a cancel lands there like in the main search.
     for (done, (goal, ghost)) in roster.iter().enumerate() {
         let started = std::time::Instant::now();
-        let deadline = ghost
-            .damage
-            .as_ref()
-            .filter(|d| !d.is_additive())
-            .map(|_| started + PRODUCT_GHOST_DEADLINE);
+        let product = ghost.damage.as_ref().is_some_and(|d| d.cross.is_some());
+        let (warm, cores, checks) = if product {
+            (Warm::Dives, 1, PRODUCT_GHOST_CHECKS)
+        } else {
+            (Warm::Waves, threads, u64::MAX)
+        };
         let mut cancelled = false;
-        let run = optimize_impl(pool, fixed, sets, ctx, ghost, false, threads, |_| {
+        let run = optimize_impl(pool, fixed, sets, ctx, ghost, warm, cores, |p| {
             cancelled = !keep_going(done, total);
-            !cancelled && deadline.is_none_or(|d| std::time::Instant::now() < d)
+            !cancelled && p.checked < checks
         });
         // The run is dying: a half-measured divisor must never score a build.
         if cancelled {
@@ -8073,8 +8177,8 @@ pub fn stat_potentials(
             Ghost::Damage => "damage",
         };
         log::info!(
-            "optimizer prepare: {name} {} after {:.1} s on {threads} thread(s)",
-            if run.complete { "measured" } else { "cut off at its time limit" },
+            "optimizer prepare: {name} {} after {:.1} s on {cores} thread(s)",
+            if run.complete { "measured" } else { "stopped at its fixed work" },
             started.elapsed().as_secs_f64()
         );
         // A ghost that finds nothing leaves the 1.0 fallback in place.
@@ -8735,7 +8839,7 @@ mod tests {
     /// Fraction-of-potential scoring: with equal shares, the build realizing
     /// more of its axes' achievable range wins even when its raw points are
     /// tiny — and every score lands in 0..1 (this pool's ghosts complete;
-    /// only a ghost cut off by its deadline can push an axis past 1, see
+    /// only a ghost stopped at its fixed work can push an axis past 1, see
     /// [`Settings::potentials`]).
     #[test]
     fn potentials_make_axes_comparable() {
@@ -10102,6 +10206,40 @@ mod tests {
             let d = b.damage.unwrap();
             assert!((b.score - d).abs() < 1e-3 * d, "score {} vs readout {d}", b.score);
         }
+    }
+
+    /// The additive cover of a product of two stats never reads below it, on
+    /// any sheet the search can meet, and is close where the two sides balance.
+    #[test]
+    fn a_product_cover_never_reads_below_the_product() {
+        let d = bilinear_settings().damage.unwrap();
+        let x = d.cross.unwrap();
+        let (mut start, mut top) = ([0.0; STATS], [0.0; STATS]);
+        (start[ATK], start[SPD], top[ATK], top[SPD]) = (1500.0, 100.0, 9000.0, 400.0);
+        let covers = d.product_covers(x, &start, |s| top[s]);
+        assert_eq!(covers.len(), PRODUCT_COVERS);
+        for (m0, coeff, c) in covers {
+            let mut closest = f64::INFINITY;
+            for a in 0..=50 {
+                for b in 0..=50 {
+                    let mut t = start;
+                    t[ATK] += (top[ATK] - start[ATK]) * f64::from(a) / 50.0;
+                    t[SPD] += (top[SPD] - start[SPD]) * f64::from(b) / 50.0;
+                    let l = d.c0
+                        + (0..STATS).map(|s| d.coeff[s] * t[s]).sum::<f64>()
+                        + x.q * t[x.a] * t[x.b];
+                    let m = m0 + (0..STATS).map(|s| coeff[s] * t[s]).sum::<f64>();
+                    let cover = m * m + c.unwrap();
+                    assert!(cover >= l * (1.0 - 1e-12), "{cover} below {l} at {t:?}");
+                    closest = closest.min(cover / l);
+                }
+            }
+            assert!(closest < 1.01, "the cover is {closest}x at its best");
+        }
+        // A third stat in the formula has no cover.
+        let mut third = d.clone();
+        third.coeff[DEF] = 1.0;
+        assert!(third.product_covers(x, &start, |s| top[s]).is_empty());
     }
 
     /// Flat rider damage that scales with her stats (`3.5×ATK`): added to
