@@ -68,6 +68,12 @@ test("brews, the XP Barrel and chickens sit in their own Leveling group", async 
   await expect(group("Leveling")).toContainText("III");
   await expect(group("Shards")).toContainText("30"); // the Prism Crystals stay
   await expect(group("Shards")).not.toContainText("32");
+  // The order down the card: Shards, Core, Leveling.
+  const titles = await group("Leveling")
+    .locator("..")
+    .locator(":scope > * > :first-child")
+    .allTextContents();
+  expect(titles.slice(0, 3)).toEqual(["Shards", "Core", "Leveling"]);
 });
 
 test("Basalt sits under Relic materials, each rank with its numeral", async ({ page }) => {

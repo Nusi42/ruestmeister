@@ -53,6 +53,9 @@ const RELIC_GROUP = "relics";
 /** The SSOT resource group rendered with the shards rather than on its own. */
 const SHARD_GROUP = "shards";
 
+/** The SSOT group of energy, silver and gems: it stands before Leveling. */
+const CORE_GROUP = "core";
+
 /** The game's own number for an id — it runs every tier family Rare < Epic <
  *  Legendary < Mythical and Normal < Hard, so it IS the board's order. An id
  *  newer than the dump sorts last. */
@@ -491,6 +494,36 @@ export default function HomePage() {
     : [];
   /** The SSOT group whose resources join the shard tiles (Primal Quartz). */
   const shardGroup = resourceGroups.find((g) => g.id === SHARD_GROUP);
+  const otherGroups = resourceGroups.filter((group) => group !== shardGroup);
+  const groupBox = (group: (typeof resourceGroups)[number]) => (
+    <Box key={group.id === OTHER_GROUP ? "__other" : group.id}>
+      <Typography variant="caps" sx={{ display: "block" }}>
+        {t(
+          group.id === OTHER_GROUP
+            ? "home.otherResources"
+            : (GROUP_LABELS[group.id] ?? "home.otherResources"),
+        )}
+      </Typography>
+      <ResourceRows
+        rows={resourceRows(group.names, group.prefixes, group.rowOf)}
+        resources={resources ?? {}}
+        items={
+          group.id === RELIC_GROUP && basalt.length > 0
+            ? {
+                title: t("relics.basaltWord"),
+                tiles: (
+                  <Box sx={TILE_GRID}>
+                    {basalt.map((id) => (
+                      <ItemTile key={id} id={id} value={shards?.[id] ?? 0} />
+                    ))}
+                  </Box>
+                ),
+              }
+            : undefined
+        }
+      />
+    </Box>
+  );
 
   // Closing the game and starting it again, connected: the way back from a
   // game that stopped answering, and how a waiting game connection update
@@ -687,6 +720,7 @@ export default function HomePage() {
                 </Box>
               </Box>
             )}
+            {otherGroups.filter((group) => group.id === CORE_GROUP).map(groupBox)}
             {shards && Object.keys(shards).some((id) => LEVELING_ITEMS.has(id)) && (
               <Box>
                 <Typography variant="caps" sx={{ display: "block" }}>
@@ -702,37 +736,7 @@ export default function HomePage() {
                 </Box>
               </Box>
             )}
-            {resourceGroups
-              .filter((group) => group !== shardGroup)
-              .map((group) => (
-                <Box key={group.id === OTHER_GROUP ? "__other" : group.id}>
-                  <Typography variant="caps" sx={{ display: "block" }}>
-                    {t(
-                      group.id === OTHER_GROUP
-                        ? "home.otherResources"
-                        : (GROUP_LABELS[group.id] ?? "home.otherResources"),
-                    )}
-                  </Typography>
-                  <ResourceRows
-                    rows={resourceRows(group.names, group.prefixes, group.rowOf)}
-                    resources={resources}
-                    items={
-                      group.id === RELIC_GROUP && basalt.length > 0
-                        ? {
-                            title: t("relics.basaltWord"),
-                            tiles: (
-                              <Box sx={TILE_GRID}>
-                                {basalt.map((id) => (
-                                  <ItemTile key={id} id={id} value={shards?.[id] ?? 0} />
-                                ))}
-                              </Box>
-                            ),
-                          }
-                        : undefined
-                    }
-                  />
-                </Box>
-              ))}
+            {otherGroups.filter((group) => group.id !== CORE_GROUP).map(groupBox)}
           </Stack>
         </Card>
       )}
