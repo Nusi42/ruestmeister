@@ -255,7 +255,9 @@ import {
   mapPlanConds,
   lineGroups,
   nameGroup,
+  countWithin,
   groupToName,
+  termAlone,
   namedUses,
   newIfNode,
   elseIsIf,
@@ -1506,7 +1508,8 @@ function PlanFaceBody({
     const onChip = drop.zone === "chip" && drop.accept === "target";
     if (drop.zone !== "termGap" && drop.zone !== "step" && !onChip) return null;
     const root = boardRoots().find((g) => g.id === drag.rootId);
-    const term = root ? findTerm(root, drag.id) : null;
+    // Dropped where nothing counts, a line says "at least n" itself.
+    const term = root ? termAlone(root, drag.id) : null;
     if (!term) return null;
     // A skill priority takes a condition as its own IF line, which weighs nobody; a
     // target chip takes it as its target's IF, which weighs each unit.
@@ -1525,7 +1528,7 @@ function PlanFaceBody({
     const node = findNode(fieldedTeam.plan, drop.id);
     if (!node || !("target" in node)) return null;
     const root = drag.kind === "term" ? boardRoots().find((g) => g.id === drag.rootId) : undefined;
-    const term = root && drag.kind === "term" ? findTerm(root, drag.id) : null;
+    const term = root && drag.kind === "term" ? termAlone(root, drag.id) : null;
     return aimedTarget(drag, term, node.target, drop.side);
   };
   const onDragEnd = (e: DragEndEvent) => {
@@ -1597,7 +1600,9 @@ function PlanFaceBody({
       if (ctrlHeld) {
         // Ctrl held at drop = the drag COPIES, as a skill priority's does: the line
         // stays, a twin with fresh ids lands in the gap.
-        const src = roots.map((g) => findTerm(g, drag.id)).find((x) => x != null);
+        const to = roots.find((g) => g.id === drop.rootId);
+        const read = to && countWithin(to, drop.groupId) ? findTerm : termAlone;
+        const src = roots.map((g) => read(g, drag.id)).find((x) => x != null);
         if (!src) return;
         const copy = freshTermIds(structuredClone(src));
         patchConds((g) =>
@@ -1649,7 +1654,7 @@ function PlanFaceBody({
       if (drag.kind === "named") term = { t: "ref", id: uid(), ref: drag.id };
       else {
         const root = roots.find((g) => g.id === drag.rootId);
-        const found = root ? findTerm(root, drag.id) : null;
+        const found = root ? termAlone(root, drag.id) : null;
         if (!root || !found) return;
         // Ctrl held: a copy goes onto the skill priority, the line stays.
         term = ctrlHeld ? freshTermIds(structuredClone(found)) : found;
@@ -1696,7 +1701,7 @@ function PlanFaceBody({
       const root = drag.kind === "term" ? roots.find((g) => g.id === drag.rootId) : undefined;
       // A line of this target's own IF dropped on its chip: already there.
       if (root && root.id === targetCond(node.target)?.id) return;
-      const found = root && drag.kind === "term" ? findTerm(root, drag.id) : null;
+      const found = root && drag.kind === "term" ? termAlone(root, drag.id) : null;
       const term = found && ctrlHeld ? freshTermIds(structuredClone(found)) : found;
       const aimed = aimedTarget(drag, term, node.target, drop.side);
       if (!aimed) return;

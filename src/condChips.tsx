@@ -71,6 +71,7 @@ import FortRounded from "@mui/icons-material/FortRounded";
 import FormatListNumberedRounded from "@mui/icons-material/FormatListNumberedRounded";
 import GppGoodRounded from "@mui/icons-material/GppGoodRounded";
 import FilterCenterFocusRounded from "@mui/icons-material/FilterCenterFocusRounded";
+import PinRounded from "@mui/icons-material/PinRounded";
 import GpsFixedRounded from "@mui/icons-material/GpsFixedRounded";
 import GroupRounded from "@mui/icons-material/GroupRounded";
 import GroupsRounded from "@mui/icons-material/GroupsRounded";
@@ -202,6 +203,11 @@ import {
   takeApart,
   groupOne,
   withNot,
+  readsCounted,
+  startCount,
+  termAlone,
+  withCount,
+  type UnitCount,
   withOff,
   subjectLabel,
   champKey,
@@ -491,6 +497,10 @@ export type CondCtx = {
   /** This condition is a TARGET's (`where`): subject "target" — the unit
    *  being weighed — leads the list. Absent = nobody is being weighed. */
   weighs?: boolean;
+  /** The counting group these lines stand in (`CondGroup.count`): subject
+   *  "each of them" leads the list, and its lines leave that chip out, as
+   *  the group's head says whom. Set by the rail itself. */
+  counts?: UnitCount;
 };
 
 /** Named conditions as a board offers them (`NamedCond`). */
@@ -542,17 +552,19 @@ export function dropTerm(
  *  a subject or a metric its menus do not offer ("outcome" during the
  *  battle, "the unit weighed" outside a target's IF).
  *  What a paste and a drop ask before a term lands; null = all legal.
- *  `weighs` = the place is a target's IF (`CondCtx.weighs`). */
+ *  `weighs` = the place is a target's IF (`CondCtx.weighs`), `counts` = it
+ *  stands in a counting group. */
 export function strandedIn(
   t: TranslateFn,
   term: CondTerm,
   lane: Lane,
   skillSlots: number,
   weighs = false,
+  counts = false,
 ): Cond | null {
   if (term.t === "group") {
     for (const x of term.terms) {
-      const c = strandedIn(t, x, lane, skillSlots, weighs);
+      const c = strandedIn(t, x, lane, skillSlots, weighs, counts || term.count != null);
       if (c) return c;
     }
     return null;
@@ -562,7 +574,7 @@ export function strandedIn(
   if (term.t === "ref") return null;
   const offers = (subject: SubjectRef, metric: MetricRef) =>
     (subject.s === "same" ||
-      subjectOptions(t, lane, weighs).some((o) => o.key === subjKey(subject))) &&
+      subjectOptions(t, lane, weighs, counts).some((o) => o.key === subjKey(subject))) &&
     metricOptions(t, lane, subject.s === "same" ? term.subject : subject, skillSlots).some(
       (o) => o.key === metricKey(metric),
     );
@@ -601,7 +613,14 @@ const ROLES = gameSurface.battle.statRoles;
 // ---------------------------------- keys -------------------------------------
 
 export type SubjKey =
-  "self" | "battle" | "same" | "it" | "team" | "enemies" | `${"ally" | "enemy"}:${UnitPick["p"]}`;
+  | "self"
+  | "battle"
+  | "same"
+  | "it"
+  | "counted"
+  | "team"
+  | "enemies"
+  | `${"ally" | "enemy"}:${UnitPick["p"]}`;
 
 export function subjKey(s: SubjectRef): SubjKey {
   if (s.s === "ally" || s.s === "enemy") return `${s.s}:${s.pick.p}`;
@@ -614,6 +633,7 @@ export function subjFromKey(key: SubjKey, prev: SubjectRef): SubjectRef {
     key === "battle" ||
     key === "same" ||
     key === "it" ||
+    key === "counted" ||
     key === "team" ||
     key === "enemies"
   )
@@ -671,6 +691,7 @@ const SUBJECT_ICON: Record<SubjKey, { Icon: SvgIconComponent; tone: GlyphTone }>
   battle: { Icon: StadiumRounded, tone: "neutral" },
   same: { Icon: ReplyRounded, tone: "neutral" },
   it: { Icon: FilterCenterFocusRounded, tone: "neutral" },
+  counted: { Icon: PinRounded, tone: "neutral" },
 };
 
 /** A glyph at chip size. It never shrinks: in a row too narrow for its
@@ -689,7 +710,14 @@ function subjectChoice(key: SubjKey, label: string, more: Partial<Choice> = {}):
   return { key, label, icon: <SubjectGlyph k={key} />, ...more };
 }
 
-export function subjectOptions(t: TranslateFn, lane: Lane, weighs = false): Choice[] {
+export function subjectOptions(
+  t: TranslateFn,
+  lane: Lane,
+  weighs = false,
+  counts = false,
+): Choice[] {
+  // Either lane has groups that count.
+  const counted = counts ? [subjectChoice("counted", t("cond.subject.counted"))] : [];
   const allies = t("cond.subject.groupAllies");
   const enemies = t("cond.subject.groupEnemies");
   const fight = t("cond.subject.groupFight");
@@ -713,6 +741,7 @@ export function subjectOptions(t: TranslateFn, lane: Lane, weighs = false): Choi
     // the same for every one of them, so there it gates the whole pick — like
     // "at least 1 enemy" does — and stays offered.
     return [
+      ...counted,
       ...(weighs
         ? [subjectChoice("it", t("cond.subject.it"), { group: t("cond.subject.groupMe") })]
         : []),
@@ -723,6 +752,7 @@ export function subjectOptions(t: TranslateFn, lane: Lane, weighs = false): Choi
     ];
   }
   return [
+    ...counted,
     ...sideRows,
     ...units,
     subjectChoice("battle", t("cond.subject.theFight"), { group: fight }),
@@ -1320,7 +1350,7 @@ function subjectWords(t: TranslateFn, s: SubjectRef): string {
 export function GroupChips({
   group,
   onChange,
-  ctx,
+  ctx: around,
   top,
   held = false,
   onRemove,
@@ -1366,6 +1396,8 @@ export function GroupChips({
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
   const tr = useT();
+  const { count } = group;
+  const ctx = count ? { ...around, counts: count } : around;
   const root = top?.root ?? group;
   const setRoot = top?.onRoot ?? onChange;
   const nested = top != null;
@@ -1387,12 +1419,13 @@ export function GroupChips({
   };
   const fresh = () => {
     const c = newCond();
-    // A target's line is about the target; a rule's first subject is the
-    // team, not "self" — there is no self.
-    if (ctx.weighs)
+    // A target's line is about the target, a counting group's about the unit
+    // counted; a rule's first subject is the team, not "self" — there is no
+    // self.
+    if (ctx.counts || ctx.weighs)
       return {
         ...c,
-        subject: { s: "it" as const },
+        subject: ctx.counts ? { s: "counted" as const } : { s: "it" as const },
         metric: { m: "hpPct" as const },
         cmp: "lt" as const,
         value: { v: "lit" as const, n: 50 },
@@ -1408,6 +1441,7 @@ export function GroupChips({
         };
   };
   const truth = ctx.trace?.truth.get(group.id);
+  const named = ctx.named?.list ?? [];
   // ---- the term menu: the moves, then the clipboard (right-click or the
   // grip's click). A term taken out settles the group it left (`removeTerm`).
   const clip = useClipKind();
@@ -1415,7 +1449,8 @@ export function GroupChips({
   // A clipped line this place has no words for stays on the clipboard: the
   // paste rows dim and say which line (`strandedIn`).
   const clipped = menu && clip === "cond" ? clipCond() : null;
-  const pasteMisfit = clipped && strandedIn(tr, clipped, ctx.lane, ctx.skillSlots, ctx.weighs);
+  const pasteMisfit =
+    clipped && strandedIn(tr, clipped, ctx.lane, ctx.skillSlots, ctx.weighs, ctx.counts != null);
   /** Pastes the clipboard's condition so it stands at `at` in this rail. */
   const pasteAt = (at: number) => {
     const item = clipTake();
@@ -1518,7 +1553,8 @@ export function GroupChips({
       onTemplate &&
         saveTemplateRow(tr, "template", () => {
           setMenu(null);
-          onTemplate(term);
+          // A template is read anywhere: outside this group nobody is counted.
+          onTemplate(termAlone(root, term.id) ?? term);
         }),
     ].filter(Boolean);
   const namingRows = (term: CondTerm, i: number): ReactNode[] => {
@@ -1528,7 +1564,7 @@ export function GroupChips({
       setMenu(null);
       f();
     };
-    if (term.t === "group" && nc.onName) {
+    if (term.t === "group" && nc.onName && !readsCounted(term)) {
       const onName = nc.onName;
       return [
         <MenuRow
@@ -1575,6 +1611,12 @@ export function GroupChips({
           out: () => move(moveOut(root, menuTerm.id), menuTerm.id),
           apart: () => move(takeApart(root, menuTerm.id)),
           not: () => notTerm(menu.i, false),
+          count:
+            menuTerm.t === "ref"
+              ? null
+              : menuTerm.t === "group" && menuTerm.count
+                ? () => setTerm(menu.i, withCount(menuTerm, null))
+                : () => move(startCount(root, menuTerm.id)),
           group:
             menuTerm.t === "group"
               ? null
@@ -1627,7 +1669,7 @@ export function GroupChips({
         ...(group.off && { opacity: CONTROLS.dimmedOpacity }),
       }}
     >
-      {(binds || nested || negated) && (
+      {(binds || nested || negated || count) && (
         <Stack
           direction="row"
           data-term={nested ? group.id : undefined}
@@ -1636,7 +1678,8 @@ export function GroupChips({
           sx={{
             alignItems: "center",
             gap: CONTROLS.gap.wrap,
-            height: RAIL.pillRow,
+            // A counting head holds chips, as tall as a line's.
+            height: count ? RAIL.term : RAIL.pillRow,
             borderRadius: CONTROLS.microRadius,
             "&:focus-visible": {
               outline: `${CONTROLS.plans.insert}px solid`,
@@ -1680,8 +1723,13 @@ export function GroupChips({
             siblings={onNot != null}
             onFlip={(all) => (onNot ? onNot(all) : onChange(withNot(group, !negated)))}
           />
+          {count && (
+            <CountChips count={count} onChange={(next) => onChange(withCount(group, next))} />
+          )}
           <Box sx={{ flex: 1 }} />
-          {nested && ctx.trace && truth !== undefined && <TruthDot value={truth} />}
+          {nested && ctx.trace && truth !== undefined && (
+            <TruthDot value={truth} tip={count && groupTip(tr, group, ctx.trace, named)} />
+          )}
           {onSwitch && (
             <OffSwitch
               off={group.off === true}
@@ -1867,6 +1915,51 @@ export function GroupChips({
   );
 }
 
+/** A counting group's own chips, after its AND / OR: how many, and of whom.
+ *  The second also ends the counting, the only way to on a whole condition,
+ *  which has no menu. */
+function CountChips({
+  count,
+  onChange,
+}: {
+  count: UnitCount;
+  onChange: (count: UnitCount | null) => void;
+}) {
+  const t = useT();
+  const sides = {
+    enemy: t("cond.count.enemies", { n: count.n }),
+    ally: t("cond.count.allies", { n: count.n }),
+  };
+  return (
+    <>
+      <ChoiceChip
+        ariaLabel={t("cond.count.aria")}
+        label={t("cond.pick.atLeast", { n: count.n })}
+        options={Array.from({ length: Math.max(SIDE_MAX, count.n) }, (_, i) => ({
+          key: String(i + 1),
+          label: t("cond.pick.atLeast", { n: i + 1 }),
+        }))}
+        value={String(count.n)}
+        onPick={(k) => onChange({ ...count, n: Number(k) })}
+        tip={t("cond.count.groupTip")}
+      />
+      <ChoiceChip
+        ariaLabel={t("cond.count.whoAria")}
+        icon={<SubjectGlyph k={`${count.side}:atLeast`} />}
+        label={sides[count.side]}
+        options={[
+          { key: "enemy", label: sides.enemy, icon: <SubjectGlyph k="enemy:atLeast" /> },
+          { key: "ally", label: sides.ally, icon: <SubjectGlyph k="ally:atLeast" /> },
+          { key: "stop", label: t("cond.count.stop"), detail: t("cond.count.stopDetail") },
+        ]}
+        value={count.side}
+        onPick={(k) => onChange(k === "stop" ? null : { ...count, side: k as UnitCount["side"] })}
+        tip={t("cond.count.groupTip")}
+      />
+    </>
+  );
+}
+
 /** Whether a key on a term row (or a group's head) is the row's to take:
  *  pressed on the row itself, or Alt+an arrow pressed on one of its chips —
  *  a chip has no use for those, and a line just edited keeps the focus on the
@@ -1922,6 +2015,8 @@ function termMenuRows(
     out: () => void;
     apart: () => void;
     not: () => void;
+    /** Count who meets this, or stop; null where nothing can be counted. */
+    count: (() => void) | null;
     /** Make a group of this one line; null for a group. `op` is how the
      *  next line will join it. */
     group: { run: () => void; op: "and" | "or" } | null;
@@ -1982,6 +2077,24 @@ function termMenuRows(
         onClick={pick(run.apart)}
       />,
     );
+  if (run.count) {
+    const counting = term.t === "group" && term.count != null;
+    change.push(
+      <MenuRow
+        key="count"
+        icon={<MenuIcon of="countMatches" />}
+        label={t(counting ? "cond.count.stop" : "cond.count.start")}
+        detail={t(
+          counting
+            ? "cond.count.stopDetail"
+            : term.t === "group"
+              ? "cond.count.startDetail"
+              : "cond.count.startLineDetail",
+        )}
+        onClick={pick(run.count)}
+      />,
+    );
+  }
   change.push(
     <MenuRow
       key="not"
@@ -2612,7 +2725,7 @@ function CondChipsBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & 
         tip={
           <>
             {valueTip ?? condReadOutNode(t, cond, ctx.cast?.place ?? null)}
-            {notShown(cond, ctx.cast?.place ?? null) && (
+            {notShown(cond, ctx.cast?.place ?? null, ctx.counts) && (
               <Box component="span" sx={{ display: "block" }}>
                 {t("cond.notShownInPvp")}
               </Box>
@@ -2620,24 +2733,28 @@ function CondChipsBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & 
           </>
         }
       />
-      <ChoiceChip
-        ariaLabel={t("cond.subject.ariaNamed", { name: words })}
-        icon={chip.icon}
-        label={chip.label}
-        editor={palette}
-        tip={subjectTip}
-        face={subjectFace}
-        tone={
-          unitDrag
-            ? dropOver
-              ? "hot"
-              : "plain"
-            : champPick && !champPick.type_id
-              ? "bad"
-              : "plain"
-        }
-        dropRef={dropRef}
-      />
+      {/* A counting group's head says whom; the reading's chip still opens
+          the same palette to ask about someone else. */}
+      {cond.subject.s !== "counted" && (
+        <ChoiceChip
+          ariaLabel={t("cond.subject.ariaNamed", { name: words })}
+          icon={chip.icon}
+          label={chip.label}
+          editor={palette}
+          tip={subjectTip}
+          face={subjectFace}
+          tone={
+            unitDrag
+              ? dropOver
+                ? "hot"
+                : "plain"
+              : champPick && !champPick.type_id
+                ? "bad"
+                : "plain"
+          }
+          dropRef={dropRef}
+        />
+      )}
       <CondTail cond={cond} onChange={onChange} ctx={ctx} />
       <Box sx={{ flex: 1 }} />
       {trace && truth !== undefined && (
@@ -2652,10 +2769,11 @@ function CondChipsBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & 
 
 /** Whether a line asks something of an opponent the game does not show at
  *  `place` (`PlanReader.reads`), on either side of its compare. */
-function notShown(c: Cond, place: FightPlace | null): boolean {
+function notShown(c: Cond, place: FightPlace | null, counts?: UnitCount): boolean {
   if (!placeIsPvp(place)) return false;
   const hides = (s: SubjectRef, m: MetricRef) =>
-    s.s === "enemy" && !providers.planReader.reads(m.m, true);
+    (s.s === "enemy" || (s.s === "counted" && counts?.side === "enemy")) &&
+    !providers.planReader.reads(m.m, true);
   if (hides(c.subject, c.metric)) return true;
   if (c.value.v !== "ref") return false;
   return hides(c.value.subject.s === "same" ? c.subject : c.value.subject, c.value.metric);
@@ -3405,6 +3523,9 @@ function ValueChipBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & 
     ...(lane === "plan"
       ? [
           ...(ctx.weighs ? [subjectChoice("it", t("cond.subject.it"))] : []),
+          ...(ctx.counts && cond.subject.s !== "counted"
+            ? [subjectChoice("counted", t("cond.subject.counted"))]
+            : []),
           subjectChoice("self", t("cond.subject.self")),
         ]
       : [
@@ -3560,6 +3681,7 @@ export function groupTip(
   trace: NonNullable<CondCtx["trace"]>,
   named: readonly NamedCond[],
 ): ReactNode {
+  const met = g.count ? trace.values.get(g.id) : undefined;
   // Only the lines that COUNT: one switched off is not evaluated and wears no
   // truth, so listing it would read "unknown" for a line that is not there.
   const lines = g.terms
@@ -3600,6 +3722,11 @@ export function groupTip(
               : "cond.groupTip.anyOf",
         )}
       </Typography>
+      {met?.lhs != null && (
+        <Typography variant="hint">
+          {t("cond.count.matched", { n: met.lhs, all: met.candidates })}
+        </Typography>
+      )}
       {lines.map((l, i) => (
         <Typography key={i} variant="hint">
           {l}

@@ -83,7 +83,7 @@ import {
   adoptNamed,
   evaluateRules,
   refsIn,
-  findTerm,
+  termAlone,
   freshGroupIds,
   withNote,
   withOff,
@@ -378,7 +378,7 @@ export function RulesFace({
     // a rail of ANY rule's IF, in either lane.
     if (drag.kind === "term" && drop.zone === "termGap") {
       const all = [...rules.during, ...rules.atEnd];
-      const term = all.map((r) => findTerm(r.cond, drag.id)).find((x) => x != null);
+      const term = all.map((r) => termAlone(r.cond, drag.id)).find((x) => x != null);
       const lane: RuleLane = rules.during.some((r) => r.cond.id === drop.rootId)
         ? "during"
         : "atEnd";

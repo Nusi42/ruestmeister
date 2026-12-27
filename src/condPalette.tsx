@@ -157,6 +157,7 @@ const WHOM_LEAD: Record<SubjKey, I18nKey> = {
   self: "cond.subject.selfLead",
   it: "cond.subject.itLead",
   same: "cond.subject.itLead",
+  counted: "cond.subject.countedLead",
   team: "cond.subject.myTeamLead",
   enemies: "cond.subject.theEnemiesLead",
   battle: "cond.subject.theFightLead",
@@ -172,7 +173,15 @@ const WHOM_LEAD: Record<SubjKey, I18nKey> = {
 
 /** Whom a reading starts on when the line's own whom cannot carry it: the
  *  first of these it allows, else the first it allows at all. */
-const WHOM_FIRST: SubjKey[] = ["it", "self", "enemy:atLeast", "team", "enemies", "battle"];
+const WHOM_FIRST: SubjKey[] = [
+  "counted",
+  "it",
+  "self",
+  "enemy:atLeast",
+  "team",
+  "enemies",
+  "battle",
+];
 
 type Reading = { key: MetricKey; choice: Choice; whoms: SubjKey[] };
 
@@ -192,9 +201,10 @@ function readingsOf(
   current: SubjectRef,
   lane: Lane,
   weighs: boolean | undefined,
+  counts: boolean,
   skillSlots: number,
 ): { list: Reading[]; whoms: Choice[] } {
-  const whoms = subjectOptions(t, lane, weighs);
+  const whoms = subjectOptions(t, lane, weighs, counts);
   const by = new Map<MetricKey, Reading>();
   for (const w of whoms) {
     const subject = subjFromKey(w.key as SubjKey, current);
@@ -238,9 +248,10 @@ export function CondPalette({
   const t = useT();
   const fold = useFold();
   const { lane, weighs, skillSlots } = ctx;
+  const counts = ctx.counts != null;
   const { list, whoms } = useMemo(
-    () => readingsOf(t, cond.subject, lane, weighs, skillSlots),
-    [t, cond.subject, lane, weighs, skillSlots],
+    () => readingsOf(t, cond.subject, lane, weighs, counts, skillSlots),
+    [t, cond.subject, lane, weighs, counts, skillSlots],
   );
   const place = ctx.cast?.place ?? null;
   const startKey = rowOf(metricKey(cond.metric));

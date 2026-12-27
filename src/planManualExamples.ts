@@ -456,11 +456,13 @@ export function manualTabs(me: ManualMember, pal: ManualMember | null): ManualTa
             ["manual.plan.if.or", { or: "cond.op.or" }],
             ["manual.plan.if.not", { negate: "cond.not.negate" }],
             ["manual.plan.if.groups", {}, { outside: "cond.add.outside" }],
+            ["manual.plan.if.count", { count: "cond.count.start" }],
             "manual.plan.if.compare",
             ["manual.plan.if.chimera", {}, { form: "cond.metric.chimeraFormPick" }],
             ["manual.plan.if.addElse", { add: "plan.lane.addElseIf" }],
           ],
           elsewhere: [
+            "cond.count.start",
             "cond.not.negate",
             "cond.palette.add",
             "cond.palette.apply",

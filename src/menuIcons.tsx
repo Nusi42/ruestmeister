@@ -11,6 +11,7 @@ import type { SvgIconProps } from "@mui/material/SvgIcon";
 import AccountTreeOutlined from "@mui/icons-material/AccountTreeOutlined";
 import AccountTreeRounded from "@mui/icons-material/AccountTreeRounded";
 import ChecklistRounded from "@mui/icons-material/ChecklistRounded";
+import PinRounded from "@mui/icons-material/PinRounded";
 import MovieRounded from "@mui/icons-material/MovieRounded";
 import AddModeratorOutlined from "@mui/icons-material/AddModeratorOutlined";
 import AddRounded from "@mui/icons-material/AddRounded";
@@ -227,6 +228,7 @@ export const MENU_ICONS = {
   makeElseIf: SubdirectoryArrowRightRounded,
   wrapInIf: DataArrayRounded,
   makeGroup: DataObjectRounded,
+  countMatches: PinRounded,
   takeApart: CallSplitRounded,
   negate: ExposureRounded,
   nameCondition: BookmarkRounded,

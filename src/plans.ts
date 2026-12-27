@@ -1571,7 +1571,16 @@ function guardSubjects<T>(v: T): T {
     Object.entries(v).map(([k, x]) => [k, guardSubjects(x)]),
   );
   if ((o.s === "ally" || o.s === "enemy") && "pick" in o) o.pick = guardPick(o.pick);
+  if (o.t === "group" && "count" in o) o.count = guardCount(o.count);
   return o as T;
+}
+
+/** A counting group stays one: dropping a junk `count` would leave its lines
+ *  asking about nobody. */
+function guardCount(raw: unknown): UnitCount {
+  const c = (raw ?? {}) as Record<string, unknown>;
+  const n = typeof c.n === "number" && Number.isFinite(c.n) ? Math.floor(c.n) : 1;
+  return { side: c.side === "ally" ? "ally" : "enemy", n: Math.max(1, n) };
 }
 
 function guardPick(raw: unknown): UnitPick {
@@ -1774,7 +1783,11 @@ export type SubjectRef =
   | { s: "same" }
   /** The unit a `where` target is weighing (`EvalInput.it`). Anywhere
    *  else nobody is being weighed, and a line about "it" does not hold. */
-  | { s: "it" };
+  | { s: "it" }
+  /** The unit a COUNTING group is on (`CondGroup.count`,
+   *  `EvalInput.counted`). Its own word beside "it", so a count inside a
+   *  target's IF can speak of both. In no such group it does not hold. */
+  | { s: "counted" };
 
 /** Whether `s` is a whole side, whose metrics count or sum over its units.
  *  "battle" is neither a side nor a unit; callers that need "one unit"
@@ -2278,7 +2291,15 @@ export type CondGroup = Switchable & {
   op: "and" | "or";
   terms: CondTerm[];
   not?: true;
+  /** COUNTING: the group holds when at least `n` living units of `side` meet
+   *  its terms, each unit asked about ALL of them (subject "counted"). Two
+   *  "at least 2 enemies" lines under one AND may each find a different two.
+   *  `not` negates the count. Absent = not counting. */
+  count?: UnitCount;
 };
+
+/** Whom a counting group counts, and how many must meet it. */
+export type UnitCount = { side: "ally" | "enemy"; n: number };
 
 /** `x` negated or not — a line or a group; the key is dropped, never stored
  *  `false`. */
@@ -2694,6 +2715,111 @@ export function mentionsSelf(
   });
 }
 
+// ---- counting groups ----
+
+/** `term` with its lines about the unit counted said through `f`. A counting
+ *  group inside it has units of its own and stays as it is. */
+function mapLoose(term: CondTerm, f: (c: Cond) => Cond): CondTerm {
+  if (term.t === "cond") return f(term);
+  if (term.t === "ref" || term.count) return term;
+  return { ...term, terms: term.terms.map((x) => mapLoose(x, f)) };
+}
+
+/** Whether `term` speaks of a unit counted by a group AROUND it. */
+export function readsCounted(term: CondTerm): boolean {
+  if (term.t === "cond")
+    return (
+      term.subject.s === "counted" || (term.value.v === "ref" && term.value.subject.s === "counted")
+    );
+  return term.t === "group" && !term.count && term.terms.some(readsCounted);
+}
+
+/** `term` outside the group that counted: "each of them" becomes "at least n
+ *  of them", the nearest a line can say alone. */
+function uncounted(term: CondTerm, count: UnitCount): CondTerm {
+  const side: SubjectRef = { s: count.side, pick: { p: "atLeast", n: count.n } };
+  return mapLoose(term, (c) => {
+    const own = c.subject.s === "counted";
+    return {
+      ...c,
+      subject: own ? side : c.subject,
+      value:
+        c.value.v === "ref" && c.value.subject.s === "counted"
+          ? { ...c.value, subject: own ? { s: "same" } : side }
+          : c.value,
+    };
+  });
+}
+
+/** The count a term of `root` stands under: the nearest counting group
+ *  around it, its own not asked. */
+function countOver(root: CondGroup, id: string): UnitCount | null {
+  for (let at = spotOf(root, id)?.parent; at; at = spotOf(root, at.id)?.parent)
+    if (at.count) return at.count;
+  return null;
+}
+
+/** The count a term put INTO group `groupId` would stand under. */
+export function countWithin(root: CondGroup, groupId: string): UnitCount | null {
+  const g = spotOf(root, groupId)?.term;
+  return (g?.t === "group" && g.count) || countOver(root, groupId);
+}
+
+/** Term `id` as it reads where nothing counts. Null = not in this condition. */
+export function termAlone(root: CondGroup, id: string): CondTerm | null {
+  const term = findTerm(root, id);
+  const over = term && countOver(root, id);
+  return term && over ? uncounted(term, over) : term;
+}
+
+/** Group `g` counting by `count`, or (null) no longer counting. Its lines
+ *  about "at least n" of that side turn to the unit counted, and back. */
+export function withCount(g: CondGroup, count: UnitCount | null): CondGroup {
+  const { count: was, ...rest } = g;
+  if (!count) return was ? { ...rest, terms: rest.terms.map((x) => uncounted(x, was)) } : g;
+  if (was) return { ...rest, count };
+  const terms = rest.terms.map((x) =>
+    mapLoose(x, (c) =>
+      c.subject.s === count.side && c.subject.pick.p === "atLeast"
+        ? { ...c, subject: { s: "counted" } }
+        : c,
+    ),
+  );
+  return { ...rest, terms, count };
+}
+
+/** The count a term starts from: what its first "at least n" line asks, else
+ *  any enemy. */
+function firstCount(term: CondTerm): UnitCount | null {
+  if (term.t === "group") {
+    for (const x of term.terms) {
+      const c = firstCount(x);
+      if (c) return c;
+    }
+    return null;
+  }
+  if (term.t === "ref") return null;
+  const s = term.subject;
+  return (s.s === "ally" || s.s === "enemy") && s.pick.p === "atLeast"
+    ? { side: s.s, n: s.pick.n }
+    : null;
+}
+
+/** COUNT: group `id` starts counting; a line becomes a counting group of its
+ *  own, bound by AND, whose "+" adds what the same unit must also meet. Null
+ *  for a named line, which asks about nobody counted. */
+export function startCount(root: CondGroup, id: string): CondGroup | null {
+  const spot = spotOf(root, id);
+  if (!spot || spot.term.t === "ref") return null;
+  const count = firstCount(spot.term) ?? { side: "enemy", n: 1 };
+  if (spot.term.t === "group") return editGroup(root, id, (g) => withCount(g, count));
+  const one = withCount(groupOf([spot.term]), count);
+  return editGroup(root, spot.parent!.id, (g) => ({
+    ...g,
+    terms: g.terms.map((x) => (x.id === id ? one : x)),
+  }));
+}
+
 /** A term put in at a gap of group `groupId` (before the term now at
  *  `index`); null = no such group in this condition. */
 export function insertTerm(
@@ -2753,6 +2879,7 @@ export function moveTerm(
   if (!term || (term.t === "group" && holdsTerm(term, groupId))) return null;
   if (!holdsTerm(to, groupId) || findTerm(to, groupId)?.t === "cond") return null;
   const same = from.id === to.id;
+  const landed = countWithin(to, groupId) ? term : termAlone(from, termId)!;
   const left = spotOf(from, termId)!.parent!.id;
   // Where the term stood in the rail it lands in (-1 = it comes from another
   // rail), so a move DOWN its own rail counts the gap without it.
@@ -2768,7 +2895,7 @@ export function moveTerm(
   const put = (g: CondGroup): CondGroup => {
     if (g.id === groupId) {
       const at = Math.max(0, Math.min(gapToIndex(stood, gap), g.terms.length));
-      return { ...g, terms: [...g.terms.slice(0, at), term, ...g.terms.slice(at)] };
+      return { ...g, terms: [...g.terms.slice(0, at), landed, ...g.terms.slice(at)] };
     }
     return { ...g, terms: g.terms.map((t) => (t.t === "group" ? put(t) : t)) };
   };
@@ -2833,6 +2960,7 @@ function editGroup(root: CondGroup, id: string, f: (g: CondGroup) => CondGroup):
  * group's operator and terms under its own id (a drag or a trace aimed at it
  * still lands) — an off group's terms stay off, as the root has no switch to
  * carry it — and left holding a single line it simply binds nothing.
+ * A COUNTING group never melts: its one line is still asked of each unit.
  */
 export function settleGroup(root: CondGroup, id: string): CondGroup {
   const spot = spotOf(root, id);
@@ -2840,11 +2968,11 @@ export function settleGroup(root: CondGroup, id: string): CondGroup {
   const g = spot.term;
   if (!spot.parent) {
     const only = g.terms.length === 1 ? g.terms[0] : null;
-    if (only?.t !== "group") return g;
+    if (only?.t !== "group" || only.count || g.count) return g;
     const terms = only.off ? only.terms.map((t) => withOff(t, true)) : only.terms;
     return withNot({ ...g, op: only.op, terms }, !!g.not !== !!only.not);
   }
-  if (g.terms.length > 1) return root;
+  if (g.terms.length > 1 || (g.count && g.terms.length)) return root;
   const into = g.terms.map((t) => withOff(withNot(t, !!t.not !== !!g.not), !!t.off || !!g.off));
   const next = editGroup(root, spot.parent.id, (p) => ({
     ...p,
@@ -2892,28 +3020,33 @@ export function moveOut(root: CondGroup, id: string): CondGroup | null {
   if (!spot?.parent) return null;
   const g = spot.parent;
   const up = spotOf(root, g.id)!;
+  // Out of the group that counts, a line about its units says whom itself.
+  const freed =
+    g.count && !(up.parent && countWithin(root, up.parent.id))
+      ? uncounted(spot.term, g.count)
+      : spot.term;
   if (!up.parent) {
     if (g.terms.length < 3) return null;
     const rest: CondGroup = { ...g, id: uid(), terms: g.terms.filter((t) => t.id !== id) };
-    const top: CondGroup = { t: "group", id: g.id, op: otherOp(g.op), terms: [rest, spot.term] };
+    const top: CondGroup = { t: "group", id: g.id, op: otherOp(g.op), terms: [rest, freed] };
     return settleGroup(top, rest.id);
   }
   const next = editGroup(root, up.parent.id, (p) => ({
     ...p,
     terms: p.terms.flatMap((t) =>
-      t.id === g.id ? [{ ...g, terms: g.terms.filter((x) => x.id !== id) }, spot.term] : [t],
+      t.id === g.id ? [{ ...g, terms: g.terms.filter((x) => x.id !== id) }, freed] : [t],
     ),
   }));
   return settleGroup(next, g.id);
 }
 
 /** TAKE APART: a nested group's terms stand in its place, joining the group
- *  around it (an off group's terms stay off). Null for a negated group —
- *  its NOT would go without a word. */
+ *  around it (an off group's terms stay off). Null for a negated group and
+ *  a counting one — its NOT or its count would go without a word. */
 export function takeApart(root: CondGroup, id: string): CondGroup | null {
   const spot = spotOf(root, id);
   const g = spot?.term;
-  if (!spot?.parent || g?.t !== "group" || g.not) return null;
+  if (!spot?.parent || g?.t !== "group" || g.not || g.count) return null;
   const terms = g.off ? g.terms.map((t) => withOff(t, true)) : g.terms;
   return editGroup(root, spot.parent.id, (p) => ({
     ...p,
@@ -2984,7 +3117,7 @@ export function outlineMoves(
       ? {
           off: false,
           say:
-            p.terms.length > 2
+            p.terms.length > 2 || p.count
               ? "cond.move.inGroup"
               : and(p.op)
                 ? "cond.move.inGroupGoesAnd"
@@ -3003,7 +3136,7 @@ export function outlineMoves(
     : {
         off: false,
         say:
-          p.terms.length > 2
+          p.terms.length > 2 || p.count
             ? "cond.move.outAfter"
             : and(p.op)
               ? "cond.move.outAfterGoesAnd"
@@ -3015,7 +3148,9 @@ export function outlineMoves(
       ? null
       : t.not
         ? { off: true, say: "cond.apartNot" }
-        : { off: false, say: and(p.op) ? "cond.apartAnd" : "cond.apartOr" };
+        : t.count
+          ? { off: true, say: "cond.apartCount" }
+          : { off: false, say: and(p.op) ? "cond.apartAnd" : "cond.apartOr" };
   return { in: moveInSay, out: moveOutSay, apart };
 }
 
@@ -3624,13 +3759,14 @@ export function freshNamedName(named: readonly NamedCond[]): string {
 }
 
 /** The group `groupId` as `nameGroup` would name it, wherever in the team it
- *  stands; null = no such group, or a named condition's own top group (it
- *  would only stand for itself). */
+ *  stands; null = no such group, a named condition's own top group (it
+ *  would only stand for itself), or one that speaks of the units a group
+ *  around it counts (a name is read anywhere, where nobody is counted). */
 export function groupToName(b: CondHolder, groupId: string): CondGroup | null {
   if (b.named.some((n) => n.cond.id === groupId)) return null;
   for (const g of teamConds(b)) {
     const t = g.id === groupId ? g : findTerm(g, groupId);
-    if (t?.t === "group") return t;
+    if (t?.t === "group") return readsCounted(t) ? null : t;
   }
   return null;
 }
@@ -3661,7 +3797,8 @@ export function nameGroup(
   const whole = (g: CondGroup): CondGroup => {
     if (g.id !== groupId) return swap(g);
     hit.cond = { ...withOff(g, false), id: uid() };
-    return { ...withNot(g, false), terms: [{ t: "ref", id: uid(), ref: id }] };
+    const { count: _named, ...rest } = withNot(g, false);
+    return { ...rest, terms: [{ t: "ref", id: uid(), ref: id }] };
   };
   if (!groupToName(b, groupId)) return null;
   const team = mapTeamConds(b, whole);
@@ -3781,6 +3918,9 @@ export type EvalInput = {
   /** The unit a `where` target is weighing — what subject "it" reads.
    *  Absent outside a target's condition. */
   it?: BattleUnit;
+  /** The unit a counting group is asking about — what subject "counted"
+   *  reads. Absent outside one. */
+  counted?: BattleUnit;
 };
 
 /** A condition's candidate: a unit, a whole side, or nothing (battle-wide). */
@@ -4179,6 +4319,8 @@ function candidates(
       return { units: [input.unit], quant: 1 };
     case "it":
       return { units: input.it ? [input.it] : [], quant: 1 };
+    case "counted":
+      return { units: input.counted ? [input.counted] : [], quant: 1 };
   }
 }
 
@@ -4346,8 +4488,47 @@ function groupHolds(
   if (terms.length === 0) return false;
   // What the terms say, then the group's NOT on top of it: true and false
   // swap, unknown stays unknown.
-  const said = termsHold(g.op, terms, input, truth, values, env);
+  const said = g.count
+    ? countHolds(g, g.count, terms, input, truth, values, env)
+    : termsHold(g.op, terms, input, truth, values, env);
   return g.not && said !== null ? !said : said;
+}
+
+/**
+ * A COUNTING group: each living unit of the side is asked about all the
+ * terms, and `n` of them must meet the lot. The lines keep the truth of the
+ * unit that decided it (the n-th that met them, else the first that did
+ * not), as a line's quantifier does (`CondDetail`); the group's own detail
+ * says how many met them, `lhs` null where that cannot be told.
+ */
+function countHolds(
+  g: CondGroup,
+  count: UnitCount,
+  terms: CondTerm[],
+  input: EvalInput,
+  truth: Map<string, boolean | null>,
+  values: Map<string, CondDetail> | undefined,
+  env: CondEnv,
+): boolean | null {
+  const units = (count.side === "ally" ? input.allies : input.enemies).filter(alive);
+  const asked = units.map((unit) => {
+    const own = { truth: new Map<string, boolean | null>(), values: new Map<string, CondDetail>() };
+    const at = { ...input, counted: unit };
+    return { unit, ...own, holds: termsHold(g.op, terms, at, own.truth, own.values, env) };
+  });
+  const met = asked.filter((a) => a.holds === true);
+  const unknown = asked.filter((a) => a.holds === null).length;
+  const said = met.length >= count.n ? true : met.length + unknown >= count.n ? null : false;
+  const shown = met[count.n - 1] ?? asked.find((a) => a.holds !== true) ?? asked[0];
+  shown?.truth.forEach((v, id) => truth.set(id, v));
+  shown?.values.forEach((v, id) => values?.set(id, v));
+  values?.set(g.id, {
+    lhs: said === null ? null : met.length,
+    rhs: count.n,
+    unit: shown?.unit ?? null,
+    candidates: units.length,
+  });
+  return said;
 }
 
 function termsHold(
@@ -4861,6 +5042,13 @@ export function ruleDistance(
     const terms = g.terms.filter((x) => !x.off);
     if (!terms.length) return w ? 1 : 0;
     const inner = g.not ? !w : w;
+    if (g.count) {
+      // Whole units short of the count, or over it.
+      const d = values.get(g.id);
+      if (d?.lhs == null || d.rhs == null) return 1;
+      const off = inner ? d.rhs - d.lhs : d.lhs - d.rhs + 1;
+      return Math.min(1, Math.max(0, off) / d.rhs);
+    }
     const ds = terms.map((x) => term(x, inner));
     return (g.op === "and") === inner ? ds.reduce((a, b) => a + b, 0) : Math.min(...ds);
   };
@@ -5021,10 +5209,22 @@ export function ruleMeetsGoal(r: FightRule): boolean {
  *  not there, as `groupHolds` reads it), and the group's NOT said. A named
  *  condition's line says its name (`named` = the team's). */
 export function groupCondText(t: TranslateFn, g: CondGroup, named: readonly NamedCond[]): string {
-  const cond = g.terms
+  const said = g.terms
     .filter((term) => !term.off)
-    .map((term) => (term.t === "group" ? t("cond.groupPlaceholder") : termLabel(t, term, named)))
+    .map((term) =>
+      term.t !== "group"
+        ? termLabel(t, term, named)
+        : term.count
+          ? t("cond.countNested", { cond: groupCondText(t, term, named) })
+          : t("cond.groupPlaceholder"),
+    )
     .join(g.op === "and" ? t("cond.joinAnd") : t("cond.joinOr"));
+  const cond = g.count
+    ? t(g.count.side === "ally" ? "condText.countAllies" : "condText.countEnemies", {
+        n: g.count.n,
+        cond: said,
+      })
+    : said;
   return g.not ? t("condText.not", { cond }) : cond;
 }
 
@@ -5183,6 +5383,8 @@ export function subjectLabel(t: TranslateFn, s: SubjectRef): string {
       return t("cond.subject.thisUnit");
     case "it":
       return t("cond.subject.it");
+    case "counted":
+      return t("cond.subject.counted");
   }
 }
 

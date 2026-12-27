@@ -4295,3 +4295,62 @@ test("the manual's example offers no templates: it keeps nothing", async ({ page
   await expect(page.getByRole("menu").first()).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Save as template/ })).toHaveCount(0);
 });
+
+test("a group counts who meets all its lines, and stops again", async ({ page }) => {
+  const lacks = (id: string, kind: string) => ({
+    t: "cond",
+    id,
+    subject: { s: "enemy", pick: { p: "atLeast", n: 2 } },
+    metric: { m: "effect", kind, when: "now" },
+    cmp: "eq",
+    value: { v: "lit", n: 0 },
+  });
+  const pair = {
+    t: "group",
+    id: "g2",
+    op: "and",
+    terms: [lacks("e1", "Mark"), lacks("e2", "NewbieDefence")],
+  };
+  const node = {
+    kind: "if",
+    id: "i1",
+    cond: { t: "group", id: "g1", op: "or", terms: [hpLine("h1"), pair] },
+    then: [cast("c1", SLASH)],
+    else: [],
+  };
+  await mockTauri(page, { overrides: { ...BOARD, store_get: doc([node]) } });
+  await openBoard(page);
+  const group = page.getByRole("group", { name: "nested condition group" });
+  const savedPair = async () => (await savedBattle(page)).plan[0].cond.terms[1];
+  await expect(group.getByRole("button", { name: /^Subject/ })).toHaveCount(2);
+
+  await group.locator('[data-term="g2"]').focus();
+  await page.keyboard.press("Shift+F10");
+  await page.getByRole("menuitem", { name: "Count how many match" }).click();
+  // The head says how many and whom; the lines leave that out.
+  await expect(group.getByRole("button", { name: "How many" })).toContainText("at least 2");
+  await expect(group.getByRole("button", { name: "Whom to count" })).toContainText("enemies");
+  await expect(group.getByRole("button", { name: /^Subject/ })).toHaveCount(0);
+  // …and its chips stand clear of the first line's.
+  const howMany = (await group.getByRole("button", { name: "How many" }).boundingBox())!;
+  const reading = (await group.getByRole("button", { name: "Metric" }).first().boundingBox())!;
+  expect(howMany.y + howMany.height).toBeLessThanOrEqual(reading.y);
+  await expect.poll(async () => (await savedPair()).count).toEqual({ side: "enemy", n: 2 });
+  expect((await savedPair()).terms.map((x: { subject: unknown }) => x.subject)).toEqual([
+    { s: "counted" },
+    { s: "counted" },
+  ]);
+
+  await group.getByRole("button", { name: "How many" }).click();
+  await page.getByRole("menuitem", { name: "at least 3" }).click();
+  await expect.poll(async () => (await savedPair()).count.n).toBe(3);
+
+  await group.getByRole("button", { name: "Whom to count" }).click();
+  await page.getByRole("menuitem", { name: "Stop counting" }).click();
+  await expect(group.getByRole("button", { name: /^Subject/ })).toHaveCount(2);
+  await expect.poll(async () => (await savedPair()).count).toBeUndefined();
+  expect((await savedPair()).terms[0].subject).toEqual({
+    s: "enemy",
+    pick: { p: "atLeast", n: 3 },
+  });
+});

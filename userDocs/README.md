@@ -830,6 +830,10 @@ the app does with the result.
 - To use AND and OR together, click **Add a line outside** under the lines.
   The lines so far become one group. The new line joins them by the other
   word. Example: one of two debuffs is on the enemy AND your skill is ready.
+- Two lines about “at least 2 enemies” can each find a different two. **Count
+  how many match** in a group's menu checks all its lines on the same enemy.
+  Example: at least 2 enemies have neither Poison nor Hex. Pick the number and
+  enemies or allies beside AND.
 - Each line compares by a sign and its word, such as ≤ at most. The number's
   list also offers another unit's value instead. Example: your SPD is higher
   than the enemy's.

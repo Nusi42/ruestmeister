@@ -928,6 +928,10 @@ sagt, was die App mit dem Ergebnis macht.
   außerhalb hinzufügen**. Die bisherigen Zeilen werden eine Gruppe. Die neue
   Zeile verbindet sich mit dem anderen Wort. Beispiel: Einer von zwei Debuffs
   liegt auf dem Gegner AND deine Fähigkeit ist bereit.
+- Zwei Zeilen über “mindestens 2 Gegner” können je zwei verschiedene finden.
+  **Zählen, wie viele passen** im Menü einer Gruppe prüft alle ihre Zeilen
+  beim selben Gegner. Beispiel: Mindestens 2 Gegner haben weder Gift noch Hex.
+  Wähle die Zahl und Gegner oder Verbündete neben AND.
 - Jede Zeile vergleicht mit einem Zeichen und seinem Wort, etwa ≤ höchstens.
   Die Liste der Zahl bietet stattdessen auch den Wert einer anderen Einheit.
   Beispiel: Deine GSW ist höher als die des Gegners.

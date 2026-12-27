@@ -3319,6 +3319,21 @@ const enUS = {
   "cond.subject.atLeastEnemies": "any enemy · at least …",
   "cond.count.aria": "How many",
   "cond.count.tip": "The line is true when at least this many of them meet it.",
+  // A group that counts: its head says how many and whom, its lines are all
+  // asked about the same one.
+  "cond.count.whoAria": "Whom to count",
+  "cond.count.enemies": "{n|one:enemy|other:enemies}",
+  "cond.count.allies": "{n|one:ally|other:allies}",
+  "cond.count.groupTip":
+    "The group is true when at least this many match it.\nAll its lines are checked on the same one.",
+  "cond.count.start": "Count how many match",
+  "cond.count.startDetail": "All its lines are then checked on the same enemy or ally.",
+  "cond.count.startLineDetail":
+    "This line becomes a group.\nClick its + to check more on the same enemy or ally.",
+  "cond.count.stop": "Stop counting",
+  "cond.count.stopDetail": "Each line is then checked on its own.",
+  "cond.count.matched": "{n} of {all} match.",
+  "cond.subject.countedLead": "each one this group counts, one at a time",
   "cond.subject.namedEnemy": "an enemy, by name…",
   "cond.subject.self": "acting champion",
   "cond.subject.theFight": "the battle",
@@ -3527,6 +3542,7 @@ const enUS = {
   "cond.apartAnd": "Its lines join the “{and}” around it.",
   "cond.apartOr": "Its lines join the “{or}” around it.",
   "cond.apartNot": "Remove its “{not}” first.",
+  "cond.apartCount": "Stop its counting first.",
   "cond.term.aria": "Condition",
   "cond.term.drag": "Drag condition",
   "cond.group.aria": "nested condition group",
@@ -4122,6 +4138,8 @@ const enUS = {
     "To use AND and OR together, click {outside} under the lines. The lines so far become one group. The new line joins them by the other word. Example: one of two debuffs is on the enemy AND your skill is ready.",
   "manual.plan.if.not":
     "{negate} in a line's menu puts NOT on it. The line then counts when it is false.",
+  "manual.plan.if.count":
+    "Two lines about “at least 2 enemies” can each find a different two. {count} in a group's menu checks all its lines on the same enemy. Example: at least 2 enemies have neither Poison nor Hex. Pick the number and enemies or allies beside AND.",
   "manual.plan.if.palette":
     "{add} opens the checks in three columns: the kind, what to read and on whom. Below them the line reads as one sentence. Its settings follow on the right, then {addBtn} to write it.",
   "manual.plan.if.find":
@@ -6721,6 +6739,9 @@ const enUS = {
   // chooser row that picks it. They coincide in English on a few rows and are
   // not the same string.
   "cond.groupPlaceholder": "(group)",
+  "cond.countNested": "({cond})",
+  "condText.countEnemies": "at least {n} {n|one:enemy|other:enemies} where {cond}",
+  "condText.countAllies": "at least {n} {n|one:ally|other:allies} where {cond}",
   "condText.not": "not ({cond})",
   "cond.joinAnd": " and ",
   "cond.joinOr": " or ",
@@ -6739,6 +6760,7 @@ const enUS = {
   "cond.subject.fight": "battle",
   "cond.subject.thisUnit": "this unit",
   "cond.subject.it": "the target",
+  "cond.subject.counted": "each of them",
 
   "condText.tmPct": "TM %",
   "condText.effectTurns": "{effect} {effect|one:turn|other:turns}",

@@ -58,6 +58,8 @@ import {
   resolveTarget,
   settleGroup,
   takeApart,
+  startCount,
+  withCount,
   nameGroup,
   groupToName,
   emptyBattleRules,
@@ -1765,4 +1767,138 @@ ok(trialsAfter(trialsNow, [{}]) === trialsNow, "rows that landed nothing change 
   );
   ok(team.battleGoal.during.length === 1, "the team handed in is not changed");
   ok(goalAimOf(out.battleGoal, []) === "damage", "the goal aims for damage");
+}
+
+// ---- counting groups: every line asked of the SAME unit ----
+{
+  const has = (id: string, kind: string, yes = false): Cond => ({
+    t: "cond",
+    id,
+    subject: { s: "counted" },
+    metric: { m: "effect", kind, when: "now" },
+    cmp: yes ? "gte" : "eq",
+    value: { v: "lit", n: yes ? 1 : 0 },
+  });
+  const [CUT, WILL] = ["MinotaurIncreaseDamageTaken", "NewbieDefence"];
+  const neither = (n: number, not = false): CondGroup => ({
+    t: "group",
+    id: "k",
+    op: "and",
+    terms: [has("x", CUT), has("y", WILL)],
+    count: { side: "enemy", n },
+    ...(not && { not: true as const }),
+  });
+  const head = (id: number, kinds: string[], hp = 100) => ({
+    id,
+    owner_id: 1,
+    type_id: 9000 + id,
+    slot: id,
+    hp,
+    status: hp <= 0 ? [gameSurface.battle.heroState.deadFlag] : [],
+    stats: { MaxHealth: 100, Health: 100 },
+    effects: kinds.map((kind) => ({ kind, category: null, protection: null, turn_left: 1 })),
+  });
+  const inputOn = (enemies: ReturnType<typeof head>[]) =>
+    ({
+      unit: head(1, []),
+      allies: [head(1, [])],
+      enemies,
+      snapshot: {
+        in_battle: true,
+        teams: [
+          { index: 0, is_player: true, units: [head(1, [])] },
+          { index: 1, is_player: false, units: enemies },
+        ],
+      },
+      estimates: null,
+    }) as unknown as Parameters<typeof evaluateRules>[1];
+  const rule = (cond: CondTerm) =>
+    ({
+      id: "r",
+      cond: { t: "group", id: "root", op: "and", terms: [cond] },
+      action: { a: "giveUp" },
+    }) as Parameters<typeof ruleDistance>[0];
+  const read = (cond: CondTerm, enemies: ReturnType<typeof head>[]) =>
+    evaluateRules([rule(cond)], inputOn(enemies), []);
+  const apart = [head(11, [CUT]), head(12, [CUT]), head(13, [WILL]), head(14, [WILL])];
+  const free = [head(11, []), head(12, []), head(13, [WILL]), head(14, [CUT])];
+  const holds = (g: CondTerm, on: typeof apart) => read(g, on).truth.get(g.id);
+
+  ok(holds(neither(1), apart) === false, "no head is free of both");
+  ok(holds(neither(2), free) === true, "two heads are free of both");
+  ok(holds(neither(3), free) === false, "and not three");
+  ok(holds(neither(3, true), free) === true, "NOT negates the count");
+  ok(
+    holds(neither(2), [...free.slice(1), head(15, [], 0)]) === false,
+    "a dead unit is not counted",
+  );
+  // Two lines outside a counting group may each find a different two.
+  const loose = withCount(neither(2), null);
+  ok(holds(loose, apart) === true, "…which two plain lines get wrong");
+  ok(
+    loose.count === undefined &&
+      JSON.stringify(loose.terms.map((x) => x.t === "cond" && x.subject)) ===
+        JSON.stringify(Array(2).fill({ s: "enemy", pick: { p: "atLeast", n: 2 } })),
+    "counting ended: each line says at least 2 enemies",
+  );
+  ok(
+    JSON.stringify(withCount(loose, { side: "enemy", n: 2 }).terms) ===
+      JSON.stringify(neither(2).terms),
+    "and counting again gives the same lines back",
+  );
+  const d = read(neither(3), free).values.get("k");
+  ok(d?.lhs === 2 && d.rhs === 3 && d.candidates === 4, "it says 2 of 4, 3 wanted");
+  ok(holds(has("z", CUT), free) === false, "a counted line where nothing counts never holds");
+  ok(
+    Math.abs(ruleDistance(rule(neither(3)), inputOn(free), [], true) - 1 / 3) < 1e-6,
+    "one head short of three",
+  );
+
+  // The outline keeps a count, and a line that leaves one says whom itself.
+  const root: CondGroup = { t: "group", id: "root", op: "or", terms: [lit("a"), neither(2)] };
+  const kept = removeTerm(root, "y")!;
+  ok(shapeOf(kept) === "or(a,2(x))", "one line left still counts");
+  ok(shapeOf(removeTerm(root, "a")!) === "or(2(x,y))", "a root does not take a count over");
+  ok(takeApart(root, "k") === null, "a counting group is not ungrouped");
+  ok(outlineMoves(root, "k")!.apart?.say === "cond.apartCount", "and its menu says why");
+  const out = moveOut(root, "y")!;
+  const left = out.terms[2] as Cond;
+  ok(shapeOf(out) === "or(a,2(x),y)", "Move out leaves the count standing");
+  ok(
+    JSON.stringify(left.subject) === JSON.stringify({ s: "enemy", pick: { p: "atLeast", n: 2 } }),
+    "the line that left asks about at least 2 enemies",
+  );
+  const dragged = moveTerm(root, root, "y", "root", 0)!.to.terms[0] as Cond;
+  ok(dragged.subject.s === "enemy", "a drag out does the same");
+  // A line starts one of its own.
+  const plain: Cond = { ...has("p", WILL), subject: left.subject };
+  const begun = startCount({ ...root, terms: [lit("a"), plain] }, "p")!;
+  const made = begun.terms[1] as CondGroup;
+  ok(
+    shapeOf(begun) === "or(a,2(p))" && (made.terms[0] as Cond).subject.s === "counted",
+    "a line about at least 2 enemies becomes a group that counts 2",
+  );
+
+  // Naming: a name is read where nobody is counted.
+  const inner: CondGroup = { t: "group", id: "in", op: "or", terms: [has("x", CUT), lit("a")] };
+  const holder = (cond: CondGroup) =>
+    ({ plan: [{ ...newIfNode(), cond }], named: [], battleGoal: emptyBattleRules() }) as never;
+  ok(
+    groupToName(holder({ ...neither(2), terms: [inner] }), "in") === null,
+    "a group about the counted unit takes no name",
+  );
+  ok(groupToName(holder(root), "k")?.count?.n === 2, "the counting group itself does");
+
+  // A foreign count reads as a legal one; the group never stops counting.
+  const guarded = normalizeTeamBattle({
+    plan: [{ ...newIfNode(), cond: { ...neither(2), count: { side: "x", n: 0 } } }],
+  } as never).plan[0] as { cond: CondGroup };
+  ok(
+    JSON.stringify(guarded.cond.count) === '{"side":"enemy","n":1}',
+    "a junk count is at least 1 enemy",
+  );
+}
+function shapeOf(x: CondTerm): string {
+  if (x.t !== "group") return x.id;
+  return `${x.count ? x.count.n : x.op}(${x.terms.map(shapeOf).join(",")})`;
 }

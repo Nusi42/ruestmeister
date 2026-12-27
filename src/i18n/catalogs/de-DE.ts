@@ -2911,6 +2911,20 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "cond.subject.atLeastEnemies": "ein Gegner · mindestens …",
   "cond.count.aria": "Wie viele",
   "cond.count.tip": "Die Zeile ist wahr, wenn mindestens so viele von ihnen sie erfüllen.",
+  "cond.count.whoAria": "Wer gezählt wird",
+  "cond.count.enemies": "Gegner",
+  "cond.count.allies": "{n|one:Verbündeter|other:Verbündete}",
+  "cond.count.groupTip":
+    "Die Gruppe ist wahr, wenn mindestens so viele zu ihr passen.\nAlle ihre Zeilen werden beim selben geprüft.",
+  "cond.count.start": "Zählen, wie viele passen",
+  "cond.count.startDetail":
+    "Alle ihre Zeilen werden dann beim selben Gegner oder Verbündeten geprüft.",
+  "cond.count.startLineDetail":
+    "Diese Zeile wird eine Gruppe.\nKlicke auf ihr +, um beim selben Gegner oder Verbündeten mehr zu prüfen.",
+  "cond.count.stop": "Nicht mehr zählen",
+  "cond.count.stopDetail": "Jede Zeile wird dann für sich geprüft.",
+  "cond.count.matched": "{n} von {all} passen.",
+  "cond.subject.countedLead": "jeder, den diese Gruppe zählt, einer nach dem anderen",
   "cond.subject.namedEnemy": "ein Gegner, nach Name…",
   "cond.subject.self": "handelnder Champion",
   "cond.subject.theFight": "der Kampf",
@@ -3109,6 +3123,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "cond.apartAnd": "Die Zeilen der Gruppe kommen in das “{and}” drumherum.",
   "cond.apartOr": "Die Zeilen der Gruppe kommen in das “{or}” drumherum.",
   "cond.apartNot": "Entferne zuerst ihr “{not}”.",
+  "cond.apartCount": "Beende zuerst das Zählen.",
   "cond.term.aria": "Bedingung",
   "cond.term.drag": "Bedingung ziehen",
   "cond.group.aria": "verschachtelte Bedingungsgruppe",
@@ -3650,6 +3665,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "Um AND und OR zusammen zu nutzen, klicke unter den Zeilen auf {outside}. Die bisherigen Zeilen werden eine Gruppe. Die neue Zeile verbindet sich mit dem anderen Wort. Beispiel: Einer von zwei Debuffs liegt auf dem Gegner AND deine Fähigkeit ist bereit.",
   "manual.plan.if.not":
     "{negate} im Menü einer Zeile setzt NOT davor. Die Zeile zählt dann, wenn sie falsch ist.",
+  "manual.plan.if.count":
+    "Zwei Zeilen über “mindestens 2 Gegner” können je zwei verschiedene finden. {count} im Menü einer Gruppe prüft alle ihre Zeilen beim selben Gegner. Beispiel: Mindestens 2 Gegner haben weder Gift noch Hex. Wähle die Zahl und Gegner oder Verbündete neben AND.",
   "manual.plan.if.palette":
     "{add} öffnet die Prüfungen in drei Spalten: die Art, was gelesen wird und bei wem. Darunter steht die Zeile als ein Satz. Rechts folgen ihre Einstellungen, dann {addBtn} zum Eintragen.",
   "manual.plan.if.find":
@@ -6078,6 +6095,10 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "rules.summaryIf": "IF {cond} → {action}",
   "rules.summaryEmpty": "keine",
   "cond.groupPlaceholder": "(Gruppe)",
+  "cond.countNested": "({cond})",
+  "condText.countEnemies": "mindestens {n} Gegner, für die gilt: {cond}",
+  "condText.countAllies":
+    "mindestens {n} {n|one:Verbündeter, für den|other:Verbündete, für die} gilt: {cond}",
   "condText.not": "nicht ({cond})",
   "cond.joinAnd": " und ",
   "cond.joinOr": " oder ",
@@ -6096,6 +6117,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "cond.subject.fight": "Kampf",
   "cond.subject.thisUnit": "diese Einheit",
   "cond.subject.it": "das Ziel",
+  "cond.subject.counted": "jeder von ihnen",
   "condText.tmPct": "Zug-Meter %",
   "condText.effectTurns": "Züge mit {effect}",
   "condText.effectCount": "Anzahl {effect}",
