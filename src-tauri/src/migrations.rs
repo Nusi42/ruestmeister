@@ -2256,10 +2256,12 @@ fn migrate_settings(doc: &mut Value) -> bool {
         changed = true;
     }
     if let Some(context) = s.get_mut("context") {
+        // The slice counts by its keys: a setup aimed at nothing held them all
+        // as null, and is as old as one aimed at a stage.
+        changed |= ["region", "stage", "stageId", "round", "enemy", "wholeStage"]
+            .iter()
+            .any(|k| context.get(k).is_some());
         let (place, source) = split_stage_slice(context);
-        if place.is_some() {
-            changed = true;
-        }
         if let Some(c) = context.as_object_mut() {
             if !c.contains_key("place") {
                 c.insert(
@@ -2307,11 +2309,11 @@ fn migrate_settings(doc: &mut Value) -> bool {
             }
         }
     }
-    if let Some(Value::Array(keys)) = s.get("tieBreakers") {
-        if keys.len() == 1 && keys[0] == json!("ehp") {
-            s.insert("tieBreakers".into(), json!([]));
-            changed = true;
-        }
+    // `["ehp"]` was the factory tie breaker once, and is a pick since. Only a
+    // setup that held another retired shape is from that time: a restore runs
+    // this over live setups too, where it is what somebody picked.
+    if changed && s.get("tieBreakers") == Some(&json!(["ehp"])) {
+        s.insert("tieBreakers".into(), json!([]));
     }
     changed
 }
@@ -3060,6 +3062,47 @@ mod tests {
         assert_eq!(doc["context"]["place"], Value::Null);
         assert!(doc["context"].get("stageId").is_none());
         assert!(doc["damage"].get("enemySource").is_none(), "nothing was picked, so no source");
+    }
+
+    /// A restore runs the step over setups of today: a tie breaker picked
+    /// there stays picked, in a champion's own setup and in a team's.
+    #[test]
+    fn a_restore_keeps_a_picked_tie_breaker() {
+        let setup = json!({
+            "slots": { "1": { "mode": "search", "mains": [], "ascend": ["3:pct"] } },
+            "tieBreakers": ["ehp"],
+            "damage": { "enemy": { "hp": 5, "kind": "pvp" } },
+            "context": { "aura": [], "area": null, "areaBonuses": {} }
+        });
+        let team = json!({ "teams": { "t": { "name": "T", "battle": { "place": null },
+            "plan": { "members": [{ "heroId": 1, "settings": setup }] } } } });
+        let conn = test_store(None);
+        conn.execute("INSERT INTO settings VALUES ('acc', 7, ?1, 0)", [setup.to_string()]).unwrap();
+        conn.execute("INSERT INTO snapshots VALUES ('acc', 'teams', ?1, 0)", [team.to_string()])
+            .unwrap();
+        after_restore(&conn).unwrap();
+        let read = |sql: &str| -> Value {
+            let text: String = conn.query_row(sql, [], |r| r.get(0)).unwrap();
+            serde_json::from_str(&text).unwrap()
+        };
+        assert_eq!(read("SELECT json FROM settings")["tieBreakers"], json!(["ehp"]));
+        let teams = read("SELECT json FROM snapshots");
+        let member = &teams["teams"]["t"]["plan"]["members"][0]["settings"];
+        assert_eq!(member["tieBreakers"], json!(["ehp"]));
+    }
+
+    /// An old setup aimed at nothing is told by its empty stage fields.
+    #[test]
+    fn an_old_setup_without_a_stage_loses_the_factory_tie_breaker() {
+        let mut doc = json!({
+            "tieBreakers": ["ehp"],
+            "context": { "aura": [], "region": null, "stage": null, "stageId": null }
+        });
+        assert!(migrate_settings(&mut doc));
+        assert_eq!(doc["tieBreakers"], json!([]));
+        doc["tieBreakers"] = json!(["ehp"]);
+        assert!(!migrate_settings(&mut doc), "live now, and picked");
+        assert_eq!(doc["tieBreakers"], json!(["ehp"]));
     }
 
     /// Every Misc team ever made carried `difficulty: "ultraNightmare"` —
