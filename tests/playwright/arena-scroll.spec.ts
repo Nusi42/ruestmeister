@@ -275,41 +275,47 @@ test.describe("at a fractional pixel ratio", () => {
 // A box sized in whole pixels over rows laid out in fractions cut its rows a
 // hair short: a scrollbar over nothing to scroll, which `scrollHeight` (rounded
 // as well) never shows. What its content reaches is read off the layout.
+// Room to spare, and a window that cuts the list by less than a row. A third of
+// the heights per test: every one lays the table out anew, and all of them in
+// one test outran its budget on a busy machine.
+const FIT_HEIGHTS = [665, 900, ...Array.from({ length: 21 }, (_, i) => 525 + i)];
+const FIT_PARTS = [0, 1, 2].map((part) => FIT_HEIGHTS.filter((_, i) => i % 3 === part));
 for (const dpr of [1, 1.25, 1.5, 1.75]) {
   test.describe(`at a pixel ratio of ${dpr}`, () => {
     test.use({ deviceScaleFactor: dpr });
-    test("the Champions table shows no scrollbar where its rows fit, and scrolls to its last where they do not", async ({
-      page,
-    }) => {
-      await page.setViewportSize({ width: 1254, height: 665 });
-      await boot(page);
-      await openViewTab(page, "Classic");
-      await openViewTab(page, "Champions");
-      const rows = cardTitled(page, "Your champions").locator("[data-fit]");
-      await expect(rows).toHaveAttribute("data-fit", "fit");
-      /** How far the rows reach past the box's bottom (padding included),
-       *  and how far the last row does once it is scrolled to the end. */
-      const past = () =>
-        rows.evaluate((el) => {
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const end = range.getBoundingClientRect().bottom;
-          const pad = parseFloat(getComputedStyle(el).paddingBottom);
-          el.scrollTop = el.scrollHeight;
-          const box = el.getBoundingClientRect().bottom;
-          const last = range.getBoundingClientRect().bottom - box;
-          el.scrollTop = 0;
-          return { rows: end + pad - box, last };
-        });
-      // Room to spare, and a window that cuts the list by less than a row.
-      for (const height of [665, 900, ...Array.from({ length: 21 }, (_, i) => 525 + i)]) {
-        await page.setViewportSize({ width: 1254, height });
-        await layoutSettled(page);
-        const p = await past();
-        const scrolls = await rows.evaluate((el) => el.scrollHeight > el.clientHeight);
-        if (scrolls) expect(p.last, `height ${height}`).toBeLessThanOrEqual(0);
-        else expect(p.rows, `height ${height}`).toBeLessThanOrEqual(0);
-      }
-    });
+    for (const [part, heights] of FIT_PARTS.entries()) {
+      test(`the Champions table shows no scrollbar where its rows fit, and scrolls to its last where they do not (${part + 1} of ${FIT_PARTS.length})`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 1254, height: 665 });
+        await boot(page);
+        await openViewTab(page, "Classic");
+        await openViewTab(page, "Champions");
+        const rows = cardTitled(page, "Your champions").locator("[data-fit]");
+        await expect(rows).toHaveAttribute("data-fit", "fit");
+        /** How far the rows reach past the box's bottom (padding included),
+         *  and how far the last row does once it is scrolled to the end. */
+        const past = () =>
+          rows.evaluate((el) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const end = range.getBoundingClientRect().bottom;
+            const pad = parseFloat(getComputedStyle(el).paddingBottom);
+            el.scrollTop = el.scrollHeight;
+            const box = el.getBoundingClientRect().bottom;
+            const last = range.getBoundingClientRect().bottom - box;
+            el.scrollTop = 0;
+            return { rows: end + pad - box, last };
+          });
+        for (const height of heights) {
+          await page.setViewportSize({ width: 1254, height });
+          await layoutSettled(page);
+          const p = await past();
+          const scrolls = await rows.evaluate((el) => el.scrollHeight > el.clientHeight);
+          if (scrolls) expect(p.last, `height ${height}`).toBeLessThanOrEqual(0);
+          else expect(p.rows, `height ${height}`).toBeLessThanOrEqual(0);
+        }
+      });
+    }
   });
 }
