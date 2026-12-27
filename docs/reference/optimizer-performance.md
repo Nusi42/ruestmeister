@@ -127,9 +127,8 @@ leaves, best score and the per-check cost proxies (direction evals,
 profile point scans). `scripts/cpu-time.ps1` is there when cpu time is
 worth reading on a quiet machine.
 
-No GHOST reads the clock: each runs to its end, except the damage goal of a
-skill that multiplies two stats, which stops at `PRODUCT_GHOST_CHECKS` on one
-core. Its divisor is the same on every PC.
+No GHOST reads the clock: each runs to its end, so its divisor is the same on
+every PC.
 
 ## What makes a Prepare ghost slow
 
@@ -152,6 +151,12 @@ In all of them the best build showed up within seconds; the rest was proof.
   and larger point sets gain nothing. Tried and dropped: narrow SPD bands
   (each band's own floor is the slow part) and a tangent plane, which finds
   the same build from any start but is no faster to prove.
+  What settled it is `crates/optimizer/src/layers.rs`: fill one slot of every
+  half-finished build at a time and keep only those no other one beats. The
+  hardest goal (no set requirement) fell from 250 s and 12.4G checks to 5 s
+  on 24 cores, 9 s on 6, at a peak of 534 MB. Comparing builds
+  across different set pieces too halves the layers but costs more than it
+  saves.
 - **A rider** (Phantom Touch, `3.5×ATK` outside the hit's factors) stood the
   profiles down too. It adds up piece by piece, so it rides their linear
   share: a quarter of the checks.

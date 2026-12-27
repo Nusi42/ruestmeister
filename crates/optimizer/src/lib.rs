@@ -80,6 +80,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering as AtomicOrdering};
 use std::sync::{Arc, Mutex};
 
+mod layers;
 pub mod pool;
 
 /// Stat axis order — index into every `[f64; STATS]` sheet. Axes 0..8 are
@@ -1176,10 +1177,7 @@ pub struct Settings {
     /// maximum from this pool — the yardstick ignores min floors and max
     /// ceilings (see [`stat_potentials`]) — found by ghost runs. The
     /// balanced score is then a fraction-of-potential per axis — a SPD point
-    /// and an HP point compare fairly, and the total score lands in 0..1,
-    /// except that a ghost stopped at [`PRODUCT_GHOST_CHECKS`] leaves its
-    /// best-so-far as the divisor (a lower bound on the true maximum), so
-    /// that axis can exceed 1 a little. 1.0 on unweighted axes (and
+    /// and an HP point compare fairly, and the total score lands in 0..1. 1.0 on unweighted axes (and
     /// everywhere until the ghosts ran).
     #[serde(default = "unit_potentials")]
     pub potentials: [f64; STATS],
@@ -1470,6 +1468,8 @@ pub struct SearchStats {
     /// zone's edge under a tolerance; f64::MIN until the list is full.
     /// Bounds cut against this, not against `warm_best`.
     pub warm_floor: f64,
+    /// Slots walked by layers ([`layers::walk`]); 0 for the plain walk.
+    pub layers: usize,
 }
 
 impl SearchStats {
@@ -1492,6 +1492,7 @@ impl SearchStats {
             warm_best: f64::MIN,
             warm_secs: 0.0,
             warm_floor: f64::MIN,
+            layers: 0,
         }
     }
 
@@ -4133,6 +4134,9 @@ struct Search<'a> {
     cover_unit: Arc<Vec<Vec<Vec<CoverPt>>>>,
     /// Dense set indices with a nonzero ignore-DEF/amp ladder.
     grant_dense: Vec<usize>,
+    /// Set while [`layers::walk`] opens a layer: a node alive at that depth is
+    /// noted by its path instead of walked.
+    collect: Option<(usize, Vec<layers::Path>)>,
     /// set_slot_avail[d][set_idx]: how many slots ≥ d stock ≥ 1 candidate
     /// of the set — the EXACT-arm ceiling's extension cap (an armor set
     /// cannot extend through accessory slots; the amortized bank kept
@@ -4383,6 +4387,7 @@ impl Search<'_> {
             cover_pot: self.cover_pot.clone(),
             cover_unit: self.cover_unit.clone(),
             grant_dense: self.grant_dense.clone(),
+            collect: None,
             set_slot_avail: self.set_slot_avail.clone(),
             ig_reach: self.ig_reach.clone(),
             amp_reach: self.amp_reach.clone(),
@@ -5626,6 +5631,17 @@ impl Search<'_> {
             }
         }
 
+        if let Some((at, out)) = &mut self.collect {
+            if *at == depth {
+                let mut path = [0; layers::SLOTS];
+                for (p, f) in path.iter_mut().zip(&self.frontier[..depth]) {
+                    *p = f.0 as u16;
+                }
+                out.push(path);
+                return false;
+            }
+        }
+
         // λ·running per direction (both arms), once per node — the path is
         // fixed here.
         for d in 0..self.dirs.len() {
@@ -5975,7 +5991,7 @@ fn optimize_sub(
     // A mini runs INSIDE the parent's seeding phase, on the parent's
     // thread — splitting it would fight the parent for the same cores over
     // a shortlist that finishes in seconds anyway.
-    optimize_impl(pool, fixed, sets, ctx, st, Warm::Waves, 1, |p: Progress<'_>| {
+    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Ghost, 1, |p: Progress<'_>| {
         // The mini searches a SHORTLIST, so its `covered` is a fraction of
         // that narrow space — forwarding it would report the real run as
         // nearly done while the true search has not started (it misled the
@@ -6003,7 +6019,7 @@ pub fn optimize_ghost(
     // A ghost is a bounded single-objective probe that the caller runs many
     // of, back to back — it stays on one thread so a ceilings scan doesn't
     // spawn a fleet per probe.
-    optimize_impl(pool, fixed, sets, ctx, st, Warm::Waves, 1, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Ghost, 1, on_progress)
 }
 
 /// Runs the exact search on ONE thread. `fixed` are kept-slot pieces (in
@@ -6020,7 +6036,7 @@ pub fn optimize(
     st: &Settings,
     on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, Warm::Minis, 1, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Search, 1, on_progress)
 }
 
 /// [`optimize`] with the exhaustive pass split across `threads` workers
@@ -6041,23 +6057,22 @@ pub fn optimize_with(
     threads: usize,
     on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, Warm::Minis, threads, on_progress)
+    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Search, threads, on_progress)
 }
 
-/// What runs before the exhaustive pass, each on top of the one before.
+/// What a run is for.
 #[derive(Clone, Copy, PartialEq, Eq)]
-enum Warm {
-    /// The dives alone: no part of the run reads the clock, so a run stopped
-    /// at a check count ends the same on every PC.
-    Dives,
-    /// And the discrepancy waves, within their time budget.
-    Waves,
-    /// And the mini searches: the TOP-LEVEL search only (ghost runs and the
-    /// mini itself skip them).
-    Minis,
+enum Purpose {
+    /// The TOP-LEVEL search: mini searches seed it.
+    Search,
+    /// A ghost or a mini: no mini searches of its own.
+    Ghost,
+    /// A ghost whose one best score must be proven: walked by layers where
+    /// that is possible ([`Search::layers_fit`]).
+    Maximum,
 }
 
-/// [`optimize`] body; `warm` says what runs ahead of the exhaustive pass.
+/// [`optimize`] body.
 /// `threads` splits the exhaustive pass (1 = sequential).
 fn optimize_impl(
     pool: &[Piece],
@@ -6065,7 +6080,7 @@ fn optimize_impl(
     sets: &[SetDef],
     ctx: &ChampionCtx,
     st: &Settings,
-    warm: Warm,
+    purpose: Purpose,
     threads: usize,
     mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
@@ -7208,6 +7223,7 @@ fn optimize_impl(
         cover_pot: Arc::new(cover_pot),
         cover_unit: Arc::new(cover_unit),
         grant_dense,
+        collect: None,
         set_slot_avail,
         ig_reach,
         amp_reach,
@@ -7301,7 +7317,7 @@ fn optimize_impl(
     // has to arm the bounds; past that it is competing with the search it
     // exists to help.
     let budget = prep_budget(prep_cost);
-    let mini_seed = warm == Warm::Minis
+    let mini_seed = purpose == Purpose::Search
         && !budget.is_zero()
         && st.damage.as_ref().is_some_and(|d| d.weight > 0.0)
         && (0..STATS).any(|s| st.rules[s].min.is_some());
@@ -7535,7 +7551,9 @@ fn optimize_impl(
             }
         }
     }
-    if !search.is_cancelled() {
+    // A test of the layers must not pass on what the warm start found.
+    let bare = cfg!(test) && purpose == Purpose::Maximum;
+    if !search.is_cancelled() && !bare {
         // The warm start polls between its work units so a cancel lands in
         // moments; its reports carry no counts (evaluated/best would need
         // &search, which warm_start holds mutably).
@@ -7571,10 +7589,7 @@ fn optimize_impl(
     let wave_secs = wave_deadline.saturating_duration_since(wave_started).as_secs_f64().max(1e-9);
     search.phase = SearchPhase::Waves;
     for &wave in LDS_WAVES.iter() {
-        if warm == Warm::Dives
-            || search.is_cancelled()
-            || std::time::Instant::now() >= wave_deadline
-        {
+        if bare || search.is_cancelled() || std::time::Instant::now() >= wave_deadline {
             break;
         }
         // The deadline binds INSIDE a wave too — one ring on a wide pool can
@@ -7624,8 +7639,14 @@ fn optimize_impl(
     // "no coverage" is the honest reading of a run cancelled before this.
     let mut covered = 0.0;
     if !search.is_cancelled() {
-        covered =
-            run_exhaustive(&mut search, threads, start, start_amort, &mut picks, &mut on_progress);
+        covered = if purpose == Purpose::Maximum
+            && search.layers_fit()
+            && layers::walk(&mut search, threads, start, start_amort, &mut on_progress)
+        {
+            1.0
+        } else {
+            run_exhaustive(&mut search, threads, start, start_amort, &mut picks, &mut on_progress)
+        };
     }
 
     let evaluated = search.evaluated;
@@ -7962,14 +7983,6 @@ impl Potentials {
     }
 }
 
-/// Bound checks after which the damage ghost of a skill that multiplies two
-/// stats stops, on one core and without the time-budgeted waves: a fixed
-/// amount of WORK, so every PC gets the same divisor. Even with its own
-/// profiles ([`DamageObjective::product_covers`]) proving such a maximum can
-/// take minutes on every core, while seven real goals all had their maximum
-/// (proven once in full) inside this count. Every other ghost runs to its end.
-const PRODUCT_GHOST_CHECKS: u64 = 100_000_000;
-
 /// Wall-clock budget per Reachable-panel ghost: each stat axis and the eHP
 /// row. Time, not checks: a
 /// floored eHP ghost burned 239 s to reach a 30M-check cap (profile scans
@@ -8025,10 +8038,8 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// found NOTHING best-so-far (a cold ghost has no warm start), and left the
 /// 1.0 fallback, which un-normalizes the whole blend. A floor-free maximum
 /// is still an upper bound on the floored one (gear is non-negative), so
-/// floor-stripping itself keeps each term's fraction ≤ 1 — a ghost stopped
-/// at [`PRODUCT_GHOST_CHECKS`] is the one thing that can undershoot a divisor
-/// and push its axis past 1 (see below); the blend's calibration shifts
-/// only by the floors' compression (measured ~0.78 on sieg's damage axis).
+/// each term's fraction stays ≤ 1; the blend's calibration shifts only by the
+/// floors' compression (measured ~0.78 on sieg's damage axis).
 /// Dividing the pool score by these makes
 /// it "fraction of each stat's potential" (always-on,
 /// raw points let big axes drown small ones, and the champion's current
@@ -8048,10 +8059,9 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// times the pieces; its bonus counts at its best case, which puts the
 /// divisor at most that bonus too high.
 ///
-/// No ghost has a time limit: a divisor cut off by the clock depends on how
-/// fast the PC is, and so would the ranking. The one kind that is not run to
-/// its end stops at a fixed amount of work ([`PRODUCT_GHOST_CHECKS`]). `threads` splits each ghost's walk and never changes the
-/// divisor of a ghost that finishes.
+/// Every ghost runs to its end: a divisor cut off early depends on how fast
+/// the PC is, and so would the ranking. `threads` splits each ghost's walk and
+/// never changes its divisor.
 ///
 /// `keep_going(done, total)`
 /// is polled between bound checks with the ghost count finished so far and
@@ -8156,19 +8166,15 @@ pub fn stat_potentials(
     // pause or a cancel lands there like in the main search.
     for (done, (goal, ghost)) in roster.iter().enumerate() {
         let started = std::time::Instant::now();
+        // A product of two stats leaves the profiles loose: the layers prove
+        // its maximum in seconds where the plain walk takes minutes.
         let product = ghost.damage.as_ref().is_some_and(|d| d.cross.is_some());
-        let (warm, cores, checks) = if product {
-            (Warm::Dives, 1, PRODUCT_GHOST_CHECKS)
-        } else {
-            (Warm::Waves, threads, u64::MAX)
-        };
-        let mut cancelled = false;
-        let run = optimize_impl(pool, fixed, sets, ctx, ghost, warm, cores, |p| {
-            cancelled = !keep_going(done, total);
-            !cancelled && p.checked < checks
+        let purpose = if product { Purpose::Maximum } else { Purpose::Ghost };
+        let run = optimize_impl(pool, fixed, sets, ctx, ghost, purpose, threads, |_| {
+            keep_going(done, total)
         });
         // The run is dying: a half-measured divisor must never score a build.
-        if cancelled {
+        if !run.complete {
             return Potentials { stats: [1.0; STATS], ehp: 1.0, damage: 1.0 };
         }
         let name = match goal {
@@ -8177,8 +8183,7 @@ pub fn stat_potentials(
             Ghost::Damage => "damage",
         };
         log::info!(
-            "optimizer prepare: {name} {} after {:.1} s on {cores} thread(s)",
-            if run.complete { "measured" } else { "stopped at its fixed work" },
+            "optimizer prepare: {name} measured after {:.1} s on {threads} thread(s)",
             started.elapsed().as_secs_f64()
         );
         // A ghost that finds nothing leaves the 1.0 fallback in place.
@@ -8838,9 +8843,7 @@ mod tests {
 
     /// Fraction-of-potential scoring: with equal shares, the build realizing
     /// more of its axes' achievable range wins even when its raw points are
-    /// tiny — and every score lands in 0..1 (this pool's ghosts complete;
-    /// only a ghost stopped at its fixed work can push an axis past 1, see
-    /// [`Settings::potentials`]).
+    /// tiny — and every score lands in 0..1.
     #[test]
     fn potentials_make_axes_comparable() {
         let pool = vec![
@@ -10301,6 +10304,86 @@ mod tests {
     #[test]
     fn exact_matches_brute_force_bilinear_damage() {
         assert_exact(&pool(13, 3, 6), &sets(), &bilinear_settings());
+    }
+
+    /// The layers find the brute-force maximum with nothing found before them:
+    /// products, riders, stacking and tiered sets, ignore-DEF and amp ladders
+    /// (one that falls with more pieces), a required set, kept pieces, on one
+    /// worker and on several.
+    #[test]
+    fn layers_match_brute_force() {
+        let mut walked = 0;
+        for seed in 0..24u64 {
+            for defs in [sets(), sets_with_tiers()] {
+                let mut st = bilinear_settings();
+                st.top_n = 1;
+                let d = st.damage.as_mut().unwrap();
+                if seed % 2 == 0 {
+                    d.set_grants.push(pool::SetDamageGrant {
+                        set: 1,
+                        ig: [0.0, 0.0, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+                        dmg_mul: [0.0, 0.0, 0.08, 0.08, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+                    });
+                }
+                if seed % 3 == 0 {
+                    let mut coeff = [0.0; STATS];
+                    coeff[ATK] = 3.5;
+                    d.rider = Some(RiderForm { c0: 200.0, coeff });
+                }
+                if seed % 4 == 0 {
+                    st.required_sets = vec![(2, 2)];
+                }
+                let pool = pool(100 + seed, 5, 5);
+                let want = brute_force(&pool, &defs, &ctx(), &st);
+                for threads in [1, 3] {
+                    let out = optimize_impl(
+                        &pool,
+                        &[],
+                        &defs,
+                        &ctx(),
+                        &st,
+                        Purpose::Maximum,
+                        threads,
+                        |_| true,
+                    );
+                    assert!(out.complete);
+                    walked += usize::from(out.stats.layers > 0);
+                    match (want.first(), out.builds.first()) {
+                        (Some(w), Some(b)) => {
+                            assert!(
+                                (b.score - w).abs() < 1e-6 * w,
+                                "seed {seed}: {} vs {w}",
+                                b.score
+                            )
+                        }
+                        (w, b) => assert!(w.is_none() && b.is_none(), "seed {seed}"),
+                    }
+                }
+            }
+        }
+        assert_eq!(walked, 96, "every run goes by layers");
+    }
+
+    /// A cancel reaches the layers, and what they cannot answer goes to the
+    /// plain walk.
+    #[test]
+    fn layers_stop_and_step_aside() {
+        let pool = pool(7, 6, 6);
+        let mut st = bilinear_settings();
+        st.top_n = 1;
+        let run = |st: &Settings, go: bool| {
+            let mut polls = 0;
+            optimize_impl(&pool, &[], &sets(), &ctx(), st, Purpose::Maximum, 2, |p| {
+                polls += usize::from(p.phase == SearchPhase::Seed);
+                go || polls < 12
+            })
+        };
+        assert!(!run(&st, false).complete);
+        st.rules[SPD].min = Some(120.0);
+        let out = run(&st, true);
+        assert!(out.complete && out.stats.layers == 0);
+        let want = brute_force(&pool, &sets(), &ctx(), &st);
+        assert!((out.builds[0].score - want[0]).abs() < 1e-6 * want[0]);
     }
 
     /// The PURE product (Razelvarg's `3×ATK×(0.45·SPD/100)`: no linear part
