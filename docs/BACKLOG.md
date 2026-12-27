@@ -1657,6 +1657,9 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   `cmd.exe` took up to 0.5 s on a quiet machine and up to 10 s beside the
   tests. Start from what delays a new process (the virus scanner is the
   suspect, unproven); every browser context needs some.
+  Seen in teardown too: `teams-play.spec.ts`, "a play-ahead battle that
+  would be lost …", `Tearing down "context" exceeded the test timeout`
+  in one `check:quick`, 30 of 30 after.
 - **Flaky: `optimizer-nav-away.spec.ts`, all 6 tests, in teardown**: in
   one `check:quick` (1966 passed, 6 failed) every test of the file failed
   with `Tearing down "context" exceeded the test timeout of 15000ms` and

@@ -3662,8 +3662,12 @@ test("a ⋯ opens the menu a right-click opens, and Shift+F10 opens it from the 
   await skillPriority.focus();
   await expect(skillPriority).toBeFocused();
   await page.keyboard.press("Shift+F10");
+  // The keyboard lands on the first row, whose hover card opens: the row
+  // keeps its own name under it.
+  await expect(page.getByRole("tooltip")).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /Add IF/ })).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("menuitem", { name: /Add IF/ })).toHaveCount(0);
 
   // A condition has its own ⋯; the Menu key opens the same menu.
   const term = page.getByRole("group", { name: "Condition", exact: true });

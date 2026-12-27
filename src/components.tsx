@@ -9227,7 +9227,13 @@ export function MenuRow(props: {
     </MenuItem>
   );
   if (!shows) return null;
-  return props.hover == null ? row : <Tooltip {...cardPlate(props.hover)}>{row}</Tooltip>;
+  if (props.hover == null) return row;
+  // `describeChild`: without it the open card's words replace the row's name.
+  return (
+    <Tooltip describeChild {...cardPlate(props.hover)}>
+      {row}
+    </Tooltip>
+  );
 }
 
 /** A `MenuRow` that is one VALUE of a list — a battle mode, a count, a group,
