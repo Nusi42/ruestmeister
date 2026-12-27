@@ -1470,6 +1470,8 @@ pub struct SearchStats {
     pub warm_floor: f64,
     /// Slots walked by layers ([`layers::walk`]); 0 for the plain walk.
     pub layers: usize,
+    /// Rounds of the full sweep ([`layers::rounds`]); 0 for the plain walk.
+    pub rounds: usize,
 }
 
 impl SearchStats {
@@ -1493,6 +1495,7 @@ impl SearchStats {
             warm_secs: 0.0,
             warm_floor: f64::MIN,
             layers: 0,
+            rounds: 0,
         }
     }
 
@@ -2866,6 +2869,10 @@ impl Incumbent {
                 return false;
             }
         }
+        // Two walks of one run fill the slots in different orders: a build is
+        // its pieces, whatever order they came in.
+        let mut picks = picks.to_vec();
+        picks.sort_unstable();
         if kept.list.iter().any(|r| r.picks == picks) {
             return false;
         }
@@ -2877,7 +2884,7 @@ impl Incumbent {
                 return false;
             }
         }
-        cand.picks = picks.to_vec();
+        cand.picks = picks;
         let best = prev.max(sc);
         let raised = sc > prev;
         kept.list.push(cand);
@@ -2912,6 +2919,11 @@ impl Incumbent {
             Err(p) => p.into_inner(),
         };
         merge_shadow(kept.list.clone(), kept.shadow.clone(), self.best(), self.tol, self.cap)
+    }
+
+    /// An empty list for a run's settings.
+    fn for_run(st: &Settings) -> Self {
+        Self::new(st.top_n.max(1), effective_tie_tolerance(st))
     }
 
     /// Best-first, like [`Incumbent::snapshot`] — the shadow-merged list.
@@ -3081,10 +3093,6 @@ const PREP_BUDGET_MIN: std::time::Duration = std::time::Duration::from_millis(25
 /// seed find with margin (harima's optimum lands at 3.7 s of an ~8.8 s
 /// budget, sieg's at 1.9 s).
 const SEED_BUDGET_SHARE: f64 = 2.0 / 3.0;
-
-/// Where the minis end on the seeding stage's bar; the scout
-/// ([`layers::scout`]) fills the rest.
-const SEED_BAR: f64 = 0.5;
 
 /// Share of the SEEDING slice the open (no required grant set) mini may
 /// spend before the per-family minis get their turn. Both are appetite-bound
@@ -5995,16 +6003,26 @@ fn optimize_sub(
     // A mini runs INSIDE the parent's seeding phase, on the parent's
     // thread — splitting it would fight the parent for the same cores over
     // a shortlist that finishes in seconds anyway.
-    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Ghost, 1, |p: Progress<'_>| {
-        // The mini searches a SHORTLIST, so its `covered` is a fraction of
-        // that narrow space — forwarding it would report the real run as
-        // nearly done while the true search has not started (it misled the
-        // bench's own measurements). Interim builds and the
-        // cancel signal still bridge; coverage is reported as 0, and the
-        // phase reads Seed no matter which walk the NESTED run is doing.
-        let bridged = Progress { covered: 0.0, phase: SearchPhase::Seed, ..p };
-        p.checked < max_checked && std::time::Instant::now() < deadline && on_progress(bridged)
-    })
+    optimize_impl(
+        pool,
+        fixed,
+        sets,
+        ctx,
+        st,
+        Purpose::Ghost,
+        1,
+        &Incumbent::for_run(st),
+        &mut |p: Progress<'_>| {
+            // The mini searches a SHORTLIST, so its `covered` is a fraction of
+            // that narrow space — forwarding it would report the real run as
+            // nearly done while the true search has not started (it misled the
+            // bench's own measurements). Interim builds and the
+            // cancel signal still bridge; coverage is reported as 0, and the
+            // phase reads Seed no matter which walk the NESTED run is doing.
+            let bridged = Progress { covered: 0.0, phase: SearchPhase::Seed, ..p };
+            p.checked < max_checked && std::time::Instant::now() < deadline && on_progress(bridged)
+        },
+    )
 }
 
 /// [`optimize`] without the mini-search warm start — for GHOST probes
@@ -6018,12 +6036,22 @@ pub fn optimize_ghost(
     sets: &[SetDef],
     ctx: &ChampionCtx,
     st: &Settings,
-    on_progress: impl FnMut(Progress<'_>) -> bool,
+    mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
     // A ghost is a bounded single-objective probe that the caller runs many
     // of, back to back — it stays on one thread so a ceilings scan doesn't
     // spawn a fleet per probe.
-    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Ghost, 1, on_progress)
+    optimize_impl(
+        pool,
+        fixed,
+        sets,
+        ctx,
+        st,
+        Purpose::Ghost,
+        1,
+        &Incumbent::for_run(st),
+        &mut on_progress,
+    )
 }
 
 /// Runs the exact search on ONE thread. `fixed` are kept-slot pieces (in
@@ -6040,7 +6068,7 @@ pub fn optimize(
     st: &Settings,
     on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Search, 1, on_progress)
+    optimize_with(pool, fixed, sets, ctx, st, 1, on_progress)
 }
 
 /// [`optimize`] with the exhaustive pass split across `threads` workers
@@ -6059,9 +6087,87 @@ pub fn optimize_with(
     ctx: &ChampionCtx,
     st: &Settings,
     threads: usize,
-    on_progress: impl FnMut(Progress<'_>) -> bool,
+    mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Search, threads, on_progress)
+    if threads < 2 {
+        let list = Incumbent::for_run(st);
+        return optimize_impl(
+            pool,
+            fixed,
+            sets,
+            ctx,
+            st,
+            Purpose::Search,
+            threads,
+            &list,
+            &mut on_progress,
+        );
+    }
+    // Two walks of the same space share one list. The plain one seeds, sweeps
+    // and reports; the rounds beside it take the slots in another order and
+    // open the most promising builds first. Each finds builds the other needs
+    // minutes for, and each prunes with what the other found. The first to
+    // come to its end proves the list for both.
+    let list = Incumbent::for_run(st);
+    let (stop, hold, proven) =
+        (AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false));
+    let beside = threads / 2;
+    let mut out = std::thread::scope(|scope| {
+        let rounds = scope.spawn(|| {
+            let mut go_on = |_: Progress<'_>| {
+                // The caller parks a paused run inside its report.
+                while hold.load(AtomicOrdering::Relaxed) && !stop.load(AtomicOrdering::Relaxed) {
+                    std::thread::sleep(std::time::Duration::from_millis(1));
+                }
+                !stop.load(AtomicOrdering::Relaxed)
+            };
+            let out = optimize_impl(
+                pool,
+                fixed,
+                sets,
+                ctx,
+                st,
+                Purpose::Rounds,
+                beside,
+                &list,
+                &mut go_on,
+            );
+            proven.store(out.complete, AtomicOrdering::Release);
+            out
+        });
+        let mut out = optimize_impl(
+            pool,
+            fixed,
+            sets,
+            ctx,
+            st,
+            Purpose::Search,
+            threads - beside,
+            &list,
+            &mut |p| {
+                hold.store(true, AtomicOrdering::Relaxed);
+                let go_on = on_progress(p);
+                hold.store(false, AtomicOrdering::Relaxed);
+                go_on && !proven.load(AtomicOrdering::Acquire)
+            },
+        );
+        stop.store(true, AtomicOrdering::Relaxed);
+        let rounds = rounds.join().unwrap_or_else(|p| std::panic::resume_unwind(p));
+        out.evaluated += rounds.evaluated;
+        out.checked += rounds.checked;
+        out.stats.rounds = rounds.stats.rounds;
+        if rounds.complete {
+            out.complete = true;
+            out.covered = 1.0;
+        }
+        out
+    });
+    // The list as both left it: the plain walk may have been stopped before
+    // it could read it.
+    let (run, run_sets) = run_settings(st, pool, fixed, sets, ctx);
+    out.builds = ranked_builds(list.into_sorted_vec(), pool, fixed, &run_sets, ctx, &run);
+    out.tie_tolerance = effective_tie_tolerance(&run);
+    out
 }
 
 /// What a run is for.
@@ -6069,6 +6175,9 @@ pub fn optimize_with(
 enum Purpose {
     /// The TOP-LEVEL search: mini searches seed it.
     Search,
+    /// The rounds beside a search ([`layers::rounds`]), and nothing else: the
+    /// search does the seeding.
+    Rounds,
     /// A ghost or a mini: no mini searches of its own.
     Ghost,
     /// A ghost whose one best score must be proven: walked by layers where
@@ -6086,7 +6195,10 @@ fn optimize_impl(
     st: &Settings,
     purpose: Purpose,
     threads: usize,
-    mut on_progress: impl FnMut(Progress<'_>) -> bool,
+    // The list the run fills; another run may fill it too.
+    incumbent: &Incumbent,
+    // Not generic: this body is large, and every caller would compile its own.
+    mut on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
     // Vacuous min floors (met with zero gear) drop before anything else —
     // they'd cost directions, dominance width and leaf checks for nothing.
@@ -6189,6 +6301,10 @@ fn optimize_impl(
     // wide fan early anyway, while near the leaves — where most nodes live —
     // a small slot makes the per-node candidate loop and its break cheap.
     slots.sort_by_key(|(_, c)| std::cmp::Reverse(c.len()));
+    let by_rounds = purpose == Purpose::Rounds;
+    if by_rounds {
+        order_by_hardest_floor(&mut slots, st, ctx);
+    }
     let n = slots.len();
 
     // Dense set universe: every set a candidate, fixed piece or required-set
@@ -7174,7 +7290,6 @@ fn optimize_impl(
     // by this frame and only borrowed by the searches.
     let tie_mode = !st.tie_breakers.is_empty();
     let tie_tol = effective_tie_tolerance(st);
-    let incumbent = Incumbent::new(st.top_n.max(1), tie_tol);
     let cancelled = AtomicBool::new(false);
 
     let mut search = Search {
@@ -7256,7 +7371,7 @@ fn optimize_impl(
         tie_mode,
         pool_ci,
         st,
-        inc: &incumbent,
+        inc: incumbent,
         cancelled: &cancelled,
         evaluated: 0,
         checked: 0,
@@ -7428,7 +7543,7 @@ fn optimize_impl(
             // "jumping up" in Results). The report
             // therefore carries the run's list merged with the mini's.
             let mut seed_progress = |p: Progress<'_>| {
-                let frac = SEED_BAR * (seed_started.elapsed().as_secs_f64() / seed_secs).min(1.0);
+                let frac = (seed_started.elapsed().as_secs_f64() / seed_secs).min(1.0);
                 let mini_top = p.top;
                 let top = || {
                     let mut all = ranked_builds(incumbent.snapshot(), pool, fixed, sets, ctx, st);
@@ -7555,8 +7670,8 @@ fn optimize_impl(
             }
         }
     }
-    // A test of the layers must not pass on what the warm start found.
-    let bare = cfg!(test) && purpose == Purpose::Maximum;
+    // A test of the sweep must not pass on what the seeding found.
+    let bare = by_rounds || cfg!(test) && purpose == Purpose::Maximum;
     if !search.is_cancelled() && !bare {
         // The warm start polls between its work units so a cancel lands in
         // moments; its reports carry no counts (evaluated/best would need
@@ -7565,15 +7680,6 @@ fn optimize_impl(
         search.warm_start(&dive_rules, &mut warm_keep);
     }
     let from = layers::From { threads, start: &start, start_amort: &start_amort };
-    // The dives and minis move a build or a shortlist at a time and stay
-    // below the optimum on floored damage runs, some by 14%. The waves keep
-    // their own time budget behind it.
-    let scouted = std::time::Instant::now();
-    if purpose == Purpose::Search && !search.is_cancelled() && search.scout_fits() {
-        let bar = if mini_seed { SEED_BAR } else { 0.0 };
-        layers::scout(&mut search, from, bar, &mut on_progress);
-    }
-    let scouting = scouted.elapsed();
     search.stats.warm_secs = warm_started.elapsed().as_secs_f64();
     search.stats.warm_best = if incumbent.is_empty() { f64::MIN } else { incumbent.best() };
     search.stats.warm_floor = incumbent.floor().unwrap_or(f64::MIN);
@@ -7596,7 +7702,7 @@ fn optimize_impl(
     // expensive wave; a run that would walk for minutes gets its
     // near-greedy rings covered early, which is exactly when a cancelled
     // run needs them.
-    let wave_deadline = warm_started + budget + scouting;
+    let wave_deadline = warm_started + budget;
     // The waves' own clock, for the stage bar: this stage ends when the
     // budget does, so its progress is elapsed-over-budget (see the callback).
     let wave_started = std::time::Instant::now();
@@ -7653,11 +7759,22 @@ fn optimize_impl(
     // "no coverage" is the honest reading of a run cancelled before this.
     let mut covered = 0.0;
     if !search.is_cancelled() {
-        covered = if purpose == Purpose::Maximum
-            && search.layers_fit()
-            && layers::walk(&mut search, from, &mut on_progress)
-        {
-            1.0
+        // A ghost or a mini keeps the plain walk: it runs on a budget and
+        // over a shortlist.
+        let (proven, settled) = if purpose == Purpose::Maximum && search.layers_fit() {
+            let proven = layers::walk(&mut search, from, &mut on_progress);
+            (proven, f64::from(u8::from(proven)))
+        } else if by_rounds && search.rounds_fit() {
+            layers::rounds(&mut search, from, &mut on_progress)
+        } else {
+            (false, 0.0)
+        };
+        covered = if proven || search.is_cancelled() {
+            settled
+        } else if by_rounds {
+            // Nothing to prove with: the plain walk beside it goes on.
+            search.cancel();
+            settled
         } else {
             run_exhaustive(&mut search, threads, start, start_amort, &mut picks, &mut on_progress)
         };
@@ -7670,7 +7787,7 @@ fn optimize_impl(
     drop(search);
 
     // The incumbent keeps its list best-first.
-    let builds = ranked_builds(incumbent.into_sorted_vec(), pool, fixed, sets, ctx, st);
+    let builds = ranked_builds(incumbent.snapshot(), pool, fixed, sets, ctx, st);
 
     Outcome {
         builds,
@@ -7681,6 +7798,26 @@ fn optimize_impl(
         reduction,
         stats,
         tie_tolerance: tie_tol,
+    }
+}
+
+/// Puts the slots that can add most to the hardest floor first, so a build that
+/// cannot reach it shows early. The hardest is the one that needs the largest
+/// share of all the slots can add. Without a floor the order stays. Measured on
+/// ten 4-piece Stone Skin builds: with an SPD floor the best known build came
+/// within seconds, for some up to 14% above what the widest slot first found.
+fn order_by_hardest_floor(slots: &mut [(u8, Vec<Cand>)], st: &Settings, ctx: &ChampionCtx) {
+    let most = |c: &[Cand], s: usize| c.iter().map(|c| c.eff[s]).fold(0.0, f64::max);
+    let has = ctx.gearless();
+    let hardest = (0..STATS)
+        .filter_map(|s| {
+            let owes = st.rules[s].min? - has[s];
+            let all: f64 = slots.iter().map(|(_, c)| most(c, s)).sum();
+            (owes > 0.0).then(|| (s, owes / all.max(1e-9)))
+        })
+        .max_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some((s, _)) = hardest {
+        slots.sort_by(|a, b| most(&b.1, s).total_cmp(&most(&a.1, s)));
     }
 }
 
@@ -7832,6 +7969,8 @@ fn run_exhaustive(
     // Counters the spawned workers hand back (the main thread's stay in
     // `search`).
     let results: Mutex<Vec<(u64, u64, SearchStats)>> = Mutex::new(Vec::new());
+    // Spawned workers that are through.
+    let home = AtomicUsize::new(0);
     // Live [checked, evaluated] per spawned worker, republished on the
     // worker's own progress cadence. Without these the stream the app
     // renders carried only the reporting fork's counters — at 32 threads
@@ -7858,6 +7997,7 @@ fn run_exhaustive(
             let cursor = &cursor;
             let done = &done;
             let results = &results;
+            let home = &home;
             let slot = &live[w - 1];
             let units = &units;
             scope.spawn(move || {
@@ -7905,6 +8045,7 @@ fn run_exhaustive(
                     Err(p) => p.into_inner(),
                 };
                 out.push((local.evaluated, local.checked, local.stats));
+                home.fetch_add(1, AtomicOrdering::Relaxed);
             });
         }
 
@@ -7941,6 +8082,24 @@ fn run_exhaustive(
             if !mine.is_cancelled() {
                 done.fetch_add(1, AtomicOrdering::Relaxed);
             }
+        }
+        // Out of units while others still walk theirs: keep answering the
+        // caller, or a cancel would wait for the longest one.
+        while home.load(AtomicOrdering::Relaxed) < workers - 1 && !mine.is_cancelled() {
+            let sum =
+                |i: usize| live.iter().map(|s| s[i].load(AtomicOrdering::Relaxed)).sum::<u64>();
+            let go_on = on_progress(Progress {
+                evaluated: mine.evaluated + sum(1),
+                checked: mine.checked + sum(0),
+                best: if mine.inc.is_empty() { 0.0 } else { mine.inc.best() },
+                covered: done.load(AtomicOrdering::Relaxed) as f64 / m.max(1) as f64,
+                phase: mine.phase,
+                top: &|| mine.top_builds(),
+            });
+            if !go_on {
+                mine.cancel();
+            }
+            std::thread::sleep(std::time::Duration::from_millis(5));
         }
     });
 
@@ -8180,13 +8339,20 @@ pub fn stat_potentials(
     // pause or a cancel lands there like in the main search.
     for (done, (goal, ghost)) in roster.iter().enumerate() {
         let started = std::time::Instant::now();
-        // A product of two stats leaves the profiles loose: the layers prove
-        // its maximum in seconds where the plain walk takes minutes.
-        let product = ghost.damage.as_ref().is_some_and(|d| d.cross.is_some());
-        let purpose = if product { Purpose::Maximum } else { Purpose::Ghost };
-        let run = optimize_impl(pool, fixed, sets, ctx, ghost, purpose, threads, |_| {
-            keep_going(done, total)
-        });
+        // By layers, every one: the plain walk takes minutes to prove the
+        // maximum of a product of two stats, and on some vaults never came to
+        // the end of an eHP one.
+        let run = optimize_impl(
+            pool,
+            fixed,
+            sets,
+            ctx,
+            ghost,
+            Purpose::Maximum,
+            threads,
+            &Incumbent::for_run(ghost),
+            &mut |_| keep_going(done, total),
+        );
         // The run is dying: a half-measured divisor must never score a build.
         if !run.complete {
             return Potentials { stats: [1.0; STATS], ehp: 1.0, damage: 1.0 };
@@ -10347,6 +10513,17 @@ mod tests {
                 if seed % 4 == 0 {
                     st.required_sets = vec![(2, 2)];
                 }
+                // The other goals of a run: one stat, and eHP.
+                if seed % 6 == 1 {
+                    st = balanced_settings();
+                    st.top_n = 1;
+                    for (s, r) in st.rules.iter_mut().enumerate() {
+                        r.weight = if s == HP { 1.0 } else { 0.0 };
+                    }
+                } else if seed % 6 == 2 {
+                    st = survival_settings();
+                    st.top_n = 1;
+                }
                 let pool = pool(100 + seed, 5, 5);
                 let want = brute_force(&pool, &defs, &ctx(), &st);
                 for threads in [1, 3] {
@@ -10358,7 +10535,8 @@ mod tests {
                         &st,
                         Purpose::Maximum,
                         threads,
-                        |_| true,
+                        &Incumbent::for_run(&st),
+                        &mut |_| true,
                     );
                     assert!(out.complete);
                     walked += usize::from(out.stats.layers > 0);
@@ -10378,39 +10556,228 @@ mod tests {
         assert_eq!(walked, 96, "every run goes by layers");
     }
 
-    /// A run's seeding stage fills one bar, forwards and to its end, through
-    /// the minis and the scout; a cancel in it ends the run; and the scout
-    /// leaves the answer exact for every kind of score.
-    #[test]
-    fn a_scouted_run_stays_exact_and_reports_forwards() {
+    /// Every kind of score the rounds must rank: floors, required sets, set
+    /// ladders, ceilings, eHP, mixes, products, riders, live gates on either
+    /// side and on both shares, a shield worth less with more HP, tie breakers.
+    fn round_cases() -> Vec<(&'static str, Settings)> {
+        let gate = |axis: usize, threshold: f64, above: bool, dmul: f64, taken: f64| GearGate {
+            axis,
+            threshold,
+            above,
+            strict: true,
+            ig: 0.0,
+            dmul,
+            taken,
+        };
         let mut floors = damage_settings();
         floors.rules[SPD].min = Some(125.0);
         floors.required_sets = vec![(2, 2)];
+        let mut two_floors = damage_settings();
+        two_floors.rules[SPD].min = Some(120.0);
+        two_floors.rules[ACC].min = Some(40.0);
+        two_floors.damage.as_mut().unwrap().set_grants.push(pool::SetDamageGrant {
+            set: 1,
+            ig: [0.0, 0.0, 0.2, 0.2, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1],
+            dmg_mul: [0.0, 0.0, 0.08, 0.08, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3],
+        });
         let mut ceiling = balanced_settings();
         ceiling.rules[HP].max = Some(17_000.0);
-        for st in [floors.clone(), ceiling, survival_settings(), bilinear_settings()] {
-            assert_exact(&pool(91, 6, 6), &sets(), &st);
+        ceiling.rules[SPD].cap = Some(130.0);
+        let mut mix = damage_settings();
+        mix.damage.as_mut().unwrap().weight = 0.5;
+        mix.damage.as_mut().unwrap().potential = 5_000.0;
+        mix.ehp_weight = 0.3;
+        mix.ehp_potential = 40_000.0;
+        mix.rules[SPD].weight = 0.2;
+        mix.potentials[SPD] = 150.0;
+        let mut gated = floors.clone();
+        gated.damage.as_mut().unwrap().gates =
+            vec![gate(HP, 16_500.0, false, 0.2, 0.0), gate(ATK, 1_700.0, true, 0.1, 0.0)];
+        let mut taken = survival_settings();
+        taken.taken_gates =
+            vec![gate(HP, 16_500.0, false, 0.0, 0.3), gate(SPD, 125.0, true, 0.0, 0.1)];
+        let shield = dilution_settings();
+        let mut ties = balanced_settings();
+        for r in ties.rules.iter_mut() {
+            r.weight = 0.0;
         }
-        let pool = pool(92, 9, 7);
-        let mut seen: Vec<f64> = Vec::new();
-        let out = optimize_with(&pool, &[], &sets(), &ctx(), &floors, 2, |p| {
-            if p.phase == SearchPhase::Seed && p.covered > 0.0 {
-                seen.push(p.covered);
+        ties.rules[SPD].weight = 1.0;
+        ties.rules[SPD].cap = Some(125.0);
+        ties.tie_breakers = vec![TieBreak::Stat(HP), TieBreak::Stat(ACC)];
+        let mut rider = bilinear_settings();
+        let mut coeff = [0.0; STATS];
+        coeff[ATK] = 3.5;
+        rider.damage.as_mut().unwrap().rider = Some(RiderForm { c0: 200.0, coeff });
+        rider.rules[SPD].min = Some(120.0);
+        vec![
+            ("balanced", balanced_settings()),
+            ("floors", floors),
+            ("two floors", two_floors),
+            ("ceiling", ceiling),
+            ("eHP", survival_settings()),
+            ("mix", mix),
+            ("gates", gated),
+            ("taken gates", taken),
+            ("shield", shield),
+            ("ties", ties),
+            ("product", bilinear_settings()),
+            ("rider", rider),
+        ]
+    }
+
+    /// The rounds find the brute-force list, every place of it, with nothing
+    /// found ahead of them: for every kind of score, on one worker and several.
+    #[test]
+    fn rounds_match_brute_force() {
+        for (name, mut st) in round_cases() {
+            st.top_n = 5;
+            for seed in 0..6u64 {
+                let pool = pool(300 + seed, 5, 5);
+                for defs in [sets(), sets_with_tiers()] {
+                    // The run searches the pool without the pieces another one
+                    // replaces, so its lower places are this pool's.
+                    let kept = reduced_pool(&pool, &[], &defs, &ctx(), &st);
+                    let want = brute_force(&kept, &defs, &ctx(), &st);
+                    for threads in [1, 3] {
+                        let out = optimize_impl(
+                            &pool,
+                            &[],
+                            &defs,
+                            &ctx(),
+                            &st,
+                            Purpose::Rounds,
+                            threads,
+                            &Incumbent::for_run(&st),
+                            &mut |_| true,
+                        );
+                        assert!(out.complete && out.covered == 1.0, "{name} {seed}");
+                        assert!(out.stats.rounds > 0, "{name}: swept by rounds");
+                        let got: Vec<f64> = out.builds.iter().map(|b| b.score).collect();
+                        assert_eq!(got.len(), want.len().min(5), "{name} {seed}");
+                        for (g, w) in got.iter().zip(&want) {
+                            let near = (g - w).abs() < 1e-9 * w.abs().max(1.0);
+                            assert!(near, "{name} {seed}: {got:?} vs {:?}", &want[..got.len()]);
+                        }
+                    }
+                }
             }
-            true
-        });
+        }
+    }
+
+    /// The plain walk still answers the same on several workers: it takes over
+    /// where the rounds cannot run or cannot prove.
+    #[test]
+    fn the_plain_walk_matches_the_rounds() {
+        for (name, mut st) in round_cases() {
+            st.top_n = 3;
+            let pool = pool(77, 6, 5);
+            let run = |purpose: Purpose| {
+                optimize_impl(
+                    &pool,
+                    &[],
+                    &sets(),
+                    &ctx(),
+                    &st,
+                    purpose,
+                    3,
+                    &Incumbent::for_run(&st),
+                    &mut |_| true,
+                )
+            };
+            let (rounds, plain) = (run(Purpose::Rounds), run(Purpose::Ghost));
+            assert!(rounds.stats.rounds > 0 && plain.stats.rounds == 0, "{name}");
+            assert_eq!(rounds.builds.len(), plain.builds.len(), "{name}");
+            for (a, b) in rounds.builds.iter().zip(&plain.builds) {
+                assert!(
+                    (a.score - b.score).abs() < 1e-9 * b.score.abs().max(1.0),
+                    "{name}: {} vs {} plain",
+                    a.score,
+                    b.score
+                );
+            }
+        }
+    }
+
+    /// The sweep's bar only moves forwards, and a cancel at any moment of it
+    /// ends the run.
+    #[test]
+    fn rounds_report_forwards_and_stop() {
+        let (_, st) = round_cases().swap_remove(1);
+        let pool = pool(92, 9, 7);
+        let run = |stop_after: usize| {
+            let mut seen: Vec<f64> = Vec::new();
+            let out = optimize_impl(
+                &pool,
+                &[],
+                &sets(),
+                &ctx(),
+                &st,
+                Purpose::Rounds,
+                2,
+                &Incumbent::for_run(&st),
+                &mut |p| {
+                    if p.phase == SearchPhase::Exhaustive {
+                        seen.push(p.covered);
+                    }
+                    seen.len() < stop_after
+                },
+            );
+            (out, seen)
+        };
+        let (out, seen) = run(usize::MAX);
         assert!(out.complete);
         assert!(seen.windows(2).all(|w| w[0] <= w[1]), "the bar went back: {seen:?}");
         assert!(seen.iter().all(|c| (0.0..=1.0).contains(c)));
-        assert!(seen.last().is_some_and(|c| *c > SEED_BAR), "the scout reports: {seen:?}");
-        // A cancel at any moment of the scout ends the run.
         for after in 1..60 {
-            let mut asked = 0;
-            let out = optimize_with(&pool, &[], &sets(), &ctx(), &floors, 2, |p| {
-                asked += usize::from(p.phase == SearchPhase::Seed && p.covered >= SEED_BAR);
-                asked < after
-            });
-            assert!(!out.complete || asked < after, "cancelled at report {after}");
+            let (out, seen) = run(after);
+            assert!(!out.complete || seen.len() < after, "cancelled at report {after}");
+        }
+    }
+
+    /// A run stopped at any moment keeps what it has shown, on one core and with
+    /// both walks.
+    #[test]
+    fn a_stopped_run_keeps_its_best_build() {
+        let (_, st) = round_cases().swap_remove(1);
+        let pool = pool(92, 9, 7);
+        for threads in [1, 2, 4] {
+            for after in 1..60 {
+                let (mut polls, mut shown) = (0, 0.0f64);
+                let out = optimize_with(&pool, &[], &sets(), &ctx(), &st, threads, |p| {
+                    polls += 1;
+                    shown = shown.max(p.best);
+                    polls < after
+                });
+                let best = out.builds.first().map_or(0.0, |b| b.score);
+                assert!(best >= shown * (1.0 - 1e-9), "stopped at {after}: {best} after {shown}");
+            }
+        }
+    }
+
+    /// The two walks of a run share one list and prove it together: every kind
+    /// of score, every place, no build twice, whichever is through first.
+    #[test]
+    fn both_walks_agree_with_brute_force() {
+        for (name, mut st) in round_cases() {
+            st.top_n = 5;
+            for seed in 0..4u64 {
+                let pool = pool(500 + seed, 6, 5);
+                let kept = reduced_pool(&pool, &[], &sets(), &ctx(), &st);
+                let want = brute_force(&kept, &sets(), &ctx(), &st);
+                for threads in [2, 5] {
+                    let out = optimize_with(&pool, &[], &sets(), &ctx(), &st, threads, |_| true);
+                    assert!(out.complete && out.covered == 1.0, "{name} {seed}");
+                    assert_eq!(out.builds.len(), want.len().min(5), "{name} {seed}");
+                    for (b, w) in out.builds.iter().zip(&want) {
+                        let near = (b.score - w).abs() < 1e-9 * w.abs().max(1.0);
+                        assert!(near, "{name} {seed}: {} vs {w}", b.score);
+                    }
+                    for (n, b) in out.builds.iter().enumerate() {
+                        let twice = out.builds[..n].iter().any(|a| same_pieces(a, b));
+                        assert!(!twice, "{name} {seed}: a build is listed twice");
+                    }
+                }
+            }
         }
     }
 
@@ -10423,10 +10790,20 @@ mod tests {
         st.top_n = 1;
         let run = |st: &Settings, go: bool| {
             let mut polls = 0;
-            optimize_impl(&pool, &[], &sets(), &ctx(), st, Purpose::Maximum, 2, |p| {
-                polls += usize::from(p.phase == SearchPhase::Seed);
-                go || polls < 12
-            })
+            optimize_impl(
+                &pool,
+                &[],
+                &sets(),
+                &ctx(),
+                st,
+                Purpose::Maximum,
+                2,
+                &Incumbent::for_run(st),
+                &mut |p| {
+                    polls += usize::from(p.phase == SearchPhase::Seed);
+                    go || polls < 12
+                },
+            )
         };
         assert!(!run(&st, false).complete);
         st.rules[SPD].min = Some(120.0);

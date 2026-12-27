@@ -154,7 +154,9 @@ In all of them the best build showed up within seconds; the rest was proof.
   What settled it is `crates/optimizer/src/layers.rs`: fill one slot of every
   half-finished build at a time and keep only those no other one beats. The
   hardest goal (no set requirement) fell from 250 s and 12.4G checks to 5 s
-  on 24 cores, 9 s on 6, at a peak of 534 MB. Comparing builds
+  on 24 cores, 9 s on 6, at a peak of 534 MB. Every goal goes
+  this way: on 6 of 264 real setups the plain walk did not finish the eHP goal
+  in 40 s, the layers took about 1 s. Comparing builds
   across different set pieces too halves the layers but costs more than it
   saves.
 - **A rider** (Phantom Touch, `3.5×ATK` outside the hit's factors) stood the
@@ -164,28 +166,45 @@ In all of them the best build showed up within seconds; the rest was proof.
 
 `ghost_probe` prints the time of every goal of a frozen case.
 
-## The scout: finding, not proving
+## Two walks beside each other
 
-"FINDING is solved" does not hold for floored damage runs with a required set.
-On ten captured 4-piece Stone Skin builds, 6 cores and 40 s, the search ended
-below the best known build on four of them: Solanar by 14%, Alaz by 3%, two by
-under 2%. The dives and minis move one build or a shortlist at a time and never
-reach those.
+"FINDING is solved" did not hold for floored damage runs with a required set.
+On ten captured 4-piece Stone Skin builds, 6 cores and 40 s, the plain walk
+ended below the best known build on seven of them, by up to 14%.
 
-`layers::scout` runs before the waves: slot by slot, only the most promising
-half-finished builds go on, spread over how much each still owes the hardest
-floor. The highest scores alone all owe too much to become legal. It proves
-nothing; the waves and the full sweep follow as before.
+A run now walks the space twice at once, half the cores each, over one list
+(`optimize_with`): the plain walk seeds, sweeps and reports as ever;
+`layers::rounds` beside it opens the most promising half-finished builds of
+each slot first and lets the others wait in a pile. It opens nothing twice and
+drops nothing, so empty piles prove the whole list, and the first walk to come
+to its end ends the run. It starts while the seeding, one core, still runs.
 
-| builds taken along | better on | seeding stage |
-|---|---|---|
-| 5 000 | 1 of 10 | 2-10 s |
-| 20 000 | 3 of 10 | 2-15 s |
-| 50 000, comparing 4x as many | 4 of 10 | 2-45 s |
-| 50 000, comparing 2x as many | 4 of 10 | 2-30 s |
+On 264 real setups, stopped after 20 s without a gain: 226 the same best
+build, 31 better (by up to 16%), 1 worse; the runs both versions prove took
+the same time in all (265 s and 267 s). The one worse is luck of the split:
+the plain walk alone finds that build on 6, 7 and 8 cores, not on 4, 5 or 12.
 
-The comparison, not the walk, is what costs: it grows with the square of a set
-group.
+What was measured on the way:
+
+- **The rounds alone are not enough.** In the plain walk's place they lost up
+  to 4% on setups where it stumbles on the build within seconds.
+- **Slot order decides most** in the rounds. The slots that can add most to the
+  hardest floor first: Polara 45 970 → 51 645, Solanar's best after 2 s. The
+  widest or the narrowest slot first, or all floors weighed together, each lost
+  clearly on some build. The seeding keeps the widest slot first: it lost three
+  of its finds in the other order.
+- **Open a slot only while little waits behind it.** Opening every slot every
+  round grew the middle piles into the millions and starved the last slots.
+- **Compare with the strongest few hundred only.** The full comparison grows
+  with the square of a set group: one round of Nais took 23 s, then 0.1 s.
+- **How the waiting ones are ranked hardly matters**, nor do rounds of changing
+  size: the same builds at the same time.
+- A fixed beam (the 50 000 best per slot) needs a number that fits no two
+  builds: 20 000 missed Solanar's best, 50 000 took Nais 45 s.
+
+To compare two versions of the search, stop both the way a run stops (seconds
+without a gain in the sweep, not a fixed time), run them side by side, and
+repeat what is not proven: a single run on a busy machine misleads.
 
 ## Built, measured, reverted — do not re-open on a hunch
 
