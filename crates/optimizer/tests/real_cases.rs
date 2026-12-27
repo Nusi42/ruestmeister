@@ -21,7 +21,8 @@ fn replay(name: &str) {
     let (case, pool, fixed) = case_io::load(&path);
     assert!(!case.expected.is_empty(), "{name}: no recorded outcome");
     let mut st = case.settings.clone();
-    let pots = optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, |_, _| true);
+    let pots =
+        optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, 1, |_, _| true);
     pots.apply_to(&mut st);
     let started = Instant::now();
     let out = optimizer::optimize_with(&pool, &fixed, &case.sets, &case.ctx, &st, 1, |_| {

@@ -832,6 +832,7 @@ pub async fn optimizer_run_account(
             set_defs(),
             &ctx,
             &solver,
+            threads,
             |done, total| {
                 paused_ms.fetch_add(
                     block_while_paused(&paused, &cancel).as_millis() as u64,
@@ -1288,8 +1289,8 @@ pub async fn optimizer_stat_ceilings(
                     // an unbounded one held the whole column for minutes, and its
                     // scan ran on past every re-request until the next bound check.
                     // Time-capped like the eHP ghost below, on the same 5 s
-                    // panel budget (not the run's 30 s `GHOST_DEADLINE`: 18
-                    // axes at 30 s each held one Stats tab for minutes). A
+                    // panel budget (the run's own ghosts have none: 18 slow axes
+                    // held one Stats tab for minutes). A
                     // capped axis leaves its own cell empty, a cancel still
                     // discards the scan.
                     let started = std::time::Instant::now();

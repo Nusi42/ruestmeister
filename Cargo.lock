@@ -2920,6 +2920,7 @@ dependencies = [
  "appconfig",
  "combat",
  "gamelink",
+ "log",
  "rusqlite",
  "serde",
  "serde_json",

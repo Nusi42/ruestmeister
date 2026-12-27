@@ -13,11 +13,12 @@ caps. What is still open is in `docs/BACKLOG.md` (F1, F1h).
 - **Balanced / stat-priority** — rank builds by a weighted sum over stats.
   Per-stat priorities are pool shares; each weighted stat is always
   normalized by its **potential** — the max that stat can reach from this
-  pool (min floors excluded: a floor constrains the run, not the yardstick —
-  honoring them made every floored ghost intractable on real vaults), found
+  pool (min floors and max ceilings excluded, a stat-gated bonus counted at
+  its best case: these rules constrain the run, not the yardstick, and
+  honoring them made ghosts intractable on real vaults), found
   by a ghost single-stat run before the real search — so the score is "fraction of achievable" per
-  axis (0..1 overall, except that a ghost cut off by its wall-clock
-  deadline leaves a best-so-far divisor, which can push its axis a little
+  axis (0..1 overall, except that the damage ghost of a skill that
+  multiplies two stats, the only one with a time limit, may leave a best-so-far divisor, which can push its axis a little
   past 1) and a SPD point and an HP point compare fairly.
   Raw-point weighting is gone.
 - **Damage** — rank by damage of a **chosen skill** (e.g. "A1"): this is our

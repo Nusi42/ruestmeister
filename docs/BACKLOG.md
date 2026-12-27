@@ -900,24 +900,10 @@ leg log and arena log in the store, before asking for a live test.
       two HP-share shields (Blood Shield 500153, Volcardiac Heart 3000019)
       into eHP as a constant `SET_SHIELD`-style factor;
   (c) remaining live checks: the three run-stop paths (cancel, manual
-      Finish, auto-finish) during a real run — now including the
-      COVERAGE-SCALED converge wait (retuned: the
-      quiet spell shrinks toward a third of the configured timer, reaching
-      the floor at 2% settled — what 32 threads prove in about a minute —
-      and counts only from the exhaustive pass's own start, so the
-      budget-bounded preliminaries can no longer expire it before stage 4
-      runs; a run that proves nothing still waits the full timer). Worth
-      one live watch that the shortened wait reads naturally rather than
-      as the run quitting early · the light (parchment)
+      Finish, auto-finish) during a real run · the light (parchment)
       scheme · the effect-icon warm firing on the session's first battle
       (`warm_effect_icons` — after one ordinary battle the effect pickers
       show real art forever; letter placeholders until then);
-      ⚠ NO automated coverage for the converge policy: it needs a live
-      progress STREAM, and the e2e server serves the production bundle
-      (so a spec cannot import the pure helper) while no JS unit runner
-      exists. Driving it would mean a mock fixture that gets the optimizer
-      page to a running state — worth building when something else needs
-      that fixture too.
   (d) per-axis gains/losses graph: show what
       changing an axis would gain/cost, without meaningful extra compute.
       Two cheap layers: (1) EXACT marginal bars — the compiled damage form
@@ -1195,6 +1181,12 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   admissible). Interim answer: damage objective +
   HP/DEF min floors prunes fine.
   Context: Read `docs/reference/optimizer-performance.md` before touching the search; later features are gated via `src/capabilities.ts`.
+- **F1 Damage of a skill that multiplies two stats is slow to prove**
+  (ATK × SPD, e.g. Razelvarg; a skill with a rider too): the damage profiles
+  stand down, so its Prepare goal still runs to `PRODUCT_GHOST_DEADLINE` and
+  its divisor can depend on the PC. Open: how that goal ends, and a joint
+  bound for the product, the way the eHP profile holds HP and DEF.
+  Context: `docs/reference/optimizer-performance.md`, "What makes a Prepare ghost slow".
 - **F1 Skill coverage** — 97.4% of kit skills scoreable (measure with
   `cargo run -p combat --example profile_sweep --release`, reference in
   `damage-formula.md`). The gaps are runtime-only shapes (effect-presence

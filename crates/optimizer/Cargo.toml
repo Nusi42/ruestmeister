@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+log.workspace = true
 serde.workspace = true
 # The pool module decodes the store's raw bridge JSON (pure JSON-in/data-out).
 serde_json.workspace = true

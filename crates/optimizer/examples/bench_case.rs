@@ -283,6 +283,7 @@ fn main() {
                 &case.sets,
                 &case.ctx,
                 &settings,
+                threads,
                 |_, _| started.elapsed() < cap,
             );
             let ghost = started.elapsed();

@@ -28,9 +28,12 @@ fn main() {
 
     let started = Instant::now();
     let mut st = case.settings.clone();
+    let mut last_done = None;
     let potentials =
-        optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, |done, total| {
-            println!("[{:7.2}s] prepare ghost {done}/{total}", started.elapsed().as_secs_f64());
+        optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, 1, |done, total| {
+            if last_done.replace(done) != Some(done) {
+                println!("[{:7.2}s] prepare ghost {done}/{total}", started.elapsed().as_secs_f64());
+            }
             cancel_at.is_none_or(|c| started.elapsed().as_secs_f64() < c)
         });
     potentials.apply_to(&mut st);

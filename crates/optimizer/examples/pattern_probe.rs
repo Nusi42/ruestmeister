@@ -36,7 +36,8 @@ fn main() {
     let (case, pool, fixed) = case_io::load(&path);
     // Potentials of the FULL pool, so every pattern's scores compare.
     let mut st = case.settings.clone();
-    let pots = optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, |_, _| true);
+    let pots =
+        optimizer::stat_potentials(&pool, &fixed, &case.sets, &case.ctx, &st, 1, |_, _| true);
     pots.apply_to(&mut st);
     let &(req_set, need) = case.settings.required_sets.first().expect("case has a required set");
     let mut slots: Vec<u8> = pool.iter().map(|p| p.slot).collect();

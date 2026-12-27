@@ -15,10 +15,10 @@ is not: on endgame-shaped pools no build proves at interactive timescales, the
 mass sitting at depths 7-8 where 98-99.6% of nodes die *at entry* (the bounds
 are right, one level too late).
 
-Product call: proving's value IS the shorter converge wait, so
-coverage buys the wait down to its floor at 2% settled, and the quiet clock
-counts only from stage 4's own start (both in `OptimizerPage`). Cores shorten
-the run without any run finishing on weaker evidence.
+Product call: the auto-finish wait is the user's number in full, never
+shortened by coverage (a few percent settled say little about the rest, and
+how fast they arrive depends on the PC). The quiet clock counts only from
+stage 4's own start (`watchTick` in `src/optimizer/queue.ts`).
 
 ## The root split, and why it flattens
 
@@ -127,10 +127,29 @@ leaves, best score and the per-check cost proxies (direction evals,
 profile point scans). `scripts/cpu-time.ps1` is there when cpu time is
 worth reading on a quiet machine.
 
-The damage GHOST (any run that blends damage with a stat or eHP) is still
-wall-clock: it runs to its 30 s `GHOST_DEADLINE` on the Nais team case, so
-that case's potentials — and every score divided by them — depend on how
-busy the machine is.
+One GHOST is still wall-clock: the damage goal of a skill that multiplies two
+stats (ATK × SPD) or carries a rider, blended with a stat or eHP. It runs to
+its 30 s `PRODUCT_GHOST_DEADLINE`, so its divisor can depend on the PC.
+
+## What makes a Prepare ghost slow
+
+Measured one ingredient at a time on goals that did not finish in minutes.
+In all of them the best build showed up within seconds; the rest was proof.
+
+- **A live stat gate** ("+6% damage while the enemy has more MAX HP"): HP
+  turns harmful, so dominance keeps 298 pieces of a slot instead of 51. Counted
+  as always on, the same goals finish in 2-8 s on one core. `team-nais-ss4-dmg`
+  went from 0.0007% covered in 20 s to done, and its divisor cut off at 45 s
+  had been 1.8% too low.
+- **A max ceiling on the scored stat**: the walk hunts for the sum that lands
+  exactly on it. Without the ceiling, and clamped to it: at once.
+- **A product of two stats**: the damage profiles stand down. Splitting into
+  narrow SPD bands does not help (the band's own floor is the slow part); a
+  tangent plane instead of the product finds the same build from any start but
+  does not finish either. Open: `docs/BACKLOG.md`.
+- **One core per goal** left the others idle: 85 s became 6.7 s on 24 cores.
+
+`ghost_probe` prints the time of every goal of a frozen case.
 
 ## Built, measured, reverted — do not re-open on a hunch
 

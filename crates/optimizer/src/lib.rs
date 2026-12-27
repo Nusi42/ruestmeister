@@ -863,6 +863,18 @@ impl GearGate {
         self.ig < 0.0 || self.dmul < 0.0 || self.taken < 0.0
     }
 
+    /// Settles the gate at its better side whatever the sheet (the
+    /// yardstick's reading, [`stat_potentials`]); false drops it, off being
+    /// better. One that both helps and costs stays live.
+    fn settle_best(&mut self) -> bool {
+        if self.settled() || (self.on_helps() && self.off_helps()) {
+            return true;
+        }
+        self.threshold = if self.above { f64::NEG_INFINITY } else { f64::INFINITY };
+        self.strict = false;
+        self.on_helps()
+    }
+
     /// What the gate's axis means to dominance: more of it may RAISE the
     /// score (on above, and on helps) or LOWER it (on below, and on helps
     /// — more of the axis switches the bonus off), mirrored for a gate
@@ -949,6 +961,13 @@ impl DamageObjective {
             CritMode::Avg => self.crit_cap.max(0.0),
             CritMode::Never => 0.0,
         }
+    }
+
+    /// Whether every piece adds its own share to the damage: no product of
+    /// two stats, no rider beside the formula. The damage profiles, the
+    /// strongest bound of a damage run, need it.
+    fn is_additive(&self) -> bool {
+        self.cross.is_none() && self.rider.is_none()
     }
 
     /// A crit axis the objective actually reads: C.DMG unless crits never
@@ -1126,11 +1145,11 @@ pub struct Settings {
     pub taken_gates: Vec<GearGate>,
     pub rules: [StatRule; STATS],
     /// Per-stat score divisors: each weighted stat's achievable (capped)
-    /// maximum from this pool — min floors excluded, the yardstick ignores
-    /// them (see [`stat_potentials`]) — found by ghost runs. The
+    /// maximum from this pool — the yardstick ignores min floors and max
+    /// ceilings (see [`stat_potentials`]) — found by ghost runs. The
     /// balanced score is then a fraction-of-potential per axis — a SPD point
     /// and an HP point compare fairly, and the total score lands in 0..1,
-    /// except that a ghost cut off by [`GHOST_DEADLINE`] leaves its
+    /// except that a ghost cut off by [`PRODUCT_GHOST_DEADLINE`] leaves its
     /// best-so-far as the divisor (a lower bound on the true maximum), so
     /// that axis can exceed 1 a little. 1.0 on unweighted axes (and
     /// everywhere until the ghosts ran).
@@ -6941,7 +6960,7 @@ fn optimize_impl(
         // tightens exactly where the nodes are.
         // A rider is not part of `L` — its gains sit outside the frontier's
         // L-and-crit accounting, so those runs stand the profiles down too.
-        if d.weight > 0.0 && d.cross.is_none() && d.rider.is_none() {
+        if d.weight > 0.0 && d.is_additive() {
             // Mitigation is NOT folded here — the node check multiplies the
             // per-class/depth-refined factor in, which is what makes the
             // damage profile actually cut (the root-level ig ceiling alone
@@ -7841,17 +7860,12 @@ impl Potentials {
     }
 }
 
-/// Wall-clock backstop per Prepare ghost. Floor-free ghosts measured ≤
-/// 7.4 s on the widest captured vault (titus, 7005 pieces) on a fast box;
-/// 30 s covers a several-times-slower PC. Hitting it costs only divisor
-/// tightness — the capped ghost's best-so-far still applies (see
-/// [`stat_potentials`]) — never correctness, so generous is right. Met the
-/// same wall the Reachable panel's `CURVE_GHOST_BUDGET` hit first;
-/// the two stay DIFFERENT numbers on purpose — a
-/// capped Reachable cell just prints a ">=" floor, so its budget can be
-/// tight, while a capped potential under-scales a whole axis of the real
-/// run's score.
-const GHOST_DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
+/// Time limit of a damage ghost whose skill is not a sum of stats
+/// ([`DamageObjective::is_additive`]): the damage profiles stand down there,
+/// and proving the maximum of an ATK × SPD skill takes minutes on every core.
+/// Cut off, the best build found so far is the divisor. Every other ghost
+/// runs to its end.
+const PRODUCT_GHOST_DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Wall-clock budget per Reachable-panel ghost: each stat axis and the eHP
 /// row. Time, not checks: a
@@ -7859,8 +7873,8 @@ const GHOST_DEADLINE: std::time::Duration = std::time::Duration::from_secs(30);
 /// dominate per-node cost there — measured via `ceilings_bench`,
 /// "Reachable isn't calculated"). A capped eHP ghost leaves its cell as a
 /// ">=" floor and a capped stat axis leaves its cell empty, which is why
-/// this can be much tighter than
-/// `GHOST_DEADLINE`. Lives HERE so the panel (src-tauri) and
+/// the panel may cut any ghost off and the run's own ([`stat_potentials`]),
+/// whose value scales every score, may not. Lives HERE so the panel (src-tauri) and
 /// `ceilings_bench` measure the same wall — the bench used to carry a
 /// hand-copied mirror.
 pub const CURVE_GHOST_BUDGET: std::time::Duration = std::time::Duration::from_secs(5);
@@ -7898,8 +7912,9 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 
 /// Ghost runs feeding [`Settings::potentials`]: for each weighted stat
 /// (both modes), the maximum capped total a build from THIS pool can
-/// reach when only that stat is scored — same slots, fixed pieces, max
-/// ceilings and required sets as the real run, but IGNORING min floors.
+/// reach when only that stat is scored — same slots, fixed pieces and
+/// required sets as the real run, but IGNORING min floors, max ceilings and
+/// the condition of a stat-gated bonus.
 /// The floors constrain the RUN, not the yardstick:
 /// honoring them made every damage/eHP ghost the hard exact search itself —
 /// on all four captured vaults a floored damage ghost outran any budget
@@ -7908,7 +7923,7 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// 1.0 fallback, which un-normalizes the whole blend. A floor-free maximum
 /// is still an upper bound on the floored one (gear is non-negative), so
 /// floor-stripping itself keeps each term's fraction ≤ 1 — a ghost cut off
-/// by [`GHOST_DEADLINE`] is the one thing that can undershoot a divisor
+/// by [`PRODUCT_GHOST_DEADLINE`] is the one thing that can undershoot a divisor
 /// and push its axis past 1 (see below); the blend's calibration shifts
 /// only by the floors' compression (measured ~0.78 on sieg's damage axis).
 /// Dividing the pool score by these makes
@@ -7919,8 +7934,22 @@ pub fn ghost_roster(st: &Settings) -> GhostRoster {
 /// runs the same way — its best raw eHP becomes the eHP share's divisor
 /// (an eHP-only run skips it: raw eHP needs no normalizer, and the ghost
 /// would be the whole run twice). Floor-free single-objective searches
-/// prune hard, so each ghost is far cheaper than the real search; the
-/// per-ghost [`GHOST_DEADLINE`] backstop covers the pathological rest.
+/// prune hard, so most ghosts are far cheaper than the real search.
+///
+/// Ceilings and gates go the way of the floors, for the same reason: each
+/// made a ghost outrun any budget. Under a ceiling on the scored axis the
+/// walk hunts for the sum that lands exactly on it, and countless builds
+/// come within a hair; the maximum without it, clamped to it, is the same
+/// yardstick at once. A live gate ("+6% damage while the enemy has more MAX
+/// HP than her") makes more of a stat harmful, so dominance keeps several
+/// times the pieces; its bonus counts at its best case, which puts the
+/// divisor at most that bonus too high.
+///
+/// No ghost has a time limit except the one [`PRODUCT_GHOST_DEADLINE`]
+/// names: a divisor cut off early depends on how fast the PC is, and so would
+/// the ranking. `threads` splits each ghost's walk and never changes the
+/// divisor of a ghost that finishes.
+///
 /// `keep_going(done, total)`
 /// is polled between bound checks with the ghost count finished so far and
 /// the total planned — the caller's per-stage progress bar — and returning
@@ -7931,6 +7960,7 @@ pub fn stat_potentials(
     sets: &[SetDef],
     ctx: &ChampionCtx,
     st: &Settings,
+    threads: usize,
     mut keep_going: impl FnMut(usize, usize) -> bool,
 ) -> Potentials {
     let mut out = Potentials { stats: [1.0; STATS], ehp: 1.0, damage: 1.0 };
@@ -7951,12 +7981,20 @@ pub fn stat_potentials(
         Damage,
     }
 
-    // The shared ghost base: the run's settings with every min floor
-    // stripped — the yardstick ignores floors (see the doc above).
+    // The shared ghost base: the run's settings without the rules the
+    // yardstick ignores (see the doc above).
     let base = {
         let mut b = st.clone();
         for r in b.rules.iter_mut() {
             r.min = None;
+            r.max = None;
+        }
+        // Gates no build can switch on drop out first: their bonus is not a
+        // best case, it never happens.
+        let (mut b, _) = run_settings(&b, pool, fixed, sets, ctx);
+        b.taken_gates.retain_mut(GearGate::settle_best);
+        if let Some(d) = b.damage.as_mut() {
+            d.gates.retain_mut(GearGate::settle_best);
         }
         b
     };
@@ -8009,95 +8047,43 @@ pub fn stat_potentials(
         roster.push((Ghost::Damage, ghost));
     }
 
-    // The ghosts are independent — each reads the shared pool and writes its
-    // own divisor — so they run CONCURRENTLY, one per core up to the roster
-    // size. A config weighting several stats used to pay for them one after
-    // another while the other cores sat idle; the whole stage is now as long
-    // as its slowest ghost rather than their sum.
-    //
-    // `keep_going` is the caller's `&mut FnMut` — not `Send`, and it owns the
-    // app's emit state — so it stays on THIS thread. Unlike the exhaustive
-    // pass, this thread does NOT take a share of the work: it only polls. A
-    // ghost is one indivisible walk that can run for minutes, so a reporting
-    // thread that also walked would stop answering the caller for the whole
-    // of its own ghost — no stage bar, and a cancel (or the run's cap) not
-    // seen until it finished. The workers talk back through two atomics:
-    // `finished` (ghosts done, for the bar) and `stop` (which every ghost
-    // polls between bound checks).
-    let workers =
-        std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1).min(roster.len());
-    let finished = AtomicUsize::new(0);
-    let stop = AtomicBool::new(false);
-    let next = AtomicUsize::new(0);
-    let results: std::sync::Mutex<Vec<(usize, Option<f64>)>> = std::sync::Mutex::new(Vec::new());
-
-    // One ghost, by roster index — the body every worker (and this thread)
-    // runs. Polls `stop` only: the progress callback is not shareable, so a
-    // worker cannot report, and a ghost that finds nothing simply leaves the
-    // 1.0 fallback in place.
-    let run_one = |i: usize| {
-        let deadline = std::time::Instant::now() + GHOST_DEADLINE;
-        let best = optimize_impl(pool, fixed, sets, ctx, &roster[i].1, false, 1, |_| {
-            !stop.load(AtomicOrdering::Relaxed) && std::time::Instant::now() < deadline
-        })
-        .builds
-        .first()
-        .map(|b| b.score);
-        finished.fetch_add(1, AtomicOrdering::Relaxed);
-        let mut r = match results.lock() {
-            Ok(r) => r,
-            Err(p) => p.into_inner(),
+    // One ghost after another, each split across every core the run may use:
+    // the stage is as slow as its hardest ghost, and that one alone is nearly
+    // all of the work. The caller is answered from inside each walk, so a
+    // pause or a cancel lands there like in the main search.
+    for (done, (goal, ghost)) in roster.iter().enumerate() {
+        let started = std::time::Instant::now();
+        let deadline = ghost
+            .damage
+            .as_ref()
+            .filter(|d| !d.is_additive())
+            .map(|_| started + PRODUCT_GHOST_DEADLINE);
+        let mut cancelled = false;
+        let run = optimize_impl(pool, fixed, sets, ctx, ghost, false, threads, |_| {
+            cancelled = !keep_going(done, total);
+            !cancelled && deadline.is_none_or(|d| std::time::Instant::now() < d)
+        });
+        // The run is dying: a half-measured divisor must never score a build.
+        if cancelled {
+            return Potentials { stats: [1.0; STATS], ehp: 1.0, damage: 1.0 };
+        }
+        let name = match goal {
+            Ghost::Stat(s) => AXIS_DEBUG_LABELS[*s],
+            Ghost::Ehp => "eHP",
+            Ghost::Damage => "damage",
         };
-        r.push((i, best));
-    };
-
-    std::thread::scope(|scope| {
-        for _ in 0..workers {
-            scope.spawn(|| loop {
-                if stop.load(AtomicOrdering::Relaxed) {
-                    break;
-                }
-                let i = next.fetch_add(1, AtomicOrdering::Relaxed);
-                if i >= roster.len() {
-                    break;
-                }
-                run_one(i);
-            });
-        }
-        // Poll until every ghost is home, or the caller says stop. Sleeping
-        // between polls rather than spinning: a ghost runs for seconds and
-        // this thread's only job is to keep the caller answered.
-        while finished.load(AtomicOrdering::Relaxed) < roster.len() {
-            if !keep_going(finished.load(AtomicOrdering::Relaxed), total) {
-                stop.store(true, AtomicOrdering::Relaxed);
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(50));
-        }
-    });
-
-    // A caller CANCEL discards everything — the run is dying, divisors
-    // will never score a build, and returning unit keeps the old contract.
-    // A ghost that hit its own GHOST_DEADLINE is different: the run goes
-    // on, so its best-so-far DOES contribute below. That is a lower bound
-    // on the true maximum — dividing by it can push one term's fraction a
-    // little over 1 — but a floor-free ghost finds near-max builds in its
-    // first seconds, and the alternative (1.0) is the raw-units scale
-    // mismatch the potentials exist to prevent.
-    if stop.load(AtomicOrdering::Relaxed) {
-        return out;
-    }
-    let results = match results.into_inner() {
-        Ok(r) => r,
-        Err(p) => p.into_inner(),
-    };
-    for (i, best) in results {
-        let Some(v) = best else { continue };
-        if v <= 1e-9 {
+        log::info!(
+            "optimizer prepare: {name} {} after {:.1} s on {threads} thread(s)",
+            if run.complete { "measured" } else { "cut off at its time limit" },
+            started.elapsed().as_secs_f64()
+        );
+        // A ghost that finds nothing leaves the 1.0 fallback in place.
+        let Some(v) = run.builds.first().map(|b| b.score).filter(|v| *v > 1e-9) else {
             continue;
-        }
-        match roster[i].0 {
-            Ghost::Stat(s) => out.stats[s] = v,
+        };
+        match goal {
+            // No build of the run scores more than the axis's own maximum.
+            Ghost::Stat(s) => out.stats[*s] = st.rules[*s].max.map_or(v, |m| v.min(m)),
             Ghost::Ehp => out.ehp = v,
             Ghost::Damage => out.damage = v,
         }
@@ -8687,7 +8673,7 @@ mod tests {
         st.rules[SPD].weight = 40.0;
         st.rules[SPD].cap = Some(140.0);
         st.rules[ACC].min = Some(70.0);
-        let got = stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).stats;
+        let got = stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).stats;
         for &axis in &[HP, SPD] {
             let mut ghost = st.clone();
             for (a, r) in ghost.rules.iter_mut().enumerate() {
@@ -8708,10 +8694,48 @@ mod tests {
         }
     }
 
+    /// The yardstick ignores max ceilings and counts a stat gate at its best
+    /// case: every divisor is the plain maximum, a stat's clamped to its own
+    /// ceiling, the damage as if the bonus were on for every build.
+    #[test]
+    fn stat_potentials_ignore_ceilings_and_gate_conditions() {
+        let pool = pool(29, 3, 6);
+        let defs = sets();
+        let measure =
+            |st: &Settings| stat_potentials(&pool, &[], &defs, &ctx(), st, 1, |_, _| true);
+        let mut plain = damage_settings();
+        plain.damage.as_mut().unwrap().weight = 0.5;
+        plain.rules[SPD].weight = 0.5;
+        let want = measure(&plain);
+        assert!(want.stats[SPD] > 1.0 && want.damage > 1.0);
+
+        let hp_mid = median_of(&all_sheets(&pool, &defs, &ctx()), HP);
+        let gate = |dmul: f64, threshold: f64, above: bool| GearGate {
+            axis: HP,
+            threshold,
+            above,
+            strict: true,
+            ig: 0.0,
+            dmul,
+            taken: 0.0,
+        };
+        let mut st = plain.clone();
+        st.rules[SPD].max = Some(want.stats[SPD] - 5.0);
+        st.rules[ATK].max = Some(1.0);
+        st.damage.as_mut().unwrap().gates = vec![
+            gate(0.5, hp_mid, false), // a bonus some builds have: counted for all
+            gate(-0.4, hp_mid, true), // a cost some builds have: counted for none
+            gate(9.0, 1e9, true),     // a bonus no build can have: not counted
+        ];
+        let got = measure(&st);
+        assert_eq!(got.stats[SPD], want.stats[SPD] - 5.0);
+        assert!((got.damage / want.damage - 1.5).abs() < 1e-9, "{} vs {}", got.damage, want.damage);
+    }
+
     /// Fraction-of-potential scoring: with equal shares, the build realizing
     /// more of its axes' achievable range wins even when its raw points are
     /// tiny — and every score lands in 0..1 (this pool's ghosts complete;
-    /// only a deadline-capped ghost can push an axis past 1, see
+    /// only a ghost cut off by its deadline can push an axis past 1, see
     /// [`Settings::potentials`]).
     #[test]
     fn potentials_make_axes_comparable() {
@@ -8740,7 +8764,7 @@ mod tests {
         st.rules[HP].weight = 0.5;
         st.rules[SPD].weight = 0.5;
         st.top_n = 2;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         // Ghost maxima: base + other + the best single piece per axis.
         assert!((st.potentials[HP] - 16500.0).abs() < 1e-6);
         assert!((st.potentials[SPD] - 155.0).abs() < 1e-6);
@@ -8818,7 +8842,7 @@ mod tests {
         let mut st = survival_settings();
         st.ehp_weight = 2.0 / 3.0;
         st.rules[SPD].weight = 1.0 / 3.0; // pool shares eHP 100 / SPD 50
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         assert!(st.ehp_potential > 1.0, "eHP ghost must have run");
         assert!(st.potentials[SPD] > 1.0, "SPD ghost must have run");
         assert_exact(&pool, &sets(), &st);
@@ -8831,10 +8855,15 @@ mod tests {
     /// would be the whole search twice.
     #[test]
     fn pure_survival_skips_all_ghosts() {
-        let p =
-            stat_potentials(&pool(3, 2, 3), &[], &sets(), &ctx(), &survival_settings(), |_, _| {
-                true
-            });
+        let p = stat_potentials(
+            &pool(3, 2, 3),
+            &[],
+            &sets(),
+            &ctx(),
+            &survival_settings(),
+            1,
+            |_, _| true,
+        );
         assert_eq!(p.ehp, 1.0);
         assert!(p.stats.iter().all(|&v| v == 1.0));
     }
@@ -9797,7 +9826,7 @@ mod tests {
             d.weight = 2.0 / 3.0;
         }
         st.rules[SPD].weight = 1.0 / 3.0;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         assert!(st.damage.as_ref().unwrap().potential > 1.0, "damage ghost must have run");
         assert!(st.potentials[SPD] > 1.0, "SPD ghost must have run");
         assert_exact(&pool, &sets(), &st);
@@ -9816,7 +9845,7 @@ mod tests {
             d.weight = 0.5;
         }
         st.ehp_weight = 0.5;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         assert_exact(&pool, &sets(), &st);
     }
 
@@ -9917,7 +9946,7 @@ mod tests {
         both.damage.as_mut().unwrap().weight = 0.5;
         both.ehp_weight = 0.5;
         both.taken_gates = se.taken_gates.clone();
-        stat_potentials(&pool, &[], &defs, &ctx(), &both, |_, _| true).apply_to(&mut both);
+        stat_potentials(&pool, &[], &defs, &ctx(), &both, 1, |_, _| true).apply_to(&mut both);
         assert_exact(&pool, &defs, &both);
 
         // On a coupled sheet the gates read the coupled totals.
@@ -10098,7 +10127,7 @@ mod tests {
         let mut mix = st.clone();
         mix.damage.as_mut().unwrap().weight = 0.5;
         mix.ehp_weight = 0.5;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &mix, |_, _| true).apply_to(&mut mix);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &mix, 1, |_, _| true).apply_to(&mut mix);
         assert_exact(&pool, &sets(), &mix);
         // The rider is in the readout, outside every factor.
         let d = st.damage.as_ref().unwrap();
@@ -10170,7 +10199,7 @@ mod tests {
             d.weight = 2.0 / 3.0;
         }
         st.rules[ACC].weight = 1.0 / 3.0;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         assert!(st.damage.as_ref().unwrap().potential > 1.0, "damage ghost must have run");
         assert_exact(&pool, &sets(), &st);
     }
@@ -10186,7 +10215,7 @@ mod tests {
             d.weight = 0.5;
         }
         st.ehp_weight = 0.5;
-        stat_potentials(&pool, &[], &sets(), &ctx(), &st, |_, _| true).apply_to(&mut st);
+        stat_potentials(&pool, &[], &sets(), &ctx(), &st, 1, |_, _| true).apply_to(&mut st);
         assert_exact(&pool, &sets(), &st);
     }
 

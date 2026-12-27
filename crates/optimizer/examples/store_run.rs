@@ -709,9 +709,10 @@ fn main() {
     );
 
     let started = Instant::now();
-    let potentials = optimizer::stat_potentials(&pieces, &fixed, &defs, &ctx, &solver, |_, _| {
-        started.elapsed() < cap
-    });
+    let potentials =
+        optimizer::stat_potentials(&pieces, &fixed, &defs, &ctx, &solver, threads, |_, _| {
+            started.elapsed() < cap
+        });
     println!(
         "potentials ({:.1}s): {}",
         started.elapsed().as_secs_f64(),
