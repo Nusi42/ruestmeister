@@ -3082,6 +3082,10 @@ const PREP_BUDGET_MIN: std::time::Duration = std::time::Duration::from_millis(25
 /// budget, sieg's at 1.9 s).
 const SEED_BUDGET_SHARE: f64 = 2.0 / 3.0;
 
+/// Where the minis end on the seeding stage's bar; the scout
+/// ([`layers::scout`]) fills the rest.
+const SEED_BAR: f64 = 0.5;
+
 /// Share of the SEEDING slice the open (no required grant set) mini may
 /// spend before the per-family minis get their turn. Both are appetite-bound
 /// on damage-hard shapes, and the open one runs first, so without a split of
@@ -7424,7 +7428,7 @@ fn optimize_impl(
             // "jumping up" in Results). The report
             // therefore carries the run's list merged with the mini's.
             let mut seed_progress = |p: Progress<'_>| {
-                let frac = (seed_started.elapsed().as_secs_f64() / seed_secs).min(1.0);
+                let frac = SEED_BAR * (seed_started.elapsed().as_secs_f64() / seed_secs).min(1.0);
                 let mini_top = p.top;
                 let top = || {
                     let mut all = ranked_builds(incumbent.snapshot(), pool, fixed, sets, ctx, st);
@@ -7560,6 +7564,16 @@ fn optimize_impl(
         let mut warm_keep = || on_progress(keepalive());
         search.warm_start(&dive_rules, &mut warm_keep);
     }
+    let from = layers::From { threads, start: &start, start_amort: &start_amort };
+    // The dives and minis move a build or a shortlist at a time and stay
+    // below the optimum on floored damage runs, some by 14%. The waves keep
+    // their own time budget behind it.
+    let scouted = std::time::Instant::now();
+    if purpose == Purpose::Search && !search.is_cancelled() && search.scout_fits() {
+        let bar = if mini_seed { SEED_BAR } else { 0.0 };
+        layers::scout(&mut search, from, bar, &mut on_progress);
+    }
+    let scouting = scouted.elapsed();
     search.stats.warm_secs = warm_started.elapsed().as_secs_f64();
     search.stats.warm_best = if incumbent.is_empty() { f64::MIN } else { incumbent.best() };
     search.stats.warm_floor = incumbent.floor().unwrap_or(f64::MIN);
@@ -7582,7 +7596,7 @@ fn optimize_impl(
     // expensive wave; a run that would walk for minutes gets its
     // near-greedy rings covered early, which is exactly when a cancelled
     // run needs them.
-    let wave_deadline = warm_started + budget;
+    let wave_deadline = warm_started + budget + scouting;
     // The waves' own clock, for the stage bar: this stage ends when the
     // budget does, so its progress is elapsed-over-budget (see the callback).
     let wave_started = std::time::Instant::now();
@@ -7641,7 +7655,7 @@ fn optimize_impl(
     if !search.is_cancelled() {
         covered = if purpose == Purpose::Maximum
             && search.layers_fit()
-            && layers::walk(&mut search, threads, start, start_amort, &mut on_progress)
+            && layers::walk(&mut search, from, &mut on_progress)
         {
             1.0
         } else {
@@ -10362,6 +10376,42 @@ mod tests {
             }
         }
         assert_eq!(walked, 96, "every run goes by layers");
+    }
+
+    /// A run's seeding stage fills one bar, forwards and to its end, through
+    /// the minis and the scout; a cancel in it ends the run; and the scout
+    /// leaves the answer exact for every kind of score.
+    #[test]
+    fn a_scouted_run_stays_exact_and_reports_forwards() {
+        let mut floors = damage_settings();
+        floors.rules[SPD].min = Some(125.0);
+        floors.required_sets = vec![(2, 2)];
+        let mut ceiling = balanced_settings();
+        ceiling.rules[HP].max = Some(17_000.0);
+        for st in [floors.clone(), ceiling, survival_settings(), bilinear_settings()] {
+            assert_exact(&pool(91, 6, 6), &sets(), &st);
+        }
+        let pool = pool(92, 9, 7);
+        let mut seen: Vec<f64> = Vec::new();
+        let out = optimize_with(&pool, &[], &sets(), &ctx(), &floors, 2, |p| {
+            if p.phase == SearchPhase::Seed && p.covered > 0.0 {
+                seen.push(p.covered);
+            }
+            true
+        });
+        assert!(out.complete);
+        assert!(seen.windows(2).all(|w| w[0] <= w[1]), "the bar went back: {seen:?}");
+        assert!(seen.iter().all(|c| (0.0..=1.0).contains(c)));
+        assert!(seen.last().is_some_and(|c| *c > SEED_BAR), "the scout reports: {seen:?}");
+        // A cancel at any moment of the scout ends the run.
+        for after in 1..60 {
+            let mut asked = 0;
+            let out = optimize_with(&pool, &[], &sets(), &ctx(), &floors, 2, |p| {
+                asked += usize::from(p.phase == SearchPhase::Seed && p.covered >= SEED_BAR);
+                asked < after
+            });
+            assert!(!out.complete || asked < after, "cancelled at report {after}");
+        }
     }
 
     /// A cancel reaches the layers, and what they cannot answer goes to the
