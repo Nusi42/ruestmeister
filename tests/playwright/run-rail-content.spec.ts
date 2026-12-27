@@ -82,7 +82,7 @@ test("the Run card is the same card idle and live: cost open, no live block", as
     // Nothing of the search lives here any more — not its numbers, not its
     // presses. The press that IS here only queues.
     await expect(card.getByText(/evaluated/)).toHaveCount(0);
-    await expect(card.getByText(/\/4 · /)).toHaveCount(0);
+    await expect(card.getByText(/\/3 · /)).toHaveCount(0);
     for (const name of ["Pause", "Cancel", "Finish", "Stop"]) {
       await expect(card.getByRole("button", { name, exact: true })).toHaveCount(0);
     }
@@ -97,7 +97,7 @@ test("live: the queue card carries the readout — settled leads, the stage besi
   const card = queueCard(page);
   // The step and the stage's own name are ONE caption, so the stage is
   // never a bare ratio with no word beside it.
-  const stage = card.getByText(/^\d\/4 · /);
+  const stage = card.getByText(/^\d\/3 · /);
   await expect(stage).toBeVisible();
   await expect(stage).toContainText("Full sweep");
   // Rate and time left are the reading's caption; the counters are one
@@ -189,7 +189,7 @@ test("a parked search still shows how much it has settled", async ({ page }) => 
   // nothing and the time left really is unknown. The transport's first slot
   // is the way back.
   await expect(card.getByText("Paused", { exact: true })).toBeVisible();
-  await expect(card.getByText(/^\d\/4 · /)).toBeVisible();
+  await expect(card.getByText(/^\d\/3 · /)).toBeVisible();
   await expect(card.getByRole("button", { name: "Resume", exact: true })).toBeVisible();
 });
 

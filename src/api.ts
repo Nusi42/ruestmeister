@@ -3154,7 +3154,7 @@ export type SolverOutcome = {
 };
 /** One run performs several sequential walks — the stage names let the UI
  *  explain why `covered` restarts instead of looking broken. */
-export type SearchPhase = "prepare" | "seed" | "waves" | "exhaustive";
+export type SearchPhase = "prepare" | "seed" | "exhaustive";
 /** covered = share of the search space settled (explored or provably cut) —
  *  PER WALK: it restarts whenever `phase` advances. */
 export type OptimizerProgress = {

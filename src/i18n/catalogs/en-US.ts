@@ -4283,7 +4283,7 @@ const enUS = {
     "A member with no weights and no tie breakers does not run. They keep the gear they wear. The others cannot use it.",
   "manual.opt.queue.liveHeading": "While it runs",
   "manual.opt.queue.stages":
-    "A run has four stages: {one}, {two}, {three} and {four}. Good builds show up early. The last stage goes through everything that is left. That can take long.",
+    "A run has three stages: {one}, {two} and {three}. Good builds show up early. The last stage goes through everything that is left. That can take long.",
   "manual.opt.queue.finish":
     "{finish} keeps the best build so far and goes on to the next champion. It turns green once the run has stopped improving. That is a good time to click it.",
   "manual.opt.queue.stop":
@@ -5852,12 +5852,10 @@ const enUS = {
   // The search stages, named by the PHASES table (which holds these keys).
   "optimizer.phasePreparing": "Preparing",
   "optimizer.phaseFindingBuilds": "Finding builds",
-  "optimizer.phaseFocusedSweep": "Focused sweep",
   "optimizer.phaseFullSearch": "Full sweep",
   "optimizer.stageTipPrepare": "1 · Preparing — what each stat could reach",
   "optimizer.stageTipSeed": "2 · Finding builds — strongest pieces first",
-  "optimizer.stageTipWaves": "3 · Focused sweep — around the best build",
-  "optimizer.stageTipExhaustive": "4 · Full sweep — everything else",
+  "optimizer.stageTipExhaustive": "3 · Full sweep — everything else",
   "optimizer.stageTipConverge": "Finish turns green once the run stops improving.",
   "optimizer.stageTipNote": "Last gain: when the best build last improved.",
 
@@ -6011,7 +6009,7 @@ const enUS = {
 
   // The live block — what is being searched, and how far along it is.
   "queue.npSetup": "{what} · {nth} of {total}",
-  "queue.npStage": "{n}/4 · {label}",
+  "queue.npStage": "{n}/3 · {label}",
   "queue.npStopped": "Stopped",
   "queue.npEvaluated": "{n} evaluated",
   "queue.npGain": "Gain · {ago}",

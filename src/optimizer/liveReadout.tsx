@@ -48,8 +48,7 @@ export function searchElapsedMs(w: typeof searchWatch): number | null {
 const PHASES: Record<SearchPhase, { step: number; label: I18nKey }> = {
   prepare: { step: 1, label: "optimizer.phasePreparing" },
   seed: { step: 2, label: "optimizer.phaseFindingBuilds" },
-  waves: { step: 3, label: "optimizer.phaseFocusedSweep" },
-  exhaustive: { step: 4, label: "optimizer.phaseFullSearch" },
+  exhaustive: { step: 3, label: "optimizer.phaseFullSearch" },
 };
 
 /** The stage a phase names, falling back to the first one.
@@ -72,7 +71,6 @@ export function StageTip() {
       points={[
         t("optimizer.stageTipPrepare"),
         t("optimizer.stageTipSeed"),
-        t("optimizer.stageTipWaves"),
         t("optimizer.stageTipExhaustive"),
         t("optimizer.stageTipConverge"),
       ]}

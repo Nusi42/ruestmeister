@@ -103,7 +103,7 @@ test("a phase this build does not know still renders the run", async ({ page }) 
   await expect(liveBlock(page)).toBeVisible();
   // The stage caption sits beside the reading and names the fallback stage
   // rather than rendering nothing: the step, then the stage's own name.
-  await expect(page.getByText(/^\d\/4 · /)).toBeVisible();
+  await expect(page.getByText(/^\d\/3 · /)).toBeVisible();
 });
 
 test("a run that ENDED while away leaves no live readout behind", async ({ page }) => {

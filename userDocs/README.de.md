@@ -1153,9 +1153,9 @@ eines Teams. Geht ohne das Spiel.
 
 #### Während er läuft
 
-- Ein Lauf hat vier Abschnitte: **Vorbereitung**, **Suche nach Builds**,
-  **Gezielte Suche** und **Volle Suche**. Gute Builds erscheinen früh. Der
-  letzte Abschnitt geht alles durch, was übrig ist. Das kann lange dauern.
+- Ein Lauf hat drei Abschnitte: **Vorbereitung**, **Suche nach Builds** und
+  **Volle Suche**. Gute Builds erscheinen früh. Der letzte Abschnitt geht
+  alles durch, was übrig ist. Das kann lange dauern.
 - **Abschließen** behält den bisher besten Build und geht zum nächsten
   Champion. Der Knopf wird grün, sobald der Lauf sich nicht mehr verbessert.
   Dann ist ein guter Zeitpunkt für den Klick.

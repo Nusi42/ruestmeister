@@ -1564,8 +1564,7 @@ pub struct Outcome {
 }
 
 /// Which walk of a run is currently reporting. One run performs SEVERAL
-/// sequential tree walks (seed minis → discrepancy waves → the exhaustive
-/// pass), and each walk legitimately restarts `covered` at 0 — without a
+/// sequential tree walks (seed minis → the exhaustive pass), and each walk legitimately restarts `covered` at 0 — without a
 /// phase tag the UI's progress bar looked broken.
 /// `Prepare` is reserved for the caller's pre-search ghost runs (the search
 /// itself never reports it).
@@ -1577,9 +1576,6 @@ pub enum SearchPhase {
     /// Bounded mini-searches over a shortlist seed the incumbent heap
     /// (their `covered` is forced to 0 — see [`optimize_sub`]).
     Seed,
-    /// Near-greedy discrepancy waves (see [`LDS_WAVES`]) — each wave
-    /// re-walks the tree, so `covered` restarts per wave.
-    Waves,
     /// The exhaustive pass — the only walk whose `covered` honestly means
     /// "this share of the whole space is settled".
     Exhaustive,
@@ -3028,21 +3024,8 @@ const DIR_QUIET_AFTER: u64 = 4096;
 /// near the root those point sets are widest.
 const SFX_QUIET_AFTER: u64 = 64;
 
-/// Limited-discrepancy wave budgets, run before the exhaustive pass: wave
-/// B explores exactly the paths whose per-slot candidate-index sum stays
-/// ≤ B (slots are ordered best-first, so the sum measures distance from
-/// the greedy spine). The near-greedy rings hold the likely-better builds;
-/// pure DFS instead commits to one root candidate's ENTIRE subtree before
-/// trying the next, so a cancelled run's best-so-far missed neighbors the
-/// warm start almost reached (cancelling early
-/// should still yield one of the better combinations). Waves only seed
-/// the top-N heap — the unbounded pass afterwards is the exactness proof,
-/// and it starts with every wave find already armed as its floor.
-const LDS_WAVES: &[u32] = &[4, 16, 64];
-
 /// Multiple of the run's own PREPARATION cost that the preliminaries
-/// (warm-start seeding, discrepancy waves) may spend before the exhaustive
-/// pass starts.
+/// (the seed minis) may spend before the exhaustive pass starts.
 ///
 /// Absolute budgets ("20 s", "10¹² combinations") are the wrong shape:
 /// they bake in one machine's speed and one account's pool, so the same
@@ -3064,47 +3047,34 @@ const LDS_WAVES: &[u32] = &[4, 16, 64];
 ///    eaten the ENTIRE run and the exhaustive pass never started. A budget
 ///    that large is not a budget.
 ///
-/// So the ratio stays modest, ONE deadline (`warm_started + budget`) covers
-/// seeding and waves TOGETHER, and the caller's cancel bridges through every
+/// So the ratio stays modest, and the caller's cancel bridges through every
 /// stage's progress callback — a "share of the run" guard is not expressible
 /// here because the run's length only exists in the caller's callback.
 /// Seeding exists to arm the search, and a seed that replaces the search
-/// cannot prove anything.
-const PREP_BUDGET_RATIO: f64 = 8.0;
+/// cannot prove anything. The minis run on a SHORTLIST, so a build with one
+/// piece outside it stays invisible to them at any budget (measured: 3.4× the
+/// budget, identical find time); this keeps every measured seed find with
+/// margin (harima's optimum lands at 3.7 s of an ~5.9 s budget, sieg's at
+/// 1.9 s).
+const PREP_BUDGET_RATIO: f64 = 16.0 / 3.0;
 
 /// Floor under the preliminaries budget: profile building can be so fast
 /// that a pure ratio would round the seed away on runs that still benefit.
 /// Small enough to be imperceptible on an easy run, never the binding term
 /// on an expensive one.
-const PREP_BUDGET_MIN: std::time::Duration = std::time::Duration::from_millis(250);
+const PREP_BUDGET_MIN: std::time::Duration = std::time::Duration::from_millis(170);
 
-/// Share of the preliminaries budget the seed minis may consume — the rest
-/// is the discrepancy waves' guaranteed slice. Before this split the minis'
-/// deadline WAS the whole budget, and on damage-hard shapes they are
-/// APPETITE-bound (they can eat any budget without finishing), so the waves
-/// — nominally "whatever seeding left over" — got exactly nothing:
-/// `phase_trace` on harima showed Seed → Exhaustive with the
-/// wave loop never walking, and the first stage-4 seconds then delivered
-/// the near-greedy finds the waves exist to surface early (user
-/// observation). The minis run on a SHORTLIST, so a build with one piece
-/// outside it stays invisible to seeding at any budget (measured: 3.4× the
-/// budget, identical find time) — only the waves sweep the FULL pool's
-/// near-greedy rings before the exhaustive pass. 2/3 keeps every measured
-/// seed find with margin (harima's optimum lands at 3.7 s of an ~8.8 s
-/// budget, sieg's at 1.9 s).
-const SEED_BUDGET_SHARE: f64 = 2.0 / 3.0;
-
-/// Share of the SEEDING slice the open (no required grant set) mini may
+/// Share of the preliminaries budget the open (no required grant set) mini may
 /// spend before the per-family minis get their turn. Both are appetite-bound
 /// on damage-hard shapes, and the open one runs first, so without a split of
 /// its own it takes everything: measured on the Nais 4× Stone
 /// Skin case, not one family mini ran. The families are the cheap, targeted
 /// probes — a required set prunes far harder than the open search — so half
-/// the slice is plenty for the open one and buys every family a real look.
+/// the budget is plenty for the open one and buys every family a real look.
 const OPEN_MINI_SHARE: f64 = 0.5;
 
 /// Environment override for the preliminaries budget, in seconds (`0`
-/// disables seeding and waves entirely) — a bench knob for judging what the
+/// disables the seed minis entirely) — a bench knob for judging what the
 /// preliminaries are worth on a given shape, never set by the app.
 fn prep_budget(prep_cost: std::time::Duration) -> std::time::Duration {
     if let Some(secs) =
@@ -4212,7 +4182,7 @@ struct Search<'a> {
     checked: u64,
     visited: u64,
     /// Which walk this search is currently doing — stamped into every
-    /// progress report (the driver flips it between waves and the
+    /// progress report (the driver flips it between the seeding and the
     /// exhaustive pass; nested mini-searches get overridden to `Seed` by
     /// the bridge in [`optimize_sub`]).
     phase: SearchPhase,
@@ -4504,7 +4474,7 @@ impl Search<'_> {
             picks.push(pool_idx);
         }
         if ok {
-            self.dfs(prefix.len(), next, next_amort, picks, on_progress, u32::MAX);
+            self.dfs(prefix.len(), next, next_amort, picks, on_progress);
         }
         for si in banked[..nbanked].iter().rev() {
             picks.pop();
@@ -4539,8 +4509,8 @@ impl Search<'_> {
 
     /// Offers a complete sheet to the top-N list (`ig` = the sheet's exact
     /// ignore-DEF, for damage tie keys). Accepted offers first scan the
-    /// live list for the same combo — the warm start, the discrepancy
-    /// waves and the exhaustive pass all re-visit combos, and a re-offer
+    /// live list for the same combo — the warm start
+    /// and the exhaustive pass re-visit combos, and a re-offer
     /// competes against the WORST kept build, not its own copy. The scan
     /// blocks LIVE duplicates only: an evicted combo lost to a better
     /// ranking under the zone edge of its moment, and under a tolerance a
@@ -5358,9 +5328,6 @@ impl Search<'_> {
     /// slot's carrying region; running the joint check on every candidate
     /// while children were still alive was measured as pure
     /// scan cost).
-    /// `budget` is the remaining discrepancy allowance (see [`LDS_WAVES`]);
-    /// `u32::MAX` = the unbounded exhaustive pass. A candidate at index i
-    /// costs i, so a wave visits exactly the paths whose index sum fits.
     fn dfs(
         &mut self,
         depth: usize,
@@ -5368,7 +5335,6 @@ impl Search<'_> {
         running_amort: [f64; STATS],
         picks: &mut Vec<usize>,
         on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
-        budget: u32,
     ) -> bool {
         if self.is_cancelled() {
             return false;
@@ -5674,11 +5640,6 @@ impl Search<'_> {
             if self.is_cancelled() {
                 return false;
             }
-            // Discrepancy budget: best-first order makes index i the
-            // path's distance from the greedy spine at this slot.
-            if (i as u32) > budget {
-                break;
-            }
             // Required-set feasibility, BEFORE this candidate pays for
             // anything. The same test runs at the child's entry, but by then
             // the candidate has cost a direction sweep (the run's dominant
@@ -5969,8 +5930,7 @@ impl Search<'_> {
                 self.counts[0] += 1; // no deltas — the tally is the point
             }
             picks.push(pool_idx);
-            let child_budget = if budget == u32::MAX { u32::MAX } else { budget - i as u32 };
-            last_corpse = self.dfs(depth + 1, next, next_amort, picks, on_progress, child_budget);
+            last_corpse = self.dfs(depth + 1, next, next_amort, picks, on_progress);
             picks.pop();
             if si != 0 || self.count_no_set {
                 self.counts[si] -= 1;
@@ -7474,19 +7434,16 @@ fn optimize_impl(
             }
             sub_idx.extend(keep.iter().map(|&i| cands[i].pool_idx));
         }
-        // The minis' own deadline is a SHARE of the budget, not all of it
-        // (see [`SEED_BUDGET_SHARE`]) — seeding is appetite-bound on
-        // damage-hard shapes and would otherwise starve the waves to zero.
-        let seed_deadline = warm_started + budget.mul_f64(SEED_BUDGET_SHARE);
-        // ...and the OPEN mini is appetite-bound in exactly the same way, so
-        // it gets its own earlier deadline: it would otherwise spend the
-        // whole seeding slice and leave the per-family minis — the ones that
+        let seed_deadline = warm_started + budget;
+        // The OPEN mini is appetite-bound on damage-hard shapes, so it gets
+        // its own earlier deadline: it would otherwise spend the whole
+        // budget and leave the per-family minis — the ones that
         // go straight at a grant set's ladder — with nothing (the family
         // minis never ran at all on a 4× Stone Skin
         // damage run, and the 4-Lethal optimum surfaced only when the
         // exhaustive pass reached it ~130 s in; given a slice, the Lethal
         // family mini finds it in seconds).
-        let open_deadline = warm_started + budget.mul_f64(SEED_BUDGET_SHARE * OPEN_MINI_SHARE);
+        let open_deadline = warm_started + budget.mul_f64(OPEN_MINI_SHARE);
         if sub_idx.len() * 2 < pool.len() {
             let sub_pool: Vec<Piece> = sub_idx.iter().map(|&i| pool[i].clone()).collect();
             // Each mini's builds go into the RUN's list the moment that mini
@@ -7685,75 +7642,6 @@ fn optimize_impl(
     search.stats.warm_floor = incumbent.floor().unwrap_or(f64::MIN);
 
     let mut picks = Vec::new();
-    // Near-greedy discrepancy waves first (see [`LDS_WAVES`]): a cancelled
-    // run's best-so-far then comes from the promising rings around the
-    // greedy spine instead of one root subtree's depths — and the finds
-    // arm the exhaustive pass's floor before its expensive regions.
-    //
-    // Each wave RE-WALKS the tree, so they only pay off when the exhaustive
-    // pass is long enough that a user might cancel it. On a search the plain
-    // bounds finish in seconds the re-walks ARE the runtime (measured:
-    // a 3-set synthetic pool went from COMPLETE in 100 s to
-    // capped). Rather than guess that from a static size estimate — raw
-    // combination counts say nothing about how hard a pool PRUNES — the
-    // waves get the preliminaries budget's tail: at least the slice the
-    // seed minis may not touch (see [`SEED_BUDGET_SHARE`]), more when
-    // seeding finished early. A run that finishes fast never reaches an
-    // expensive wave; a run that would walk for minutes gets its
-    // near-greedy rings covered early, which is exactly when a cancelled
-    // run needs them.
-    let wave_deadline = warm_started + budget;
-    // The waves' own clock, for the stage bar: this stage ends when the
-    // budget does, so its progress is elapsed-over-budget (see the callback).
-    let wave_started = std::time::Instant::now();
-    let wave_secs = wave_deadline.saturating_duration_since(wave_started).as_secs_f64().max(1e-9);
-    search.phase = SearchPhase::Waves;
-    for &wave in LDS_WAVES.iter() {
-        if bare || search.is_cancelled() || std::time::Instant::now() >= wave_deadline {
-            break;
-        }
-        // The deadline binds INSIDE a wave too — one ring on a wide pool can
-        // outlast the whole budget on its own. Budget expiry and a real
-        // cancel both surface as `cancelled`, so track which happened:
-        // only a user cancel may stop the exhaustive pass.
-        let mut user_cancelled = false;
-        search.dfs(
-            0,
-            start,
-            start_amort,
-            &mut picks,
-            &mut |p: Progress<'_>| {
-                // Stage-local progress: share of the wave BUDGET spent, not of
-                // the waves walked.
-                //
-                // "Wave index + this wave's sweep" described the work, and the
-                // work is not what ends this stage — the deadline is. A run whose
-                // budget expired during wave 1 of 3 abandoned the stage at ~33%
-                // and jumped to stage 4, so the bar promised a completion the
-                // stage never intended. Time is the
-                // thing that actually runs out here, so time is what the bar
-                // shows: it reaches 100% exactly when the stage hands over.
-                //
-                // The waves can still finish EARLY (all three rings swept inside
-                // the budget), and then the bar jumps to full with the phase —
-                // the honest direction for a surprise, unlike stalling short.
-                let frac = wave_started.elapsed().as_secs_f64() / wave_secs;
-                if !on_progress(Progress { covered: frac.min(1.0), ..p }) {
-                    user_cancelled = true;
-                    return false;
-                }
-                std::time::Instant::now() < wave_deadline
-            },
-            wave,
-        );
-        if search.is_cancelled() {
-            // A wave that stopped on the BUDGET must not stop the exhaustive
-            // pass — only a real user cancel does. Re-arm the shared flag
-            // accordingly (it is the same flag every worker will read).
-            cancelled.store(user_cancelled, AtomicOrdering::Relaxed);
-            break;
-        }
-    }
     search.phase = SearchPhase::Exhaustive;
     // 0.0 when the run never got here: the preliminaries prove nothing, so
     // "no coverage" is the honest reading of a run cancelled before this.
@@ -7910,7 +7798,7 @@ fn split_prefixes(slots: &[(u8, Vec<Cand>)], workers: usize) -> Vec<Vec<usize>> 
 /// candidates.
 ///
 /// Why the root, and why only this pass: the preliminaries (seed minis,
-/// warm start, discrepancy waves) are budget-bounded and exist to ARM the
+/// warm start) are budget-bounded and exist to ARM the
 /// incumbent — they finish in the seconds a user waits anyway, and their
 /// value is sequential (each arms the next). The exhaustive pass is where
 /// the mass is, and its root candidates are independent subtrees: the only
@@ -7946,7 +7834,7 @@ fn run_exhaustive(
     // candidates, which stays 0 for the entire first one and reported 0.000%
     // against a stream saying 0.049%.)
     if threads <= 1 || m <= 1 {
-        search.dfs(0, start, start_amort, picks, on_progress, u32::MAX);
+        search.dfs(0, start, start_amort, picks, on_progress);
         return if search.is_cancelled() { search.coverage(usize::MAX) } else { 1.0 };
     }
     let workers = threads.min(m);

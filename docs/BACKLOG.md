@@ -1185,8 +1185,9 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   (`layers::rounds`) reach the best known build in seconds, yet with an SPD
   floor most of the `team-*-ss4-dmg` cases still have full piles after a
   minute. Open: a tighter bound for what a half-finished build still owes its
-  floors, whether the minis and waves ahead of the sweep still earn their
-  time, and a ceiling close above a floor (SPD 270 to 280), where the rounds
+  floors, the minis ahead of the sweep (up to a minute where eHP and damage
+  share the score, but without them six of 43 such setups ended worse), and
+  a ceiling close above a floor (SPD 270 to 280), where the rounds
   rarely find a build another one beats.
   Context: `crates/optimizer/src/layers.rs` and `docs/reference/optimizer-performance.md`, "Two walks beside each other".
 - **F1 Skill coverage** — 97.4% of kit skills scoreable (measure with

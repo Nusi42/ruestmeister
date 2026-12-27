@@ -1035,9 +1035,9 @@ without the game.
 
 #### While it runs
 
-- A run has four stages: **Preparing**, **Finding builds**, **Focused sweep**
-  and **Full sweep**. Good builds show up early. The last stage goes through
-  everything that is left. That can take long.
+- A run has three stages: **Preparing**, **Finding builds** and **Full
+  sweep**. Good builds show up early. The last stage goes through everything
+  that is left. That can take long.
 - **Finish** keeps the best build so far and goes on to the next champion. It
   turns green once the run has stopped improving. That is a good time to click
   it.

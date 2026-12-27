@@ -140,7 +140,7 @@ fn main() {
         for _ in 0..repeat {
             let started = Instant::now();
             // When the exhaustive pass first reports — everything before it
-            // is the sequential prologue (tables, ghost runs, seed, waves),
+            // is the sequential prologue (tables, ghost runs, seed),
             // which no threading library can touch.
             let mut exhaustive_from: Option<std::time::Duration> = None;
             let out = optimize_with(&pieces, &[], &sets(), &ctx, &st, t, |p| {

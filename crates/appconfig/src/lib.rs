@@ -1070,7 +1070,7 @@ pub struct Optimizer {
     /// CPU cores the exhaustive search may use. `0` = auto, which is every
     /// core the machine reports MINUS ONE — see
     /// [`auto_cores`]. The ghost potentials and the exhaustive pass split
-    /// across them; the seed minis and discrepancy waves stay
+    /// across them; the seed minis stay
     /// single-threaded. This trades machine responsiveness against proving speed
     /// and never against WHAT a run proves.
     pub threads: usize,

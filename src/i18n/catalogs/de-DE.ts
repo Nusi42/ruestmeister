@@ -3810,7 +3810,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "Ein Mitglied ohne Gewichtungen und ohne Gleichstandsregeln läuft nicht. Es behält die Ausrüstung, die es trägt. Die anderen können sie nicht nutzen.",
   "manual.opt.queue.liveHeading": "Während er läuft",
   "manual.opt.queue.stages":
-    "Ein Lauf hat vier Abschnitte: {one}, {two}, {three} und {four}. Gute Builds erscheinen früh. Der letzte Abschnitt geht alles durch, was übrig ist. Das kann lange dauern.",
+    "Ein Lauf hat drei Abschnitte: {one}, {two} und {three}. Gute Builds erscheinen früh. Der letzte Abschnitt geht alles durch, was übrig ist. Das kann lange dauern.",
   "manual.opt.queue.finish":
     "{finish} behält den bisher besten Build und geht zum nächsten Champion. Der Knopf wird grün, sobald der Lauf sich nicht mehr verbessert. Dann ist ein guter Zeitpunkt für den Klick.",
   "manual.opt.queue.stop":
@@ -5328,12 +5328,10 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "optimizer.thousands": "{n} Tsd.",
   "optimizer.phasePreparing": "Vorbereitung",
   "optimizer.phaseFindingBuilds": "Suche nach Builds",
-  "optimizer.phaseFocusedSweep": "Gezielte Suche",
   "optimizer.phaseFullSearch": "Volle Suche",
   "optimizer.stageTipPrepare": "1 · Vorbereitung — was jeder Wert erreichen könnte",
   "optimizer.stageTipSeed": "2 · Suche nach Builds — die stärksten Teile zuerst",
-  "optimizer.stageTipWaves": "3 · Gezielte Suche — rund um den besten Build",
-  "optimizer.stageTipExhaustive": "4 · Volle Suche — alles Übrige",
+  "optimizer.stageTipExhaustive": "3 · Volle Suche — alles Übrige",
   "optimizer.stageTipConverge": "Abschließen wird grün, sobald der Lauf nicht mehr besser wird.",
   "optimizer.stageTipNote": "Letzte Verbesserung: wann der beste Build zuletzt besser wurde.",
   "optimizer.constraintsLabel": "Vorgaben",
@@ -5459,7 +5457,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "queue.restartConfirmDetail":
     "{n} {n|one:fertiger Eintrag läuft|other:fertige Einträge laufen} noch einmal und {n|one:gibt|other:geben} {held} {held|one:behaltenes Teil|other:behaltene Teile} frei.",
   "queue.npSetup": "{what} · {nth} von {total}",
-  "queue.npStage": "{n}/4 · {label}",
+  "queue.npStage": "{n}/3 · {label}",
   "queue.npStopped": "Gestoppt",
   "queue.npEvaluated": "{n} bewertet",
   "queue.npGain": "Gewinn · {ago}",

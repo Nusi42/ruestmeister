@@ -135,8 +135,7 @@ export const OPTIMIZER_MANUAL: PageManual = {
               {
                 one: "optimizer.phasePreparing",
                 two: "optimizer.phaseFindingBuilds",
-                three: "optimizer.phaseFocusedSweep",
-                four: "optimizer.phaseFullSearch",
+                three: "optimizer.phaseFullSearch",
               },
             ],
             ["manual.opt.queue.finish", { finish: "queue.finish" }],

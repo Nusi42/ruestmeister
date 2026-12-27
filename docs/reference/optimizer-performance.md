@@ -18,7 +18,7 @@ are right, one level too late).
 Product call: the auto-finish wait is the user's number in full, never
 shortened by coverage (a few percent settled say little about the rest, and
 how fast they arrive depends on the PC). The quiet clock counts only from
-stage 4's own start (`watchTick` in `src/optimizer/queue.ts`).
+stage 3's own start (`watchTick` in `src/optimizer/queue.ts`).
 
 ## The root split, and why it flattens
 
@@ -201,6 +201,12 @@ What was measured on the way:
   size: the same builds at the same time.
 - A fixed beam (the 50 000 best per slot) needs a number that fits no two
   builds: 20 000 missed Solanar's best, 50 000 took Nais 45 s.
+
+The discrepancy waves, once a stage of their own between the seeding and the
+sweep, went when the rounds came: on 43 setups that score eHP and damage
+together they found a better build on one, which the run finds without them
+too, and cost a third of the time. The minis stay: without them six of the 43
+ended worse, one by 14%.
 
 To compare two versions of the search, stop both the way a run stops (seconds
 without a gain in the sweep, not a fixed time), run them side by side, and

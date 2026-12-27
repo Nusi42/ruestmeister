@@ -426,7 +426,7 @@ fn open(
             for (i, path) in waiting.iter().enumerate().skip(first).take(CHUNK) {
                 let (run, amort, mut picks) =
                     w.stand_at(&path[..depth], from.start, from.start_amort);
-                w.dfs(depth, run, amort, &mut picks, &mut |_| true, u32::MAX);
+                w.dfs(depth, run, amort, &mut picks, &mut |_| true);
                 parents.resize(w.collect.as_ref().map_or(0, |c| c.1.len()), i as u32);
             }
             made.fetch_add(parents.len() - had, Relaxed);
