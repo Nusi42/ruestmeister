@@ -76,6 +76,7 @@ import {
   type ChampView,
   DEFAULT_BRIDGE_PORT,
   DEFAULT_BATTLE_GAP_SECONDS,
+  DEFAULT_CONVERGE_SECONDS,
   DEFAULT_RESULTS_SHOWN,
   MAX_BATTLE_GAP_SECONDS,
   DEFAULT_SELECTION_GRACE_SECONDS,
@@ -1638,7 +1639,10 @@ export default function SettingsPage() {
                     set({
                       optimizer: {
                         ...draft.optimizer,
-                        converge_seconds: Math.max(5, Math.round(Number(raw) || 60)),
+                        converge_seconds: Math.max(
+                          5,
+                          Math.round(Number(raw) || DEFAULT_CONVERGE_SECONDS),
+                        ),
                       },
                     })
                   }

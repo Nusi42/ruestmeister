@@ -6127,12 +6127,6 @@ export type PoolConfig = {
   inboxGear: boolean;
 };
 
-/** The search itself is always exact (one path);
- *  the remaining knobs — builds kept per run, auto-finish, converge
- *  timer — are APP-WIDE (Settings screen):
- *  `AppConfig.optimizer`. This fallback applies while the config loads. */
-export const DEFAULT_CONVERGE_SECONDS = 60;
-
 /** What the configured enemy IS — three-way
  *  (replacing the boss/champion boolean): a boss (PvE, boss-gated branches
  *  on), a wave/minion enemy (PvE trash, minion-gated branches on), or a

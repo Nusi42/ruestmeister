@@ -303,6 +303,15 @@
         "both clamp to it."
       ]
     },
+    "DEFAULT_CONVERGE_SECONDS": {
+      "value": 30,
+      "rust": "u32",
+      "_doc": [
+        "Auto-finish: how many seconds without a better build end an Optimizer",
+        "run's full sweep. The UI's copy is the fallback for a cleared Settings",
+        "field and for a config that has not loaded."
+      ]
+    },
     "DEFAULT_RESULTS_SHOWN": {
       "value": 5,
       "rust": "usize",

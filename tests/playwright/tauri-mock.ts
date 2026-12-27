@@ -1356,7 +1356,7 @@ function defaultConfig() {
     optimizer: {
       results_shown: 25,
       auto_finish: true,
-      converge_seconds: 60,
+      converge_seconds: 30,
       threads: 0,
       history_runs: 1000,
       unnamed_teams_kept: 10,

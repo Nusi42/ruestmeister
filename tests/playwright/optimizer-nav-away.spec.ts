@@ -217,13 +217,27 @@ test("auto-finish still fires after a trip to another page", async ({ page }) =>
   expect(await cancelCount(page)).toBeGreaterThan(0);
 });
 
+test("auto-finish waits the whole time set, however much is proved", async ({ page }) => {
+  await bootConverging(page); // converge_seconds: 5
+  await gotoPage(page, "Optimizer");
+  await expect(liveBlock(page)).toBeVisible();
+
+  // Half the space is settled, and the last gain has landed.
+  await emitTauriEvent(page, OPTIMIZER_PROGRESS_EVENT, { ...GAIN, covered: 0.5 });
+  await page.clock.runFor(4000);
+  expect(await cancelCount(page)).toBe(0);
+
+  await page.clock.runFor(3000);
+  expect(await cancelCount(page)).toBe(1);
+});
+
 test("the convergence window is not restarted by the trip away", async ({ page }) => {
   // The sharper form of the test above: the run's last gain lands, then the
   // user leaves for LONGER than the convergence window and comes back. The
   // window must have elapsed WHILE AWAY — the search is quiet, so nothing
   // rebuilds the clock on return. Re-tagging the stage's `t0` on the first
   // event after a remount restarted it every visit, so a run watched from
-  // another page never converged and the 60 s timer never stopped it.
+  // another page never converged and the timer never stopped it.
   await bootConverging(page); // converge_seconds: 5
   await gotoPage(page, "Optimizer");
   await expect(liveBlock(page)).toBeVisible();

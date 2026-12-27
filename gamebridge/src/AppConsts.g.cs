@@ -250,6 +250,13 @@ namespace Ruestmeister.GameBridge
         public const uint MAX_SELECTION_GRACE_SECONDS = 10;
 
         /// <summary>
+        /// Auto-finish: how many seconds without a better build end an Optimizer
+        /// run's full sweep. The UI's copy is the fallback for a cleared Settings
+        /// field and for a config that has not loaded.
+        /// </summary>
+        public const uint DEFAULT_CONVERGE_SECONDS = 30;
+
+        /// <summary>
         /// How many of the best builds an Optimizer run keeps for its results
         /// list (five). The UI's copy is the fallback for a cleared Settings field
         /// and for a config that has not settled.

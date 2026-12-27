@@ -103,9 +103,9 @@ import {
   type SearchPhase,
   type SolverBuild,
 } from "../api";
+import { DEFAULT_CONVERGE_SECONDS } from "../appConsts";
 import {
   activeTeamTag,
-  DEFAULT_CONVERGE_SECONDS,
   gainLabel,
   grantVariantLabel,
   grantVariants,
@@ -1579,26 +1579,6 @@ export function adoptOptimizerCfg(
   watchCfg = cfg;
 }
 
-/** Settled share of the search space at which the convergence wait is as
- *  short as it gets. A FEW percent on purpose: on endgame pools no run
- *  proves a majority at interactive timescales, and 2% is what cores
- *  actually deliver inside one configured minute (measured). */
-const CONVERGE_PROVED_ENOUGH = 0.02;
-
-/** Floor on the shortened wait, as a share of the configured timer. */
-const CONVERGE_MIN_SHARE = 1 / 3;
-
-/** The quiet spell a run must sit through before it counts as converged:
- *  more proving ⇒ less waiting, never below the floor, exactly the
- *  configured timer when nothing is proved. */
-function convergeQuietMs(configuredMs: number, proved: number): number {
-  const settled = Math.min(1, Math.max(0, proved) / CONVERGE_PROVED_ENOUGH);
-  return Math.max(
-    configuredMs * CONVERGE_MIN_SHARE,
-    configuredMs * (1 - (1 - CONVERGE_MIN_SHARE) * settled),
-  );
-}
-
 // Rate EMA internals + the one-press-per-search auto-finish arm.
 let rateCk = 0;
 let rateT = 0;
@@ -1613,20 +1593,17 @@ function watchTick(): void {
   if (!w.live) return;
   w.nowMs = Date.now();
   const configuredMs = Math.max(5, watchCfg?.converge_seconds || DEFAULT_CONVERGE_SECONDS) * 1000;
-  /** Only the exhaustive pass's coverage means "settled" — earlier stages
-   *  report a stage-local fraction. */
-  const proved =
-    w.progress?.phase === "exhaustive" && w.stage?.phase === "exhaustive" ? w.stage.cmax : 0;
-  const quietNeededMs = convergeQuietMs(configuredMs, proved);
-  /** Counts from whichever is LATER: the last gain, or the moment the full
-   *  search started — the preliminaries are budget-bounded and must not
-   *  spend the window (measured). */
+  /** The configured wait in full, whatever share is proved: that share says
+   *  little about the rest and depends on the PC. Counts from whichever is
+   *  LATER: the last gain, or the moment the full search started — the
+   *  preliminaries are budget-bounded and must not spend the window
+   *  (measured). */
   w.converged =
     !w.paused &&
     w.progress?.phase === "exhaustive" &&
     w.stage?.phase === "exhaustive" &&
     w.bestAt != null &&
-    Date.now() - Math.max(w.bestAt, w.stage.t0) > quietNeededMs;
+    Date.now() - Math.max(w.bestAt, w.stage.t0) > configuredMs;
   if (w.converged && (watchCfg?.auto_finish ?? true) && !autoFinishFired) {
     // One press per SEARCH: a stacked run re-arms per search, and settling
     // one search means "take the next", never "abandon the rest".

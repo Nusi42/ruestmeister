@@ -246,6 +246,13 @@ export const DEFAULT_SELECTION_GRACE_SECONDS = 4;
 export const MAX_SELECTION_GRACE_SECONDS = 10;
 
 /**
+ * Auto-finish: how many seconds without a better build end an Optimizer
+ * run's full sweep. The UI's copy is the fallback for a cleared Settings
+ * field and for a config that has not loaded.
+ */
+export const DEFAULT_CONVERGE_SECONDS = 30;
+
+/**
  * How many of the best builds an Optimizer run keeps for its results
  * list (five). The UI's copy is the fallback for a cleared Settings field
  * and for a config that has not settled.

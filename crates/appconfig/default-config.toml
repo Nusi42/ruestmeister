@@ -75,7 +75,7 @@ results_shown = 5
 # A converged run (this many quiet seconds with no better build during the full
 # search) stops itself instead of proving on.
 auto_finish = true
-converge_seconds = 60
+converge_seconds = 30
 # CPU cores the exhaustive search may use. 0 = auto, which is every core this
 # machine has MINUS ONE, so the box stays answerable while a long run proves.
 # Set a number to go lower still, or to claim that last core as well; it

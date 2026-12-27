@@ -185,6 +185,11 @@ pub const DEFAULT_SELECTION_GRACE_SECONDS: u32 = 4;
 /// both clamp to it.
 pub const MAX_SELECTION_GRACE_SECONDS: u32 = 10;
 
+/// Auto-finish: how many seconds without a better build end an Optimizer
+/// run's full sweep. The UI's copy is the fallback for a cleared Settings
+/// field and for a config that has not loaded.
+pub const DEFAULT_CONVERGE_SECONDS: u32 = 30;
+
 /// How many of the best builds an Optimizer run keeps for its results
 /// list (five). The UI's copy is the fallback for a cleared Settings field
 /// and for a config that has not settled.

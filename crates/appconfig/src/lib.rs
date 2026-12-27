@@ -1069,9 +1069,9 @@ pub struct Optimizer {
     pub converge_seconds: u32,
     /// CPU cores the exhaustive search may use. `0` = auto, which is every
     /// core the machine reports MINUS ONE — see
-    /// [`auto_cores`]. The preliminaries (ghost potentials, seed minis,
-    /// discrepancy waves) stay single-threaded — only the exhaustive pass
-    /// splits, so this trades machine responsiveness against proving speed
+    /// [`auto_cores`]. The ghost potentials and the exhaustive pass split
+    /// across them; the seed minis and discrepancy waves stay
+    /// single-threaded. This trades machine responsiveness against proving speed
     /// and never against WHAT a run proves.
     pub threads: usize,
     /// How many past runs the optimizer's history keeps per account (the
@@ -1096,7 +1096,7 @@ impl Default for Optimizer {
         Self {
             results_shown: app_consts::DEFAULT_RESULTS_SHOWN,
             auto_finish: true,
-            converge_seconds: 60,
+            converge_seconds: app_consts::DEFAULT_CONVERGE_SECONDS,
             // Auto — every core but one (see `auto_cores`). The control
             // exists for going lower still, or for claiming the last core.
             threads: 0,
