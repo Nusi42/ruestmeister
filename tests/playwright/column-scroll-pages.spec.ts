@@ -24,6 +24,9 @@
  * On the same screens every card's head is pinned (its card made tall and
  * scrolled up past its box's top), and nothing of the card may show above
  * it (`docs/ui-rules.md`, "The head stays, the content moves").
+ *
+ * On the same screens no scroll box reaches into what stands below it: only
+ * the last box of its column runs into the page's gap ("A page's gaps").
  */
 import { existsSync } from "node:fs";
 import { expect, test, type Page } from "./fixtures";
@@ -206,6 +209,33 @@ function pinnedHeadFindings(): string[] {
   return found;
 }
 
+/** One screen's scroll boxes that reach into what stands below them
+ *  (`docs/ui-rules.md`, "A page's gaps"): a box at the page's foot runs into
+ *  the gap under it (`SCROLL_END`), so in a box with a button or a card
+ *  below it, the rows show through that. */
+function reachFindings(): string[] {
+  const found: string[] = [];
+  const page = document.querySelector("[data-page-body]") ?? document.body;
+  for (const box of page.querySelectorAll<HTMLElement>("*")) {
+    const style = getComputedStyle(box);
+    if (!/auto|scroll/.test(style.overflowY) || !(parseFloat(style.marginBottom) < 0)) continue;
+    const r = box.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    for (let el: Element = box; el !== page && el.parentElement; el = el.parentElement)
+      for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
+        const n = next.getBoundingClientRect();
+        const beside = n.left >= r.right - 1 || n.right <= r.left + 1;
+        const at = getComputedStyle(next).position;
+        if (!n.width || !n.height || beside || at === "absolute" || at === "fixed") continue;
+        if (n.top > r.top && r.bottom - n.top > 1)
+          found.push(
+            `"${(box.textContent ?? "").trim().slice(0, 30)}" reaches ${Math.round(r.bottom - n.top)}px into "${(next.textContent ?? "").trim().slice(0, 30)}" below it`,
+          );
+      }
+  }
+  return found;
+}
+
 /** Every tab of the strips on screen, each strip's under each tab of the
  *  ones before it; `check` on every screen reached. */
 async function walkTabs(
@@ -314,6 +344,7 @@ for (const size of SIZES)
             ...(await page.evaluate(columnFindings)),
             ...(await page.evaluate(gutterFindings)),
             ...(await page.evaluate(pinnedHeadFindings)),
+            ...(await page.evaluate(reachFindings)),
           ])
             findings.push(`${[p.key, ...path].join(" > ")}: ${f}`);
         };

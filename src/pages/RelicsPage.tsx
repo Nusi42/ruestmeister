@@ -294,7 +294,13 @@ export default function RelicsPage() {
         <Stack
           ref={pageRef}
           spacing={CONTROLS.gap.section}
-          sx={{ ...FILL_HEIGHT, ...(narrow && { overflow: "auto" }) }}
+          sx={{
+            ...FILL_HEIGHT,
+            // The note stands below the tabs: their scroll boxes stop above
+            // it instead of reaching into the page's gap (`SCROLL_END`).
+            "--rm-end": "0px",
+            ...(narrow && { overflow: "auto" }),
+          }}
         >
           <Stack
             direction="row"

@@ -3222,6 +3222,9 @@ export default function TeamsPage({
           width: railShownW,
           flexShrink: 0,
           ...FILL_HEIGHT,
+          // New stands below the list: the rows stop above it instead of
+          // reaching into the page's gap (`SCROLL_END`).
+          "--rm-end": "0px",
           ...(railShownW <= 0 && { display: "none" }),
           ...(phone && (phoneList ? { width: "100%", display: "flex" } : { display: "none" })),
         }}

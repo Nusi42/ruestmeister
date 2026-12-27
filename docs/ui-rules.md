@@ -517,7 +517,10 @@ holds what a check can see; review holds the rest. Words are
   a card that sizes to its content, a framed host (a table's frame) or
   another scroll box ends with its holder (`--rm-end` is 0 there), and so
   does a box that clips what it holds, which sets it to 0 itself (the
-  Optimizer's Candidates and Results tabs, whose panes are cards). A box that clips scroll boxes of the page reaches into the gap for
+  Optimizer's Candidates and Results tabs, whose panes are cards). So does a
+  column with something below its scroll box (the Teams list over New, the
+  Relics tabs over the note), or the rows would show through it
+  (`column-scroll-pages.spec.ts`). A box that clips scroll boxes of the page reaches into the gap for
   them instead, and they keep only the gap inside (the Battle board's two
   teams; the moves card beside them keeps the gap as its margin). A page
   whose own body scrolls ends with the gap too, and a box that spills past
