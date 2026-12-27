@@ -195,6 +195,21 @@ pub const FILE_NOT_BACKUP: &str = "backend.fileNotBackup";
 /// English: "This isn't a team file: {error}"
 pub const FILE_NOT_TEAM: &str = "backend.fileNotTeam";
 
+/// Importing an account from a file that is not one, or a damaged one.
+///
+/// English: "This isn't an account file: {error}"
+pub const FILE_NOT_ACCOUNT: &str = "backend.fileNotAccount";
+
+/// An account file of an account the app synced itself, not one it imported.
+///
+/// English: "This account is already in your app. A file can't replace it."
+pub const ACCOUNT_ALREADY_HERE: &str = "backend.accountAlreadyHere";
+
+/// Showing an exported file, or an imported account's files, that someone deleted.
+///
+/// English: "These files are no longer there."
+pub const ACCOUNT_FILES_GONE: &str = "backend.accountFilesGone";
+
 /// A backup or team file whose format this build cannot read yet.
 ///
 /// English: "A newer version of the app wrote this file. Update the app on this PC first."

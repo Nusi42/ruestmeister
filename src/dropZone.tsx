@@ -35,7 +35,14 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 
-import { api, type DroppedFile, TEAM_FILE_KIND, PROFILE_BUNDLE_KIND } from "./api";
+import {
+  ACCOUNT_FILE_KIND,
+  api,
+  type DroppedFile,
+  TEAM_FILE_KIND,
+  PROFILE_BUNDLE_KIND,
+} from "./api";
+import { AccountFileHost, openAccountImport } from "./accountFile";
 import { importTeamFile } from "./teamFile";
 import { peekAccount, saveTeamsFromOutside } from "./optimizer/useAccount";
 import { champIndex, defaultSettingsFor } from "./optimizer/model";
@@ -84,6 +91,13 @@ const HANDLERS: Record<string, DropHandler> = {
       });
       if (!ok) return null;
       return restoreSummary(await api.profileRestore(file.path), t);
+    },
+  },
+  // Someone's account. Its own dialog says what is in the file and asks.
+  [ACCOUNT_FILE_KIND]: {
+    apply: async ({ file }) => {
+      await openAccountImport(file.path);
+      return null;
     },
   },
   // A shared team. Unlike a bundle this ADDS — nothing of the user's own is
@@ -237,6 +251,7 @@ export function DropZone({ children }: { children: ReactNode }) {
     <>
       {children}
       {over && <DropOverlay label={t("drop.openDropped")} />}
+      <AccountFileHost />
       <DropResult note={note} error={error} onClose={clearSaid} />
     </>
   );

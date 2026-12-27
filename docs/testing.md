@@ -764,10 +764,17 @@ rows rather than a migration — theirs can sit beside yours and the app's
 account picker shows both. The Optimizer works offline from the store, so their
 champions run here without their game.
 
-Ask them to close the app and send `%APPDATA%\ruestmeister\index.db`, nothing
+The way in is the app's own: they click Export beside the account in the
+account menu, you import the zip in yours (`docs/user-guide.md`, "Send an
+account to someone"; `src-tauri/src/accountfile.rs`). It brings their CPU, their
+optimizer settings, their logs and their note along, and holds no key. The
+import dialog shows how long and on how many cores their Optimizer ran: set
+yours alike to see what they saw.
+
+For an app from before the export, ask them to close it and send `%APPDATA%\ruestmeister\index.db`, nothing
 else: `config.toml` beside it can hold their keys (agent access, the chat's API).
 
-Then merge the account you want, with the app CLOSED (it holds the store open):
+Then merge the account you want by script, with the app CLOSED (it holds the store open):
 
 ```
 node scripts/merge-account.mjs --list <donor.db>              # which accounts, how many rows

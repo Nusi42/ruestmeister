@@ -34,10 +34,12 @@ import CompareRounded from "@mui/icons-material/CompareRounded";
 import { useWindowShape } from "./responsive";
 import ButtonBase from "@mui/material/ButtonBase";
 import Button from "@mui/material/Button";
+import Divider from "@mui/material/Divider";
 import LinearProgress from "@mui/material/LinearProgress";
 import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import FolderOpenRounded from "@mui/icons-material/FolderOpenRounded";
 import HomeRounded from "@mui/icons-material/HomeRounded";
 import ShieldRounded from "@mui/icons-material/ShieldRounded";
 import EmojiEventsRounded from "@mui/icons-material/EmojiEventsRounded";
@@ -80,6 +82,7 @@ import {
   InfoTip,
   Masthead,
   MaybeIconLabel,
+  MenuRow,
   IconLabel,
   IconPopover,
   NavRow,
@@ -111,6 +114,8 @@ import {
   useQueueSelect,
 } from "./optimizer/queue";
 import { AboutDialog, type AboutTab } from "./aboutDialog";
+import { openAccountExport, pickAccountImport, showAccountFiles } from "./accountFile";
+import { MENU_ICONS } from "./menuIcons";
 import { TakeOverDialog, useTakeOver } from "./takeOver";
 import { UpdateKeeper, useOffer } from "./updates";
 import { useAgentHost } from "./agentHost";
@@ -1090,7 +1095,9 @@ function AccountButton() {
               detail={
                 live
                   ? t("account.inGame")
-                  : t("account.syncedAt", { when: whenStamp(t, a.last_sync_ms) })
+                  : a.imported_ms
+                    ? t("account.importedAt", { when: whenStamp(t, a.imported_ms) })
+                    : t("account.syncedAt", { when: whenStamp(t, a.last_sync_ms) })
               }
               // The stamp's own hover — in UTC too, and how long ago — in the
               // row's ONE plate: a markup detail would leave the row's text
@@ -1101,11 +1108,33 @@ function AccountButton() {
                 tipDetail: (
                   <Stack component="span">
                     {unnamed && <span>{a.account_id}</span>}
-                    {!live && <WhenTip ms={a.last_sync_ms} />}
+                    {!live && <WhenTip ms={a.imported_ms || a.last_sync_ms} />}
                   </Stack>
                 ),
               })}
               actions={[
+                ...(a.imported_ms
+                  ? [
+                      {
+                        icon: <FolderOpenRounded fontSize="small" />,
+                        label: t("accountFile.showFiles", { account: markName(name) }),
+                        detail: t("accountFile.showFilesDetail"),
+                        onClick: () => {
+                          setAnchor(null);
+                          void showAccountFiles(t, a.account_id);
+                        },
+                      },
+                    ]
+                  : []),
+                {
+                  icon: <MENU_ICONS.exportFile fontSize="small" />,
+                  label: t("accountFile.exportTitle", { account: markName(name) }),
+                  detail: t("accountFile.exportMenuDetail"),
+                  onClick: () => {
+                    setAnchor(null);
+                    openAccountExport(a.account_id, name);
+                  },
+                },
                 {
                   icon: <BinIcon fontSize="small" />,
                   label: t("account.forget", { account: markName(name) }),
@@ -1118,6 +1147,16 @@ function AccountButton() {
             />
           );
         })}
+        {accounts.length > 0 && <Divider />}
+        <MenuRow
+          icon={<MENU_ICONS.importFile />}
+          label={t("accountFile.importMenu")}
+          detail={t("accountFile.importMenuDetail")}
+          onClick={() => {
+            setAnchor(null);
+            void pickAccountImport(t);
+          }}
+        />
       </PickMenu>
     </>
   );

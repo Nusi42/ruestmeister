@@ -153,6 +153,10 @@ fn read_envelope(path: &Path) -> Option<Envelope> {
         buf.clear();
         unpacked.take(SNIFF_BYTES as u64).read_to_end(&mut buf).ok()?;
     }
+    // An account file is a zip: its manifest is the envelope.
+    if buf.starts_with(b"PK\x03\x04") {
+        return crate::accountfile::envelope(path);
+    }
     let n = buf.len();
     // A hard byte cut lands wherever it lands, which on a long file may be
     // in the MIDDLE of a multi-byte character. That is a truncation artefact,

@@ -291,7 +291,7 @@ pub fn build(store: &Store, cfg: &appconfig::Config, app_version: &str) -> Bundl
         log::warn!("profile: expired tombstones not purged: {e}");
     }
     let mut accounts = std::collections::BTreeMap::new();
-    for id in store.all_account_ids() {
+    for id in store.own_account_ids() {
         match store.export_account(&id) {
             Ok(doc) => {
                 accounts.insert(id, doc);

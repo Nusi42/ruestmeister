@@ -107,7 +107,7 @@ function when(ms: number | null | undefined, t: TranslateFn): string {
  *  enough that the unit matters — "1.4 GB" is what makes someone decline a
  *  move that "1503238553 bytes" would not. Rounded to one decimal past MB,
  *  because a backup folder's size is a judgement call, not an accounting. */
-function sizeOf(bytes: number): string {
+export function sizeOf(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB", "TB"];
   let n = bytes / 1024;

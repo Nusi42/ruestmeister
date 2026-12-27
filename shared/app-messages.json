@@ -185,6 +185,24 @@
         "reason, or the kind of file it names instead."
       ]
     },
+    "FILE_NOT_ACCOUNT": {
+      "key": "backend.fileNotAccount",
+      "text": "This isn't an account file: {error}",
+      "params": ["error"],
+      "_doc": ["Importing an account from a file that is not one, or a damaged one."]
+    },
+    "ACCOUNT_ALREADY_HERE": {
+      "key": "backend.accountAlreadyHere",
+      "text": "This account is already in your app. A file can't replace it.",
+      "params": [],
+      "_doc": ["An account file of an account the app synced itself, not one it imported."]
+    },
+    "ACCOUNT_FILES_GONE": {
+      "key": "backend.accountFilesGone",
+      "text": "These files are no longer there.",
+      "params": [],
+      "_doc": ["Showing an exported file, or an imported account's files, that someone deleted."]
+    },
     "FILE_TOO_NEW": {
       "key": "backend.fileTooNew",
       "text": "A newer version of the app wrote this file. Update the app on this PC first.",

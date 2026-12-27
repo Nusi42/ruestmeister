@@ -278,7 +278,7 @@ Anything else written in capitals fails the check.
 | IF, THEN, ELSE, CAST, AUTO, BEST, GIVE UP, AND, OR, NOT | the battle plan's keywords (BEST plays the move that leaves the most winnable board; AUTO lets the game's Auto play the turn; GIVE UP gives the battle up); IF is the ONE word for "this must be true" (a block, a skill priority's own line, a goal rule), AND / OR name how a condition's lines bind, NOT negates a group of them |
 | END | the end of a round, in a battle video |
 | IN | a skill priority's own condition for one phase: IN a phase, IF something is true |
-| PC, PCs, GB, MB, GPU, AI, API, URL | everyday computer words |
+| PC, PCs, GB, MB, CPU, GPU, AI, API, URL | everyday computer words |
 | MLC, SFC, RSL, VS, LM | product abbreviations (VS Code, LM Studio) |
 | RRGGBB | the colour placeholder |
 | OK | |

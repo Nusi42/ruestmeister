@@ -177,7 +177,13 @@ const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS accounts (
   account_id   TEXT PRIMARY KEY,
   label        TEXT,
-  last_sync_ms INTEGER NOT NULL DEFAULT 0
+  last_sync_ms INTEGER NOT NULL DEFAULT 0,
+  -- An account that came from someone's account file (`accountfile.rs`):
+  -- when it was imported, and the name given to it here. A backup leaves an
+  -- imported account out. A sync clears `imported_ms` (the account is played
+  -- on this PC, so it is the user's own) and keeps the given name.
+  imported_ms  INTEGER NOT NULL DEFAULT 0,
+  given_name   TEXT
 );
 CREATE TABLE IF NOT EXISTS snapshots (
   account_id TEXT NOT NULL,
@@ -377,6 +383,28 @@ pub struct StageTuning {
     pub updated_ms: i64,
 }
 
+/// One account whole, as an account file carries it ([`Store::export_whole`]).
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct WholeAccount {
+    pub account_id: String,
+    /// The in-game name, never the name given to an imported account here.
+    pub label: Option<String>,
+    pub last_sync_ms: i64,
+    /// The store version the rows were written at (`migrations::CURRENT`).
+    pub store_version: i64,
+    /// [`Store::export_account`]'s rows.
+    pub authored: Value,
+    pub synced: Vec<SyncedFamily>,
+}
+
+/// One family read from the game, as stored.
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+pub struct SyncedFamily {
+    pub family: String,
+    pub json: String,
+    pub updated_ms: i64,
+}
+
 /// Whether a snapshot family TRAVELS in a profile bundle — what keeps two
 /// PCs on the same app state.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -432,6 +460,11 @@ fn authored_in() -> String {
     authored_families().map(|f| format!("'{f}'")).collect::<Vec<_>>().join(", ")
 }
 
+/// Whether a family is read from the game ([`Travels::FromGame`]).
+fn from_game(family: &str) -> bool {
+    FAMILIES.iter().any(|(f, t)| *f == family && *t == Travels::FromGame)
+}
+
 /// Refuses a family [`FAMILIES`] does not list — the check every write makes.
 fn registered(family: &str) -> Result<(), String> {
     if FAMILIES.iter().any(|(f, _)| *f == family) {
@@ -459,18 +492,34 @@ impl Store {
             "ALTER TABLE optimizer_history ADD COLUMN locked INTEGER NOT NULL DEFAULT 0",
             [],
         );
+        // The same widening for the accounts an account file brings in.
+        for column in ["imported_ms INTEGER NOT NULL DEFAULT 0", "given_name TEXT"] {
+            let _ = conn.execute(&format!("ALTER TABLE accounts ADD COLUMN {column}"), []);
+        }
         // THE read boundary for every stored document: an older shape is
         // rewritten in the live one here, once, and nothing past this point
         // meets it (docs/stored-data.md, "Legacy is resolved where data is READ").
         crate::migrations::run(&conn)?;
-        Ok(Store {
+        Ok(Self::over(conn))
+    }
+
+    fn over(conn: Connection) -> Store {
+        Store {
             conn: Mutex::new(conn),
             dirty: Mutex::new(None),
             seen: Mutex::default(),
             vault_session: Mutex::default(),
             sync_lock: tokio::sync::Mutex::new(()),
             usage_reconciled: Mutex::default(),
-        })
+        }
+    }
+
+    /// An empty store in memory: a place of its own to bring somebody's rows
+    /// to the live shape in, away from the user's.
+    fn scratch() -> Result<Store, String> {
+        let conn = Connection::open_in_memory().map_err(appconfig::internal)?;
+        conn.execute_batch(SCHEMA).map_err(appconfig::internal)?;
+        Ok(Self::over(conn))
     }
 
     /// Runs one authored write and marks the profile dirty if it succeeded.
@@ -596,26 +645,44 @@ impl Store {
         })
     }
 
-    /// The most recently synced account id, if any.
+    /// The most recently synced account id, if any. The user's own come first:
+    /// this answers "whose battles and gear are these?", and an account from
+    /// someone's file was never played here, however fresh its last sync.
     pub fn most_recent_account(&self) -> Option<String> {
         let conn = self.conn.lock().unwrap();
         conn.query_row(
-            "SELECT account_id FROM accounts ORDER BY last_sync_ms DESC LIMIT 1",
+            "SELECT account_id FROM accounts ORDER BY imported_ms > 0, last_sync_ms DESC LIMIT 1",
             [],
             |r| r.get(0),
         )
         .ok()
     }
 
-    /// The in-game player name a sync captured for an account — `None` when
+    /// Every name an account goes by here: the in-game one and the one it was
+    /// imported under. What an account file takes out of the logs.
+    pub fn account_names(&self, account_id: &str) -> Vec<String> {
+        let conn = self.conn.lock().unwrap();
+        conn.query_row(
+            "SELECT label, given_name FROM accounts WHERE account_id = ?1",
+            [account_id],
+            |r| Ok([r.get::<_, Option<String>>(0)?, r.get(1)?]),
+        )
+        .map(|names| names.into_iter().flatten().collect())
+        .unwrap_or_default()
+    }
+
+    /// The name an account shows under: the one it was imported under, else
+    /// the in-game player name a sync captured — `None` when
     /// the account is unknown here; `Some(None)` when it is known but the
     /// name probe never resolved. The distinction is what lets a caller tell
     /// "never synced" from "synced, unnamed".
     pub fn account_label(&self, account_id: &str) -> Option<Option<String>> {
         let conn = self.conn.lock().unwrap();
-        conn.query_row("SELECT label FROM accounts WHERE account_id = ?1", [account_id], |r| {
-            r.get::<_, Option<String>>(0)
-        })
+        conn.query_row(
+            "SELECT COALESCE(given_name, label) FROM accounts WHERE account_id = ?1",
+            [account_id],
+            |r| r.get::<_, Option<String>>(0),
+        )
         .ok()
     }
 
@@ -1064,6 +1131,140 @@ impl Store {
             .unwrap_or_default()
     }
 
+    /// [`Self::all_account_ids`] without the accounts an account file brought
+    /// in: what a backup carries. Someone else's account is not the user's
+    /// work, and the other PC never asked for it.
+    pub fn own_account_ids(&self) -> Vec<String> {
+        self.all_account_ids()
+            .into_iter()
+            .filter(|id| !matches!(self.imported(id), Some(ms) if ms > 0))
+            .collect()
+    }
+
+    /// When an account came in from an account file: `None` when the store
+    /// does not know the account, 0 when it is the user's own.
+    pub fn imported(&self, account_id: &str) -> Option<i64> {
+        self.conn
+            .lock()
+            .unwrap()
+            .query_row(
+                "SELECT imported_ms FROM accounts WHERE account_id = ?1",
+                [account_id],
+                |r| r.get(0),
+            )
+            .ok()
+    }
+
+    /// One account whole, for an account file (`accountfile.rs`): the rows a
+    /// backup carries ([`Self::export_account`]) and beside them what the
+    /// game told us, so it reads the same on a PC that never syncs it.
+    /// `without` leaves families out.
+    pub fn export_whole(&self, account_id: &str, without: &[&str]) -> Result<WholeAccount, String> {
+        let mut authored = self.export_account(account_id)?;
+        if let Some(rows) = authored.get_mut("snapshots").and_then(Value::as_array_mut) {
+            rows.retain(|r| {
+                !r.get(0).and_then(Value::as_str).is_some_and(|f| without.contains(&f))
+            });
+        }
+        let conn = self.conn.lock().unwrap();
+        let (label, last_sync_ms) = conn
+            .query_row(
+                "SELECT label, last_sync_ms FROM accounts WHERE account_id = ?1",
+                [account_id],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .map_err(appconfig::internal)?;
+        let mut stmt = conn
+            .prepare("SELECT family, json, updated_ms FROM snapshots WHERE account_id = ?1")
+            .map_err(appconfig::internal)?;
+        let synced = stmt
+            .query_map([account_id], |r| {
+                Ok(SyncedFamily { family: r.get(0)?, json: r.get(1)?, updated_ms: r.get(2)? })
+            })
+            .map_err(appconfig::internal)?
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(appconfig::internal)?
+            .into_iter()
+            .filter(|f| from_game(&f.family) && !without.contains(&f.family.as_str()))
+            .collect();
+        Ok(WholeAccount {
+            account_id: account_id.to_string(),
+            label,
+            last_sync_ms,
+            store_version: crate::migrations::CURRENT,
+            authored,
+            synced,
+        })
+    }
+
+    /// Lands an account file's account under `name`, marked as imported. An
+    /// account imported before is put to what the file holds; the user's own
+    /// is refused by the caller and, again, here.
+    ///
+    /// The rows take the steps from their own store version to this one in a
+    /// store of their own. The steps go over every account a store holds, and
+    /// the user's rows are not this file's to touch; and rows already at this
+    /// version take none, so a setup arrives as it was.
+    pub fn import_whole(&self, whole: &WholeAccount, name: &str) -> Result<(), String> {
+        let id = whole.account_id.as_str();
+        if self.imported(id) == Some(0) {
+            return Err(appconfig::err_msg(appconfig::app_messages::ACCOUNT_ALREADY_HERE));
+        }
+        if whole.store_version > crate::migrations::CURRENT {
+            return Err(crate::profile::refusal_too_new(
+                u32::try_from(whole.store_version).unwrap_or(u32::MAX),
+                crate::migrations::CURRENT as u32,
+            ));
+        }
+        for f in &whole.synced {
+            serde_json::from_str::<serde::de::IgnoredAny>(&f.json).map_err(appconfig::internal)?;
+        }
+        let scratch = Self::scratch()?;
+        scratch.put_whole(whole, name)?;
+        {
+            let conn = scratch.conn.lock().unwrap();
+            crate::migrations::starts_at(&conn, whole.store_version)?;
+            crate::migrations::run(&conn)?;
+        }
+        self.put_whole(&scratch.export_whole(id, &[])?, name)
+    }
+
+    /// Writes the rows as they are; [`Self::import_whole`] shaped them.
+    fn put_whole(&self, whole: &WholeAccount, name: &str) -> Result<(), String> {
+        let id = whole.account_id.as_str();
+        // The account row first, already marked: from its first moment in the
+        // store it is nobody's own, so no backup and no fight picks it up.
+        self.conn
+            .lock()
+            .unwrap()
+            .execute(
+                "INSERT INTO accounts (account_id, label, last_sync_ms, imported_ms, given_name)
+                 VALUES (?1, ?2, ?3, ?4, ?5)
+                 ON CONFLICT(account_id) DO UPDATE SET
+                   label = ?2, last_sync_ms = ?3, imported_ms = ?4, given_name = ?5",
+                rusqlite::params![id, whole.label, whole.last_sync_ms, now_ms(), name],
+            )
+            .map_err(appconfig::internal)?;
+        self.import_rows(id, &whole.authored, ImportMode::Replace)?;
+        let mut conn = self.conn.lock().unwrap();
+        let tx = conn.transaction().map_err(appconfig::internal)?;
+        for (family, _) in FAMILIES.iter().filter(|(_, t)| *t == Travels::FromGame) {
+            tx.execute("DELETE FROM snapshots WHERE account_id = ?1 AND family = ?2", [id, family])
+                .map_err(appconfig::internal)?;
+        }
+        for f in whole.synced.iter().filter(|f| from_game(&f.family)) {
+            tx.execute(
+                "INSERT INTO snapshots (account_id, family, json, updated_ms)
+                 VALUES (?1, ?2, ?3, ?4)",
+                rusqlite::params![id, f.family, f.json, f.updated_ms],
+            )
+            .map_err(appconfig::internal)?;
+        }
+        tx.commit().map_err(appconfig::internal)?;
+        self.seen.lock().map_err(appconfig::internal)?.retain(|(account, _), _| account != id);
+        Ok(())
+    }
+
     /// Forgets every tombstone older than [`TOMBSTONE_TTL_MS`], for every
     /// account, in one statement. Run once per bundle build
     /// (`profile::build`), before the accounts are exported — so an export
@@ -1160,6 +1361,21 @@ impl Store {
     ///
     /// Pinned (locked) history never goes, under either mode.
     pub fn import_account(
+        &self,
+        account_id: &str,
+        doc: &Value,
+        mode: ImportMode,
+    ) -> Result<ImportCounts, String> {
+        let counts = self.import_rows(account_id, doc, mode)?;
+        // A bundle is another machine's disk, in whatever shape that machine
+        // wrote it: the rows it brought in pass the same read boundary an
+        // open does, so the restore is a read like any other.
+        crate::migrations::after_restore(&self.conn.lock().unwrap())?;
+        Ok(counts)
+    }
+
+    /// [`Self::import_account`] without the steps to the live shape.
+    fn import_rows(
         &self,
         account_id: &str,
         doc: &Value,
@@ -1396,10 +1612,6 @@ impl Store {
         counts.deleted += purge_buried(&tx, account_id)?;
 
         tx.commit().map_err(appconfig::internal)?;
-        // A bundle is another machine's disk, in whatever shape that machine
-        // wrote it: the rows it brought in pass the same read boundary an
-        // open does, so the restore is a read like any other.
-        crate::migrations::after_restore(&conn)?;
         Ok(counts)
     }
 
@@ -2723,7 +2935,7 @@ fn write_snapshots(
     tx.execute(
         "INSERT INTO accounts (account_id, label, last_sync_ms) VALUES (?1, ?2, ?3)
          ON CONFLICT(account_id) DO UPDATE SET label = COALESCE(?2, accounts.label),
-                                               last_sync_ms = ?3",
+                                               last_sync_ms = ?3, imported_ms = 0",
         rusqlite::params![account_id, label, now],
     )
     .map_err(appconfig::internal)?;
@@ -3895,6 +4107,8 @@ pub struct AccountListRow {
     pub last_sync_ms: i64,
     pub artifacts: i64,
     pub champions: i64,
+    /// When the account came in from an account file; 0 for the user's own.
+    pub imported_ms: i64,
 }
 
 /// SQL for the length of a snapshot's own array — the family's key holds it
@@ -3908,7 +4122,7 @@ fn family_len_sql(json: &str, family: &str) -> String {
     )
 }
 
-/// All known accounts, most recently synced first.
+/// All known accounts, the user's own first, most recently synced first.
 ///
 /// The counts come from SQLite reading the stored text in place, as
 /// `stored_report` does: ~13 ms for two big accounts, against several MB of
@@ -3928,12 +4142,13 @@ fn account_list(store: &Store) -> Result<Vec<AccountListRow>, String> {
     let conn = store.conn.lock().unwrap();
     let mut stmt = conn
         .prepare(&format!(
-            "SELECT a.account_id, a.label, a.last_sync_ms,
+            "SELECT a.account_id, COALESCE(a.given_name, a.label), a.last_sync_ms,
                     COALESCE((SELECT {} FROM snapshots s
                       WHERE s.account_id = a.account_id AND s.family = ?1), 0),
                     COALESCE((SELECT {} FROM snapshots s
-                      WHERE s.account_id = a.account_id AND s.family = ?2), 0)
-             FROM accounts a ORDER BY a.last_sync_ms DESC",
+                      WHERE s.account_id = a.account_id AND s.family = ?2), 0),
+                    a.imported_ms
+             FROM accounts a ORDER BY a.imported_ms > 0, a.last_sync_ms DESC",
             family_len_sql("s.json", "?1"),
             family_len_sql("s.json", "?2"),
         ))
@@ -3946,6 +4161,7 @@ fn account_list(store: &Store) -> Result<Vec<AccountListRow>, String> {
                 last_sync_ms: r.get(2)?,
                 artifacts: r.get(3)?,
                 champions: r.get(4)?,
+                imported_ms: r.get(5)?,
             })
         })
         .map_err(appconfig::internal)?
@@ -4090,7 +4306,7 @@ pub fn store_get_from(
     let account: Option<AccountRow> = match account_id {
         Some(id) => conn
             .query_row(
-                "SELECT account_id, label, last_sync_ms FROM accounts WHERE account_id = ?1",
+                "SELECT account_id, COALESCE(given_name, label), last_sync_ms FROM accounts WHERE account_id = ?1",
                 [&id],
                 |r| {
                     Ok(AccountRow {
@@ -4103,7 +4319,7 @@ pub fn store_get_from(
             .ok(),
         None => conn
             .query_row(
-                "SELECT account_id, label, last_sync_ms FROM accounts ORDER BY last_sync_ms DESC LIMIT 1",
+                "SELECT account_id, COALESCE(given_name, label), last_sync_ms FROM accounts ORDER BY imported_ms > 0, last_sync_ms DESC LIMIT 1",
                 [],
                 |r| {
                     Ok(AccountRow {
@@ -4297,8 +4513,14 @@ pub fn store_save_build(
 /// Forgets a stored account — see `Store::delete_account`. An authored write:
 /// the bundle on the shared folder is rewritten without the account.
 #[tauri::command]
-pub fn store_delete_account(store: State<'_, Store>, account_id: String) -> Result<(), String> {
-    store.authored_write(|| store.delete_account(&account_id))
+pub fn store_delete_account(
+    app: tauri::AppHandle,
+    store: State<'_, Store>,
+    account_id: String,
+) -> Result<(), String> {
+    store.authored_write(|| store.delete_account(&account_id))?;
+    crate::accountfile::forget_files(&app, &account_id);
+    Ok(())
 }
 
 #[tauri::command]
@@ -5248,16 +5470,7 @@ mod tests {
     use super::*;
 
     fn store() -> Store {
-        let conn = Connection::open_in_memory().unwrap();
-        conn.execute_batch(SCHEMA).unwrap();
-        Store {
-            conn: Mutex::new(conn),
-            dirty: Mutex::new(None),
-            seen: Mutex::default(),
-            vault_session: Mutex::default(),
-            sync_lock: tokio::sync::Mutex::new(()),
-            usage_reconciled: Mutex::default(),
-        }
+        Store::scratch().unwrap()
     }
 
     /// A stamped sellfile file moves into its account's store
@@ -5398,6 +5611,65 @@ mod tests {
             rows.iter().map(|r| (r.account_id.as_str(), r.artifacts, r.champions)).collect();
         assert!(counts.contains(&("a", 3, 1)));
         assert!(counts.contains(&("b", 0, 0)), "an account with nothing stored counts 0");
+    }
+
+    /// An imported account keeps its given name, never passes for the one in
+    /// use, and becomes the user's own once it is synced here.
+    #[test]
+    fn an_imported_account_is_nobodys_until_it_is_synced() {
+        let store = store();
+        write_snapshots(&store, "mine", Some("Mine"), &[]).unwrap();
+        let whole = WholeAccount {
+            account_id: "theirs".into(),
+            label: Some("Theirs".into()),
+            last_sync_ms: i64::MAX,
+            store_version: crate::migrations::CURRENT,
+            authored: json!({}),
+            synced: Vec::new(),
+        };
+        store.import_whole(&whole, "Clan mate").unwrap();
+        assert_eq!(store.most_recent_account().as_deref(), Some("mine"));
+        assert_eq!(store.own_account_ids(), ["mine"]);
+        let rows = account_list(&store).unwrap();
+        assert_eq!(rows[1].label.as_deref(), Some("Clan mate"));
+        assert!(rows[1].imported_ms > 0);
+        assert!(store
+            .import_whole(&WholeAccount { account_id: "mine".into(), ..whole }, "x")
+            .is_err());
+
+        write_snapshots(&store, "theirs", Some("Theirs"), &[]).unwrap();
+        assert_eq!(store.imported("theirs"), Some(0));
+        assert_eq!(store.account_label("theirs").flatten().as_deref(), Some("Clan mate"));
+        assert_eq!(store.account_names("theirs"), ["Theirs", "Clan mate"]);
+    }
+
+    /// A tie breaker somebody picked arrives as picked, and an import leaves
+    /// the rows of every other account alone (the restore's steps would clear
+    /// it in both).
+    #[test]
+    fn an_import_changes_no_setup() {
+        let store = store();
+        let setup = json!({ "teams": { "t": { "plan": { "members": [
+            { "settings": { "tieBreakers": ["ehp"] } }
+        ] } } } })
+        .to_string();
+        write_snapshots(&store, "mine", None, &[]).unwrap();
+        store.put_family("mine", TEAMS_FAMILY, &setup).unwrap();
+        let whole = WholeAccount {
+            account_id: "theirs".into(),
+            label: None,
+            last_sync_ms: 1,
+            store_version: crate::migrations::CURRENT,
+            authored: json!({ "snapshots": [[TEAMS_FAMILY, setup, 1]] }),
+            synced: Vec::new(),
+        };
+        store.import_whole(&whole, "x").unwrap();
+        for id in ["mine", "theirs"] {
+            let kept = store.family_value(id, TEAMS_FAMILY).to_string();
+            assert!(kept.contains(r#""tieBreakers":["ehp"]"#), "{id}: {kept}");
+        }
+        let newer = WholeAccount { store_version: crate::migrations::CURRENT + 1, ..whole };
+        assert!(store.import_whole(&newer, "x").is_err(), "a newer store is refused");
     }
 
     #[test]

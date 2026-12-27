@@ -3875,6 +3875,32 @@ Fassung. Ältere Sicherungen werden ausgedünnt. Der letzte Tag bleibt ganz.
 Dann eine pro Tag für zwei Wochen. Dann eine pro Woche für zwei Monate. Dann
 eine pro Monat.
 
+## Ein Konto an jemanden schicken
+
+Wer dir hilft, kann sich dein Konto in der eigenen App ansehen. Öffne oben
+rechts das Kontomenü. Der Pfeil neben einem Konto öffnet den Export.
+**Exportieren** speichert eine Zip-Datei in `Downloads\Rüstmeister`.
+
+- **Konto** und **App-Einstellungen** sind immer in der Datei. Das sind
+  Champions, Ausrüstung, Teams, Konfigurationen, Tags und Optimizer-Läufe.
+- **Arena-Bilanz** enthält die Namen deiner Gegner. Nimm den Haken weg, um sie
+  auszulassen.
+- **Protokolle** zeigen, was die App in den letzten Tagen getan hat.
+- **Aufgezeichnete Kämpfe** sind groß. Setze den Haken nur bei einem Problem in
+  einem Kampf.
+- **Notiz**: Schreib, was nicht stimmt und bei welchem Champion.
+
+Zugangsschlüssel, Chats, Ordnerpfade und deine anderen Konten sind nie in der
+Datei. Schicke sie nur jemandem, dem du vertraust.
+
+Um so eine Datei zu öffnen, klicke im selben Menü auf **Konto importieren…**.
+Du kannst die Datei auch auf das Fenster ziehen. Die App zeigt zuerst, was in
+der Datei ist. **Name hier** ist der Name, den das Konto in deiner App bekommt.
+Deine eigenen Konten und Einstellungen bleiben, wie sie sind. Ein importiertes
+Konto ist nicht in deinen Sicherungen. Der Ordner-Knopf daneben öffnet seine
+Protokolle und Kämpfe. Auf der Kampf-Seite öffnet **Aus Datei importieren…** so einen Kampf.
+Der Papierkorb entfernt das Konto und seine Dateien.
+
 ## Das Porträt eines Champions
 
 Zeige auf das Porträt eines Champions, um seine Champion-Karte zu sehen. Jede
@@ -3935,7 +3961,8 @@ eigenen Namen.
 | Bilder aus dem Spiel | `%LOCALAPPDATA%\ruestmeister\pictures\` |
 | Chats | `%APPDATA%\ruestmeister\chats\` |
 | Fensterdaten, geladene Chat-Modelle | `%LOCALAPPDATA%\ruestmeister-webview\` |
-| Exportierte Videos | `Downloads\Rüstmeister\` |
+| Exportierte Videos und Konten | `Downloads\Rüstmeister\` |
+| Dateien importierter Konten | `%APPDATA%\ruestmeister\imported\` |
 
 Deinstallieren entfernt das Programm. Lösche die Ordner oben, um auch deine
 Arbeit zu entfernen.

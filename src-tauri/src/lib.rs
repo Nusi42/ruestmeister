@@ -1,3 +1,4 @@
+mod accountfile;
 mod agent;
 mod app_events;
 mod ascend;
@@ -2057,6 +2058,12 @@ async fn champions_list(link: State<'_, GameLink>) -> Result<serde_json::Value, 
     link.champions_raw().await.map_err(appconfig::link_rejection)
 }
 
+/// Where every exported file goes: `Downloads/Rüstmeister`.
+pub(crate) fn export_dir(app: &tauri::AppHandle) -> Result<std::path::PathBuf, String> {
+    use tauri::Manager;
+    Ok(app.path().download_dir().map_err(appconfig::internal)?.join("Rüstmeister"))
+}
+
 /// Saves an exported file (e.g. a rendered replay video) under
 /// `Downloads/Rüstmeister/` and returns the full path.
 #[tauri::command]
@@ -2066,14 +2073,12 @@ async fn save_export(
     data_b64: String,
 ) -> Result<String, String> {
     use base64::Engine;
-    use tauri::Manager;
     let bytes =
         base64::engine::general_purpose::STANDARD.decode(data_b64).map_err(appconfig::internal)?;
     // Keep the name a plain file name — no path separators.
     let safe: String =
         file_name.chars().map(|c| if matches!(c, '/' | '\\' | ':') { '_' } else { c }).collect();
-    let dir = app.path().download_dir().map_err(appconfig::internal)?.join("Rüstmeister");
-    let path = dir.join(safe);
+    let path = export_dir(&app)?.join(safe);
     appconfig::write_atomic(&path, &bytes).map_err(appconfig::cannot_save)?;
     Ok(path.display().to_string())
 }
@@ -9683,10 +9688,30 @@ fn recorder_export(rec: State<'_, RecorderStore>, fight: usize) -> Result<String
 /// start-time order (`hold_past_fight`); returns its index — the copy
 /// already held, when the same fight is imported twice.
 #[tauri::command]
-fn recorder_import(rec: State<'_, RecorderStore>, data: String) -> Result<usize, String> {
-    let fight = load_fight_json(&data).map_err(|e| {
+fn recorder_import(
+    rec: State<'_, RecorderStore>,
+    data: String,
+    packed: Option<bool>,
+) -> Result<usize, String> {
+    let unreadable = |e: String| {
         UiMsg::new(app_messages::RECORDED_BATTLE_UNREADABLE).with("error", e).into_rejection()
-    })?;
+    };
+    // `packed`: an archived battle's own file, as an account file holds it.
+    let fight = if packed.unwrap_or(false) {
+        use base64::Engine;
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(data)
+            .map_err(|e| unreadable(e.to_string()))?;
+        zstd::stream::read::Decoder::new(&bytes[..])
+            .map_err(|e| unreadable(e.to_string()))
+            .and_then(|r| {
+                serde_json::from_reader(std::io::BufReader::new(r))
+                    .and_then(load_fight_value)
+                    .map_err(|e| unreadable(e.to_string()))
+            })?
+    } else {
+        load_fight_json(&data).map_err(|e| unreadable(e.to_string()))?
+    };
     let mut d = rec.0.lock().unwrap();
     hold_past_fight(&mut d, fight).ok_or_else(|| err_msg(app_messages::BATTLE_NOT_KEPT))
 }
@@ -10505,6 +10530,12 @@ pub fn run() {
             sfc_frame,
             sfc_reset,
             dropfile::identify,
+            accountfile::account_export_preview,
+            accountfile::account_export,
+            accountfile::account_file_read,
+            accountfile::account_import,
+            accountfile::account_files_show,
+            accountfile::export_show,
             filepick::pick_path,
             filepick::pick_save_path,
             teamfile::team_export,

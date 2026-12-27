@@ -445,6 +445,30 @@ the last handoff the newer version of each thing is kept. Older backups are
 thinned. The last day is kept whole. Then one a day for two weeks. Then one
 a week for two months. Then one a month.
 
+## Send an account to someone
+
+Someone who helps you can look at your account in their own app. Open the
+account menu at the top right. The arrow beside an account opens **Export**.
+It saves one zip file in `Downloads\Rüstmeister`.
+
+- **Account** and **App settings** are always in the file. That is champions,
+  gear, teams, configs, tags and optimizer runs.
+- **Arena record** holds the names of your enemies. Untick it to leave them
+  out.
+- **What happened** is a text of what the app did in the last days.
+- **Recorded battles** are large. Tick them only for a problem in a battle.
+- **Note**: write what is wrong and with which champion.
+
+Access keys, chats, folder paths and your other accounts are never in the
+file. Send it only to someone you trust.
+
+To open such a file, click **Import an account…** in the same menu. You can
+also drop the file on the window. The app shows what is in the file first.
+**Name here** is the name the account gets in your app. Your own accounts and
+settings stay as they are. An imported account is not in your backups. The
+folder button beside it opens its texts and battles. On the Battle page
+**Import from file…** opens such a battle. The bin removes the account and its files.
+
 ## A champion's portrait
 
 Hover any champion's portrait for the champion card. Every card opens with
@@ -502,7 +526,8 @@ rare one ends in ㊷. The ✕ empties the field for a name of your own.
 | Pictures from the game | `%LOCALAPPDATA%\ruestmeister\pictures\` |
 | Chats | `%APPDATA%\ruestmeister\chats\` |
 | Window data, downloaded chat models | `%LOCALAPPDATA%\ruestmeister-webview\` |
-| Exported videos | `Downloads\Rüstmeister\` |
+| Exported videos and accounts | `Downloads\Rüstmeister\` |
+| Files of imported accounts | `%APPDATA%\ruestmeister\imported\` |
 
 Uninstalling removes the program. Delete the folders above to remove your
 work too.

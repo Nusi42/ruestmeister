@@ -628,6 +628,9 @@ export const PROFILE_BUNDLE_KIND = "profile-bundle";
  *  importing it ADDS, where a profile bundle restores over the top. */
 export const TEAM_FILE_KIND = "team";
 
+/** What an account file says it is — mirrors `accountfile::KIND`. */
+export const ACCOUNT_FILE_KIND = "account";
+
 /** The extension an exported team is written with — the save dialog's
  *  filter and the suggested filename spell the same thing once. */
 export const TEAM_FILE_EXT = "team.json";
@@ -2935,6 +2938,47 @@ export type StoreAccountRow = {
   /** Pieces and champions the store holds for the account. */
   artifacts: number;
   champions: number;
+  /** When it came in from an account file; 0 (or absent) = the user's own. */
+  imported_ms?: number;
+};
+
+/** What each part of an account file would weigh, about (`accountfile::Preview`). */
+export type AccountExportPreview = {
+  account_bytes: number;
+  arena_bytes: number;
+  log_bytes: number;
+  fights: number;
+  fight_bytes: number;
+};
+
+/** The parts of an account file the user picks; the account itself and the
+ *  app's settings always go. */
+export type AccountFileParts = { arena: boolean; logs: boolean; fights: boolean };
+
+export type AccountExported = { path: string; name: string; bytes: number };
+
+/** What an account file says about itself (`accountfile::Peek`). */
+export type AccountFilePeek = {
+  app_version: string;
+  written_ms: number;
+  account_id: string;
+  /** The in-game name. */
+  label: string | null;
+  last_sync_ms: number;
+  champions: number;
+  pieces: number;
+  teams: number;
+  cpu: string;
+  cpu_cores: number;
+  optimizer_cores: number;
+  auto_finish: boolean;
+  converge_seconds: number;
+  arena: boolean;
+  logs: number;
+  fights: number;
+  note: string;
+  /** The name an earlier import of this account has here. */
+  imported_as: string | null;
 };
 
 /** One saved build row (build payload is the solver's Build JSON). */
@@ -4519,7 +4563,9 @@ export const api = {
    *  rather than absent. */
   stageTuning: () => invoke<Record<string, SlotModifiers[]>>("stage_tuning"),
   recorderExport: (fight: number) => invoke<string>("recorder_export", { fight }),
-  recorderImport: (data: string) => invoke<number>("recorder_import", { data }),
+  /** `packed`: `data` is an archived battle's own file (`.json.zst`), base64. */
+  recorderImport: (data: string, packed = false) =>
+    invoke<number>("recorder_import", { data, packed }),
 
   /** Archived fights matching `filter`, NEWEST first. Reads the archive's
    *  index only, so listing stays cheap however deep the archive is. `page`
@@ -4627,6 +4673,23 @@ export const api = {
    *  history). The shared backup is rewritten without it. */
   storeDeleteAccount: (accountId: string) =>
     invoke("store_delete_account", { accountId }).finally(() => familyCache.clear()),
+  /** What an account file of this account would weigh, part by part. */
+  accountExportPreview: (accountId: string) =>
+    invoke<AccountExportPreview>("account_export_preview", { accountId }),
+  /** Writes one account into a zip in Downloads\Rüstmeister. Keys, chats,
+   *  folder paths and the other accounts never go in. */
+  accountExport: (accountId: string, parts: AccountFileParts, note: string) =>
+    invoke<AccountExported>("account_export", { accountId, parts, note }),
+  /** What an account file holds. Imports nothing. */
+  accountFileRead: (path: string) => invoke<AccountFilePeek>("account_file_read", { path }),
+  /** Adds the file's account under `name`; answers with its id. The user's
+   *  own accounts are refused. */
+  accountImport: (path: string, name: string) =>
+    invoke<string>("account_import", { path, name }).finally(() => familyCache.clear()),
+  /** Opens the folder with an imported account's logs and battles. */
+  accountFilesShow: (accountId: string) => invoke("account_files_show", { accountId }),
+  /** Shows a file of Downloads\Rüstmeister in Explorer. */
+  exportShow: (name: string) => invoke("export_show", { name }),
   storeDeleteBuild: (accountId: string, id: string) =>
     invoke("store_delete_build", { accountId, id }),
   storeSaveSettings: (accountId: string, championId: number, settings: unknown) =>

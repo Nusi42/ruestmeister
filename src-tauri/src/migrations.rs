@@ -25,7 +25,22 @@ use serde_json::{json, Map, Value};
 use std::collections::HashMap;
 
 /// The version the newest step brings a store to. Bump with every step.
-const CURRENT: i64 = 36;
+pub const CURRENT: i64 = 36;
+
+/// Marks a store that holds rows of version `at` ([`CURRENT`] where they were
+/// written), so [`run`] takes the steps after it and no other.
+pub fn starts_at(conn: &Connection, at: i64) -> Result<(), String> {
+    conn.execute_batch(
+        "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
+    )
+    .map_err(appconfig::internal)?;
+    conn.execute(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?1)",
+        [at.to_string()],
+    )
+    .map(|_| ())
+    .map_err(appconfig::internal)
+}
 
 /// Runs every step the store has not reached yet. Idempotent: a store at
 /// [`CURRENT`] is left alone.

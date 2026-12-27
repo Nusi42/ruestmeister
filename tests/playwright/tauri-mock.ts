@@ -757,6 +757,22 @@ export const DEFAULT_RESPONSES: Record<string, Responder> = {
   store_save_ui: null,
   store_save_settings: null,
   store_delete_account: null,
+  account_export_preview: {
+    account_bytes: 3_000_000,
+    arena_bytes: 4_000_000,
+    log_bytes: 1_000_000,
+    fights: 12,
+    fight_bytes: 20_000_000,
+  },
+  account_export: {
+    path: "C:\\Users\\test\\Downloads\\Rüstmeister\\ruestmeister_Test_2026-01-01.zip",
+    name: "ruestmeister_Test_2026-01-01.zip",
+    bytes: 8_000_000,
+  },
+  account_file_read: null,
+  account_import: null,
+  account_files_show: null,
+  export_show: null,
   // The optimizer's run history: empty by default; a spec that wants rows
   // overrides `store_history_list` (rows shaped like `StoredHistoryRow`).
   store_history_list: [],

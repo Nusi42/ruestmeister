@@ -72,6 +72,8 @@ minisign-verify = "0.3"
 # gzip managed 10-17x, and it packs and unpacks faster.
 zstd = "0.14"
 rusqlite.workspace = true
+# An account file is a zip (accountfile.rs): every PC opens one.
+zip.workspace = true
 
 # Windows only: the Sellfile Creator reset (`sfc_reset`) drives the WebView2
 # DevTools protocol to clear the creator's OWN localStorage. WebView2's native

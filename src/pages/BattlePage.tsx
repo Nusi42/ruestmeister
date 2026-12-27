@@ -65,6 +65,7 @@ import {
   type TurnMeta,
   uiMsg,
   uiMsgFromError,
+  bytesToBase64,
 } from "../api";
 import { runPlaysAhead, useApp, useBattleRun } from "../state";
 import { useT, type I18nKey, type TranslateFn } from "../i18n";
@@ -1886,7 +1887,10 @@ export default function BattlePage({
 
   const importFight = async (file: File) => {
     try {
-      const idx = await api.recorderImport(await file.text());
+      // An account file holds its battles packed, as the archive keeps them.
+      const idx = file.name.endsWith(".zst")
+        ? await api.recorderImport(bytesToBase64(new Uint8Array(await file.arrayBuffer())), true)
+        : await api.recorderImport(await file.text());
       // The index answers for the recorder's list, not the one this page last
       // polled, so the list is re-read and the fight pinned by its start time.
       const fs = await api.recorderFights();
