@@ -2,6 +2,7 @@
 // document, and the runner status (event-driven). Pages read this via
 // useApp(); page-local data (battle snapshots, arena boards) stays local.
 
+import { teamT } from "./planCopies";
 import {
   battleOnScreen,
   battleOnScreenRead,
@@ -163,13 +164,18 @@ type AppState = {
   dev: boolean;
   /** The live game account's id (null while offline). */
   liveAccount: string | null;
-  /** Accounts known to the per-account store (index.db), newest sync first. */
+  /** Accounts known to the per-account store (index.db): the user's own first, newest sync first. */
   accounts: StoreAccountRow[];
   /** The account the APP is viewing — follows the live game automatically,
    *  switchable from the status header when several are stored. */
   viewAccount: string | null;
   setViewAccount: (accountId: string) => void;
-  refreshAccounts: () => Promise<void>;
+  /** After a file was written over the store (a backup restored, an account
+   *  imported): the account list and every page read it again. A page left on
+   *  what it held would write the old teams back with its next save. */
+  reloadStore: () => Promise<void>;
+  /** Deletes a stored account; the app views another when it showed this one. */
+  forgetAccount: (accountId: string) => Promise<void>;
   /** THE app-wide store sync (one refresh vocabulary — no per-page refresh).
    *  Reads vault + champions + stats from the live game into index.db.
    *  `quiet` suppresses the header spinner/error — for the background poll. */
@@ -939,6 +945,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [liveSocialId],
   );
 
+  const [syncEpoch, setSyncEpoch] = useState(0);
+  const reloadStore = useCallback(async () => {
+    await refreshAccounts();
+    setSyncEpoch((n) => n + 1);
+  }, [refreshAccounts]);
+
+  const forgetAccount = useCallback(
+    async (id: string) => {
+      await api.storeDeleteAccount(id);
+      const next = accounts.find((a) => a.account_id !== id);
+      if (viewAccount === id && next) setViewAccount(next.account_id);
+      await reloadStore();
+    },
+    [accounts, viewAccount, setViewAccount, reloadStore],
+  );
+
   // Remember the viewed account across app starts.
   useEffect(() => {
     if (viewAccount) lastAccount.set(viewAccount);
@@ -948,7 +970,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ONE Sync, living with the account in the header).
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
-  const [syncEpoch, setSyncEpoch] = useState(0);
   const [sellfileEpoch, setSellfileEpoch] = useState(0);
   // Listened for at APP level so a push always lands, whatever page is up.
   const sfcSelection = useSfcSelectionFeed(creatorPaused);
@@ -1997,7 +2018,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 // play-ahead of the plan as it was.
                 playedAhead: (unit, snap) => playedAheadTurn(fieldedTeam.id, teamNow(), unit, snap),
                 aim: fieldedTeam,
-                t,
+                t: teamT(t, fieldedTeam),
                 liveArena: fieldedTeam.place?.t === "liveArena",
                 series: fieldedTeam.place?.t === "arena3x3",
                 timeline: fightBoards,
@@ -2031,7 +2052,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
                       // verdict to count, and the run ends as the user's.
                       if (!runArmedRef.current) return { giveUp: false, hold: true };
                       if (v.battleGoal)
-                        aheadSaid = battleGoalWord(t, fieldedTeam, v.battleGoal).detail;
+                        aheadSaid = battleGoalWord(
+                          teamT(t, fieldedTeam),
+                          fieldedTeam,
+                          v.battleGoal,
+                        ).detail;
                       // A whole sentence of its own after the goal's word.
                       if (v.skipped && aheadSaid)
                         aheadSaid =
@@ -2292,7 +2317,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           } else {
             lastTry =
               verdict === "retry" && firedAtEnd
-                ? { k: "retried", why: ruleSummary(t, firedAtEnd, fieldedTeam.named) }
+                ? {
+                    k: "retried",
+                    why: ruleSummary(teamT(t, fieldedTeam), firedAtEnd, fieldedTeam.named),
+                  }
                 : { k: "playedOut", turns: outcome?.turns ?? null };
           }
           const result = t(
@@ -2488,7 +2516,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accounts,
       viewAccount,
       setViewAccount,
-      refreshAccounts,
+      reloadStore,
+      forgetAccount,
       sync,
       syncing,
       syncError,
@@ -2524,7 +2553,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accounts,
       viewAccount,
       setViewAccount,
-      refreshAccounts,
+      reloadStore,
+      forgetAccount,
       sync,
       syncing,
       syncError,

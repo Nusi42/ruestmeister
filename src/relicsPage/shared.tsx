@@ -299,7 +299,7 @@ export function WearerFace({ wearer, size }: { wearer: Wearer | undefined; size?
       source={{ k: "copy", heroId: wearer.champ.id, plate: t("relics.wornBy", { place }) }}
     >
       <Box component="span" sx={{ display: "inline-flex" }}>
-        <ChampAvatar champ={wearer.champ} size={size ?? CONTROLS.gearCard.avatar} />
+        <ChampAvatar champ={wearer.champ} size={size ?? CONTROLS.gearCard.avatar} copy />
       </Box>
     </ChampFace>
   );

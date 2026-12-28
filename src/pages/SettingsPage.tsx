@@ -12,6 +12,7 @@
 // room. Cards that carry a wide body (dev diagnostics) take the full width
 // via CardSpan.
 
+import { resetCopyNumbers } from "../copyNumberStore";
 import { usePageSearch } from "../pageSearch";
 import { UpdateRow } from "../updates";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -77,6 +78,7 @@ import {
   DEFAULT_BRIDGE_PORT,
   DEFAULT_BATTLE_GAP_SECONDS,
   DEFAULT_CONVERGE_SECONDS,
+  MIN_CONVERGE_SECONDS,
   DEFAULT_RESULTS_SHOWN,
   MAX_BATTLE_GAP_SECONDS,
   DEFAULT_SELECTION_GRACE_SECONDS,
@@ -606,6 +608,16 @@ export default function SettingsPage() {
       showResetMark("failed");
     }
   }, [confirm, sfcReset, showResetMark, t]);
+  const resetCopies = async () => {
+    if (
+      await confirm({
+        title: t("settings.tellCopiesResetTitle"),
+        detail: t("settings.tellCopiesResetDetail"),
+        action: t("settings.tellCopiesReset"),
+      })
+    )
+      await resetCopyNumbers().catch((e) => setError(uiMsgFromError(t, e)));
+  };
   // The machine's core count — the CPU picker's ceiling and what "Auto"
   // resolves to. Null until it answers; the picker then offers Auto alone,
   // which is the value that needs no ceiling to be correct.
@@ -1572,6 +1584,25 @@ export default function SettingsPage() {
                   })}
                 </Stack>
               </FieldRow>
+              <FieldRow
+                label={t("settings.tellCopies")}
+                tip={<TipContent lead={t("settings.tellCopiesLead")} />}
+              >
+                <Stack direction="row" spacing={CONTROLS.gap.toolbar} sx={{ alignItems: "center" }}>
+                  <Switch
+                    checked={draft.roster.tell_copies}
+                    onChange={(_, on) => set({ roster: { ...draft.roster, tell_copies: on } })}
+                    slotProps={{ input: { "aria-label": t("settings.tellCopies") } }}
+                  />
+                  <Button
+                    startIcon={<RestartAltRounded />}
+                    disabled={!draft.roster.tell_copies}
+                    onClick={() => void resetCopies()}
+                  >
+                    {t("settings.tellCopiesReset")}
+                  </Button>
+                </Stack>
+              </FieldRow>
               {/* One row per SURFACE. The three lists are the same component
               over the same champions, but they are asked different questions
               — "which champion?" in a picker, "how do these compare?" on the
@@ -1640,7 +1671,7 @@ export default function SettingsPage() {
                       optimizer: {
                         ...draft.optimizer,
                         converge_seconds: Math.max(
-                          5,
+                          MIN_CONVERGE_SECONDS,
                           Math.round(Number(raw) || DEFAULT_CONVERGE_SECONDS),
                         ),
                       },

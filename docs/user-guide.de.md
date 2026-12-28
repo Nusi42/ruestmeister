@@ -409,7 +409,8 @@ Gewichtung sagt, wie viel etwas zählt. Eine Zahl, die du eingibst, ersetzt die 
 
 **Champion-Listen**: **Standardmäßig zeigen** (Haupthöhle, Reservehöhle)
 und die Ansicht, mit der jede Liste öffnet: **Seite Champions**,
-**Champion-Auswahl**, **Seite Teams**.
+**Champion-Auswahl**, **Seite Teams**. **Kopien unterscheiden** gibt Exemplaren
+eines Champions eine Nummer, etwa Kael II. **Zurücksetzen** nummeriert alle neu.
 
 **Optimizer-Läufe**: **Beste behalten** Builds pro Lauf. **Auto-Abschluss nach** so vielen Sekunden ohne besseren Build.
 **Prozessorkerne** ändert nur das Tempo. **Verlauf behalten** Läufe.

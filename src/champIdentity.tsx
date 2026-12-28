@@ -1170,11 +1170,24 @@ export function ChampIdentityIcons({
  *  The chip is the game's own treatment — without a ground a 16px glyph
  *  competes with whatever artwork is under it, which is what made the relic
  *  hard to see. */
-function BadgeSlot({ size, pad, children }: { size: number; pad: number; children?: ReactNode }) {
+function BadgeSlot({
+  size,
+  pad,
+  corner,
+  children,
+}: {
+  size: number;
+  pad: number;
+  /** The bottom-right corner: gives way to the copy's number where a table
+   *  hides the names (the relic has a column of its own there). */
+  corner?: boolean;
+  children?: ReactNode;
+}) {
   const chip = CONTROLS.champBadgeRow;
   const side = size + 2 * pad;
   return (
     <Box
+      data-badge-corner={corner || undefined}
       sx={{
         width: side,
         height: side,
@@ -1301,7 +1314,7 @@ export function ChampBadgeRow({
               </IconLabel>
             ) : null}
           </BadgeSlot>
-          <BadgeSlot size={size} pad={pad}>
+          <BadgeSlot size={size} pad={pad} corner>
             {relic ? (
               <WornRelicLabel champ={champ} relic={relic}>
                 <RelicIcon relic={relic} size={size} />

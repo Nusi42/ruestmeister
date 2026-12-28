@@ -1,6 +1,6 @@
 # Runs one command and reports the CPU time its process consumed — the
 # number to compare when the machine is busy and wall clock measures the
-# neighbours (docs/reference/optimizer-performance.md, "Measuring on a busy machine").
+# neighbours (docs/reference/optimizer-performance.md, "How to measure").
 #
 #   pwsh scripts/cpu-time.ps1 <exe> [args...]
 #

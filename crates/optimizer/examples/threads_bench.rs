@@ -13,7 +13,8 @@
 //! correctness check that the split isn't duplicating or dropping work.
 
 use optimizer::{
-    optimize_with, ChampionCtx, EhpCurve, Settings, StatRule, ACC, ATK, CD, CR, RES, SPD, STATS,
+    optimize_with, ChampionCtx, EhpCurve, Settings, StatRule, ACC, ATK, CD, CR, RES, SLOTS, SPD,
+    STATS,
 };
 use std::time::Instant;
 
@@ -64,7 +65,7 @@ fn main() {
         }
     }
 
-    let pieces = pool(seed, per_slot, 9);
+    let pieces = pool(seed, per_slot, SLOTS as u8);
     let ctx = ChampionCtx {
         base: optimizer::core_sheet([15000.0, 1200.0, 900.0, 100.0, 30.0, 60.0, 0.15, 0.5]),
         other: optimizer::core_sheet([500.0, 50.0, 40.0, 5.0, 0.0, 0.0, 0.0, 0.0]),
@@ -76,8 +77,8 @@ fn main() {
     };
     let mut rules = [StatRule::default(); STATS];
     if tight {
-        // The exhaustive pass only has mass when the incumbent the seed and
-        // wave stages arm is HARD to beat and hard to prove optimal: tight
+        // The exhaustive pass only has mass when the incumbent the warm start
+        // arms is HARD to beat and hard to prove optimal: tight
         // floors on axes the score ignores force the walk to keep descending
         // to check feasibility instead of cutting on score alone.
         rules[SPD].weight = 0.50;
@@ -108,7 +109,7 @@ fn main() {
         potentials: [1.0; STATS],
         ehp_potential: 1.0,
         required_sets: vec![],
-        slot_enabled: [true; 9],
+        slot_enabled: [true; SLOTS],
         tie_breakers: vec![],
         tie_tolerance: 0.0,
         top_n: 10,

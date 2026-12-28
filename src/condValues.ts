@@ -13,7 +13,7 @@ import gameSurface, {
   usualMaxTurns,
 } from "./gameSurface";
 import type { TranslateFn } from "./i18n";
-import { wholeSide, type MetricRef, type SubjectRef } from "./plans";
+import { wholeSide, type MetricRef, type SubjectRef, type UnitCount } from "./plans";
 
 export type ValueSpec = {
   /** Shown after the number, on the chip and in the field; null = none. */
@@ -66,7 +66,8 @@ function oneUnit(subject: SubjectRef): boolean {
   return !("pick" in subject) || subject.pick.p !== "all";
 }
 
-function enemySide(subject: SubjectRef): boolean {
+function enemySide(subject: SubjectRef, counts?: UnitCount): boolean {
+  if (subject.s === "counted") return counts?.side === "enemy";
   return subject.s === "enemy" || subject.s === "enemies";
 }
 
@@ -84,11 +85,13 @@ function wholeFightTurns(cap: number): ValueSpec {
   };
 }
 
-/** What a number compared with `metric`, read on `subject` at `place`, can be. */
+/** What a number compared with `metric`, read on `subject` at `place`, can be.
+ *  `counts` = whom the group around the line counts (its "counted" subject). */
 export function valueSpec(
   metric: MetricRef,
   subject: SubjectRef,
   place: FightPlace | null,
+  counts?: UnitCount,
 ): ValueSpec {
   const one = oneUnit(subject);
   switch (metric.m) {
@@ -125,7 +128,7 @@ export function valueSpec(
       return wholeFightTurns(placeTurnCap(place));
     case "turn": {
       const cap = placeTurnCap(place);
-      const boss = enemySide(subject) ? bossTurnEnd(place) : null;
+      const boss = enemySide(subject, counts) ? bossTurnEnd(place) : null;
       if (boss != null)
         return {
           unit: null,
@@ -136,7 +139,7 @@ export function valueSpec(
         };
       // A boss whose fight ends only at the all-unit cap: its own turns
       // rarely pass 150 before that.
-      if (enemySide(subject) && place?.t === "clanBoss")
+      if (enemySide(subject, counts) && place?.t === "clanBoss")
         return { unit: null, min: 0, max: cap, step: 1, picks: [1, 5, 50, 150] };
       return one
         ? { unit: null, min: 0, max: cap, step: 1, picks: sorted([0, 1, 5, 10, 50]) }

@@ -17,10 +17,12 @@ import {
   portableTeam,
   settingsFromSavedGear,
   sharedSavedPiece,
+  plansFollowMembers,
   skipsFollowMembers,
   teamForSquad,
   type MemberDrop,
 } from "./teamFight";
+import { champKey } from "./kits";
 import { placeOfStageId } from "./fightPlace";
 import { newTeamBattle, type FieldedTeam, type FightPlace } from "./plans";
 import {
@@ -501,4 +503,87 @@ const CLASSIC = SET_INFOS.find((s) => !s.subSets?.length && s.pieces === 4)!;
   const left = skipsFollowMembers(was, gone).teams.t!.battle.search.skipSkills;
   ok(JSON.stringify(left) === JSON.stringify({ "1": [3] }), "a member who left takes hers along");
   ok(skipsFollowMembers(was, was) === was, "nothing moved: the same teams");
+}
+
+// THE PLAN FOLLOWS ITS CHAMPIONS: a copy is named by her place among the
+// team's copies, counted again whenever the members move. Made-up hero ids:
+// 11 and 12 are two copies of one champion, 22 another.
+{
+  const KAEL = 1510;
+  const base = defaultTeams();
+  const kinds = new Map([
+    [11, champKey(KAEL)],
+    [12, champKey(KAEL)],
+    [13, champKey(KAEL)],
+    [22, champKey(4750)],
+  ]);
+  const kindOf = (id: number) => kinds.get(id);
+  const kael = (nth: number) => ({ type_id: KAEL, name: "Kael", nth });
+  const team = { ...newTeam("t", base), order: [11, 22, 12] };
+  team.battle = {
+    ...team.battle,
+    plan: [
+      {
+        kind: "if",
+        id: "i",
+        cond: {
+          t: "group",
+          id: "g",
+          op: "and",
+          terms: [
+            {
+              t: "cond",
+              id: "k",
+              subject: { s: "ally", pick: { p: "champ", ...kael(2) } },
+              metric: { m: "acting", ...kael(1) },
+              cmp: "eq",
+              value: { v: "lit", n: 1 },
+            },
+          ],
+        },
+        then: [
+          {
+            kind: "cast",
+            id: "c",
+            champ: kael(1),
+            skill: 1,
+            target: { t: "allyChamp", order: [kael(2)] },
+          },
+        ],
+        else: [],
+      },
+    ] as typeof team.battle.plan,
+  };
+  const was = { ...base, teams: { t: team } };
+  const after = (order: number[], battle = team.battle) =>
+    plansFollowMembers(was, { ...was, teams: { t: { ...team, order, battle } } }, kindOf);
+  /** The copy the cast, its target, the subject and "acting" name; "-" = any. */
+  const named = (teams: Pick<typeof was, "teams">) => {
+    type Ref = { nth?: number };
+    const [block] = teams.teams.t.battle.plan as unknown as [
+      {
+        cond: { terms: [{ subject: { pick: Ref }; metric: Ref }] };
+        then: [{ champ: Ref; target: { order: [Ref] } }];
+      },
+    ];
+    const [cast] = block.then;
+    const [line] = block.cond.terms;
+    return [cast.champ, cast.target.order[0], line.subject.pick, line.metric]
+      .map((c) => c.nth ?? "-")
+      .join("");
+  };
+  ok(named(was) === "1221", `the plan as written: ${named(was)}`);
+  ok(
+    named(after([12, 22, 11]) as typeof was) === "2112",
+    "the copies swap: each row stays with hers",
+  );
+  ok(after([11, 12, 22]).teams.t!.battle === team.battle, "same order among the copies: untouched");
+  ok(named(after([13, 22, 12]) as typeof was) === "1221", "a copy in her seat takes her rows over");
+  ok(named(after([13, 12, 22]) as typeof was) === "1221", "and the other keeps her own");
+  ok(named(after([11, 22]) as typeof was) === "----", "one copy left: any copy");
+  const undone = { ...team.battle, plan: [] };
+  ok(
+    after([12, 22, 11], undone).teams.t!.battle === undone,
+    "a write that brings its own plan stays as written",
+  );
 }

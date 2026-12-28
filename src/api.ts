@@ -14,6 +14,7 @@ import type { MoveOutcome } from "./bestMove";
 import type {
   ARENA_LOG_FAMILY,
   CONDITION_TEMPLATES_FAMILY,
+  COPY_NUMBERS_FAMILY,
   FARMS_FAMILY,
   FARM_GEAR_FAMILY,
   FARM_RUNS_FAMILY,
@@ -537,6 +538,8 @@ export type AppConfig = {
     show_collection: boolean;
     show_vault: boolean;
     show_reserve: boolean;
+    /** Copies of one champion wear a mark (`copyMarks.ts`). */
+    tell_copies: boolean;
     view_champions: ChampView;
     view_picker: ChampView;
     view_teams: ChampView;
@@ -619,17 +622,9 @@ export type AppConfig = {
   ext?: Record<string, unknown>;
 };
 
-/** What a profile bundle's envelope says it is — mirrors `profile::KIND`.
- *  The value the drop dispatcher keys its handler off. */
-export const PROFILE_BUNDLE_KIND = "profile-bundle";
-
-/** What an exported team's envelope says it is — mirrors `teamfile::KIND`.
- *  A team file is ONE team, shareable between accounts and between people:
- *  importing it ADDS, where a profile bundle restores over the top. */
-export const TEAM_FILE_KIND = "team";
-
-/** What an account file says it is — mirrors `accountfile::KIND`. */
-export const ACCOUNT_FILE_KIND = "account";
+/** The shortest auto-finish wait: a smaller number in Settings counts as this
+ *  one (`Config.optimizer.converge_seconds`). */
+export const MIN_CONVERGE_SECONDS = 5;
 
 /** The extension an exported team is written with — the save dialog's
  *  filter and the suggested filename spell the same thing once. */
@@ -2719,7 +2714,8 @@ export type OwnFamily =
   | typeof FOOD_SETTINGS_FAMILY
   | typeof FARM_RUNS_FAMILY
   | typeof FARM_GEAR_FAMILY
-  | typeof CONDITION_TEMPLATES_FAMILY;
+  | typeof CONDITION_TEMPLATES_FAMILY
+  | typeof COPY_NUMBERS_FAMILY;
 
 /** What a team test fielded (mirrors Rust `BattleTestReport`). */
 export type BattleTestReport = {

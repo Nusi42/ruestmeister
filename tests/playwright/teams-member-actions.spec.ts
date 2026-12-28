@@ -36,7 +36,7 @@ function teamDump(saved: number, bare: string[] = []) {
     champions: {
       champions: [
         championRow(60, 1001, { "1": 9001, ...FILL }),
-        championRow(61, 1002, { "1": 9002 }),
+        championRow(61, 1022, { "1": 9002 }),
       ],
     },
     teams: {

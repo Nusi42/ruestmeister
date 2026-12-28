@@ -35,6 +35,7 @@ import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
 import CleaningServicesRounded from "@mui/icons-material/CleaningServicesRounded";
 import ClearAllRounded from "@mui/icons-material/ClearAllRounded";
 import CompareArrowsRounded from "@mui/icons-material/CompareArrowsRounded";
+import FormatListNumberedRounded from "@mui/icons-material/FormatListNumberedRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
 import ContentCutRounded from "@mui/icons-material/ContentCutRounded";
 import ContentPasteRounded from "@mui/icons-material/ContentPasteRounded";
@@ -254,6 +255,7 @@ export const MENU_ICONS = {
   markRules: RuleRounded,
   clearMark: RemoveCircleOutlineRounded,
   tags: LocalOfferOutlined,
+  copyNumber: FormatListNumberedRounded,
   clearTags: LabelOffOutlined,
   editTags: StyleOutlined,
   // Teams

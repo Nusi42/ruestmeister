@@ -33,11 +33,12 @@ use tauri::Manager;
 use zip::write::SimpleFileOptions;
 
 use crate::store::{now_ms, StageTuning, Store, WholeAccount, TEAMS_FAMILY};
+use crate::zpack::PACKED_EXT;
 
 /// The file's format version.
 pub const FORMAT: u32 = 1;
 /// What an account file answers [`crate::dropfile::Envelope::kind`] with.
-pub const KIND: &str = "account";
+pub const KIND: &str = appconfig::ACCOUNT_FILE_KIND;
 
 /// The entry read before anything else: small, and first in the zip.
 const MANIFEST: &str = "account.json";
@@ -45,7 +46,6 @@ const DATA: &str = "data.json";
 const SETTINGS: &str = "settings.json";
 const LOGS: &str = "logs/";
 const FIGHTS: &str = "battles/";
-const FIGHT_EXT: &str = ".json.zst";
 
 /// The most each entry may unpack to: a zip can claim a few bytes and
 /// unpack to a full disk.
@@ -172,8 +172,18 @@ struct Scrub {
 }
 
 impl Scrub {
-    fn new(cfg: &appconfig::Config, others: &[String], extra: &[String]) -> Self {
+    fn new(
+        cfg: &appconfig::Config,
+        others: &[String],
+        extra: &[String],
+        home: Option<&Path>,
+    ) -> Self {
         let mut words: Vec<(String, &'static str)> = Vec::new();
+        // Spelled with "/" a path ends at a blank (`without_folders`), and a
+        // user's name may hold one.
+        if let Some(home) = home.and_then(Path::to_str) {
+            words.push((home.replace('\\', "/"), "C:/home"));
+        }
         for key in [&cfg.agent.token, &cfg.agent.api_key].into_iter().chain(extra) {
             words.push((key.trim().to_string(), "[key]"));
         }
@@ -226,11 +236,14 @@ fn without_folders(line: &str) -> String {
             .unwrap_or(chars.len());
         // A path spelled with "/" ends at a blank: "/" is ordinary text too.
         let backslashes = share || chars[from] == '\\';
+        let blank_after = |n: usize| (n..end).find(|&n| chars[n].is_whitespace()).unwrap_or(end);
+        let last_sep = |to: usize| (from..to).rev().find(|&n| sep(chars[n]));
         let last = if backslashes {
-            (from..end).rev().find(|&n| chars[n] == '\\')
+            // One spelled with both ("C:\\Users\\x/y") runs on past the "/" too.
+            let slash = (from..end).rev().find(|&n| chars[n] == '\\').unwrap_or(from);
+            last_sep(blank_after(slash))
         } else {
-            let end = (from..end).find(|&n| chars[n].is_whitespace()).unwrap_or(end);
-            (from..end).rev().find(|&n| sep(chars[n]))
+            last_sep(blank_after(from))
         };
         out.push('…');
         // A share with nothing under it is all folder.
@@ -268,6 +281,8 @@ struct Source {
     archive: Option<PathBuf>,
     /// Keys kept outside the settings (the game connection's).
     keys: Vec<String>,
+    /// The user's own folder: its name is often the user's.
+    home: Option<PathBuf>,
 }
 
 fn source(app: &tauri::AppHandle) -> Source {
@@ -293,7 +308,7 @@ fn source(app: &tauri::AppHandle) -> Source {
         .and_then(|d| std::fs::read_to_string(d.join(BRIDGE_KEY_FILE)).ok())
         .into_iter()
         .collect();
-    Source { cfg, logs, archive, keys }
+    Source { cfg, logs, archive, keys, home: app.path().home_dir().ok() }
 }
 
 /// The recorded battles of one account. A battle from before the account was
@@ -304,7 +319,7 @@ fn fights_of(archive: Option<&Path>, account_id: &str) -> Vec<PathBuf> {
         .fights
         .iter()
         .filter(|f| f.account.as_deref() == Some(account_id))
-        .map(|f| dir.join(format!("{}{FIGHT_EXT}", f.key)))
+        .map(|f| dir.join(format!("{}{PACKED_EXT}", f.key)))
         .filter(|p| p.is_file())
         .collect()
 }
@@ -322,7 +337,7 @@ fn preview(store: &Store, src: &Source, account_id: &str) -> Result<Preview, Str
     let fights = fights_of(src.archive.as_deref(), account_id);
     Ok(Preview {
         account_bytes: without / PACKS_TO,
-        arena_bytes: (with - without) / PACKS_TO,
+        arena_bytes: with.saturating_sub(without) / PACKS_TO,
         log_bytes: size_of(&src.logs) / PACKS_TO,
         fight_bytes: size_of(&fights),
         fights: fights.len(),
@@ -395,7 +410,7 @@ fn write_zip(
             words
         })
         .collect();
-    let scrub = Scrub::new(&src.cfg, &others, &src.keys);
+    let scrub = Scrub::new(&src.cfg, &others, &src.keys, src.home.as_deref());
     for (path, name) in logs.iter().filter_map(|p| Some((p, p.file_name()?.to_str()?))) {
         // The log being written to right now may end mid-character.
         let bytes = std::fs::read(path).map_err(|e| crate::profile::unreadable(path, e))?;
@@ -469,6 +484,13 @@ fn not_ours(error: impl std::fmt::Display) -> String {
     UiMsg::new(app_messages::FILE_NOT_ACCOUNT).with("error", error).into_rejection()
 }
 
+/// An account file whose content does not hold together: cut short, packed
+/// wrong, or put together by hand. What is wrong inside goes to the log.
+fn damaged(what: &str) -> String {
+    log::warn!("account file: refused, {what}");
+    err_msg(app_messages::ACCOUNT_FILE_DAMAGED)
+}
+
 fn open(path: &Path) -> Result<Zip, String> {
     let f = std::fs::File::open(path).map_err(|e| crate::profile::unreadable(path, e))?;
     zip::ZipArchive::new(std::io::BufReader::new(f)).map_err(not_ours)
@@ -485,7 +507,7 @@ fn entry(zip: &mut Zip, name: &str, max: u64) -> Result<Vec<u8>, String> {
     let f = zip.by_name(name).map_err(not_ours)?;
     f.take(max + 1).read_to_end(&mut bytes).map_err(not_ours)?;
     if bytes.len() as u64 > max {
-        return Err(not_ours(format!("{name} is too big")));
+        return Err(damaged(&format!("{name} is too big")));
     }
     Ok(bytes)
 }
@@ -509,14 +531,14 @@ fn manifest(zip: &mut Zip) -> Result<Manifest, String> {
     // and "too new" is the answer that helps.
     let head: crate::dropfile::Envelope = serde_json::from_slice(&bytes).map_err(not_ours)?;
     if head.kind.as_deref() != Some(KIND) {
-        return Err(not_ours("another kind of file"));
+        return Err(not_ours(format!("kind {}", head.kind.as_deref().unwrap_or("?"))));
     }
     if let Some(found) = head.format.filter(|f| *f > FORMAT) {
         return Err(crate::profile::refusal_too_new(found, FORMAT));
     }
     let m: Manifest = serde_json::from_slice(&bytes).map_err(not_ours)?;
     if !plain_id(&m.account_id) || Store::is_local_account(&m.account_id) {
-        return Err(not_ours("no account in it"));
+        return Err(damaged("no account in it"));
     }
     Ok(m)
 }
@@ -532,19 +554,44 @@ fn peek(store: &Store, path: &Path) -> Result<Peek, String> {
 }
 
 /// Lands the account and puts its settings, logs and battles into `files`.
-/// Everything that can be refused is, before the first write.
+/// The files are unpacked beside the ones of an earlier import first, so a
+/// refused or damaged file changes neither them nor the store.
 fn import(store: &Store, path: &Path, name: &str, files: &Path) -> Result<String, String> {
     let mut zip = open(path)?;
     let m = manifest(&mut zip)?;
+    if store.imported(&m.account_id) == Some(0) {
+        return Err(err_msg(app_messages::ACCOUNT_ALREADY_HERE));
+    }
     let data: Data = serde_json::from_slice(&entry(&mut zip, DATA, MAX_DATA)?).map_err(not_ours)?;
     if data.account.account_id != m.account_id {
-        return Err(not_ours("two accounts in it"));
+        return Err(damaged("two accounts in it"));
     }
     let settings: Value =
         serde_json::from_slice(&entry(&mut zip, SETTINGS, MAX_SETTINGS)?).map_err(not_ours)?;
     let name = name.trim();
     let name = if name.is_empty() { m.label.as_deref().unwrap_or(&m.account_id) } else { name };
-    store.import_whole(&data.account, name)?;
+    let dir = files.join(&m.account_id);
+    // No account id holds a dot (`plain_id`), so this is nobody's folder.
+    let fresh = files.join(format!("{}.new", m.account_id));
+    let before = files.join(format!("{}.old", m.account_id));
+    clear_dir(&fresh)?;
+    clear_dir(&before)?;
+    let landed = unpack(&mut zip, &m, &settings, &fresh)
+        // A file of the earlier import that is open elsewhere stops the swap
+        // here, while the store still holds that import.
+        .and_then(|()| swap_dirs(&dir, &before, &fresh))
+        .and_then(|()| {
+            store.import_whole(&data.account, name).inspect_err(|_| {
+                let _ = std::fs::remove_dir_all(&dir);
+                let _ = std::fs::rename(&before, &dir);
+            })
+        });
+    if let Err(e) = landed {
+        let _ = std::fs::remove_dir_all(&fresh);
+        return Err(e);
+    }
+    // Left behind, it is cleared by the next import.
+    let _ = clear_dir(&before);
     let known: std::collections::HashSet<i64> =
         store.stage_tuning().into_iter().map(|(id, _)| id).collect();
     for row in data.stage_tuning.iter().filter(|r| !known.contains(&r.stage_id)) {
@@ -553,35 +600,56 @@ fn import(store: &Store, path: &Path, name: &str, files: &Path) -> Result<String
             store.merge_stage_tuning(row)?;
         }
     }
-    let dir = files.join(&m.account_id);
-    // What an earlier import of this account left.
+    Ok(m.account_id)
+}
+
+/// Moves `dir` to `before`, if there is one, and `fresh` into its place.
+/// Refused, it leaves `dir` as it was.
+fn swap_dirs(dir: &Path, before: &Path, fresh: &Path) -> Result<(), String> {
     if dir.exists() {
-        std::fs::remove_dir_all(&dir).map_err(appconfig::cannot_save)?;
+        std::fs::rename(dir, before).map_err(appconfig::cannot_save)?;
     }
+    std::fs::rename(fresh, dir).map_err(|e| {
+        let _ = std::fs::rename(before, dir);
+        appconfig::cannot_save(e)
+    })
+}
+
+/// Removes what an earlier import left in `dir`.
+fn clear_dir(dir: &Path) -> Result<(), String> {
+    if dir.exists() {
+        std::fs::remove_dir_all(dir).map_err(appconfig::cannot_save)?;
+    }
+    Ok(())
+}
+
+/// Writes what the store does not hold into `dir`: the manifest, the
+/// settings, the logs and the battles.
+fn unpack(zip: &mut Zip, m: &Manifest, settings: &Value, dir: &Path) -> Result<(), String> {
     let pretty = |v: &Value| serde_json::to_vec_pretty(v).map_err(appconfig::internal);
-    crate::profile::write_atomic(&dir.join(SETTINGS), pretty(&settings)?)?;
-    let about = serde_json::to_value(&m).map_err(appconfig::internal)?;
+    crate::profile::write_atomic(&dir.join(SETTINGS), pretty(settings)?)?;
+    let about = serde_json::to_value(m).map_err(appconfig::internal)?;
     crate::profile::write_atomic(&dir.join(MANIFEST), pretty(&about)?)?;
-    let names = names(&zip);
+    let names = names(zip);
     let mut logs = 0;
     let mut battles = 0u64;
     for full in names {
         if let Some(log) = full.strip_prefix(LOGS).filter(|n| is_log_name(n)) {
             logs += 1;
             if logs <= MAX_LOGS {
-                let bytes = entry(&mut zip, &full, MAX_LOG)?;
-                crate::profile::write_atomic(&dir.join("logs").join(log), bytes)?;
+                let bytes = entry(zip, &full, MAX_LOG)?;
+                crate::profile::write_atomic(&dir.join(LOGS).join(log), bytes)?;
             }
         } else if let Some(fight) = full.strip_prefix(FIGHTS).filter(|n| is_fight_name(n)) {
-            let bytes = entry(&mut zip, &full, MAX_FIGHT)?;
+            let bytes = entry(zip, &full, MAX_FIGHT)?;
             battles += bytes.len() as u64;
             if battles > MAX_FIGHTS_TOTAL {
-                return Err(not_ours("the battles are too big"));
+                return Err(damaged("the battles are too big"));
             }
-            crate::profile::write_atomic(&dir.join("battles").join(fight), bytes)?;
+            crate::profile::write_atomic(&dir.join(FIGHTS).join(fight), bytes)?;
         }
     }
-    Ok(m.account_id)
+    Ok(())
 }
 
 fn is_log_name(name: &str) -> bool {
@@ -592,7 +660,7 @@ fn is_log_name(name: &str) -> bool {
 }
 
 fn is_fight_name(name: &str) -> bool {
-    name.strip_suffix(FIGHT_EXT).is_some_and(crate::fightarchive::is_fight_key)
+    name.strip_suffix(PACKED_EXT).is_some_and(crate::fightarchive::is_fight_key)
 }
 
 /// Where imported accounts keep what the store does not hold.
@@ -604,10 +672,13 @@ fn files_dir(app: &tauri::AppHandle) -> Option<PathBuf> {
 /// account has nothing there.
 pub fn forget_files(app: &tauri::AppHandle, account_id: &str) {
     let Some(dir) = files_dir(app).filter(|_| plain_id(account_id)) else { return };
-    let dir = dir.join(account_id);
-    if dir.is_dir() {
-        if let Err(e) = std::fs::remove_dir_all(&dir) {
-            log::warn!("account file: the files of {account_id} not deleted: {e}");
+    // An import that was cut short leaves its two folders beside it.
+    for name in [account_id.to_owned(), format!("{account_id}.new"), format!("{account_id}.old")] {
+        let dir = dir.join(name);
+        if dir.is_dir() {
+            if let Err(e) = std::fs::remove_dir_all(&dir) {
+                log::warn!("account file: the files of {account_id} not deleted: {e}");
+            }
         }
     }
 }
@@ -786,6 +857,7 @@ mod tests {
             &log,
             "read C:\\Users\\someone\\App Data\\config.toml (mode=Inject)\n\
              synced acc-other Second One (Nickname) and acc-played\n\
+             page C:/Users/some one/x/f.txt 3/5\n\
              key tok-secret api-secret bridge-secret at https://chat.example/v1/x\n",
         )
         .unwrap();
@@ -794,6 +866,7 @@ mod tests {
             logs: vec![log],
             archive: None,
             keys: vec!["bridge-secret\n".into()],
+            home: Some("C:\\Users\\some one".into()),
         };
         let path = d.join("out.zip");
         let f = std::fs::File::create(&path).unwrap();
@@ -823,6 +896,8 @@ mod tests {
             "ext-secret",
             "chat.example",
             "someone",
+            "some one",
+            " one/",
             "App Data",
             "Games",
             "Cloud",
@@ -853,6 +928,8 @@ mod tests {
             ("\\\\?\\C:\\Users\\x\\f.dll", "\\\\?\\…\\f.dll"),
             ("\\\\nas\\me\\f.zst done", "…\\f.zst done"),
             ("D:/a/me/f.txt 3/5 done", "…/f.txt 3/5 done"),
+            ("C:\\Users\\me/x/f.txt 3/5 done", "…/f.txt 3/5 done"),
+            ("C:\\a\\f.txt 3/5 done", "…\\f.txt 3/5 done"),
             ("\"C:\\\\Users\\\\x\\\\f\" C:\\b\\g", "\"…\\f\" …\\g"),
             ("https://tauri.localhost/a 12:30", "https://tauri.localhost/a 12:30"),
         ] {
@@ -897,6 +974,59 @@ mod tests {
             assert!(refused.unwrap().contains(app_messages::ACCOUNT_ALREADY_HERE));
         }
         assert!(!d.join("files").exists());
+    }
+
+    /// A log past its limit is refused after the account parsed: the store and
+    /// the files of the earlier import stay as they were.
+    #[test]
+    fn a_refused_file_changes_nothing() {
+        let d = dir("refused");
+        let good = export(&played(&d), &d, ALL);
+        let here = Store::open(&d.join("to.db")).unwrap();
+        let files = d.join("files");
+        import(&here, &good, "Clan mate", &files).unwrap();
+
+        let bad = d.join("bad.zip");
+        let mut from = open(&good).unwrap();
+        let mut to = zip::ZipWriter::new(std::fs::File::create(&bad).unwrap());
+        for name in names(&from) {
+            to.start_file(&name, SimpleFileOptions::default()).unwrap();
+            let bytes = if name.starts_with(LOGS) {
+                vec![b'x'; MAX_LOG as usize + 1]
+            } else {
+                entry(&mut from, &name, MAX_DATA).unwrap()
+            };
+            to.write_all(&bytes).unwrap();
+        }
+        to.finish().unwrap();
+        let refused = import(&here, &bad, "Other name", &files).unwrap_err();
+        assert!(refused.contains(app_messages::ACCOUNT_FILE_DAMAGED));
+        assert_eq!(here.account_label("acc-played").flatten().as_deref(), Some("Clan mate"));
+        assert!(files.join("acc-played/logs/ruestmeister.log").is_file());
+        assert_eq!(std::fs::read_dir(&files).unwrap().count(), 1, "nothing half unpacked");
+    }
+
+    /// Windows moves no folder with an open file in it: the import is refused
+    /// before the store changes, not after.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_open_elsewhere_stops_the_import_before_the_store_changes() {
+        let d = dir("open");
+        let file = export(&played(&d), &d, ALL);
+        let here = Store::open(&d.join("to.db")).unwrap();
+        let files = d.join("files");
+        import(&here, &file, "Clan mate", &files).unwrap();
+
+        let log = files.join("acc-played/logs/ruestmeister.log");
+        let held = std::fs::File::open(&log).unwrap();
+        import(&here, &file, "Other name", &files).unwrap_err();
+        assert_eq!(here.account_label("acc-played").flatten().as_deref(), Some("Clan mate"));
+        assert!(log.is_file());
+        assert_eq!(std::fs::read_dir(&files).unwrap().count(), 1, "nothing half unpacked");
+
+        drop(held);
+        import(&here, &file, "Other name", &files).unwrap();
+        assert_eq!(std::fs::read_dir(&files).unwrap().count(), 1, "the earlier files are gone");
     }
 
     #[test]

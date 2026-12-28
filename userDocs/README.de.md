@@ -190,6 +190,11 @@ Jeder Champion des Kontos.
   um sie der Auswahl zu geben oder abzunehmen. **Markierungen bearbeiten…**
   dort erstellt neue. Der Filter und **Nach Team oder Markierung auswählen**
   finden die Champions dann nach Markierung.
+- Exemplare eines Champions haben eine Nummer, etwa Kael I und Kael II bei
+  zwei Exemplaren. Ein Porträt ohne Namen zeigt sie in der Ecke. Die Nummer
+  bleibt beim Exemplar, auch wenn du es auflevelst. Mit Rechtsklick auf einen
+  Champion und **Exemplar-Nummer** tauschst du zwei Nummern. **Kopien
+  unterscheiden** in den Einstellungen schaltet die Nummern aus.
 
 #### Einen Champion ansehen
 
@@ -800,8 +805,9 @@ sagt, was die App mit dem Ergebnis macht.
 - Eine CAST-Fähigkeitspriorität wartet auf den Zug ihres eigenen Champions. In
   jedem anderen Zug überspringt der Plan sie.
 - Ein Team kann zwei Exemplare eines Champions haben. Eine
-  CAST-Fähigkeitspriorität gilt dann für ein beliebiges Exemplar, das 1. oder
-  das 2. Klicke auf das Porträt, um zu wählen.
+  CAST-Fähigkeitspriorität gilt dann für ein beliebiges Exemplar oder nur für
+  eines, etwa Kael II im Team. Klicke auf das Porträt, um zu wählen. Sie
+  bleibt bei diesem Exemplar, wenn du Champions im Team verschiebst.
 
 ### Plan bauen
 
@@ -3486,7 +3492,8 @@ Gegner einer Stufe stehen nicht darin.
 
 - Klicke auf **eine Seele**, um sie in der Seelensammlung des Spiels
   anzuhaken. Ein zweiter Klick entfernt den Haken. Eine angehakte Seele hat
-  einen Ring. Das Spiel muss verbunden sein. Nichts wird verkauft.
+  einen Rahmen wie ein ausgewählter Champion. Das Spiel muss verbunden sein.
+  Nichts wird verkauft.
 - Seelen, die du vorher angehakt hast, bleiben angehakt. Ein Haken, den du im
   Spiel setzt, erscheint auch hier.
 - **Alle auswählen**, **Auswahl umkehren** und **Auswahl aufheben** setzen und
@@ -3808,7 +3815,8 @@ Gewichtung sagt, wie viel etwas zählt. Eine Zahl, die du eingibst, ersetzt die 
 
 **Champion-Listen**: **Standardmäßig zeigen** (Haupthöhle, Reservehöhle)
 und die Ansicht, mit der jede Liste öffnet: **Seite Champions**,
-**Champion-Auswahl**, **Seite Teams**.
+**Champion-Auswahl**, **Seite Teams**. **Kopien unterscheiden** gibt Exemplaren
+eines Champions eine Nummer, etwa Kael II. **Zurücksetzen** nummeriert alle neu.
 
 **Optimizer-Läufe**: **Beste behalten** Builds pro Lauf. **Auto-Abschluss nach** so vielen Sekunden ohne besseren Build.
 **Prozessorkerne** ändert nur das Tempo. **Verlauf behalten** Läufe.

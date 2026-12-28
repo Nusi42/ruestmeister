@@ -6,8 +6,10 @@
 // menu holds the verbs that are about the CHAMPION and work from any screen;
 // the Champions table keeps its own menu, which adds what only a table can
 // do (act on its ticks, flip how it draws a row, the Optimizer's pool).
+import { useCopyNumberRow } from "./copyNumberMenu";
+import { setCopyMarksOn } from "./copyNumberStore";
 import { sameChamp } from "./kits";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import Divider from "@mui/material/Divider";
 import {
   EditTagsDialog,
@@ -64,6 +66,8 @@ export function ChampFacesProvider(props: {
   // A reader: the page on screen fetches, these faces follow it.
   const { data, heroOf, saveTags } = useAccount({ fetch: false });
   const { config } = useApp();
+  const tellCopies = config?.roster.tell_copies ?? true;
+  useEffect(() => setCopyMarksOn(tellCopies), [tellCopies]);
   // A cue changes what the queue verb may say — re-read it when one lands.
   useQueueEpoch();
   const [menu, setMenu] = useState<{ heroId: number; at: MenuAt } | null>(null);
@@ -76,6 +80,7 @@ export function ChampFacesProvider(props: {
   const clearTagsOf = useClearTags(data?.tags ?? EMPTY_TAGS, saveTags);
   const foodMarks = useFoodMarks();
   const heroLock = useHeroLock();
+  const copyNumberRow = useCopyNumberRow();
 
   const champById = useMemo(() => champIndex(data?.champions ?? []), [data]);
 
@@ -171,6 +176,7 @@ export function ChampFacesProvider(props: {
             ];
           }}
         </SubmenuRow>,
+        ...copyNumberRow(data.champions, heroOf, heroId, close),
       ];
     },
     [
@@ -185,6 +191,7 @@ export function ChampFacesProvider(props: {
       clearTagsOf,
       foodMarks,
       heroLock,
+      copyNumberRow,
     ],
   );
 

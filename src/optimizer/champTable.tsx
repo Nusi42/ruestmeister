@@ -142,6 +142,8 @@ import { useMarkerLabel } from "../icons";
 import { roleRank, useHeroAuras, useHeroEffects } from "../champIdentity";
 import { champEffectsOf, type ChampEffects } from "../filters/effectDims";
 import type { HeroEffects } from "../api";
+import { nameWithCopy, numberedNames, useCopyMarks } from "../copyMarks";
+import { useCopyNumberRow } from "../copyNumberMenu";
 import { ALL_LOCATIONS, rosterOrder, soulCollectionOrder } from "../rosterPicker";
 import { SoulLine } from "../soulLines";
 import { DEFAULT_SPARE_SOUL_DAYS } from "../appConsts";
@@ -659,7 +661,10 @@ const GridEntry = memo(function GridEntry({
   // does.
   const onClick = (e: React.MouseEvent) => (pickOnClick ? onPick(row) : onSelect(row.id, e));
   const onDoubleClick = () => onPick(row);
-  const menu = { title: row.name ?? "", open: (at: MenuAt) => onContext(row.id, at) };
+  const menu = {
+    title: nameWithCopy(row.name ?? "", row),
+    open: (at: MenuAt) => onContext(row.id, at),
+  };
   // The CARD view draws the full summary in the cell, so it needs the synced
   // champion; a row the account has no record for (an alt form the sweep
   // never saw) falls back to the portrait cell rather than rendering an
@@ -709,7 +714,7 @@ const GridEntry = memo(function GridEntry({
   ) : view !== "card" ? (
     <ChampFace
       champ={champ ?? row}
-      name={row.name ?? ""}
+      name={nameWithCopy(row.name ?? "", row)}
       source={sourceOf ? sourceOf(row) : { k: "copy", heroId: row.id, rosterDamage }}
       info={note != null ? <NoteWords note={note} /> : undefined}
       menu={false}
@@ -1218,6 +1223,11 @@ export function ChampTable({
         .catch(() => setTicked(NO_TICKS)),
     [],
   );
+  // Which souls of a line the user ticked, by her base type: the game says how
+  // many of a grade are, not which.
+  const [soulOrders, setSoulOrders] = useState<ReadonlyMap<number, readonly number[]>>(
+    () => new Map(),
+  );
   const shownTicks = example?.soulTicks ?? (watchTicks ? ticked : NO_TICKS);
   useEffect(() => {
     if (!watchTicks) return;
@@ -1603,6 +1613,8 @@ export function ChampTable({
   // her second form's role, she is shown in that form.
   const roleFilter = getDim(champRole);
   const affinityFilter = getDim(champAffinity);
+  // The name column sorts copies by number: it is sorted again when one moves.
+  const copyMarks = useCopyMarks();
   const filtered = useMemo(() => {
     const list = enriched
       .filter(
@@ -1643,7 +1655,8 @@ export function ChampTable({
       const { row, champ } = e;
       switch (sortKey) {
         case "name":
-          return row.name ?? "";
+          // Copies by number, one without a number after them.
+          return [row.name ?? "", copyMarks(row)?.n ?? Number.MAX_SAFE_INTEGER];
         case "level":
           return row.level;
         case "ehp":
@@ -1729,6 +1742,7 @@ export function ChampTable({
     only,
     soulsOn,
     souls,
+    copyMarks,
   ]);
   // `clearIfEmpty`: judged once, after Settings seeded the places shown.
   const emptyJudgedRef = useRef(false);
@@ -2351,6 +2365,11 @@ export function ChampTable({
    *  one tagMenuItems body, with this table's bulk-selection semantics. */
   const foodMarks = useFoodMarks();
   const heroLock = useHeroLock();
+  const copyNumberRow = useCopyNumberRow();
+  const nameOfRow = (id: number) => {
+    const row = rowById.get(id);
+    return row?.name ? nameWithCopy(row.name, row) : undefined;
+  };
   const tagItems = tagMenuItems({
     tags: data.tags,
     isTagged: (g) => allTagged(data.tags, "champions", [...checked], g),
@@ -2764,6 +2783,10 @@ export function ChampTable({
                     online={online}
                     onTick={tickSoul}
                     ticked={shownTicks}
+                    order={soulOrders.get(r.row.baseId)}
+                    onOrder={(order) =>
+                      setSoulOrders((was) => new Map(was).set(r.row.baseId, order))
+                    }
                     onAwaken={awakenPick}
                     extra={extraSouls.get(r.row.baseId) ?? []}
                     extraDays={extraDays}
@@ -2929,7 +2952,7 @@ export function ChampTable({
           const r = rowById.get(id);
           return (
             r != null &&
-            champHit(needle, fold, { names: [r.name, r.shortName], typeId: r.typeId, ids: [r.id] })
+            champHit(needle, fold, { names: numberedNames(r), typeId: r.typeId, ids: [r.id] })
           );
         }}
       />
@@ -3135,6 +3158,10 @@ export function ChampTable({
                 </SubmenuRow>,
               ]
             : []),
+          // The right-clicked champion's own, however many are selected.
+          ...(!catalogue && ctxMenu
+            ? copyNumberRow(data.champions, heroOf, ctxMenu.rowId, () => setCtxMenu(null))
+            : []),
           /* Puts the whole optimizer setup back to defaults — a WRITE over the
               selection, so it asks first (house rule). Sits with the other
               per-champion verbs, above the team section. */
@@ -3191,7 +3218,7 @@ export function ChampTable({
             heading={
               many ? t("champMenu.headingMany", { count: checked.size }) : t("champMenu.heading")
             }
-            name={many || ctxMenu == null ? undefined : rowById.get(ctxMenu.rowId)?.name}
+            name={many || ctxMenu == null ? undefined : nameOfRow(ctxMenu.rowId)}
             act={items}
           />
         );
@@ -3629,7 +3656,7 @@ const TableEntry = memo(function TableEntry({
       // nothing to do with it passes a no-op `onPick`, as the team's member
       // picker does.
       onDoubleClick={() => onPick(r.row)}
-      menu={{ title: r.row.name ?? "", open: (at) => onContext(r.row.id, at) }}
+      menu={{ title: nameWithCopy(r.row.name ?? "", r.row), open: (at) => onContext(r.row.id, at) }}
       leaving={leaving}
       onHold={(p) => onHold(r.row.id, p)}
       wrapName={

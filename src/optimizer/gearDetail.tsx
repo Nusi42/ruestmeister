@@ -5,6 +5,7 @@
 // Everything renders from the account store — no live-game reads. Every
 // style value is a CONTROLS token (check:ui keeps this file at zero).
 
+import { nameWithCopy } from "../copyMarks";
 import { rarityName } from "../relics";
 import { ChampFace } from "../champFaceParts";
 import type { SavedGearOf } from "../champFacesContext";
@@ -1112,8 +1113,8 @@ export function ChampIdentityRow({
           {row.affinity && <AffinityMark affinity={row.affinity} />}
           <RoleMark role={row.role} label />
           <FitName
-            name={row.name ?? t("champion.unnamed", { id: row.typeId })}
-            short={row.shortName}
+            name={nameWithCopy(row.name ?? t("champion.unnamed", { id: row.typeId }), row)}
+            short={row.shortName && nameWithCopy(row.shortName, row)}
             suffix={row.empower > 0 ? ` +${row.empower}` : ""}
             // Fills the line, so the icon cluster after it sits at the
             // card's edge whatever the name's length. (Not `ml: auto` on
@@ -1773,12 +1774,14 @@ function Wearer({
           {...rowMenuProps(champDisplayName(champ, heroOf, t), setMenuAt)}
           onClick={(e) => e.stopPropagation()}
         >
-          <ChampAvatar champ={rosterRowOf(champ, heroOf)} size={G.avatar} />
+          <ChampAvatar champ={rosterRowOf(champ, heroOf)} size={G.avatar} copy />
           {source.kind === "vault" && (
             <Box
+              data-testid="wearer-vault"
               sx={{
                 position: "absolute",
-                right: -G.badgeOut,
+                // The other corner is the copy's number.
+                left: -G.badgeOut,
                 bottom: -G.badgeOut,
                 width: G.sourceBadge,
                 height: G.sourceBadge,

@@ -4,6 +4,7 @@
 // after (`extra`). Vocabularies come from the SSOT via `optimizer/model.ts`
 // and `rosterPicker.tsx`, never literals here.
 
+import { numberedNames } from "../copyMarks";
 import { rarityName } from "../relics";
 import { champOtherEffectsDim, champStatusEffectsDim, type ChampEffects } from "./effectDims";
 import { usageDim } from "./usageDim";
@@ -357,7 +358,7 @@ export const champQuery: FilterDim<ChampFilterRow, string, ChampFilterCtx> = {
       ? null
       : (r) =>
           champHit(needle, fold, {
-            names: [r.row.name, r.row.shortName],
+            names: numberedNames(r.row),
             typeId: r.row.typeId,
             ids: [r.row.id],
           });

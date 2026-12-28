@@ -175,6 +175,10 @@ Every champion on the account.
   tag under **Tags** in the menu to put it on the selection or take it off.
   **Edit tags…** there makes new ones. The filter and **Select by team or
   tag** then find the champions by tag.
+- Copies of one champion have a number: Kael I, Kael II. A portrait without a
+  name shows it in its corner. The number stays with the copy when you level
+  it. Right-click a champion and open **Copy number** to swap two. **Tell
+  copies apart** in Settings turns the numbers off.
 
 #### Look at a champion
 
@@ -714,7 +718,8 @@ the app does with the result.
 - A CAST skill priority waits for its own champion's turn. On every other turn
   the plan skips it.
 - A team can hold two copies of one champion. A CAST skill priority is then
-  for any copy, the 1st or the 2nd. Click its portrait to pick.
+  for any copy or for one of them, such as Kael II. Click its portrait to
+  pick. It stays with that copy when you move champions in the team.
 
 ### Build a plan
 
@@ -3116,8 +3121,8 @@ of a stage are not in it.
 #### Use them in the game
 
 - Click **a soul** to tick it in the game's Soul Collection. Click it again to
-  untick it. A ticked soul has a ring. The game must be connected. Nothing is
-  sold.
+  untick it. A ticked soul has the same frame as a selected champion. The game
+  must be connected. Nothing is sold.
 - Souls you ticked before stay ticked. A tick you make in the game shows here
   too.
 - **Select all**, **Invert selection** and **Clear selection** tick and untick
@@ -3418,7 +3423,8 @@ weight** goes back. **Old battles count less** and **Learn from** work as on
 
 **Champion lists**: **Show by default** (Collection, Vault, Reserve Vault)
 and the view each list opens with: **Champions page**, **Champion picker**,
-**Teams page**.
+**Teams page**. **Tell copies apart** gives copies of one champion a number,
+such as Kael II. **Reset** numbers them all again.
 
 **Optimizer runs**: **Keep top** builds per run. **Auto-finish after**
 seconds without a better build. **Processor cores** only changes speed.

@@ -21,7 +21,7 @@ function dump() {
     ...base,
     artifacts: { artifacts: [artifactRow(9001, 1), artifactRow(9002, 2)] },
     champions: {
-      champions: [championRow(60, 1001, { "1": 9001 }), championRow(61, 1002, { "2": 9002 })],
+      champions: [championRow(60, 1001, { "1": 9001 }), championRow(61, 1022, { "2": 9002 })],
     },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     settings: { "60": { ehpPriority: 100 } },

@@ -32,6 +32,7 @@
 // the focused skill priority, right-click is the mouse twin, and a drag with Ctrl held
 // drops a COPY.
 
+import { champPickLabel } from "./planCopies";
 import { useTheme } from "@mui/material/styles";
 import { type ReactNode, memo, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -141,7 +142,14 @@ import {
   type DropProps,
 } from "./dnd";
 import { gameRichText } from "./champIdentity";
-import { PlanFaceTeamContext, usePlanFaceSource } from "./champTile";
+import { copyName } from "./copyMarks";
+import {
+  PlanFaceTeamContext,
+  usePlanCopy,
+  usePlanCopyChoices,
+  usePlanFaceSource,
+  usePlanT,
+} from "./champTile";
 import { ChampFace } from "./champFaceParts";
 import type { FaceSource } from "./faceCard";
 import { TeamSourceChip, type CopySources } from "./copyFromTeam";
@@ -151,7 +159,7 @@ import { PlanManualButton } from "./planManual";
 import { GameIcon } from "./icons";
 import { ChampOrderChips, type NamedCast } from "./namedChampPick";
 import { Face } from "./moveList";
-import { useT, type I18nKey, type TranslateFn } from "./i18n";
+import { type I18nKey, type TranslateFn } from "./i18n";
 import {
   NEVER,
   chooseStop,
@@ -213,7 +221,6 @@ import {
   castsNowhere,
   namedTargetPool,
   champKey,
-  champPickLabel,
   reasonText,
   countNodes,
   evaluatePlan,
@@ -228,8 +235,8 @@ import {
   newCastForSide,
   sideAllows,
   targetFitsSide,
+  mapNodes,
   nodeKindInfo,
-  ordinal,
   rebindNodes,
   reassignIds,
   removeNode,
@@ -559,7 +566,7 @@ export function usePlanApply(
   // Re-renders on a store's tick, then reads that store directly: the
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
-  const t = useT();
+  const t = usePlanT();
   const drive = useDrive();
   const ground = useDriveGround(drive.mode !== "off");
   const confirm = useConfirm();
@@ -672,7 +679,7 @@ const STOP_N_START = { battleTurn: 10, enemyTurn: 3 };
 
 /** The arming buttons — or, once armed, what is armed and the way to stop it. */
 export function PlanApplyControls({ apply }: { apply: PlanApply }) {
-  const t = useT();
+  const t = usePlanT();
   const [menuAt, setMenuAt] = useState<HTMLElement | null>(null);
   // The numbers of the stops NOT chosen; the chosen one's is the stop's own,
   // so a stop chosen elsewhere (`game.drive`) shows its number here too.
@@ -867,7 +874,7 @@ export function PlanCopyChip({
   sources: CopySources;
   onChange: (patch: Partial<FieldedTeam>) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const confirm = useConfirm();
   const copyPlan = async (src: FieldedTeam) => {
     if (
@@ -946,7 +953,7 @@ function NamedTile({
   list: readonly NamedCond[];
   onEdit: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { setNodeRef, attributes, listeners } = useDraggable({
     id: `named:${n.id}`,
     data: { kind: "named", id: n.id, label: n.name } satisfies DragData,
@@ -1030,7 +1037,7 @@ function NamedDialog({
   /** Absent = a new one, nothing to delete yet. */
   onDelete?: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   // The field holds what is typed, empty included; the draft takes only a
   // real name, so Save never writes a blank one.
@@ -1104,7 +1111,7 @@ function EmptyPlan({
   kits: (typeId: number) => PlanSkill[];
   onChange: (patch: Partial<FieldedTeam>) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const seeded = useMemo(
     () => seedPlan(fieldedTeam.place, seedMembers(fieldedTeam), kits),
@@ -1160,7 +1167,7 @@ export function BesideMoves({
    *  whether it is a sheet now (`onSheet`), and whether it is open. */
   turns?: { open: boolean; onOpen: (open: boolean) => void; onSheet: (sheet: boolean) => void };
 }) {
-  const t = useT();
+  const t = usePlanT();
   const [ref, w] = useBoxWidth();
   const [selfOpen, setSelfOpen] = useState(false);
   const open = turns ? turns.open : selfOpen;
@@ -1272,7 +1279,7 @@ function PlanFaceBody({
    *  for a moment. A new object per click. */
   flash?: { skillPriorities: string[] } | null;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const [boardRef, boardW] = useBoxWidth();
   const [kitsOpen, setKitsOpen] = useState(false);
   const confirm = useConfirm();
@@ -2087,7 +2094,7 @@ function DropVerdict({
   misfitOf: (drag: DragData, drop: DropData | null) => Cond | null;
   aimedOf: (drag: DragData, drop: DropData | null) => TargetPolicy | null | undefined;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { over } = useDndContext();
   const drop = (over?.data.current as DropData | undefined) ?? null;
   const misfit = misfitOf(dragging, drop);
@@ -2126,13 +2133,6 @@ function withoutLine(nodes: PlanNode[], stepId: string, lineId: string): PlanNod
     const copy: typeof n = { ...n, lines };
     if (!lines.length) delete copy.lines;
     return copy;
-  });
-}
-
-function mapNodes(nodes: PlanNode[], f: (n: PlanNode) => PlanNode): PlanNode[] {
-  return nodes.map((n) => {
-    const m = f(n);
-    return m.kind === "if" ? { ...m, then: mapNodes(m.then, f), else: mapNodes(m.else, f) } : m;
   });
 }
 
@@ -2246,7 +2246,7 @@ function KitRail({
   /** Absent = the team's order is not this face's to change (a locked team). */
   onReorder?: (from: number, before: number) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // A locked team (`EditLock`): its tiles add nothing, its faces still show.
   const lock = useEditLock();
   // The corpus text behind every skill — the hover says what a skill DOES,
@@ -2357,7 +2357,7 @@ function KitRail({
     const twoForms = m.kit.some((s) => s.form === 2);
     const lastOfItsHalf = k === fieldedCount - 1 || k === onAccount - 1;
     const movable = onReorder && m.where !== "absent" ? onReorder : undefined;
-    const who = markName(champPickLabel(t, m.name, m.nth));
+    const who = markName(champPickLabel(t, m, "ally"));
     const foldLabel = isHidden
       ? t("plan.palette.showSkillPriorities", { name: who })
       : t("plan.palette.hideSkillPriorities", { name: who });
@@ -2602,7 +2602,7 @@ function keywordSlots(t: TranslateFn) {
  *  Add IN … IF. The lines alone never show what happens with NO line, how a
  *  skipped skill priority hands on, or how an IF and an IN combine (said where the lines are added, never in a dialog of its own). */
 function LineHover(props: { kind: "when" | "in" }) {
-  const t = useT();
+  const t = usePlanT();
   const text = (key: I18nKey) => (
     <Typography key={key} variant="body">
       {t(key, keywordSlots(t))}
@@ -2686,7 +2686,7 @@ function TargetTile({
   detail: string;
   target: TargetPolicy;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { setNodeRef, attributes, listeners } = useDraggable({
     id: `target:${id}`,
     // The drop mints the IF's ids (`onDragEnd`), so the tile's own are a template.
@@ -2734,7 +2734,7 @@ function TargetTile({
  *  AUTO skill priority. Drag only — a line belongs to a skill priority, so there is nothing to
  *  append it to; the skill priority's own menu adds one from the keyboard. */
 function InLineTile() {
-  const t = useT();
+  const t = usePlanT();
   const label = t("plan.palette.in");
   const { setNodeRef, attributes, listeners } = useDraggable({
     id: "inLine",
@@ -2804,7 +2804,7 @@ function RailTile({
   line?: boolean;
   children: ReactNode;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const {
     setNodeRef: dragRef,
     attributes: dragAttrs,
@@ -2910,8 +2910,9 @@ function RailFace({
   /** Alt+↑/↓ — the re-order's key twin. */
   onNudge?: (dir: -1 | 1) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const R = CONTROLS.plans.rail;
+  const copy = usePlanCopy()({ type_id: typeId, nth }, side);
   const idle = unit == null && member == null;
   const all = useControlMenus();
   const {
@@ -3002,10 +3003,11 @@ function RailFace({
       {cue === "next" && (
         <Box
           aria-label={t("plan.rail.nextMark")}
+          // The bottom corner is the copy's number.
           sx={{
             position: "absolute",
             right: 0,
-            bottom: 0,
+            top: 0,
             width: R.mark,
             height: R.mark,
             borderRadius: CONTROLS.circle,
@@ -3016,22 +3018,6 @@ function RailFace({
         >
           <FiberManualRecordRounded sx={{ fontSize: R.mark }} />
         </Box>
-      )}
-      {nth != null && (
-        <Typography
-          variant="hint"
-          sx={{
-            position: "absolute",
-            left: 0,
-            bottom: 0,
-            px: CONTROLS.pad.tight,
-            borderRadius: CONTROLS.badgeRadius,
-            bgcolor: "background.paper",
-            lineHeight: R.countLH,
-          }}
-        >
-          {ordinal(t, nth)}
-        </Typography>
       )}
     </Box>
   );
@@ -3045,14 +3031,14 @@ function RailFace({
           source={{ k: "noCard", why: "silent" }}
           menu={false}
         >
-          {face(<Face typeId={typeId} name={name} size={R.face} />)}
+          {face(<Face typeId={typeId} name={name} size={R.face} copy={copy} />)}
         </ChampFace>
         {all.menu}
       </>
     );
   const railWords = (
     <Stack>
-      {nth != null && <Typography variant="hint">{champPickLabel(t, name, nth)}</Typography>}
+      {copy && <Typography variant="hint">{copyName(name, copy.n)}</Typography>}
       {unit && (
         <Typography variant="hint">
           {dead
@@ -3087,7 +3073,7 @@ function RailFace({
         // Opens to the left: on the right it would cover the kit tiles.
         placement="left-start"
       >
-        {face(<Face typeId={typeId} name={name} size={R.face} />)}
+        {face(<Face typeId={typeId} name={name} size={R.face} copy={copy} />)}
       </ChampFace>
     </>
   );
@@ -3197,7 +3183,7 @@ export function Tree({
 }) {
   const root = ctx.fieldedTeam.plan;
   const list = listAtPath(root, path);
-  const t = useT();
+  const t = usePlanT();
   const showGaps = carriesSkillPriority(ctx.dragging);
   // A block cannot go inside itself (`moveNode` refuses): its own lanes'
   // gaps stay dark while it is dragged.
@@ -3311,7 +3297,7 @@ function FoldRow({
   chosen: ReadonlySet<string> | null;
   onShow: (typeIds: number[]) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const skillPriorities = [...walkNodes(nodes)];
   const champs = [
     ...new Map(
@@ -3452,9 +3438,11 @@ function NodeRowBody({
   // Re-renders on a store's tick, then reads that store directly: the
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
-  const t = useT();
+  const t = usePlanT();
   // The cast owner's card, under the chip's own words — as the kit rail's.
   const sourceOf = usePlanFaceSource();
+  const copyOf = usePlanCopy();
+  const copyChoices = usePlanCopyChoices();
   const lock = useEditLock();
   const { fieldedTeam, trace, confirm, dragging, patch } = ctx;
   const root = fieldedTeam.plan;
@@ -4035,18 +4023,14 @@ function NodeRowBody({
               label: nameMarks(t("plan.cast.anyCopy", { name: markName(node.champ.name) })),
               detail: t("plan.cast.anyCopyDetail"),
             },
-            ...Array.from({ length: copies }, (_, i) => ({
-              key: String(i + 1),
-              label: champPickLabel(t, node.champ.name, i + 1),
-              detail: t("plan.cast.nthDetail", { ordinal: ordinal(t, i + 1) }),
-            })),
+            ...copyChoices(node.champ, "ally", copies),
           ]
         : undefined;
     return leaf(
       t("plan.row.castGroup"),
       <>
         {handle}
-        {/* WHO, then WHAT: the owner's face (a bound copy its ordinal beside
+        {/* WHO, then WHAT: the owner's face (a bound copy her number on
             it), then the skill as its tile and its slot. */}
         <ChoiceChip
           ariaLabel={t("plan.cast.ownerAria")}
@@ -4062,10 +4046,11 @@ function NodeRowBody({
                 typeId={node.champ.type_id}
                 name={node.champ.name}
                 size={CONTROLS.plans.skillTile.row}
+                copy={copyOf(node.champ, "ally")}
               />
             </ChampFace>
           }
-          label={node.champ.nth ? ordinal(t, node.champ.nth) : null}
+          label={null}
           compact
           face={{
             champ: { typeId: node.champ.type_id },
@@ -4087,7 +4072,7 @@ function NodeRowBody({
           tip={
             <Stack>
               <Typography variant="heading">
-                {champPickLabel(t, node.champ.name, node.champ.nth)}
+                {copyName(node.champ.name, copyOf(node.champ, "ally")?.n)}
               </Typography>
               <Typography variant="hint">
                 {copies > 1
@@ -4402,7 +4387,7 @@ function SkillPriorityLineRow({
   // Re-renders on a store's tick, then reads that store directly: the
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const l = lines[i];
   const clipKind = useClipKind();
@@ -4688,7 +4673,7 @@ function Lane({
   /** Right-aligned in the lane's head. */
   tail?: ReactNode;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lanePath: NodePath = [...path, { parentId: node.id, branch }];
   // No bar of its own: its skill priorities' spine runs down its left edge.
   return (
@@ -4773,7 +4758,7 @@ function castTip(t: TranslateFn, node: PlanNode & { kind: "cast" }, trace: EvalT
       <Typography variant="heading">
         {nameMarks(
           t("plan.cast.tipHeading", {
-            who: markName(champPickLabel(t, node.champ.name, node.champ.nth)),
+            who: markName(champPickLabel(t, node.champ, "ally")),
             skill: markName(skillLabel(t, kit, node.skill)),
           }),
         )}
@@ -4861,7 +4846,7 @@ function TargetChipBody({
   dropRef,
   dropOver,
 }: TargetChipProps & DropProps) {
-  const t = useT();
+  const t = usePlanT();
   const { trace } = ctx;
   const side = skillSide;
   const unitDrag = carriesUnit(ctx.dragging);
@@ -5094,7 +5079,7 @@ function RankChips({
   onChange: (t: TargetPolicy) => void;
   ctx: TreeCtx;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const by = target.by;
   const order = by && "order" in by ? by.order : null;
   const reading = by && "metric" in by ? by : null;
@@ -5152,7 +5137,7 @@ function TargetLine({
   onChange: (t: TargetPolicy) => void;
   ctx: TreeCtx;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const truth = ctx.trace?.truth.get(cond.id);
   const cell = {
     display: "flex",

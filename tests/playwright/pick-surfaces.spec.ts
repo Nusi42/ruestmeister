@@ -199,9 +199,9 @@ test("a long name ellipses into its badges, and never over them", async ({ page 
 test("the past-battle rows carry outcome and boss as badges", async ({ page }) => {
   await openOptimizer(page, {
     fight_archive_list: [
-      fight("f1", NOON - 30 * 60_000, ["Kael", "Athel"], [1001, 1002], false, true),
+      fight("f1", NOON - 30 * 60_000, ["Kael", "Athel"], [1001, 1022], false, true),
       fight("f2", NOON - 3 * 3600_000, ["Kael"], [1001], true, false, 7),
-      fight("f3", NOON - DAY_MS, ["Athel", "Kael"], [1002, 1001], null, true, 0),
+      fight("f3", NOON - DAY_MS, ["Athel", "Kael"], [1022, 1001], null, true, 0),
     ],
   });
   // The archive's rows live in the subject dialog's "Past battle" tab now
@@ -241,7 +241,7 @@ test("every fight row draws its opponents as faces under the place", async ({ pa
     // branch, which is a different row entirely.
     stageId: 3019001,
     enemies: ["Hellrazor", "Athel"],
-    enemyTypeIds: [22066, 1002],
+    enemyTypeIds: [22066, 1022],
   };
   await openOptimizer(page, { fight_archive_list: [arena] });
   // The archive's rows live in the subject dialog's "Past battle" tab now
@@ -360,7 +360,7 @@ test("a fight with more champions than the strip draws ends in a +N, never a wid
         "big",
         NOON - 30 * 60_000,
         ["Kael", "Athel", ...extra.map((c) => c.name)],
-        [1001, 1002, ...extra.map((c) => c.typeId)],
+        [1001, 1022, ...extra.map((c) => c.typeId)],
         false,
         true,
       ),

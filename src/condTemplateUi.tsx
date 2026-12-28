@@ -5,6 +5,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { MenuRow, NameDialog, markName } from "./components";
 import { changeCondTemplates, useCondTemplates } from "./condTemplateStore";
 import { newTemplate, putTemplate, renameTemplate, type CondTemplate } from "./condTemplates";
+import { usePlanT } from "./champTile";
 import { useT, type TranslateFn } from "./i18n";
 import { MenuIcon } from "./menuIcons";
 import { termLabel, type CondTerm, type NamedCond } from "./plans";
@@ -52,7 +53,7 @@ export function SaveTemplateDialog({
   named: readonly NamedCond[];
   onClose: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { viewAccount } = useApp();
   const list = useCondTemplates();
   const names = useMemo(() => list.map((x) => x.name), [list]);

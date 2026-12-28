@@ -17,6 +17,7 @@
 // Every gesture has a click or key twin (the tile's context menu, Alt+←/→
 // and Alt+Home on a focused slot), which is also what the e2e specs drive.
 
+import { nameWithCopy, useCopyMarks } from "./copyMarks";
 import { useWindowShape } from "./responsive";
 import { memberSource, type FaceSource } from "./faceCard";
 import { ChampFace, ChampSubmenuRow, LeadFlag } from "./champFaceParts";
@@ -39,7 +40,7 @@ import Typography from "@mui/material/Typography";
 import AddRounded from "@mui/icons-material/AddRounded";
 import ErrorOutlineRounded from "@mui/icons-material/ErrorOutlineRounded";
 import type { HeroRow } from "./api";
-import { useChampLookup, type ResolvedChamp } from "./champTile";
+import { PlanFaceTeamContext, useChampLookup, usePlanT, type ResolvedChamp } from "./champTile";
 import { ChampGridCell } from "./optimizer/champRows";
 import {
   isMenuKey,
@@ -90,7 +91,6 @@ import {
   isArenaPlace,
   liveMoveCall,
   liveWithChamp,
-  ordinal,
   ruleCondText,
   teamPlaceOf,
   walkNodes,
@@ -136,12 +136,11 @@ export function fieldProblems(
     // own palette shows who its skill priorities are for.
     if (copies > 0 && n.champ.nth && n.champ.nth > copies) {
       flagged.add(key);
-      const nth = ordinal(t, n.champ.nth);
       const hero = heroOf(n.champ.type_id);
       const short = hero
         ? shortName({ name: hero.name, short_name: hero.shortName, type_id: hero.id })
         : n.champ.name;
-      out.push(t("field.problemBound", { name: markName(short), nth, copies }));
+      out.push(t("field.problemBound", { name: markName(short), copies }));
     }
   }
   if (fieldedTeam.bench.length > MAX_BENCH)
@@ -516,11 +515,13 @@ export function TeamFace({
                 {/* An arena's goal is always to win: no card for it. */}
                 {!isArenaPlace(team.battle.place) && (
                   <Box sx={{ flex: 1, minWidth: CONTROLS.teams.cardMinW }}>
-                    <BattleGoalCard
-                      rules={team.battle.battleGoal}
-                      named={team.battle.named}
-                      onOpen={onOpenBattleGoal}
-                    />
+                    <PlanFaceTeamContext value={fieldedTeam}>
+                      <BattleGoalCard
+                        rules={team.battle.battleGoal}
+                        named={team.battle.named}
+                        onOpen={onOpenBattleGoal}
+                      />
+                    </PlanFaceTeamContext>
                   </Box>
                 )}
               </Stack>
@@ -741,7 +742,7 @@ export function BattleGoalCard({
   named: readonly NamedCond[];
   onOpen: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // A rule switched off does not count, so the glance leaves it out.
   const atEnd = rules.atEnd.filter((r) => !r.off);
   const during = rules.during.filter((r) => !r.off);
@@ -1039,6 +1040,11 @@ function SlotTile({
     data: { zone: "slot", index } satisfies DropData,
   });
   const [menu, setMenu] = useState<MenuAt | null>(null);
+  const memberName = nameWithCopy(
+    member.champ.name,
+    { id: member.champ.hero_id, typeId: member.champ.type_id },
+    useCopyMarks(),
+  );
   const self = dragging?.heroId === member.heroId;
   const state = self ? "ghost" : dropOver ? "drop" : "plain";
   return (
@@ -1048,7 +1054,7 @@ function SlotTile({
         // The anchor of the overlays below (the lead mark, the insert zones):
         // they sit ON the tile's box, so none of them takes room.
         sx={{ position: "relative" }}
-        {...rowMenuProps(member.champ.name, setMenu)}
+        {...rowMenuProps(memberName, setMenu)}
         onKeyDown={(e) => {
           if (isMenuKey(e)) {
             e.preventDefault();
@@ -1143,7 +1149,7 @@ function SlotTile({
         at={menu}
         onClose={() => setMenu(null)}
         heading={t("teams.memberMenu")}
-        name={member.champ.name}
+        name={memberName}
         change={[
           <MenuRow
             key="replace"
@@ -1162,7 +1168,7 @@ function SlotTile({
                   key="plan"
                   icon={<MenuIcon of="skillPriorities" />}
                   label={nameMarks(
-                    t("field.planSkillPrioritiesFor", { name: markName(member.champ.name) }),
+                    t("field.planSkillPrioritiesFor", { name: markName(memberName) }),
                   )}
                   reads
                   onClick={() => {

@@ -253,6 +253,22 @@ export const MAX_SELECTION_GRACE_SECONDS = 10;
 export const DEFAULT_CONVERGE_SECONDS = 30;
 
 /**
+ * What a backup file's envelope says it is; a dropped file is told by it.
+ */
+export const PROFILE_BUNDLE_KIND = "profile-bundle";
+
+/**
+ * What an exported team's envelope says it is. A team file is ONE team:
+ * importing it adds, where a backup restores over the top.
+ */
+export const TEAM_FILE_KIND = "team";
+
+/**
+ * What an account file's manifest says it is (`accountfile.rs`).
+ */
+export const ACCOUNT_FILE_KIND = "account";
+
+/**
  * How many of the best builds an Optimizer run keeps for its results
  * list (five). The UI's copy is the fallback for a cleared Settings field
  * and for a config that has not settled.
@@ -474,6 +490,13 @@ export const FARM_GEAR_FAMILY = "farmGear";
  * why it lives here.
  */
 export const CONDITION_TEMPLATES_FAMILY = "condTemplates";
+
+/**
+ * The store family holding the account's COPY NUMBERS (which of several
+ * copies of one champion is "Kael II"; loaded by `decodeCopyNumbers` in
+ * src/copyNumberStore.ts). See `ROUTINES_FAMILY` for why it lives here.
+ */
+export const COPY_NUMBERS_FAMILY = "copyNumbers";
 
 /**
  * The store family holding the vault as the game reports it. SYNCED, not

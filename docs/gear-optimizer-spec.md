@@ -14,11 +14,9 @@ caps. What is still open is in `docs/BACKLOG.md` (F1, F1h).
   Per-stat priorities are pool shares; each weighted stat is always
   normalized by its **potential** — the max that stat can reach from this
   pool (min floors and max ceilings excluded, a stat-gated bonus counted at
-  its best case: these rules constrain the run, not the yardstick, and
-  honoring them made ghosts intractable on real vaults), found
+  its best case: these rules constrain the run, not the yardstick), found
   by a ghost single-stat run before the real search — so the score is "fraction of achievable" per
   axis (0..1 overall) and a SPD point and an HP point compare fairly.
-  Raw-point weighting is gone.
 - **Damage** — rank by damage of a **chosen skill** (e.g. "A1"): this is our
   `crates/combat` engine's home turf — skill formula, multipliers, crit math,
   amplifier grants. Per-skill include-checkboxes and priority for multi-skill
@@ -119,8 +117,9 @@ Per stat (HP, ATK, DEF, SPD, C.RATE, C.DMG, RES, ACC):
 
 ## 8. Computation & results
 
-- Search: exact, local in Rust (`crates/optimizer`); top-N results
-  (default 10). Measured speed and what was tried:
+- Search: exact, local in Rust (`crates/optimizer`), step by step below. It
+  keeps the best builds, as many as Settings say (`results_shown`, default
+  `DEFAULT_RESULTS_SHOWN`). Why it is built this way:
   `docs/reference/optimizer-performance.md`.
 - Results: ranked builds with full stat sheet, set composition, per-piece
   list, delta vs current build; a build is equipped only after the user
@@ -146,6 +145,84 @@ Per stat (HP, ATK, DEF, SPD, C.RATE, C.DMG, RES, ACC):
 - **Team/batch mode**: a champion's settings are saved as a plan; the run
   queue works through several champions with **gear exclusivity** (each
   piece goes to at most one champion, by order): `docs/optimizer-queue.md`.
+
+### What a run does, step by step
+
+**1. The gear pool** (`pool::build_pool`). Every piece the settings allow goes
+into the pool of its slot. Left out: locked slots, accessories of another
+faction, unclaimed gear, gear the owner rules, protected teams, never-use tags
+or an earlier queue entry keep back, and pieces a slot's main stat or tag
+choice rules out. A kept slot offers only the piece she wears. When the
+required sets need every slot that can carry them, those slots offer only
+these sets.
+
+**2. Prepare** (`stat_potentials`), only for a goal of several parts. Damage,
+eHP and each weighted stat get their own maximum, without the minimums and
+maximums, and with bonuses that depend on a stat counted as active. Each part
+of a build's score is measured against its maximum. One part after another
+runs on all cores to its end (`layers.rs`: fill one slot of every half-finished
+build, keep only those no other one beats); there is no time limit.
+
+**3. Finding builds** (`optimize_impl`). Still no search, only what makes it
+fast:
+
+- Every piece becomes one row of stats for this champion, percentages already
+  worked out on her base stats.
+- A piece that another piece of its slot equals or beats in everything the run
+  looks at is dropped. Pieces are compared within their set; all sets that
+  change nothing in this run count as one. Rank 1 stays exact. A lower rank can
+  miss a build that only swaps in such a weaker piece.
+- Minimums she meets without any gear drop out.
+- For every slot, tables say what the slots after it can add at most: per stat,
+  per mix of stats, and for damage and eHP jointly with every minimum and
+  required set of the setup. The tables hold exactly as many as it has
+  (`Profile`): room for more makes every check slower. What damage sets add
+  counts only as far as the open slots can complete them together (`room.rs`):
+  one piece fills one slot, and a required set takes its slots first.
+- The slots get their order: the one with the most pieces left first, the one
+  with the fewest last. The ways beside the plain walk take the slot first that
+  can add most to the hardest minimum, a piece's share of its set's bonus
+  included. Within a slot the best piece comes first.
+- A first list: quick builds slot by slot, then swaps of one piece, and of two
+  for the best ones. The swap of two is the best one out of all pieces
+  (`pairs.rs`): pieces are bundled by set and split in halves, and a bundle is
+  left out only when even its best stats cannot win.
+
+**4. Full sweep** (`optimize_with`). Half the cores, at least one, walk the
+whole tree: a build is filled slot by slot, and a branch is left as soon as the
+tables show that nothing below it can enter the list, meet a minimum or a
+required set, or stay under a maximum. The other half, at least one, runs four
+ways in turns (`turns.rs`); the one that has worked the least is next:
+
+- **Rounds** open the most promising half-finished builds first. The others
+  wait, none is lost. What a build can still reach counts a set by the pieces
+  already worn: the last missing one brings the whole bonus, a step the open
+  slots cannot fill brings nothing.
+- **Finishing** completes the builds a round just opened and improves them by
+  swaps.
+- **Set swaps** (`set_swaps.rs`) put all missing pieces of a set into a listed
+  build at once and let the other slots settle around them. Every set step goes
+  in once in every choice of slots, and the one that comes closest to a better
+  build is settled first.
+- **Small searches** look at a shortlist of every slot, once freely and once
+  with each damage set required. They run only for a damage goal with a
+  minimum, on a pool at least twice the shortlist.
+
+All of them share one list, so a better build found by one raises the bar for
+all. When Settings allow one core, the two halves share it in slices of equal
+length (`OneCore`). `optimize` is the plain walk alone, for
+benchmarks and tests.
+
+**5. The end.** The list is proven when the plain walk is through, or when the
+rounds have nothing left waiting; the first of the two ends the run. Finishing,
+the set swaps and the small searches only find builds, they prove nothing. Otherwise
+auto-finish ends the run after the set seconds without a better build, counted
+in the full sweep only, or the user does. The list is then the best found, not
+proven. Builds of equal score are ordered by the tie breakers.
+
+Several set choices (`setAlternatives`) are one search each; their builds end up
+in one list. The cores are all but one unless Settings say otherwise
+(`auto_cores`).
 
 ## 9. What it reads
 

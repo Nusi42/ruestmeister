@@ -55,7 +55,7 @@ function dump(extra: Record<string, unknown> = {}) {
   return {
     ...base,
     champions: {
-      champions: [championRow(60, 1001, {}), championRow(61, 1002, {})],
+      champions: [championRow(60, 1001, {}), championRow(61, 1022, {})],
     },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     settings: { "60": { ehpPriority: 100 } },

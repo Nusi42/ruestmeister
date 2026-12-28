@@ -97,7 +97,7 @@ test("member chips name champions by their short name", async ({ page }) => {
           rarity: "rare",
         },
         {
-          id: 1002,
+          id: 1022,
           name: "Sacred Athel",
           shortName: "Athel",
           faction: "Banner Lords",

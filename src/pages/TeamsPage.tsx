@@ -14,11 +14,13 @@
 // keeping their current gear). Cards are FIXED-HEIGHT and the grid windows
 // on that pitch, the champ grid's own rule — a 300-member team must never
 // mount 300 maps at once.
+import { compareNames, nameWithCopy } from "../copyMarks";
 import { teamSavedOf, useChampFaces, type SavedGearOf } from "../champFacesContext";
 import { useColumnPages, useWindowShape } from "../responsive";
 import { ChampFace, useChampMenuProps } from "../champFaceParts";
 import { AheadSearchFields } from "../aheadSearchFields";
 import { PlanFaceTeamContext } from "../champTile";
+import { teamT } from "../planCopies";
 import { inBattleNow } from "../inBattle";
 import {
   memo,
@@ -507,14 +509,14 @@ export function memberRows(
         // ONE spelling of a member's name (`teamMemberName`), so her card,
         // her face and the Replace dialog never call her two things.
         name:
-          (!absent && rosterRow?.name) ||
+          (!absent && rosterRow?.name && nameWithCopy(rosterRow.name, rosterRow)) ||
           teamMemberName(team, heroId, champ ?? undefined, heroOf, t),
         entry,
         drift,
         lines,
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .sort((a, b) => compareNames(a.name, b.name));
 }
 
 /** The team-local filter facet: how a member relates to her snapshot. */
@@ -4659,7 +4661,12 @@ function BattleTab({
   const apply = usePlanApply(fieldedTeam, pv);
   const cast = useMemo(() => castOf(fieldedTeam), [fieldedTeam]);
   const traces = useRulesTraces(fieldedTeam.battleGoal, pv.input, fieldedTeam.named);
-  const verdict = rulesVerdict(t, traces, fieldedTeam.battleGoal, fieldedTeam.named);
+  const verdict = rulesVerdict(
+    teamT(t, fieldedTeam),
+    traces,
+    fieldedTeam.battleGoal,
+    fieldedTeam.named,
+  );
   // The skill priorities that chose the move played ahead under the pointer: the Moves
   // card says them, the tree rings them. The two are siblings, so the word
   // passes through here.

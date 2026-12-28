@@ -1211,6 +1211,7 @@ export function FarmEditor(props: {
                                 <FaceStrip
                                   affinity
                                   sourceOf={OWN_FACE}
+                                  named
                                   champs={champFaces([id], champById, heroOf)}
                                 />
                                 <TruncatedText
@@ -1245,6 +1246,7 @@ export function FarmEditor(props: {
                               <FaceStrip
                                 affinity
                                 sourceOf={OWN_FACE}
+                                named
                                 champs={champFaces([g.heroId], champById, heroOf)}
                               />
                               <TruncatedText

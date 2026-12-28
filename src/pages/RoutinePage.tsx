@@ -262,7 +262,7 @@ import {
   type OpenLine,
   type StepRun,
 } from "../routineRun";
-import { FitFaceStrip, type ArtFace } from "../rosterPicker";
+import { artFaces, FitFaceStrip } from "../rosterPicker";
 import { useApp, useBattleRun } from "../state";
 import { CONTROLS, NO_VALUE } from "../theme";
 import { DndContext, type DragEndEvent } from "@dnd-kit/core";
@@ -400,9 +400,6 @@ const cityWon = (passed: readonly number[]) => {
     }),
   );
 };
-
-const artFaces = (teams: number[][], heroOf: HeroOf): ArtFace[] =>
-  teams.flat().map((typeId) => ({ typeId, name: heroOf(typeId)?.name ?? null }));
 
 export default function RoutinePage(
   props: {
@@ -2369,7 +2366,7 @@ export function EnemiesNow(props: {
                   {r.enemy.teams.map((team, i) => (
                     <FitFaceStrip
                       key={i}
-                      champs={artFaces([team], props.heroOf)}
+                      champs={artFaces(team, (typeId) => props.heroOf(typeId)?.name)}
                       size={CONTROLS.avatar.pickRowEnemy}
                       // As the scout knows them, else her kind's average in
                       // this arena.
@@ -2433,7 +2430,11 @@ export function EnemiesNow(props: {
                   >
                     <Box sx={{ flex: "0 1 auto", minWidth: 0 }}>
                       <FitFaceStrip
-                        champs={artFaces([champs.map((c) => c.typeId)], props.heroOf)}
+                        champs={artFaces(
+                          champs.map((c) => c.typeId),
+                          (typeId) => props.heroOf(typeId)?.name,
+                          (k) => champs[k]?.id,
+                        )}
                         size={CONTROLS.avatar.pickRowEnemy}
                         sourceOf={(_c, k) => ({ k: "copy", heroId: champs[k]!.id })}
                       />

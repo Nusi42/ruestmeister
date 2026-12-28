@@ -44,7 +44,8 @@ import { changeCondTemplates, useCondTemplates } from "./condTemplateStore";
 import { RenameTemplateDialog } from "./condTemplateUi";
 import { deleteTemplate, templateCopy, type CondTemplate } from "./condTemplates";
 import { clanBossHasTrials } from "./gameSurface";
-import { useFold, useT, type I18nKey, type TranslateFn } from "./i18n";
+import { usePlanT } from "./champTile";
+import { useFold, type I18nKey, type TranslateFn } from "./i18n";
 import { groupCondText, termLabel, type Cond, type CondTerm, type SubjectRef } from "./plans";
 import { useApp } from "./state";
 import { CONTROLS, STAT_COLOR_BY_NAME } from "./theme";
@@ -245,7 +246,7 @@ export function CondPalette({
   /** The press that commits: "Add" for a new line, "Change" for an edit. */
   verb?: I18nKey;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const fold = useFold();
   const { lane, weighs, skillSlots } = ctx;
   const counts = ctx.counts != null;

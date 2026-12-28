@@ -7,6 +7,9 @@
 
 import { createContext, use, useCallback, useMemo } from "react";
 import { type FightPlace, type RosterChamp } from "./api";
+import { copyName, useCopyMarks, type CopyMark } from "./copyMarks";
+import { useT, type TranslateFn } from "./i18n";
+import { planCopyNumber, planMembers, teamT } from "./planCopies";
 import { useChampFaces } from "./champFacesContext";
 import { arenaOfPlace, noNumbers, type FaceSource } from "./faceCard";
 import { corpusRegionOfPlace, placeStageId } from "./fightPlace";
@@ -92,6 +95,44 @@ export type PlanFaceTeam = {
  *  champion opens ONE card wherever the plan shows her (same screen, same
  *  card; `docs/face-cards.md`). Null = no team known here. */
 export const PlanFaceTeamContext = createContext<PlanFaceTeam | null>(null);
+
+/** The mark a champion named in the battle plan wears (`planCopyNumber`). */
+export function usePlanCopy(): (
+  c: { type_id: number; nth?: number },
+  side: "ally" | "enemy",
+) => CopyMark | null {
+  const team = use(PlanFaceTeamContext);
+  const markOf = useCopyMarks();
+  return (c, side) => {
+    const n = planCopyNumber(team ? planMembers(team) : [], c, side, markOf);
+    return n ? { n } : null;
+  };
+}
+
+/** The copies a plan can name of one champion, as a pick list offers them: by
+ *  the number each wears, the key her place (`nth`). */
+export function usePlanCopyChoices(): (
+  c: { type_id: number; name: string },
+  side: "ally" | "enemy",
+  count: number,
+) => { key: string; label: string }[] {
+  const copyOf = usePlanCopy();
+  return (c, side, count) =>
+    Array.from({ length: count }, (_, i) => i + 1)
+      .map((nth) => ({ nth, n: copyOf({ type_id: c.type_id, nth }, side)?.n ?? nth }))
+      .sort((a, b) => a.n - b.n)
+      .map(({ nth, n }) => ({ key: String(nth), label: copyName(c.name, n) }));
+}
+
+/** `t` for the texts of the plan drawn here: a champion of ours reads as the
+ *  copy this team has ("Kael II", `teamT`). Another function whenever the
+ *  team or a number changes, so what was worded with it is worded again. */
+export function usePlanT(): TranslateFn {
+  const t = useT();
+  const team = use(PlanFaceTeamContext);
+  const markOf = useCopyMarks();
+  return useMemo(() => (team ? teamT(t, team, markOf) : t), [t, team, markOf]);
+}
 
 /**
  * WHAT A FACE IN A BATTLE PLAN IS. Ours: the team's

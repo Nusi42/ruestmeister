@@ -79,7 +79,7 @@ function dump() {
     champions: {
       champions: [
         championRow(80, 1001, { blessingId: 1101, masteries: [500162] }),
-        championRow(81, 1002),
+        championRow(81, 1022),
       ],
     },
   };
@@ -141,7 +141,7 @@ test("the champ table filters by blessing and shows the identity cluster", async
   await mockTauri(page, {
     overrides: {
       store_get: dump(),
-      hero_search: [heroRow(1001, "Kael"), heroRow(1002, "Athel")],
+      hero_search: [heroRow(1001, "Kael"), heroRow(1022, "Athel")],
     },
   });
   await page.goto("/");

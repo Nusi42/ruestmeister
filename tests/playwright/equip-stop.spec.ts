@@ -31,7 +31,7 @@ function swappedDump() {
     ...base,
     artifacts: { artifacts: [artifactRow(9001, 1), artifactRow(9002, 1)] },
     champions: {
-      champions: [championRow(60, 1001, { "1": 9001 }), championRow(61, 1002, { "1": 9002 })],
+      champions: [championRow(60, 1001, { "1": 9001 }), championRow(61, 1022, { "1": 9002 })],
     },
     teams: {
       order: ["t1"],

@@ -54,7 +54,7 @@ use std::path::Path;
 pub const FORMAT: u32 = 2;
 
 /// What a team file answers [`crate::dropfile::Envelope::kind`] with.
-pub const KIND: &str = "team";
+pub const KIND: &str = appconfig::TEAM_FILE_KIND;
 
 fn default_kind() -> String {
     KIND.to_string()

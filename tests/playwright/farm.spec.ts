@@ -527,7 +527,7 @@ test("The run card lists exactly what the run uses up, the dialog counts it", as
   await expect(stars(1)).toHaveCount(2);
   // Food says its name on hover; no champion card opens.
   await rankUps.locator("[data-face]").nth(1).hover();
-  await expect(page.getByRole("tooltip")).toHaveText("Food");
+  await expect(page.getByRole("tooltip")).toHaveText(/^Food\sI+$/);
   await expect(page.locator("[data-face-card]")).toHaveCount(0);
   // Many faces wrap: the list never scrolls sideways.
   expect(await list.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true);

@@ -65,7 +65,7 @@ test("the Champions table's mastery mark is the capstone or the half circle, one
     overrides: {
       store_get: {
         ...base,
-        champions: { champions: [row(70, 1006), row(71, 1001), row(72, 1002)] },
+        champions: { champions: [row(70, 1006), row(71, 1001), row(72, 1022)] },
         bonuses: {
           heroes: {
             "70": { masteryIds: FULL_BUILD, masteries: {} },
@@ -73,7 +73,7 @@ test("the Champions table's mastery mark is the capstone or the half circle, one
           },
         },
       },
-      hero_search: [hero(1006, "Sigmund"), hero(1001, "Kael"), hero(1002, "Athel")],
+      hero_search: [hero(1006, "Sigmund"), hero(1001, "Kael"), hero(1022, "Athel")],
       // Athel's relic (772) holds two gemstones, one slot empty.
       relic_inventory: {
         relics: [

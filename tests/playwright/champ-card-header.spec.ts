@@ -33,7 +33,7 @@ const HEADER_FIXTURE = {
       rarity: "rare",
     },
     {
-      id: 1002,
+      id: 1022,
       name: "Athel",
       shortName: "Athel",
       affinity: "force",

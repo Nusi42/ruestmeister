@@ -2,6 +2,7 @@
 // — `FaceStrip`'s faces and every host's own portrait —
 // apart from the provider (`champMenu.tsx`) so a host can use them without
 // importing the pages the provider navigates to.
+import { nameWithCopy, useCopyMarks } from "./copyMarks";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
@@ -56,8 +57,10 @@ export function ChampFace(props: {
   children: ReactElement;
 }) {
   const inPlate = useInPlate();
+  // Her copy's number, whichever name the host hands in.
+  const name = nameWithCopy(props.name, props.champ, useCopyMarks());
   const source: FaceSource = inPlate ? { k: "noCard", why: "inPlate" } : props.source;
-  const menu = useChampMenuProps(props.menu === false ? null : props.champ, props.name);
+  const menu = useChampMenuProps(props.menu === false ? null : props.champ, name);
   const mark = {
     "data-face": source.k === "noCard" ? `noCard:${source.why}` : source.k,
   };
@@ -78,7 +81,7 @@ export function ChampFace(props: {
     );
   return (
     <HoverCard
-      content={<FaceBody source={source} typeId={props.champ.typeId} name={props.name} />}
+      content={<FaceBody source={source} typeId={props.champ.typeId} name={name} />}
       info={props.info}
       inRow={props.inRow}
       placement={props.placement}

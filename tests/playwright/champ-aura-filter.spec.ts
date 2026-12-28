@@ -29,7 +29,7 @@ import { expect, test, type Page } from "./fixtures";
 import { DEFAULT_RESPONSES, mockTauri } from "./tauri-mock";
 
 const KAEL = 1001;
-const ATHEL = 1002;
+const ATHEL = 1022;
 const ELHAIN = 1003;
 const GALEK = 1004;
 /** The faction every fixture champion belongs to — a Unity Aura's second

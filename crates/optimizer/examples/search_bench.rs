@@ -9,14 +9,14 @@
 //! The pool is deterministic (fixed LCG seed) — numbers are comparable
 //! across runs and machines of the same class.
 
-use optimizer::{optimize, ChampionCtx, EhpCurve, Settings, StatRule, ACC, RES, SPD, STATS};
+use optimizer::{optimize, ChampionCtx, EhpCurve, Settings, StatRule, ACC, RES, SLOTS, SPD, STATS};
 
 #[path = "shared/synthetic.rs"]
 mod synthetic;
 use synthetic::{pool, sets};
 
 fn main() {
-    let pieces = pool(20260802, 120, 9);
+    let pieces = pool(20260802, 120, SLOTS as u8);
     let ctx = ChampionCtx {
         base: optimizer::core_sheet([15000.0, 1200.0, 900.0, 100.0, 30.0, 60.0, 0.15, 0.5]),
         other: optimizer::core_sheet([500.0, 50.0, 40.0, 5.0, 0.0, 0.0, 0.0, 0.0]),
@@ -41,7 +41,7 @@ fn main() {
         potentials: [1.0; STATS],
         ehp_potential: 1.0,
         required_sets: vec![],
-        slot_enabled: [true; 9],
+        slot_enabled: [true; SLOTS],
         tie_breakers: vec![],
         tie_tolerance: 0.0,
         top_n: 10,

@@ -7,6 +7,7 @@
  * used to wrap, which pushed the board down every time a fast champion showed
  * up in the forecast.
  */
+import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { viewPastBattle } from "./picker";
 import { layoutSettled } from "./settle";
@@ -548,6 +549,122 @@ test("the card's filter narrows the list to a champion, a skill or what happened
   // from both ends.
   await expect(moves.locator('[data-move="1"]')).not.toBeInViewport();
   await expect(moves.locator('[data-move="80"]')).not.toBeInViewport();
+});
+
+// Hydra, Normal: its enemies are heads (`stage-lineups.json`).
+const HYDRA_STAGE = 8019001;
+const HEAD = 26050;
+
+/** The Battle page over a fight whose enemies are `cast`: one turn each, in
+ *  order, as [unit id, type, name, skill]. */
+async function openEnemyTurns(
+  page: Page,
+  cast: [number, number, string, number][],
+  more: { stage?: number; overrides?: Record<string, unknown> } = {},
+) {
+  const rows = [
+    ...HISTORY.slice(0, 2),
+    ...cast.map(([id, typeId, name, skill], i) => ({
+      ...HISTORY[1],
+      ...QUIET,
+      index: i + 2,
+      turn: i + 2,
+      actorTypeId: typeId,
+      actorName: name,
+      actorIsPlayer: false,
+      actorId: id,
+      actorOwnerId: 1,
+      skillTypeId: skill,
+      actorKit: [
+        [101, "Bite"],
+        [102, "Roar"],
+      ],
+    })),
+  ];
+  const units = new Map(cast.map(([id, typeId, name]) => [id, unit(id, typeId, name, 1, 150)]));
+  const board = {
+    ...BATTLE,
+    ...(more.stage && {
+      setup: {
+        random_seed: 0,
+        stage_id: more.stage,
+        multiplier: 1,
+        engine_version: 0,
+        warmup_random_count: null,
+      },
+    }),
+    teams: [BATTLE.teams[0], { index: 1, is_player: false, units: [...units.values()] }],
+  };
+  await mockTauri(page, {
+    overrides: {
+      battle_state: board,
+      recorder_fights: [{ index: 0, started_ms: 1, turns: rows.length, opponent: "Enemy" }],
+      recorder_timeline: rows.map((h) => ({
+        index: h.index,
+        turn: h.turn,
+        tick: h.index,
+        round: h.round,
+        unix_ms: 1,
+      })),
+      recorder_snapshot: board,
+      recorder_board: board,
+      recorder_history: rows,
+      ...more.overrides,
+    },
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Battle" }).click();
+  const moves = page.getByRole("group", { name: "Turns (arrow keys)" });
+  await expect(moves.locator("[data-move]")).toHaveCount(cast.length + 1);
+  await moves.getByRole("button", { name: "Filter the turns" }).click();
+  return moves.locator("[data-move]");
+}
+
+test("the filter lists a Hydra head once, however often it grew back", async ({ page }) => {
+  const rows = await openEnemyTurns(
+    page,
+    [
+      [9, HEAD, "Head of Decay", 102],
+      [10, 26100, "Head of Blight", 101],
+      [11, HEAD, "Head of Decay", 101],
+      [12, HEAD, "Head of Decay", 102],
+    ],
+    { stage: HYDRA_STAGE },
+  );
+  const decay = page.getByRole("group", { name: "Head of Decay" });
+  await expect(decay).toHaveCount(1);
+  await expect(page.getByRole("group", { name: "Head of Blight" })).toHaveCount(1);
+  // Every skill any of them cast, once, in kit order.
+  await expect(decay.getByRole("button")).toHaveText(["", "A1", "A2"]);
+  // A pick matches the fallen head's turns and its successors' alike.
+  await decay.getByRole("button", { name: "A2 Roar" }).click();
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: "Filter the turns" }).click();
+  await decay.getByRole("button", { name: "Head of Decay" }).click();
+  await expect(rows).toHaveCount(3);
+});
+
+test("the filter lists a boss's summons once and two fielded copies apart", async ({ page }) => {
+  const rows = await openEnemyTurns(
+    page,
+    [
+      [9, 5000, "Skavag", 101],
+      [10, 5010, "Spiderling", 101],
+      [11, 5010, "Spiderling", 101],
+      [12, BALAR, "Balar the Lost", 101],
+      [13, BALAR, "Balar the Lost", 101],
+    ],
+    {
+      overrides: {
+        hero_summons: { 5000: [{ typeId: 5010, slotsLimit: 4, inheritsOwnerLevel: true }] },
+      },
+    },
+  );
+  await expect(page.getByRole("group", { name: "Spiderling" })).toHaveCount(1);
+  const copies = page.getByRole("group", { name: "Balar the Lost" });
+  await expect(copies).toHaveCount(2);
+  await copies.first().getByRole("button", { name: "Balar the Lost" }).click();
+  await expect(rows).toHaveCount(1);
 });
 
 test("the stats fold's trial grid stands on the list's own lines", async ({ page }) => {

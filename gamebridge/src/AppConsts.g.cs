@@ -257,6 +257,22 @@ namespace Ruestmeister.GameBridge
         public const uint DEFAULT_CONVERGE_SECONDS = 30;
 
         /// <summary>
+        /// What a backup file's envelope says it is; a dropped file is told by it.
+        /// </summary>
+        public const string PROFILE_BUNDLE_KIND = "profile-bundle";
+
+        /// <summary>
+        /// What an exported team's envelope says it is. A team file is ONE team:
+        /// importing it adds, where a backup restores over the top.
+        /// </summary>
+        public const string TEAM_FILE_KIND = "team";
+
+        /// <summary>
+        /// What an account file's manifest says it is (`accountfile.rs`).
+        /// </summary>
+        public const string ACCOUNT_FILE_KIND = "account";
+
+        /// <summary>
         /// How many of the best builds an Optimizer run keeps for its results
         /// list (five). The UI's copy is the fallback for a cleared Settings field
         /// and for a config that has not settled.
@@ -478,6 +494,13 @@ namespace Ruestmeister.GameBridge
         /// why it lives here.
         /// </summary>
         public const string CONDITION_TEMPLATES_FAMILY = "condTemplates";
+
+        /// <summary>
+        /// The store family holding the account's COPY NUMBERS (which of several
+        /// copies of one champion is "Kael II"; loaded by `decodeCopyNumbers` in
+        /// src/copyNumberStore.ts). See `ROUTINES_FAMILY` for why it lives here.
+        /// </summary>
+        public const string COPY_NUMBERS_FAMILY = "copyNumbers";
 
         /// <summary>
         /// The store family holding the vault as the game reports it. SYNCED, not

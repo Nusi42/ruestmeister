@@ -8,7 +8,8 @@
 
 use crate::{
     one, ChampionCtx, CritMode, DamageObjective, EhpCurve, MasteryDef, Piece, SetDef, SetTier,
-    Settings, StatLine, StatRule, TieBreak, ACC, ATK, CD, CR, DEF, HP, RES, SPD, STATS,
+    Settings, StatLine, StatRule, TieBreak, ACC, ATK, BY_COUNT, CD, CR, DEF, HP, RES, SLOTS, SPD,
+    STATS,
 };
 use appconfig::{app_messages, UiMsg};
 use gamelink::place::FightPlace;
@@ -3317,15 +3318,15 @@ pub fn default_battle(max_stamina: f64) -> combat::BattleCtx {
     }
 }
 
-/// One set's damage grants at every worn count 0..=9: the ignore-DEF
+/// One set's damage grants at every worn count: the ignore-DEF
 /// fraction and the damage-multiplier delta a build wearing `n` pieces
 /// gets from it.
 #[derive(Debug, Clone, Serialize, serde::Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SetDamageGrant {
     pub set: i64,
-    pub ig: [f64; 10],
-    pub dmg_mul: [f64; 10],
+    pub ig: [f64; BY_COUNT],
+    pub dmg_mul: [f64; BY_COUNT],
 }
 
 /// What a set grants at `n` worn pieces, in sets.json's two shapes: a
@@ -3409,9 +3410,9 @@ pub fn set_damage_grants(
         let Some(set) = s.get("setKindId").and_then(Value::as_i64) else {
             continue;
         };
-        let mut ig = [0.0; 10];
-        let mut dmg_mul = [0.0; 10];
-        for n in 1..=9usize {
+        let mut ig = [0.0; BY_COUNT];
+        let mut dmg_mul = [0.0; BY_COUNT];
+        for n in 1..=SLOTS {
             let Some(g) = set_grant_at(s, n) else { continue };
             ig[n] += ig_points(g.stat_bonuses) * g.copies;
             if let Some(skill) = g.skill {
@@ -4314,7 +4315,7 @@ pub fn blend_objectives(parts: Vec<(f64, DamageObjective)>) -> Option<DamageObje
     out.set_grants = sets
         .into_iter()
         .map(|set| {
-            let mut g = SetDamageGrant { set, ig: [0.0; 10], dmg_mul: [0.0; 10] };
+            let mut g = SetDamageGrant { set, ig: [0.0; BY_COUNT], dmg_mul: [0.0; BY_COUNT] };
             for (w, o) in &parts {
                 if let Some(p) = o.set_grants.iter().find(|p| p.set == set) {
                     for n in 0..10 {
@@ -4884,9 +4885,9 @@ pub fn set_taken_table(
     let mut out = Vec::new();
     for s in cc.sets_json.get("sets").and_then(Value::as_array).unwrap_or(&empty) {
         let Some(set) = s.get("setKindId").and_then(Value::as_i64) else { continue };
-        let mut by_count = [0.0; 10];
-        let mut shield = [0.0; 10];
-        for n in 1..=9usize {
+        let mut by_count = [0.0; BY_COUNT];
+        let mut shield = [0.0; BY_COUNT];
+        for n in 1..=SLOTS {
             if let Some(SetGrantAt { skill: Some(skill), copies, .. }) = set_grant_at(s, n) {
                 (by_count[n], shield[n]) = read(skill, copies);
             }
@@ -5131,7 +5132,7 @@ pub fn solver_settings(
             };
         }
     }
-    let mut slot_enabled = [true; 9];
+    let mut slot_enabled = [true; SLOTS];
     for (slot, item) in slot_enabled.iter_mut().enumerate() {
         if let Some(cfg) = ui.slots.get(&(slot + 1).to_string()) {
             *item = cfg.mode() == SlotMode::Search;
@@ -5182,6 +5183,19 @@ pub fn solver_settings(
 mod tests {
     use super::*;
     use serde_json::json;
+
+    /// A slot the game adds must reach every table by worn pieces.
+    #[test]
+    fn the_slots_are_the_games() {
+        let mut ids: Vec<usize> = gamelink::surface::surface()
+            .artifacts
+            .slots
+            .keys()
+            .filter_map(|k| k.parse().ok())
+            .collect();
+        ids.sort_unstable();
+        assert_eq!(ids, (1..=SLOTS).collect::<Vec<_>>());
+    }
 
     #[test]
     fn ascended_variant_never_scores_above_the_chosen_ascension() {
@@ -5256,7 +5270,7 @@ mod tests {
                 .get((id - 1) as usize)
                 .map(|s| s.to_string())
             }),
-            slot_ids: (1..=9).collect(),
+            slot_ids: (1..=SLOTS as u8).collect(),
             main_stats: HashMap::from([
                 (1u8, vec!["1:flat".to_string()]),
                 (5u8, vec!["2:flat".to_string()]),

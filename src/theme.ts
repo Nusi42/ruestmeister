@@ -126,6 +126,8 @@ declare module "@mui/material/Typography" {
  */
 const UI_STACK = "'Segoe UI Variable Text', 'Segoe UI', -apple-system, system-ui, sans-serif";
 export const FONTS = {
+  /** A Roman numeral alone on a small chip: without serifs, "I" is a bar. */
+  numeral: "Georgia, 'Times New Roman', serif",
   ui: UI_STACK,
   mono: "'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace",
   /** Large-text cut of the UI face for the one masthead — Windows 11 ships
@@ -684,8 +686,9 @@ export const STAR_COLORS = {
 export const SOUL_LOOK = {
   ground: "#0d1a2a",
   round: "50%",
-  /** The ring (px) around a soul ticked in the game's Soul Collection. */
-  tickedRing: 2,
+  /** The frame round a soul ticked in the game's Soul Collection, past the
+   *  face (px): its stars above, half the gap to the next soul beside. */
+  tickedInset: { top: -9, left: -4, right: -4, bottom: -4 },
   glow: "0 0 6px 1px rgba(110,190,255,.45), inset 0 0 8px rgba(110,190,255,.6)",
   maxGlow: "0 0 8px 2px rgba(239,68,68,.55), inset 0 0 8px rgba(110,190,255,.6)",
   face: "saturate(.35) brightness(.95) sepia(.2) hue-rotate(170deg)",
@@ -1031,6 +1034,9 @@ export const CONTROLS = {
    *  too. Also the size of the emblem beside a name, so a champion's affinity
    *  is one size wherever it appears. */
   affinityEmblem: 14,
+  /** Which COPY of a champion a portrait is (`copyBadge.tsx`): a chip on its
+   *  bottom-right corner, a share of the portrait held between two sizes (px). */
+  copyBadge: { share: 0.4, min: 11, max: 19, out: 4, pad: 2, font: 0.72, line: 1 },
   /** The champion portrait's BOTTOM ROW — affinity, blessing, relic, left to
    *  right, the game's own order and its own treatment (see a real champion
    *  card: each mark sits on an opaque dark chip, which is what lets a small
@@ -4799,6 +4805,11 @@ export const PINNED_FIRST_COL = {
     borderRightColor: "divider",
   },
   "&[data-name-off] [data-col-name]": SCREEN_READER_ONLY,
+  // No name to say which copy: her portrait does, in the relic mark's corner.
+  "&[data-name-off] [data-copy-bare]": { display: "flex" },
+  "&[data-name-off] [data-portrait-box]:has([data-copy-bare]) [data-badge-corner]": {
+    visibility: "hidden",
+  },
 } as const;
 
 /** A box that shows whole, its cap lifted. */

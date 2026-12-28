@@ -13,7 +13,7 @@
 
 use optimizer::{
     optimize, ChampionCtx, DamageObjective, EhpCurve, Piece, SearchPhase, SetDef, Settings,
-    StatLine, StatRule, ACC, ATK, CD, CR, DEF, HP, RES, SPD, STATS,
+    StatLine, StatRule, ACC, ATK, BY_COUNT, CD, CR, DEF, HP, RES, SLOTS, SPD, STATS,
 };
 use std::time::{Duration, Instant};
 
@@ -42,7 +42,7 @@ fn pool(spec: &PoolSpec) -> Vec<Piece> {
     let mut r = Lcg(spec.seed);
     let mut out = Vec::new();
     let mut id = 1i64;
-    for slot in 1..=9u8 {
+    for slot in 1..=SLOTS as u8 {
         for _ in 0..spec.per_slot {
             let mut lines = vec![StatLine {
                 stat: ATK,
@@ -99,8 +99,8 @@ fn sets_and_grants(
             tiers: vec![],
         });
         if r.next() < grant_share {
-            let mut ig = [0.0; 10];
-            let mut dmg = [0.0; 10];
+            let mut ig = [0.0; BY_COUNT];
+            let mut dmg = [0.0; BY_COUNT];
             let step = 0.08 + 0.12 * r.next();
             let amp = if r.next() > 0.5 { 0.06 + 0.1 * r.next() } else { 0.0 };
             for k in 1..10usize {
@@ -224,7 +224,7 @@ fn main() {
             potentials: [1.0; STATS],
             ehp_potential: 1.0,
             required_sets: vec![],
-            slot_enabled: [true; 9],
+            slot_enabled: [true; SLOTS],
             tie_breakers: vec![],
             tie_tolerance: 0.0,
             top_n: 10,
@@ -266,13 +266,7 @@ fn main() {
         let started = Instant::now();
         let mut best_seen = f64::MIN;
         let mut best_at = Duration::ZERO;
-        // EXHAUSTIVE-phase coverage only. The seed and wave stages report
-        // stage-local fractions (budget share / wave rings), and a wave's
-        // frontier position saturates toward 1.0 as its restricted walk
-        // drains — max'ing those in reads "covered ~100%" off a run whose
-        // proof pass barely started. Same instrument-error class as the
-        // `optimize_sub` shortlist-coverage bug: only the
-        // exhaustive walk's own frontier measures PROOF.
+        // EXHAUSTIVE-phase coverage only: just that walk measures PROOF.
         let mut covered = 0.0f64;
         let mut exhaustive_at: Option<Duration> = None;
         // FINDING curve: the incumbent at each checkpoint. Coverage says how
@@ -340,7 +334,7 @@ fn main() {
                 "      {:>5} {:>9} {:>9} {:>9} {:>13} {:>13}",
                 "depth", "nodes", "profKO", "profpts", "sfxbrk(skip)", "scorebrk(skip)"
             );
-            for d in 0..10 {
+            for d in 0..BY_COUNT {
                 if s.nodes[d] == 0 {
                     continue;
                 }

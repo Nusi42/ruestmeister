@@ -114,3 +114,21 @@ const groupedFormats: (() => Intl.NumberFormat)[] = [];
  *  that many decimals, trailing zeros dropped. */
 export const grouped = (n: number, digits = 0): string =>
   (groupedFormats[digits] ??= cachedFormat({ maximumFractionDigits: digits }))().format(n);
+
+/** A byte count as the user reads it. The battle archive is big
+ *  enough that the unit matters — "1.4 GB" is what makes someone decline a
+ *  move that "1503238553 bytes" would not. Rounded to one decimal past MB,
+ *  because a backup folder's size is a judgement call, not an accounting. */
+export function sizeOf(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB", "TB"];
+  let n = bytes / 1024;
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) {
+    n /= 1024;
+    i += 1;
+  }
+  // Whole numbers below 10 read better with a decimal ("1.4 GB"), above it
+  // the decimal is noise ("340 MB").
+  return `${n < 10 ? fixed(n, 1) : Math.round(n)} ${units[i]}`;
+}

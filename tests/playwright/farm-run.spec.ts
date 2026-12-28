@@ -1122,14 +1122,17 @@ test("Brews on: the brews go before the first battle", async ({ page }) => {
     }),
   );
   await page.getByRole("button", { name: "Start farm…" }).click();
-  await expect(page.getByTestId("farm-confirm-brew")).toHaveText("Food× 2");
+  await expect(page.getByTestId("farm-confirm-brew")).toHaveText(/^Food\sI+× 2$/);
   await expect(
     page.getByTestId("farm-confirm-brew").locator("[data-item=HeroLevelUpItemForce]"),
   ).toBeVisible();
   await page.getByRole("button", { name: /^(Use them up and start|Start)$/ }).click();
-  await expect(page.getByTestId("farm-happened")).toContainText("Food used 2 Force brews.", {
-    timeout: 45_000,
-  });
+  await expect(page.getByTestId("farm-happened")).toContainText(
+    /[AP]MFood\sI+ used 2 Force brews\./,
+    {
+      timeout: 45_000,
+    },
+  );
   const log = await readInvokeLog(page);
   const brewAt = log.findIndex((c) => c.command === "champion_brew");
   expect(log[brewAt]?.args.job).toEqual({ heroId: 70, affinity: "Force", count: 2 });
@@ -1545,7 +1548,9 @@ test("XP food is fed to the goal before the first battle", async ({ page }) => {
   await expect(page.getByTestId("farm-confirm-feeds")).toBeVisible();
   await page.getByRole("button", { name: /^(Use them up and start|Start)$/ }).click();
   await ended(page, 45_000);
-  await expect(page.getByTestId("farm-happened")).toContainText("Food used up 2 champions for XP.");
+  await expect(page.getByTestId("farm-happened")).toContainText(
+    /[AP]MFood\sI+ used up 2 champions for XP\./,
+  );
   const asks = (await readInvokeLog(page)).filter((c) => c.command === "champion_feed");
   expect(asks.map((a) => a.args)).toEqual([
     { account: "test-social-1", job: { heroId: 70, food: [71, 72] }, allowed: [71, 72] },

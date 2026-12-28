@@ -107,9 +107,15 @@ export const CHAMPIONS_MANUAL: PageManual = {
               "manual.champions.tags",
               { tags: "champMenu.tags", edit: "tags.edit", by: "champTable.selectByTeamOrTag" },
             ],
+            [
+              "manual.champions.copyNumbers",
+              { number: "champMenu.copyNumber" },
+              { setting: "settings.tellCopies" },
+            ],
           ],
-          // Edit tags… stands in the Tags submenu, which the shot does not open.
-          elsewhere: ["champTable.selectByTeamOrTag", "tags.edit"],
+          // Edit tags… stands in the Tags submenu, which the shot does not open;
+          // nobody in the example has a copy, so no Copy number either.
+          elsewhere: ["champTable.selectByTeamOrTag", "tags.edit", "champMenu.copyNumber"],
         },
         {
           heading: "manual.champions.lookHeading",

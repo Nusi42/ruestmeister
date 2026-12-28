@@ -84,7 +84,7 @@ pub fn refusal_too_new(found: u32, reads: u32) -> String {
 ///
 /// Spelled here rather than in the loader so the file's own module owns its
 /// name: the loader dispatches on the value, it does not define it.
-pub const KIND: &str = "profile-bundle";
+pub const KIND: &str = appconfig::PROFILE_BUNDLE_KIND;
 
 /// Backups that must survive [`thin`] regardless of age — the ones taken
 /// immediately before something destructive, which are precisely the ones

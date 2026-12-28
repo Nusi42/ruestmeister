@@ -11,9 +11,10 @@
  */
 import { api } from "../api";
 import { keepSavedBefore, queueSession, settleQueueTeams } from "./queue";
-import { pieceIndex, withPieceSnapshots, type Teams, type UiPiece } from "./model";
+import { pieceIndex, withPieceSnapshots, type Teams, type UiChampion, type UiPiece } from "./model";
 import { writePath } from "./writePath";
-import { skipsFollowMembers } from "../teamFight";
+import { champKey } from "../kits";
+import { plansFollowMembers, skipsFollowMembers } from "../teamFight";
 
 const path = writePath<Teams>(api.storeSaveTeams, (accountId, teams) => {
   // THE QUEUE RE-SETTLES WHO BUILDS WHOM HERE. A cued
@@ -39,18 +40,19 @@ export const pendingTeamsFor = path.pendingFor;
  *  REQUIRED for the same reason: a queued champion's saved gear that this
  *  write saves over is kept first (`keepSavedBefore`), whichever surface
  *  saved over it. Null = the caller holds none. It also lets the skill
- *  toggles of a team's "Better skill casts" follow members moved
- *  (`skipsFollowMembers`). */
+ *  toggles of a team's "Better skill casts" and the copies its plan names
+ *  follow members moved (`skipsFollowMembers`, `plansFollowMembers`);
+ *  `champions` say which members are copies of one champion. */
 export const saveTeamsToStore = (
   accountId: string,
   teams: Teams,
   pieces: UiPiece[],
   was: Teams | null,
+  champions: readonly UiChampion[],
 ) => {
+  const kinds = new Map(champions.map((c) => [c.id, champKey(c.typeId)]));
+  const followed = plansFollowMembers(was, skipsFollowMembers(was, teams), (id) => kinds.get(id));
   if (was && queueSession.accountId === accountId) keepSavedBefore(was, teams);
-  return path.save(
-    accountId,
-    withPieceSnapshots(skipsFollowMembers(was, teams), pieceIndex(pieces)),
-  );
+  return path.save(accountId, withPieceSnapshots(followed, pieceIndex(pieces)));
 };
 export const onTeamsSaved = path.onSaved;

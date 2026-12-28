@@ -16,7 +16,7 @@
 import { expect, test, type Page } from "./fixtures";
 import { mockTauri, readInvokeLog } from "./tauri-mock";
 
-/** The mock roster is Kael (roster id 60, TYPE id 1001) and Athel (61, 1002).
+/** The mock roster is Kael (roster id 60, TYPE id 1001) and Athel (61, 1022).
  *  A fight names TYPE ids — never 60/61, or the spec cannot fail on the
  *  battle-instance-id bug it inherits the fixture from.
  *
@@ -30,7 +30,7 @@ const FIGHT = {
   stageId: 1250,
   engineVersion: 11700,
   allies: ["Kael", "Athel"],
-  allyTypeIds: [1001, 1002],
+  allyTypeIds: [1001, 1022],
   enemies: ["Hellrazor"],
   enemyTypeIds: [22066],
   hasBoss: true,

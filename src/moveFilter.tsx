@@ -12,8 +12,11 @@
 //
 // What is offered comes off the ROWS, never off a board: whoever acted, the
 // skills they cast, the marks a move wears (`moveMarksOf`). So a pick always
-// has something to show, and the Battle plan tab's card — which has no board
-// until an answer brings one — offers exactly what the Battle page does.
+// has something to show, and the Battle plan tab's card offers exactly what
+// the Battle page does. The board only says which units SPAWN (a Hydra head,
+// a summon): a head that grows back is a new unit, so those share one row per
+// type, and a pick goes on matching the next one. A fielded champion keeps a
+// row of her own, two copies of one champion included.
 
 import { useMemo, type ReactNode } from "react";
 import Box from "@mui/material/Box";
@@ -22,10 +25,11 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import FilterListOffRounded from "@mui/icons-material/FilterListOffRounded";
 import FilterListRounded from "@mui/icons-material/FilterListRounded";
-import type { HistoryEntry } from "./api";
+import type { BattleSnapshot, HistoryEntry } from "./api";
 import { ChampFace } from "./champFaceParts";
 import { FRAMED, IconLabel, TruncatedText } from "./components";
 import { kitSlotLabel } from "./fightHistory";
+import { baseTypeId } from "./heroKind";
 import { useT, type I18nKey } from "./i18n";
 import {
   actorLabel,
@@ -36,6 +40,7 @@ import {
   unitKey,
   type MoveMark,
 } from "./moveList";
+import { useSpawnedRule } from "./spentUnits";
 import { CONTROLS, TABULAR } from "./theme";
 import { useSessionState } from "./uiSession";
 
@@ -52,10 +57,12 @@ const MARK_LABEL: Record<MoveMark, I18nKey> = {
   arrived: "move.filter.arrived",
 };
 
-/** A champion the rows saw act, with the skills they saw them cast. */
+/** A champion the rows saw act — or every head or summon of one type — with
+ *  the skills they saw them cast. */
 type FilterUnit = {
   key: string;
-  /** The battle-instance id — the board's own order within a side. */
+  /** The battle-instance id (the first one's, where several share the row) —
+   *  the board's own order within a side. */
   id: number;
   name: string;
   typeId: number;
@@ -85,11 +92,21 @@ export type MoveFilter = {
 
 /** The filter of one host's card, remembered under `sessionKey`, offering
  *  what `rows` — every row the card can show — hold. A pick the rows no
- *  longer offer (another fight) reads as no filter. */
-export function useMoveFilter(sessionKey: string, rows: HistoryEntry[]): MoveFilter {
+ *  longer offer (another fight) reads as no filter. `board` is any board of
+ *  the rows' fight, null where none is read yet. */
+export function useMoveFilter(
+  sessionKey: string,
+  rows: HistoryEntry[],
+  board: BattleSnapshot | null,
+): MoveFilter {
   const t = useT();
+  const spawned = useSpawnedRule(board, rows);
   const [picked, setPicked] = useSessionState(sessionKey, () => ALL);
   const { units, marks, test, short } = useMemo(() => {
+    const actorKey = (e: HistoryEntry) =>
+      spawned(e.actorTypeId, e.actorIsPlayer)
+        ? `type:${e.actorOwnerId}:${baseTypeId(e.actorTypeId)}`
+        : unitKey(e.actorOwnerId, e.actorId);
     const units = new Map<string, FilterUnit>();
     const marks = new Set<MoveMark>();
     const test = new Map<string, (e: HistoryEntry) => boolean>();
@@ -97,7 +114,7 @@ export function useMoveFilter(sessionKey: string, rows: HistoryEntry[]): MoveFil
     for (const e of rows) {
       for (const m of moveMarksOf(e)) marks.add(m);
       if (e.turn == null || !e.actorTypeId) continue;
-      const unit = unitKey(e.actorOwnerId, e.actorId);
+      const unit = actorKey(e);
       let u = units.get(unit);
       if (!u) {
         u = {
@@ -109,7 +126,7 @@ export function useMoveFilter(sessionKey: string, rows: HistoryEntry[]): MoveFil
           skills: [],
         };
         units.set(unit, u);
-        test.set(u.key, (x) => unitKey(x.actorOwnerId, x.actorId) === unit);
+        test.set(u.key, (x) => actorKey(x) === unit);
         short.set(u.key, u.name);
       }
       const skillTypeId = e.skillTypeId;
@@ -119,10 +136,7 @@ export function useMoveFilter(sessionKey: string, rows: HistoryEntry[]): MoveFil
       const at = e.actorKit.findIndex(([id]) => id === skillTypeId);
       const name = e.actorKit[at]?.[1] ?? null;
       u.skills.push({ key, slot, name, at: at < 0 ? Number.MAX_SAFE_INTEGER : at });
-      test.set(
-        key,
-        (x) => unitKey(x.actorOwnerId, x.actorId) === unit && x.skillTypeId === skillTypeId,
-      );
+      test.set(key, (x) => actorKey(x) === unit && x.skillTypeId === skillTypeId);
       short.set(key, [u.name, slot, name].filter(Boolean).join(" · "));
     }
     for (const m of MOVE_MARKS) {
@@ -136,7 +150,7 @@ export function useMoveFilter(sessionKey: string, rows: HistoryEntry[]): MoveFil
     );
     for (const u of ordered) u.skills.sort((a, b) => a.at - b.at);
     return { units: ordered, marks: MOVE_MARKS.filter((m) => marks.has(m)), test, short };
-  }, [rows, t]);
+  }, [rows, spawned, t]);
   const match = test.get(picked);
   const value = match ? picked : ALL;
   return {

@@ -86,6 +86,8 @@ export function RankFaces(props: {
           <FaceStrip
             affinity
             stars
+            // Without `named` or levels a name stands beside the face.
+            named={!props.named && !props.levels}
             key={i}
             sourceOf={(c) =>
               f && props.cardOf?.(f)

@@ -30,7 +30,7 @@ function dump() {
   return {
     ...base,
     champions: {
-      champions: [championRow(70, 1006), championRow(71, 1001), championRow(72, 1002)],
+      champions: [championRow(70, 1006), championRow(71, 1001), championRow(72, 1022)],
     },
     bonuses: {
       heroes: {
@@ -57,7 +57,7 @@ test("mastery amounts filter as a union and clear as one chip", async ({ page })
   await mockTauri(page, {
     overrides: {
       store_get: dump(),
-      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1002, "Athel")],
+      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1022, "Athel")],
     },
   });
   await page.goto("/");
@@ -86,7 +86,7 @@ test("the Mastery column marks partial masteries only", async ({ page }, info) =
   await mockTauri(page, {
     overrides: {
       store_get: dump(),
-      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1002, "Athel")],
+      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1022, "Athel")],
     },
   });
   await page.goto("/");

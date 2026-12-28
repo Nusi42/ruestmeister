@@ -51,6 +51,10 @@ const hydra: FightPlace = { t: "clanBoss", boss: "hydra", difficulty: "Hard", st
   ok(boss.picks[boss.picks.length - 1] === end, "the last pick is the fight's end");
   const ours = valueSpec({ m: "turn" }, self, chimera);
   ok(ours.max !== end, "our own turns are not the boss's clock");
+  const counted = (side: "ally" | "enemy") =>
+    valueSpec({ m: "turn" }, { s: "counted" }, chimera, { side, n: 1 }).max;
+  ok(counted("enemy") === end, "a counted enemy's are");
+  ok(counted("ally") === ours.max, "a counted ally's are not");
 }
 
 {

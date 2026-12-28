@@ -757,19 +757,6 @@ leg log and arena log in the store, before asking for a live test.
   the staging was worth building beyond convenience, so it should not be lost.
   Note the panel is only populated while pieces are actually on the rack.
 
-- **C18 Exact search under binding floors + a damage share cannot PROVE.**
-  The finding half works (sieg's best build lands in ~2 s of preliminaries)
-  but the exhaustive pass proved 0.149% in 120 s on the sieg double floor
-  (SPD 300 + CR 100%) — the damage profiles stand down
-  under binding floors by design, so only the McCormick planes and the score
-  bound carry cuts. Prepare's half of the pain was fixed (the
-  potentials yardstick ignores min floors; `ghost_probe` guards it) and the
-  Reachable panel's floored curve ghosts are capped (CURVE_GHOST_BUDGET,
-  cells show >=), so such a run now streams results and is stoppable — but
-  it will not finish on its own. If it should: floor-coupled damage profile
-  bounds (a 2D frontier per floor level exists for eHP; damage has none),
-  measured on `sieg-a3-spd-cr-damage` / `-dmg80-ehp20-floors` via
-  `bench_case`.
 - **C19 Damage of a quick battle or an Auto team on the game's own skill
   presets** (not started). Today we field the team
   and play it ourselves, so the game never plays its own Auto and nothing
@@ -1181,15 +1168,13 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   admissible). Interim answer: damage objective +
   HP/DEF min floors prunes fine.
   Context: Read `docs/reference/optimizer-performance.md` before touching the search; later features are gated via `src/capabilities.ts`.
-- **F1 Floored Stone Skin builds are found, but rarely proven**: the rounds
-  (`layers::rounds`) reach the best known build in seconds, yet with an SPD
-  floor most of the `team-*-ss4-dmg` cases still have full piles after a
-  minute. Open: a tighter bound for what a half-finished build still owes its
-  floors, the minis ahead of the sweep (up to a minute where eHP and damage
-  share the score, but without them six of 43 such setups ended worse), and
-  a ceiling close above a floor (SPD 270 to 280), where the rounds
-  rarely find a build another one beats.
-  Context: `crates/optimizer/src/layers.rs` and `docs/reference/optimizer-performance.md`, "Two walks beside each other".
+- **F1 A tighter upper bound for hard setups**: with an SPD floor and a required
+  set the best build is there in seconds, its proof can outlast the run. Two
+  terms are still loose: every open slot takes the best stat bonus of any set,
+  whether or not those sets fit together (`room.rs` settles that for damage
+  sets), and the best of each stat may come from different pieces. A tight bound
+  could also show `Outcome::limit` to the user, or end a run at a chosen gap.
+  Context: `docs/reference/optimizer-performance.md`, "Several ways that take turns".
 - **F1 Skill coverage** — 97.4% of kit skills scoreable (measure with
   `cargo run -p combat --example profile_sweep --release`, reference in
   `damage-formula.md`). The gaps are runtime-only shapes (effect-presence
@@ -2041,6 +2026,11 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   them with 2 workers and passed the whole suite (1397) with `--workers=8`.
   Start: cap `workers` in `playwright.config.ts` by core count or load, or
   find which waits read during a transition and pass only on an idle machine.
+- **e2e: a battle "one minute ago" is yesterday's at 00:00 UTC.** About ten
+  specs date a battle `Date.now() - 60_000` and look for it in Today; the game
+  day turns at 00:00 UTC, so a test in that minute sees 0 rows
+  (`arena-battle-clan.spec.ts:32`, once in a full run). Start: one helper that
+  never dates before `dayStartMs(now)`, used in place of the literal.
 - **G8 A stamped sellfile while the store cannot open**: untested.
   `StoreShelf::load` and `save` fall back to the folder while the `Store`
   state is absent (`src-tauri/src/sellfile_shelf.rs`).

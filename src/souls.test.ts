@@ -6,7 +6,14 @@
  * Run: `npm run test:unit`. Plain asserts, no framework.
  */
 import type { SoulRow } from "./api";
-import { awakenedCount, copiesByKind, soulKinds, spareSouls } from "./souls";
+import {
+  awakenedCount,
+  copiesByKind,
+  orderAfterClick,
+  soulKinds,
+  spareSouls,
+  tickedFaces,
+} from "./souls";
 
 function ok(cond: unknown, what: string) {
   if (!cond) throw new Error(`souls: ${what}`);
@@ -83,4 +90,25 @@ ok(awakenedCount(kinds.get(1230)?.copies ?? []) === 1, "one of the two copies is
   ok(!v[0], "no copy wears a soul: kept");
   v = spareSouls([1], [], at({}), now, 90);
   ok(!v[0], "no copy at all: kept");
+}
+
+// WHICH FACE WEARS THE TICK: the one clicked, among equal souls too.
+{
+  const grades = [6, 5, 5, 5];
+  const faces = (fives: number, order?: number[]) =>
+    tickedFaces(grades, (g) => (g === 5 ? fives : 0), order)
+      .map(Number)
+      .join("");
+  ok(faces(1) === "0100", "ticked in the game: from the left");
+  const third = orderAfterClick([false, false, false, false], 3);
+  ok(faces(0, third) === "0000", "clicked, the game has not answered: none yet");
+  ok(faces(1, third) === "0001", "the one clicked");
+  const two = orderAfterClick([false, false, false, true], 2);
+  ok(faces(1, two) === "0001", "a second click changes nothing before the game answers");
+  ok(faces(2, two) === "0011", "then both");
+  const off = orderAfterClick([false, false, true, true], 3);
+  ok(faces(2, off) === "0011", "unticked, not answered yet: as before");
+  ok(faces(1, off) === "0010", "the one clicked loses it, the other keeps it");
+  ok(faces(3, third) === "0111", "more ticked in the game fill up from the left");
+  ok(faces(1, [9]) === "0100", "a place that is gone is passed over");
 }

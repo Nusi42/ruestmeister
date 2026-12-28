@@ -9684,10 +9684,16 @@ fn recorder_export(rec: State<'_, RecorderStore>, fight: usize) -> Result<String
     serde_json::to_string(f).map_err(appconfig::internal)
 }
 
+/// The most a packed battle from a file may unpack to. The largest captures are
+/// a few hundred megabytes; a file somebody made could claim a few bytes and
+/// unpack until the memory is gone.
+const MAX_IMPORTED_FIGHT: u64 = 1 << 30;
+
 /// Imports a fight (from an exported JSON string) into the store, in
 /// start-time order (`hold_past_fight`); returns its index — the copy
-/// already held, when the same fight is imported twice.
-#[tauri::command]
+/// already held, when the same fight is imported twice. Off the main thread:
+/// a long battle takes seconds to unpack and read.
+#[tauri::command(async)]
 fn recorder_import(
     rec: State<'_, RecorderStore>,
     data: String,
@@ -9705,6 +9711,7 @@ fn recorder_import(
         zstd::stream::read::Decoder::new(&bytes[..])
             .map_err(|e| unreadable(e.to_string()))
             .and_then(|r| {
+                let r = std::io::Read::take(r, MAX_IMPORTED_FIGHT);
                 serde_json::from_reader(std::io::BufReader::new(r))
                     .and_then(load_fight_value)
                     .map_err(|e| unreadable(e.to_string()))

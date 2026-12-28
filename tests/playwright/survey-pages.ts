@@ -79,15 +79,28 @@ const EARLY_SHIFT_MS = (() => {
   const sinceMidnight = d.getTime() - new Date(d).setHours(0, 0, 0, 0);
   return Math.max(0, 4 * 3_600_000 - sinceMidnight);
 })();
-if (EARLY_SHIFT_MS) {
+/** `work` on the moved clock, which goes back after it: this process runs other
+ *  specs too, and a clock left ahead dated their battles after the page's day. */
+async function onSurveyClock(work: () => Promise<void>): Promise<void> {
   const realNow = Date.now;
-  Date.now = () => realNow() + EARLY_SHIFT_MS;
+  if (EARLY_SHIFT_MS) Date.now = () => realNow() + EARLY_SHIFT_MS;
+  try {
+    await work();
+  } finally {
+    Date.now = realNow;
+  }
 }
 
-export async function boot(
+export const boot = (
   page: Page,
   kind: "plain" | "battle" | "farm",
   mocks: Record<string, unknown> = {},
+): Promise<void> => onSurveyClock(() => bootNow(page, kind, mocks));
+
+async function bootNow(
+  page: Page,
+  kind: "plain" | "battle" | "farm",
+  mocks: Record<string, unknown>,
 ) {
   if (EARLY_SHIFT_MS) await page.clock.install({ time: Date.now() });
   const farm = kind === "farm" ? demoFarm() : null;

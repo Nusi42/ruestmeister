@@ -62,9 +62,9 @@ test("the bound-copy badge wears the short name in the name look and counts one"
   page,
 }) => {
   await open(page);
-  const badge = page.getByText(/is bound/);
+  const badge = page.getByText(/names another/);
   await expect(badge).toBeVisible();
-  await expect(badge).toHaveText("Kael (2nd) is bound, but the team has only 1 of them.");
+  await expect(badge).toHaveText("A skill priority names another Kael, but the team has only 1.");
   const name = badge.locator("span", { hasText: "Kael" });
   await expect(name).toHaveCSS("font-weight", "600");
 });

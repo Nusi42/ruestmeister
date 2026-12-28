@@ -57,6 +57,8 @@ import { aboutDoc, type AboutTab } from "./aboutDialog";
 import { clockLabel, DOC_FIND_MIN, findInShippedDoc, stripGameRichText } from "./components";
 import { presetOptimizerChampion } from "./pages/OptimizerPage";
 import { champEffectsOf } from "./filters/effectDims";
+import { copyMarkOf, numberedNames, roman } from "./copyMarks";
+import { copyNumbersOf, resetCopyNumbers, setCopyNumber } from "./copyNumberStore";
 import { changeSavedFilters, decodeSavedFilters } from "./filters/savedFilters";
 import { changeCondTemplates } from "./condTemplateStore";
 import {
@@ -557,6 +559,11 @@ export type ToolCtx = {
   /** A champion's own optimizer settings as stored (raw; `mergeSettings`
    *  decodes), undefined when never tuned. */
   settings: (championId: number) => Promise<unknown>;
+  /** Deletes a stored account; the app views another when it showed this one. */
+  forgetAccount: (accountId: string) => Promise<void>;
+  /** Has the account list and every page read the store again, after a file was
+   *  written over it. */
+  reloadStore: () => Promise<void>;
   /** The app's one store sync — reads the game into the store. */
   sync: () => Promise<void>;
   /** Plays a team's battle the way the Teams page's Play does. Resolves
@@ -1886,7 +1893,16 @@ export const TOOLS: Record<string, ToolDef> = {
         const name = hero?.name ?? `#${c.typeId}`;
         if (
           q &&
-          !champHit(q, fold, { names: [name, hero?.shortName], typeId: c.typeId, ids: [c.id] })
+          !champHit(q, fold, {
+            names: numberedNames({
+              id: c.id,
+              typeId: c.typeId,
+              name,
+              shortName: hero?.shortName ?? null,
+            }),
+            typeId: c.typeId,
+            ids: [c.id],
+          })
         )
           continue;
         if (where && whereOf(c) !== where) continue;
@@ -2008,7 +2024,7 @@ export const TOOLS: Record<string, ToolDef> = {
           }`
         : "none";
       const lines = [
-        `${hero?.name ?? `#${c.typeId}`} — id ${c.id}, type ${c.typeId}, lvl ${c.level}, ${c.grade} stars, ascension ${c.ascension}, ${hero?.rarity ?? "?"} ${hero?.faction ?? ""} ${hero?.affinity ?? ""}, ${whereOf(c)}${c.locked ? ", locked" : ""}${marker ? `, marker ${marker}` : ""}`,
+        `${hero?.name ?? `#${c.typeId}`} — id ${c.id}, type ${c.typeId}, lvl ${c.level}, ${c.grade} stars, ascension ${c.ascension}, ${hero?.rarity ?? "?"} ${hero?.faction ?? ""} ${hero?.affinity ?? ""}, ${whereOf(c)}${c.locked ? ", locked" : ""}${copyMarkOf(c) ? `, copy ${roman(copyMarkOf(c)!.n)}` : ""}${marker ? `, marker ${marker}` : ""}`,
         `tags: ${tagLabels(a.tags, "champions", c.id) || "none"}; blessing: ${blessingInfo(c.blessingId)?.name ?? "none"} (grade ${c.blessingGrade}); relic: ${relic}; empower ${c.empower}`,
         `masteries: ${c.masteryIds.length ? c.masteryIds.join(",") : "none"}`,
       ];
@@ -2625,6 +2641,52 @@ export const TOOLS: Record<string, ToolDef> = {
       const tags = withTag(a.tags, subject, ids, tagId, args.on === true);
       await ctx.saveTags(a.accountId, tags);
       return `${args.on === true ? "Tagged" : "Untagged"} ${ids.length} ${subject} with "${tagOf(a.tags, tagId)?.label}".`;
+    },
+  },
+  "champions.copyNumber": {
+    area: "champions",
+    tier: "extended",
+    risk: "write",
+    describe:
+      "Changes which copy of a champion the account has several of is which: names show Kael I, Kael II. The champion takes this number, and the copy that had it takes hers. champions.get says a champion's number.",
+    input: {
+      type: "object",
+      properties: {
+        id: { type: "integer", description: "Champion id (from champions.list)." },
+        number: { type: "integer", description: "The number: 1 for I, 2 for II." },
+      },
+      required: ["id", "number"],
+      additionalProperties: false,
+    },
+    run: async (args, ctx) => {
+      const a = await needAccount(ctx);
+      const c = champOf(a, int(args.id) ?? -1);
+      const numbers = copyNumbersOf(a.champions, c.id, copyMarkOf);
+      if (!numbers.length)
+        throw new Error(
+          "this champion has no copy number: an only copy, one in the reserve vault, or Tell copies apart is off (settings roster.tell_copies)",
+        );
+      const n = int(args.number);
+      if (n == null || !numbers.includes(n))
+        throw new Error(`number must be one of ${numbers.join(", ")}`);
+      await setCopyNumber(c.id, n);
+      return `Champion ${c.id} is copy ${roman(n)}.`;
+    },
+  },
+  "champions.resetCopyNumbers": {
+    area: "champions",
+    tier: "extended",
+    risk: "write",
+    destructive: true,
+    describe:
+      "Numbers all copies of champions again: members of a saved team first, then the last used, then the strongest. Numbers changed by hand are lost.",
+    input: { type: "object", properties: {}, additionalProperties: false },
+    question: async (_args, ctx) => ctx.t("agentAsk.copies.reset"),
+    run: async (_args, ctx) => {
+      await needAccount(ctx);
+      if (!(await resetCopyNumbers()))
+        throw new Error("Tell copies apart is off (settings roster.tell_copies)");
+      return "Numbered all copies again.";
     },
   },
   "tags.clear": {
@@ -7226,8 +7288,9 @@ export const TOOLS: Record<string, ToolDef> = {
         ? ctx.t("agentAsk.profile.restore", { path })
         : ctx.t("agentAsk.profile.restoreShared");
     },
-    run: async (args) => {
+    run: async (args, ctx) => {
       const r = await api.profileRestore(str(args.path) ?? undefined, args.applyConfig !== false);
+      await ctx.reloadStore();
       return [
         `restored ${r.source} (written ${new Date(r.written_ms).toISOString()} by ${r.machine}), ${r.accounts} accounts`,
         `settings: ${r.config_applied ? "applied" : (r.config_error ?? "not applied")}`,
@@ -7716,10 +7779,10 @@ export const TOOLS: Record<string, ToolDef> = {
       ctx.t("agentAsk.account.forget", {
         account: await accountLabel(ctx, str(args.accountId) ?? ""),
       }),
-    run: async (args) => {
+    run: async (args, ctx) => {
       const id = str(args.accountId);
       if (!id) throw new Error("accountId is required");
-      await api.storeDeleteAccount(id);
+      await ctx.forgetAccount(id);
       return `forgot ${id}`;
     },
   },
@@ -7794,10 +7857,12 @@ export const TOOLS: Record<string, ToolDef> = {
     question: async (args, ctx) =>
       // name-mark-allow: a file name
       ctx.t("agentAsk.account.import", { name: str(args.path) ?? "" }),
-    run: async (args) => {
+    run: async (args, ctx) => {
       const path = str(args.path);
       if (!path) throw new Error("path is required");
-      return `imported ${await api.accountImport(path, str(args.name) ?? "")}`;
+      const id = await api.accountImport(path, str(args.name) ?? "");
+      await ctx.reloadStore();
+      return `imported ${id}`;
     },
   },
   "profile.dropFights": {
@@ -10461,6 +10526,8 @@ export const AGENT_EXEMPT: Record<string, string> = {
     "a static table the Optimizer page's set editor reads (gear.sets lists the sets)",
   stageTuning:
     "the plan editor's enemy seeding — per-slot stage tuning by stage id, keyed the way the corpus resolve reads it",
+  storeDeleteAccount:
+    "account.forget runs it through the app's own forgetAccount, which also moves the view on",
   artifactRows: "the upgrade run's refresh of the pieces it changed (app.sync reads all)",
   recorderExport:
     "the Battles page's share file, behind a save dialog — a whole capture, far past a result's budget",

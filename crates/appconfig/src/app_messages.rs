@@ -195,10 +195,16 @@ pub const FILE_NOT_BACKUP: &str = "backend.fileNotBackup";
 /// English: "This isn't a team file: {error}"
 pub const FILE_NOT_TEAM: &str = "backend.fileNotTeam";
 
-/// Importing an account from a file that is not one, or a damaged one.
+/// Importing an account from a file that is not one. `error` is the
+/// parser's reason, or the kind of file it names instead.
 ///
 /// English: "This isn't an account file: {error}"
 pub const FILE_NOT_ACCOUNT: &str = "backend.fileNotAccount";
+
+/// An account file whose content does not hold together, or unpacks past its limits.
+///
+/// English: "This account file is damaged. Ask for a new one."
+pub const ACCOUNT_FILE_DAMAGED: &str = "backend.accountFileDamaged";
 
 /// An account file of an account the app synced itself, not one it imported.
 ///

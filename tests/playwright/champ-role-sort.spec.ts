@@ -20,7 +20,7 @@ import { expect, test, type Page } from "./fixtures";
 import { DEFAULT_RESPONSES, mockTauri } from "./tauri-mock";
 
 const KAEL = 1001;
-const ATHEL = 1002;
+const ATHEL = 1022;
 const ELHAIN = 1003;
 /** relics.json id 1 — "Unholy Grail". */
 const UNHOLY_GRAIL = 1;

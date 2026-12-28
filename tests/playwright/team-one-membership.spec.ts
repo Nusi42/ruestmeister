@@ -75,7 +75,7 @@ function dressedDump(extra: Record<string, unknown> = {}) {
     ...base,
     artifacts: { artifacts: [artifactRow(9001, 1), artifactRow(9002, 2)] },
     champions: {
-      champions: [championRow(60, 1001, KAEL_GEAR), championRow(61, 1002, ATHEL_GEAR)],
+      champions: [championRow(60, 1001, KAEL_GEAR), championRow(61, 1022, ATHEL_GEAR)],
     },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     settings: { "60": { ehpPriority: 100 } },

@@ -33,7 +33,7 @@ function driftedDump() {
     champions: {
       champions: [
         championRow(60, 1001, { "1": 9001, ...FILL }),
-        championRow(61, 1002, { "1": 9002 }),
+        championRow(61, 1022, { "1": 9002 }),
       ],
     },
     teams: {
@@ -252,7 +252,7 @@ test("a preset already worn reads in sync and cannot apply", async ({ page }) =>
   // Kael wears exactly the saved pieces — no drift anywhere.
   (dump.champions as { champions: unknown[] }).champions = [
     championRow(60, 1001, { "1": 9002, ...FILL }),
-    championRow(61, 1002, {}),
+    championRow(61, 1022, {}),
   ];
   await mockTauri(page, { overrides: { store_get: dump } });
   await page.goto("/");

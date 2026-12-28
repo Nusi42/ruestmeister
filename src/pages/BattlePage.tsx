@@ -5,6 +5,7 @@
 // clicking a move shows the board its turn starts on. The team that plays, its aim and the
 // Play/Stop/Give-up controls sit in the top bar — no toggles, no scrubber.
 
+import { teamT } from "../planCopies";
 import type { Theme } from "@mui/material/styles";
 import { fixed } from "../i18n/locale";
 import type { ReactNode } from "react";
@@ -1897,8 +1898,9 @@ export default function BattlePage({
       setFights(fs);
       setFightPick(fs[idx]?.started_ms ?? null);
       setReviewRow(null);
-    } catch {
-      /* ignore */
+      setExportNote(null);
+    } catch (err) {
+      setExportNote({ ok: false, text: uiMsgFromError(t, err) });
     }
   };
 
@@ -2596,7 +2598,11 @@ export default function BattlePage({
           ...(showsOutdated ? { outdated: t("battle.aheadOutdated") } : {}),
           goal:
             rolloutLive?.battleGoal && aheadAim
-              ? battleGoalWord(t, aheadAim, rolloutLive.battleGoal)
+              ? battleGoalWord(
+                  subjectTeam ? teamT(t, subjectTeam) : t,
+                  aheadAim,
+                  rolloutLive.battleGoal,
+                )
               : null,
           outcome: rolloutLive
             ? rolloutOutcomeText(t, rolloutLive)
@@ -2631,7 +2637,7 @@ export default function BattlePage({
     () => (aheadListed?.length ? [...history, ...aheadListed] : history),
     [history, aheadListed],
   );
-  const movesFilter = useMoveFilter("battle:movesFilter", listedAll);
+  const movesFilter = useMoveFilter("battle:movesFilter", listedAll, snap);
   const shownMoves = movesFilter.apply(history);
   const shownPlayedAhead = playedAhead && {
     ...playedAhead,
@@ -3668,7 +3674,7 @@ export default function BattlePage({
         <input
           ref={fileRef}
           type="file"
-          accept="application/json,.json"
+          accept="application/json,.json,.zst"
           hidden
           onChange={(e) => {
             const f = e.target.files?.[0];

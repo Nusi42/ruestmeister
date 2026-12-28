@@ -20,6 +20,7 @@
 // the same way; the card folds to the same rail. What stays the tab's own
 // is what the tab is FOR: a row played ahead talks to the plan.
 
+import { teamT } from "./planCopies";
 import { bestLine, matchLine, sayLineBreak, shownLineNow, watchShownLine } from "./bestMove";
 import { providers } from "./providers";
 import { boardIsPvp } from "./pvpBoard";
@@ -257,7 +258,11 @@ export function PlayAheadPanel({
   // fold lists while the first play-ahead still plays — an answer's own
   // board only comes with the answer, and the table stood empty until then.
   // The board itself is kept too: it says whether the fight has trials.
-  const [liveUnits, setLiveUnits] = useState<{ fight: number; units: BattleUnit[] } | null>(null);
+  const [liveUnits, setLiveUnits] = useState<{
+    fight: number;
+    units: BattleUnit[];
+    board: BattleSnapshot;
+  } | null>(null);
   // The running battle is one the app plays no moves of ahead (`MoveAdvisor`).
   const [barred, setBarred] = useState(false);
   const unitsForRef = useRef<number | null>(null);
@@ -307,11 +312,11 @@ export function PlayAheadPanel({
         if (!alive) return;
         const units = board?.teams.find((tm) => tm.is_player)?.units;
         // Marked read only once it answered, like the trials below.
-        if (units?.length) {
+        if (board && units?.length) {
           unitsForRef.current = fight;
           fightBoardRef.current = board;
           setBarred(!providers.moveAdvisor.offered(boardIsPvp(board)));
-          setLiveUnits({ fight, units });
+          setLiveUnits({ fight, units, board });
         }
       }
       const trialsNow = await trialsFor(
@@ -461,7 +466,7 @@ export function PlayAheadPanel({
           trials: trialStateOf(ended.trials),
         }),
   );
-  const filter = useMoveFilter("teams:aheadFilter", rows);
+  const filter = useMoveFilter("teams:aheadFilter", rows, liveUnits?.board ?? null);
   const shownRows = filter.apply(before);
   const playedAhead = bestLeads
     ? { ...bestAhead, entries: filter.apply(bestAhead.entries) }
@@ -471,7 +476,9 @@ export function PlayAheadPanel({
           entries: filter.apply(aheadRows),
           ...(showsOutdated ? { outdated: t("battle.aheadOutdated") } : {}),
           outcome: shown ? rolloutOutcomeText(t, shown) : failed ? rolloutFailedText(t) : null,
-          goal: shown?.battleGoal ? battleGoalWord(t, fieldedTeam, shown.battleGoal) : null,
+          goal: shown?.battleGoal
+            ? battleGoalWord(teamT(t, fieldedTeam), fieldedTeam, shown.battleGoal)
+            : null,
           end: endRow,
           again: {
             label: t("battle.previewAgain"),

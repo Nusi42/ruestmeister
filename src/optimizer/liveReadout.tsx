@@ -51,6 +51,9 @@ const PHASES: Record<SearchPhase, { step: number; label: I18nKey }> = {
   exhaustive: { step: 3, label: "optimizer.phaseFullSearch" },
 };
 
+/** How many stages a run goes through: the "/3" beside each one's number. */
+export const STAGE_COUNT = Object.keys(PHASES).length;
+
 /** The stage a phase names, falling back to the first one.
  *
  *  `SearchPhase` is a closed union, so a bare `PHASES[phase]` type-checks as

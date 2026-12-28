@@ -5,6 +5,7 @@
 // (optimizer_run_account / optimizer_pool_preview); this page only sends the
 // champion + its persisted settings and renders what comes back.
 
+import { nameWithCopy } from "../copyMarks";
 import { grouped } from "../i18n/locale";
 import { useWindowShape } from "../responsive";
 import { ChampSubmenuRow, ChampFace, LeadFlag } from "../champFaceParts";
@@ -50,7 +51,7 @@ import LinkOffRounded from "@mui/icons-material/LinkOffRounded";
 import LockRounded from "@mui/icons-material/LockRounded";
 import DriveFileRenameOutlineRounded from "@mui/icons-material/DriveFileRenameOutlineRounded";
 import IconButton from "@mui/material/IconButton";
-import { rowOfKind, TOP_RARITY } from "../heroKind";
+import { TOP_RARITY } from "../heroKind";
 import { useApp } from "../state";
 import {
   ValueMenuRow,
@@ -125,6 +126,7 @@ import {
   readStore,
   shareAccount,
   shareHeroes,
+  useHeroLookup,
   withPendingWrites,
 } from "../optimizer/useAccount";
 import {
@@ -1529,7 +1531,7 @@ export default function OptimizerPage() {
       .catch(() => {});
   }, []);
 
-  const heroOf = useCallback((typeId: number) => rowOfKind(heroes, typeId), [heroes]);
+  const heroOf = useHeroLookup(heroes);
 
   // Store-derived roster rows for the shared picker (works offline).
   // Keyed on `champions` alone, not the whole decoded account: the other
@@ -1871,7 +1873,13 @@ export default function OptimizerPage() {
     const next = { ...current, teams };
     session.data = next;
     setData(next);
-    void saveTeamsToStore(current.accountId, teams, current.pieces, current.teams);
+    void saveTeamsToStore(
+      current.accountId,
+      teams,
+      current.pieces,
+      current.teams,
+      current.champions,
+    );
   }, []);
 
   /** THE stored team's plan write path: materializes a missing plan (seeded
@@ -5282,7 +5290,9 @@ export default function OptimizerPage() {
         title:
           pickedRow?.name == null
             ? t("optimizer.resetAllTitleUnnamed")
-            : t("optimizer.resetAllTitle", { name: markName(pickedRow.name) }),
+            : t("optimizer.resetAllTitle", {
+                name: markName(nameWithCopy(pickedRow.name, pickedRow)),
+              }),
         detail: t("optimizer.resetAllDetail"),
         action: t("common.reset"),
       })
@@ -5478,7 +5488,7 @@ export default function OptimizerPage() {
                               // repeats them is a number to keep in step.
                               (shownTeam?.name ?? t("teamMode.adHocTeam"))
                             : pickedRow
-                              ? `${pickedRow.name}${pickedRow.empower > 0 ? ` +${pickedRow.empower}` : ""}`
+                              ? `${nameWithCopy(pickedRow.name ?? "", pickedRow)}${pickedRow.empower > 0 ? ` +${pickedRow.empower}` : ""}`
                               : t("optimizer.pickAChampion")
                         }
                       />

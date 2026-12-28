@@ -7307,7 +7307,8 @@ const FACE_SLOT = {
 export const FACE_MORE_CHIP = {
   position: "absolute",
   right: CONTROLS.historyFaceMore.inset,
-  bottom: CONTROLS.historyFaceMore.inset,
+  // The bottom corner is the copy's number (`copyBadge.tsx`).
+  top: CONTROLS.historyFaceMore.inset,
   zIndex: 1,
   px: CONTROLS.historyFaceMore.padX,
   borderRadius: CONTROLS.microRadius,

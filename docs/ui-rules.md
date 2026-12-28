@@ -341,6 +341,27 @@ holds what a check can see; review holds the rest. Words are
   a join from faces to builds goes through `buildsInOrder` (`arenaLog.ts`).
   A `Record` keyed by type id, or `.find(b => b.typeId === …)` over one
   battle's champions, answers the first twin twice.
+- **What spawns in a fight never makes a list grow without end.** A Hydra head
+  that grows back and a summoned add are new units each time. A list of who
+  STANDS drops the dead ones (`useStandingFilter`); a list over the fight's
+  turns shows one entry per type and side (`useSpawnedRule`), since the turns
+  of the fallen are still there. Both in `src/spentUnits.ts`. Fielded
+  champions stay one entry each.
+- **Copies of one champion are told apart by ONE mark**: a fixed number in
+  Roman numerals, everywhere she is named or drawn ("Kael II"). In text it is
+  part of her name (`nameWithCopy`, `champDisplayName`, `champPickLabel`);
+  on a portrait it stands in the bottom-right corner (`copyBadge.tsx`), and
+  ONLY where no name stands beside the face: a host that draws the name
+  leaves `ChampAvatar`'s `copy` off or passes `named` to `FaceStrip`. Nothing
+  else takes that corner of a face without a name (a strip's "+N" stands in
+  the one above it). The number belongs to the
+  copy, not to her strength or her place in a team, so a battle plan shows it
+  too, never "1st" or "2nd" (its texts use `usePlanT` / `teamT`). Enemies are
+  nobody's copies: two of one kind are numbered by place, in the same look.
+  A past battle's face wears it where the battle names the copy that fought
+  (`artFaces`' `heroIdOf`), and none where it does not: never a guess.
+  Lists sort copies by the number (`compareNames`), never by its letters. The
+  in-game tag is no part of it, and copies in the reserve vault have none.
 - **One vertical scrollbar in a stack**: a box that scrolls never sits in
   another box that scrolls, the page body included. Side by side, each part
   may scroll on its own (a column beside a rail, the Battle board's two

@@ -763,6 +763,9 @@ pub struct Roster {
     pub show_vault: bool,
     /// The reserve vault (the engine's "Bathhouse").
     pub show_reserve: bool,
+    /// Copies of one champion are told apart: a number in the name, and on a
+    /// portrait with no name beside it.
+    pub tell_copies: bool,
     /// What the Champions SCREEN opens as.
     pub view_champions: ChampView,
     /// What a champion PICKER (the dialog, the team builder's roster panel)
@@ -787,6 +790,7 @@ impl Default for Roster {
             show_collection: true,
             show_vault: true,
             show_reserve: true,
+            tell_copies: true,
             view_champions: ChampView::Table,
             view_picker: ChampView::Grid,
             view_teams: ChampView::Card,
@@ -1069,9 +1073,8 @@ pub struct Optimizer {
     pub converge_seconds: u32,
     /// CPU cores the exhaustive search may use. `0` = auto, which is every
     /// core the machine reports MINUS ONE — see
-    /// [`auto_cores`]. The ghost potentials and the exhaustive pass split
-    /// across them; the seed minis stay
-    /// single-threaded. This trades machine responsiveness against proving speed
+    /// [`auto_cores`]. The ghost potentials and the search split
+    /// across them. This trades machine responsiveness against proving speed
     /// and never against WHAT a run proves.
     pub threads: usize,
     /// How many past runs the optimizer's history keeps per account (the
@@ -1154,12 +1157,12 @@ pub fn auto_cores() -> usize {
 // one spelling the UI, the plugin and the scripts share (`npm run gen:events`).
 mod app_consts;
 pub use app_consts::{
-    ARENA_LOG_FAMILY, BRIDGE_KEY_FILE, BRIDGE_KEY_HEADER, BRIDGE_MAX_BATCH_OPS, BRIDGE_STAMP_FILE,
-    CALL_EVENT_ROOT_PREFIX, CHAT_WINDOW, CONDITION_TEMPLATES_FAMILY, DEFAULT_AGENT_PORT,
-    DEFAULT_BATTLE_GAP_SECONDS, DEFAULT_BRIDGE_PORT, DEFAULT_FARM_HISTORY_KEEP_DAYS,
-    DEFAULT_MAX_ARCHIVE_MB, DEFAULT_MAX_ARENA_FIGHTS, DEFAULT_MAX_FIGHTS,
-    DEFAULT_ROUTINE_LOG_KEEP_DAYS, DEFAULT_RUN_STOP_AFTER_MISSES, DEFAULT_RUN_TIMES,
-    DEFAULT_SEARCH_MINUTES, DEFAULT_SELECTION_GRACE_SECONDS, DEFAULT_SFC_PORT,
+    ACCOUNT_FILE_KIND, ARENA_LOG_FAMILY, BRIDGE_KEY_FILE, BRIDGE_KEY_HEADER, BRIDGE_MAX_BATCH_OPS,
+    BRIDGE_STAMP_FILE, CALL_EVENT_ROOT_PREFIX, CHAT_WINDOW, CONDITION_TEMPLATES_FAMILY,
+    COPY_NUMBERS_FAMILY, DEFAULT_AGENT_PORT, DEFAULT_BATTLE_GAP_SECONDS, DEFAULT_BRIDGE_PORT,
+    DEFAULT_FARM_HISTORY_KEEP_DAYS, DEFAULT_MAX_ARCHIVE_MB, DEFAULT_MAX_ARENA_FIGHTS,
+    DEFAULT_MAX_FIGHTS, DEFAULT_ROUTINE_LOG_KEEP_DAYS, DEFAULT_RUN_STOP_AFTER_MISSES,
+    DEFAULT_RUN_TIMES, DEFAULT_SEARCH_MINUTES, DEFAULT_SELECTION_GRACE_SECONDS, DEFAULT_SFC_PORT,
     DEFAULT_UNNAMED_TEAMS_KEPT, DEFAULT_USAGE_KEEP_DAYS, FARMS_FAMILY, FARM_GEAR_FAMILY,
     FARM_RUNS_FAMILY, FILTERS_FAMILY, FOOD_SETTINGS_FAMILY, GAME_ART_SCHEME, ICON_KIND_ART,
     ICON_KIND_ARTIFACT, ICON_KIND_EFFECT, ICON_KIND_HERO, ICON_KIND_ITEM, ICON_KIND_MARKER,
@@ -1167,8 +1170,9 @@ pub use app_consts::{
     MAX_SELECTION_GRACE_SECONDS, MODULE_API, NOT_SCOREABLE_FIXED, NOT_SCOREABLE_NONLINEAR,
     NOT_SCOREABLE_NO_ALT_CAPTURE, NOT_SCOREABLE_NO_DAMAGE, NOT_SCOREABLE_PASSIVE,
     NOT_SCOREABLE_SINKS, NOT_SCOREABLE_UNRESOLVED, NOT_SCOREABLE_ZERO, OLD_APP_NAME, PACE_WINDOW,
-    PIECE_GONE, ROSTER_FAMILY, ROUTINES_FAMILY, SEARCH_TREE_WINDOW, SELLFILE_FAMILY,
-    SFC_STORAGE_PREFIX, TIE_TOLERANCE_MAX_PCT, VAULT_FAMILY, VAULT_POOL_ACCESSORY, VAULT_POOL_GEAR,
+    PIECE_GONE, PROFILE_BUNDLE_KIND, ROSTER_FAMILY, ROUTINES_FAMILY, SEARCH_TREE_WINDOW,
+    SELLFILE_FAMILY, SFC_STORAGE_PREFIX, TEAM_FILE_KIND, TIE_TOLERANCE_MAX_PCT, VAULT_FAMILY,
+    VAULT_POOL_ACCESSORY, VAULT_POOL_GEAR,
 };
 
 // The user-facing messages this backend produces — generated from

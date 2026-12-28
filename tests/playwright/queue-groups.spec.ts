@@ -37,7 +37,7 @@ function dump(queue: Record<string, unknown>) {
   const base = structuredClone(DEFAULT_RESPONSES.store_get) as Record<string, unknown>;
   return {
     ...base,
-    champions: { champions: [champ(60, 1001), champ(61, 1002)] },
+    champions: { champions: [champ(60, 1001), champ(61, 1022)] },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     settings: { "60": { ehpPriority: 100 }, "61": { ehpPriority: 100 } },
     ui: { lastChampionId: 60 },

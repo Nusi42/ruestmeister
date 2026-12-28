@@ -28,7 +28,7 @@ function store(kaelWears: number) {
     champions: {
       champions: [
         championRow(60, 1001, { "1": kaelWears }),
-        championRow(61, 1002, kaelWears === 9002 ? { "1": 9001 } : { "1": 9002 }),
+        championRow(61, 1022, kaelWears === 9002 ? { "1": 9001 } : { "1": 9002 }),
       ],
     },
     teams: {

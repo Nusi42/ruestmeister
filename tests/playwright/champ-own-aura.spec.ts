@@ -26,7 +26,7 @@ import { DEFAULT_RESPONSES, mockTauri } from "./tauri-mock";
  *  Athel Banner Lords / force — so one scope matches and the other does not,
  *  which is the whole of test 3. */
 const KAEL = 1001;
-const ATHEL = 1002;
+const ATHEL = 1022;
 
 type Aura = {
   stat: string;

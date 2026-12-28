@@ -17,7 +17,7 @@ import { expect, test, type Page } from "./fixtures";
 import { DEFAULT_RESPONSES, defaultConfigForTest, mockTauri } from "./tauri-mock";
 
 const KAEL = 1001;
-const ATHEL = 1002;
+const ATHEL = 1022;
 const ELHAIN = 1003;
 
 const championRow = (id: number, typeId: number, artifacts: Record<string, number> = {}) => ({
@@ -176,6 +176,6 @@ test("the gear card's Last used mark names the wearer on hover", async ({ page }
   // A titled plate, one fact per line — never one run-on sentence.
   const plate = page.getByRole("tooltip");
   await expect(plate.getByText("Last used", { exact: true })).toBeVisible();
-  await expect(plate.getByText("Kael", { exact: true })).toBeVisible();
+  await expect(plate.getByText(/^Kael\sI+$/)).toBeVisible();
   await expect(plate.getByText("4 battles", { exact: true })).toBeVisible();
 });

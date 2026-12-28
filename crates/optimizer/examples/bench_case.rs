@@ -33,7 +33,7 @@
 //! elapsed moment the rank-1 score last improved (how long the search kept
 //! FINDING vs. merely PROVING).
 
-use optimizer::{ExpectedBuild, Potentials, DEF, HP, STATS};
+use optimizer::{ExpectedBuild, Potentials, BY_COUNT, DEF, HP, STATS};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
@@ -83,7 +83,7 @@ fn print_stats(s: &optimizer::SearchStats) {
         "direvals",
         "profpts"
     );
-    for d in 0..10 {
+    for d in 0..BY_COUNT {
         if s.nodes[d] == 0 {
             continue;
         }
@@ -171,8 +171,7 @@ fn main() {
     // list, is printed as MISMATCH / UNSORTED.
     let mut trace = false;
     // checks=N: stop the search after N bound checks — the deterministic
-    // budget (single-threaded, with RUESTMEISTER_SEED_BUDGET=0 or a budget the
-    // preliminaries never reach), for A/B on a busy machine where a
+    // budget (on one thread, which runs the plain walk alone), for A/B on a busy machine where a
     // wall-clock cap measures the neighbours.
     let mut max_checks = u64::MAX;
     // Cores for the exhaustive pass. 1 = the sequential search (the default,
@@ -294,52 +293,56 @@ fn main() {
             let mut best_seen = f64::MIN;
             let mut top_ids: Vec<Vec<i64>> = Vec::new();
             let mut best_at = Duration::ZERO;
-            // EXHAUSTIVE-phase coverage only — the seed/wave stages report
-            // stage-local fractions that saturate toward 1.0 (same
-            // instrument-error class as the `optimize_sub`
-            // shortlist-coverage bug; see damage_bench).
+            // EXHAUSTIVE-phase coverage only — the stage before it proves
+            // nothing.
             let mut covered_last = 0.0f64;
             // High-water of the STREAMED checked counter — what the app's
             // rail renders live. On a parallel run it must track the fleet
             // (the folded outcome total), not one worker's share; comparing
             // the two in the summary is the regression check for that.
             let mut live_checked = 0u64;
-            let out =
-                optimizer::optimize_with(&pool, &fixed, &case.sets, &case.ctx, &st, threads, |p| {
-                    if p.phase == optimizer::SearchPhase::Exhaustive {
-                        covered_last = covered_last.max(p.covered);
+            let mut watch = |p: optimizer::Progress<'_>| {
+                if p.phase == optimizer::SearchPhase::Exhaustive {
+                    covered_last = covered_last.max(p.covered);
+                }
+                live_checked = live_checked.max(p.checked);
+                // Every change of the top list's MEMBERSHIP, not only of
+                // rank 1 — a row that enters and leaves again is what a
+                // user watching Results sees "jump".
+                if trace {
+                    let top = (p.top)();
+                    let ids: Vec<Vec<i64>> = top.iter().map(|b| b.piece_ids.clone()).collect();
+                    if !ids.is_empty() && ids != top_ids {
+                        top_ids = ids;
+                        trace_top(&p, &top, &pool, &fixed, &st, started.elapsed());
                     }
-                    live_checked = live_checked.max(p.checked);
-                    // Every change of the top list's MEMBERSHIP, not only of
-                    // rank 1 — a row that enters and leaves again is what a
-                    // user watching Results sees "jump".
-                    if trace {
-                        let top = (p.top)();
-                        let ids: Vec<Vec<i64>> = top.iter().map(|b| b.piece_ids.clone()).collect();
-                        if !ids.is_empty() && ids != top_ids {
-                            top_ids = ids;
-                            trace_top(&p, &top, &pool, &fixed, &st, started.elapsed());
-                        }
+                }
+                if p.best > best_seen {
+                    best_seen = p.best;
+                    best_at = started.elapsed();
+                    if stats {
+                        // `checked` here is the LIVE stream value — the same
+                        // number the app's rail renders — so a parallel run
+                        // must show the fleet's count, not one worker's
+                        // (that under-report hid the root split for a day).
+                        println!(
+                            "    best {:.4} at {:.2}s (covered {:.3}% · checked {})",
+                            p.best,
+                            best_at.as_secs_f64(),
+                            p.covered * 100.0,
+                            eng(p.checked),
+                        );
                     }
-                    if p.best > best_seen {
-                        best_seen = p.best;
-                        best_at = started.elapsed();
-                        if stats {
-                            // `checked` here is the LIVE stream value — the same
-                            // number the app's rail renders — so a parallel run
-                            // must show the fleet's count, not one worker's
-                            // (that under-report hid the root split for a day).
-                            println!(
-                                "    best {:.4} at {:.2}s (covered {:.3}% · checked {})",
-                                p.best,
-                                best_at.as_secs_f64(),
-                                p.covered * 100.0,
-                                eng(p.checked),
-                            );
-                        }
-                    }
-                    started.elapsed() < cap && p.checked < max_checks
-                });
+                }
+                started.elapsed() < cap && p.checked < max_checks
+            };
+            let out = if threads > 1 {
+                optimizer::optimize_with(
+                    &pool, &fixed, &case.sets, &case.ctx, &st, threads, &mut watch,
+                )
+            } else {
+                optimizer::optimize(&pool, &fixed, &case.sets, &case.ctx, &st, &mut watch)
+            };
             let total = started.elapsed();
             println!(
                 "  run {}: ghosts {:.2}s · search {:.2}s · total {:.2}s · {} checked (live {}) · {} evaluated · best from {:.2}s{}",

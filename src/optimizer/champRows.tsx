@@ -11,6 +11,7 @@
 // Every size value is a CONTROLS token (check:ui keeps this file at zero).
 import { grouped } from "../i18n/locale";
 import type { SavedGearOf } from "../champFacesContext";
+import { nameWithCopy, useCopyMarks } from "../copyMarks";
 import { ChampFace } from "../champFaceParts";
 import type { FaceSource } from "../faceCard";
 import { LeavingRing, type Leaving } from "../selectedOnly";
@@ -351,7 +352,8 @@ export function ChampNameCell({
   const shown = affinity !== undefined && affinity !== row.affinity ? { ...row, affinity } : row;
   // A no-break space: a flex item's edge would swallow a plain one.
   const empower = row.empower > 0 ? `\u00A0+${row.empower}` : "";
-  const nameLine = `${row.name}${empower}`;
+  const name = nameWithCopy(row.name ?? "", row, useCopyMarks());
+  const nameLine = `${name}${empower}`;
   // A `·`-joined LIST of facts, not a sentence: the parts are collected and
   // joined once, so no fragment carries a separator of its own. The faction
   // and place words are the game's / the catalog's; only "alt form" is
@@ -379,6 +381,7 @@ export function ChampNameCell({
           affinity
           identity={champ ?? row}
           badgeSize={CONTROLS.champBadgeRow.markSmall}
+          copy="bare"
         />
         {/* (`data-col-name`: what a pinned column too narrow drops.) */}
         <Box data-col-name="" sx={NAME_BOX_SX}>
@@ -391,7 +394,7 @@ export function ChampNameCell({
                   noWrap
                   sx={selected ? NAME_SX_SELECTED : NAME_SX}
                 >
-                  {row.name}
+                  {name}
                 </Typography>
               )}
             </MeasuredHover>

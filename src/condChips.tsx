@@ -26,7 +26,8 @@
 import type { FightPlace } from "./api";
 import { fixed, grouped } from "./i18n/locale";
 import { ChampFace } from "./champFaceParts";
-import { usePlanFaceSource } from "./champTile";
+import { usePlanCopyChoices, usePlanFaceSource, usePlanT } from "./champTile";
+import { champPickLabel } from "./planCopies";
 import { placeIsPvp } from "./fightPlace";
 import { providers } from "./providers";
 import {
@@ -151,7 +152,7 @@ import { NamedChampChip, NamedChampEditor, type NamedCast } from "./namedChampPi
 import { slotInForm } from "./kits";
 import { fullName } from "./stats";
 import { EFFECT_DESCRIPTIONS } from "./effectDescriptions";
-import { tNodes, useT, type I18nKey, type TranslateFn } from "./i18n";
+import { tNodes, type I18nKey, type TranslateFn } from "./i18n";
 import { EffectGridPanel, type EffectGridEntry } from "./effectGrid";
 import { droppable, type DropProps } from "./dnd";
 import {
@@ -189,11 +190,9 @@ import {
   TRIAL_FORM_LABEL,
   TRIAL_TIER_LABEL,
   champCopies,
-  champPickLabel,
   metricLabel,
   statLabel,
   newCond,
-  ordinal,
   addOutside,
   moveIn,
   moveOut,
@@ -205,6 +204,8 @@ import {
   withNot,
   readsCounted,
   startCount,
+  stopCount,
+  stopsIntoCount,
   termAlone,
   withCount,
   type UnitCount,
@@ -380,32 +381,31 @@ function effectGridEntries(t: TranslateFn, seen: string[]): EffectGridEntry[] {
 
 /**
  * "Which copy?" — shown only when the preview's side holds more than one
- * of the champion (or a copy is already named): two Kaels are told apart by
- * slot order, 1st / 2nd / …; "any copy" = the first one found.
+ * of the champion (or a copy is already named): "Kael I", "Kael II", as the
+ * whole app numbers them; "any copy" = the first one found.
  */
 export function CopyChip({
   copies,
-  nth,
+  champ,
+  side,
   onPick,
 }: {
   copies: number;
-  nth: number | undefined;
+  champ: ChampRef;
+  side: "ally" | "enemy";
   onPick: (nth: number | undefined) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
+  const copyChoices = usePlanCopyChoices();
+  const { nth } = champ;
   if (copies < 2 && nth == null) return null;
-  const n = Math.max(copies, nth ?? 0, 2);
   return (
     <ChoiceChip
       ariaLabel={t("cond.copy.aria")}
-      label={nth ? ordinal(t, nth) : t("cond.copy.any")}
+      label={nth ? champPickLabel(t, champ, side) : t("cond.copy.any")}
       options={[
         { key: "", label: t("cond.copy.any"), detail: t("cond.copy.anyDetail") },
-        ...Array.from({ length: n }, (_, i) => ({
-          key: String(i + 1),
-          label: ordinal(t, i + 1),
-          detail: t("cond.copy.bySlotOrder"),
-        })),
+        ...copyChoices(champ, side, Math.max(copies, nth ?? 0, 2)),
       ]}
       value={nth ? String(nth) : ""}
       onPick={(k) => onPick(k === "" ? undefined : Number(k))}
@@ -432,7 +432,7 @@ export function EffectChip({
   compact?: boolean;
 }) {
   const bare = compact && !!value.kind;
-  const t = useT();
+  const t = usePlanT();
   return (
     <ChoiceChip
       ariaLabel={t(ariaLabelKey)}
@@ -1321,7 +1321,7 @@ function subjectWords(t: TranslateFn, s: SubjectRef): string {
       // The model's own `"ally"` / `"enemy"` is a KIND, not copy — it takes
       // a key per side rather than being interpolated raw.
       side: t(s.s === "ally" ? "cond.subject.sideAlly" : "cond.subject.sideEnemy"),
-      who: s.pick.name ? champPickLabel(t, s.pick.name, s.pick.nth) : t("cond.subject.pickShort"),
+      who: s.pick.name ? champPickLabel(t, s.pick, s.s) : t("cond.subject.pickShort"),
     });
   return subjectLabel(t, s);
 }
@@ -1395,7 +1395,7 @@ export function GroupChips({
   // Re-renders on a store's tick, then reads that store directly: the
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
-  const tr = useT();
+  const tr = usePlanT();
   const { count } = group;
   const ctx = count ? { ...around, counts: count } : around;
   const root = top?.root ?? group;
@@ -1611,11 +1611,12 @@ export function GroupChips({
           out: () => move(moveOut(root, menuTerm.id), menuTerm.id),
           apart: () => move(takeApart(root, menuTerm.id)),
           not: () => notTerm(menu.i, false),
+          stopsInto: stopsIntoCount(root, menuTerm.id),
           count:
             menuTerm.t === "ref"
               ? null
               : menuTerm.t === "group" && menuTerm.count
-                ? () => setTerm(menu.i, withCount(menuTerm, null))
+                ? () => move(stopCount(root, menuTerm.id))
                 : () => move(startCount(root, menuTerm.id)),
           group:
             menuTerm.t === "group"
@@ -1724,7 +1725,12 @@ export function GroupChips({
             onFlip={(all) => (onNot ? onNot(all) : onChange(withNot(group, !negated)))}
           />
           {count && (
-            <CountChips count={count} onChange={(next) => onChange(withCount(group, next))} />
+            <CountChips
+              count={count}
+              onChange={(next) => onChange(withCount(group, next))}
+              onStop={() => move(stopCount(root, group.id))}
+              stopsInto={stopsIntoCount(root, group.id)}
+            />
           )}
           <Box sx={{ flex: 1 }} />
           {nested && ctx.trace && truth !== undefined && (
@@ -1915,17 +1921,26 @@ export function GroupChips({
   );
 }
 
+/** What "Stop counting" leaves its lines asking about. */
+const stopDetail = (stopsInto: boolean) =>
+  stopsInto ? "cond.count.stopInsideDetail" : "cond.count.stopDetail";
+
 /** A counting group's own chips, after its AND / OR: how many, and of whom.
  *  The second also ends the counting, the only way to on a whole condition,
  *  which has no menu. */
 function CountChips({
   count,
   onChange,
+  onStop,
+  stopsInto,
 }: {
   count: UnitCount;
-  onChange: (count: UnitCount | null) => void;
+  onChange: (count: UnitCount) => void;
+  onStop: () => void;
+  /** `stopsIntoCount` of this group. */
+  stopsInto: boolean;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const sides = {
     enemy: t("cond.count.enemies", { n: count.n }),
     ally: t("cond.count.allies", { n: count.n }),
@@ -1950,10 +1965,12 @@ function CountChips({
         options={[
           { key: "enemy", label: sides.enemy, icon: <SubjectGlyph k="enemy:atLeast" /> },
           { key: "ally", label: sides.ally, icon: <SubjectGlyph k="ally:atLeast" /> },
-          { key: "stop", label: t("cond.count.stop"), detail: t("cond.count.stopDetail") },
+          { key: "stop", label: t("cond.count.stop"), detail: t(stopDetail(stopsInto)) },
         ]}
         value={count.side}
-        onPick={(k) => onChange(k === "stop" ? null : { ...count, side: k as UnitCount["side"] })}
+        onPick={(k) =>
+          k === "stop" ? onStop() : onChange({ ...count, side: k as UnitCount["side"] })
+        }
         tip={t("cond.count.groupTip")}
       />
     </>
@@ -2015,6 +2032,8 @@ function termMenuRows(
     out: () => void;
     apart: () => void;
     not: () => void;
+    /** `stopsIntoCount` of this term. */
+    stopsInto: boolean;
     /** Count who meets this, or stop; null where nothing can be counted. */
     count: (() => void) | null;
     /** Make a group of this one line; null for a group. `op` is how the
@@ -2086,7 +2105,7 @@ function termMenuRows(
         label={t(counting ? "cond.count.stop" : "cond.count.start")}
         detail={t(
           counting
-            ? "cond.count.stopDetail"
+            ? stopDetail(run.stopsInto)
             : term.t === "group"
               ? "cond.count.startDetail"
               : "cond.count.startLineDetail",
@@ -2129,7 +2148,7 @@ export function OffSwitch({
   detail: string;
   onSwitch: (all: boolean) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const label = off ? onLabel : offLabel;
   const Glyph = off ? ToggleOffRounded : ToggleOnRounded;
@@ -2187,7 +2206,7 @@ function NotPill({
   /** A row glyph the card's row buttons show or hide (`ROW_GLYPHS`). */
   glyph?: boolean;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const label = t(
     line
       ? on
@@ -2280,7 +2299,7 @@ function OpPill({
   onFlip: (all: boolean) => void;
   siblings: boolean;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const and = op === "and";
   const tip = t(and ? "cond.op.andTip" : "cond.op.orTip");
   const all = useAllMenu(tip, onFlip);
@@ -2327,7 +2346,7 @@ function AddTermButton({
   /** A built line, or a template's copy (a line or a whole group). */
   onAdd: (c: CondTerm) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const [anchor, setAnchor] = useState<{ el: HTMLElement; cond: Cond } | null>(null);
   return (
@@ -2387,7 +2406,7 @@ function AddOutsideButton({
   onAdd: () => void;
   onLit: (lit: boolean) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const label = t("cond.add.outside");
   const lock = useEditLock();
   return (
@@ -2456,7 +2475,7 @@ function TermRow({
   onOut: () => void;
   onMenu: (at: MenuAt) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const isDragging = ctx.termDrag?.id === cond.id;
   const chips =
@@ -2564,7 +2583,7 @@ function RefChips({
   onChange: (r: CondRef) => void;
   ctx: CondCtx;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const list = ctx.named?.list ?? [];
   const def = list.find((n) => n.id === r.ref);
   const truth = ctx.trace?.truth.get(r.id);
@@ -2606,12 +2625,12 @@ function RefChips({
       {def && mentionsSelf(def.cond, list, new Set([def.id])) && (
         <ChoiceChip
           ariaLabel={t("named.whoAria")}
-          label={r.who ? champPickLabel(t, r.who.name, r.who.nth) : t("named.whoActing")}
+          label={r.who ? champPickLabel(t, r.who, "ally") : t("named.whoActing")}
           options={[
             { key: "", label: t("named.whoActing"), detail: t("named.whoActingDetail") },
             ...who.map((c) => ({
               key: whoKey(c),
-              label: champPickLabel(t, c.name, c.nth),
+              label: champPickLabel(t, c, "ally"),
               detail: t("named.whoChampDetail"),
             })),
           ]}
@@ -2647,7 +2666,7 @@ const CondChips = droppable<ChipsProps>(
 );
 
 function CondChipsBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & DropProps) {
-  const t = useT();
+  const t = usePlanT();
   // A named champion's card, under the chip's own words.
   const faceOf = useSubjectFace();
   const { trace } = ctx;
@@ -2785,7 +2804,7 @@ function notShown(c: Cond, place: FightPlace | null, counts?: UnitCount): boolea
  *  The line shows them, and so does the palette, so a new line is set up
  *  whole before it is added. */
 export function CondTail({ cond, onChange, ctx }: ChipsProps) {
-  const t = useT();
+  const t = usePlanT();
   const champPick = pickOf(cond.subject, "champ");
   const atLeast = pickOf(cond.subject, "atLeast");
   const ranked = pickOf(cond.subject, "ranked")?.by ?? null;
@@ -2864,7 +2883,8 @@ export function CondTail({ cond, onChange, ctx }: ChipsProps) {
                 ).length
               : 0
           }
-          nth={champPick.nth}
+          champ={champPick}
+          side={cond.subject.s as "ally" | "enemy"}
           onPick={(nth) =>
             onChange({
               ...cond,
@@ -2992,7 +3012,7 @@ function ValueTip({
   detail: CondDetail;
   truth: boolean | null;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const verdict = t(verdictKey(truth));
   const who = detail.unit ? markName(fullName(detail.unit)) : subjectLabel(t, cond.subject);
   const metric = metricLabel(t, cond.metric);
@@ -3103,7 +3123,7 @@ function RankReadingChips({
   onChange: (by: RankReading) => void;
   ctx: CondCtx;
 }) {
-  const t = useT();
+  const t = usePlanT();
   return (
     <>
       <ChoiceChip
@@ -3140,7 +3160,7 @@ export function UnitMetricChips({
   ctx: CondCtx;
   ariaLabel: string;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // Only a reading that is a NUMBER ranks: not one that is the same for
   // every unit, and not a yes/no (`YES_NO`).
   const options = metricOptions(t, ctx.lane, { s: "it" }, ctx.skillSlots).filter(
@@ -3180,7 +3200,7 @@ function MetricParamChip({
   onChange: (m: MetricRef) => void;
   ctx: CondCtx;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { skillSlots, effectKinds } = ctx;
   const when =
     "when" in metric ? (
@@ -3299,7 +3319,8 @@ function MetricParamChip({
         {metric.type_id > 0 && (
           <CopyChip
             copies={copies}
-            nth={metric.nth}
+            champ={metric}
+            side="ally"
             onPick={(nth) => onChange({ ...metric, nth })}
           />
         )}
@@ -3512,7 +3533,7 @@ const ValueChip = droppable<ChipsProps>(
 );
 
 function ValueChipBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & DropProps) {
-  const t = useT();
+  const t = usePlanT();
   // A named champion's card, under the chip's own words.
   const faceOf = useSubjectFace();
   const { skillSlots, lane, unitDrag } = ctx;
@@ -3559,7 +3580,7 @@ function ValueChipBody({ cond, onChange, ctx, dropRef, dropOver }: ChipsProps & 
   );
   if (cond.value.v === "lit") {
     const n = cond.value.n;
-    const spec = valueSpec(cond.metric, cond.subject, ctx.cast?.place ?? null);
+    const spec = valueSpec(cond.metric, cond.subject, ctx.cast?.place ?? null, ctx.counts);
     const set = (v: number) => onChange({ ...cond, value: { v: "lit", n: v } });
     return (
       <ChoiceChip
@@ -3757,7 +3778,7 @@ function ValueEditor(props: {
   onChange: (n: number) => void;
   onEnter: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { spec } = props;
   const last = spec.picks.length - 1;
   const ends = (n: number, i: number) =>
@@ -3817,7 +3838,7 @@ function LitValueField(props: {
   onChange: (n: number) => void;
   onEnter: () => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // DEFERRED: a report here rewrites the whole teams document and re-runs the
   // queue's admission rule (`teamsSync`), so a threshold typed as "15000"
   // would do it five times — and an intermediate value can eject a cued

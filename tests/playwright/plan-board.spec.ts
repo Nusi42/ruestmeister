@@ -709,7 +709,8 @@ test("two copies of one champion are two rows: the row picked says which copy", 
   page,
 }) => {
   // Two owned Kaels, both fielded: the list resolves each slot to ITS copy,
-  // and the plan counts copies by slot order — so the second row is "2nd".
+  // and the plan counts copies by slot order — so the second row is
+  // the 2nd, shown with her own number: "Kael II".
   const twoKaels = { order: [KAEL_ID, 63], champions: [{ id: 63, typeId: KAEL, name: "Kael" }] };
   await mockTauri(page, { overrides: { ...BOARD, store_get: doc([], twoKaels) } });
   await openBoard(page);
@@ -720,7 +721,7 @@ test("two copies of one champion are two rows: the row picked says which copy", 
   const members = page.getByRole("listbox").getByRole("menuitem");
   await expect(members).toHaveText([/Kael/, /Kael/]);
   await members.nth(1).click();
-  await expect(page.getByRole("button", { name: "Which copy" })).toHaveText("2nd");
+  await expect(page.getByRole("button", { name: "Which copy" })).toHaveText(/^Kael\sII$/);
   const nodes = await savedNodes(page);
   const metric = (nodes[0].cond as { terms: { metric: Record<string, unknown> }[] }).terms[0]
     .metric;
@@ -957,22 +958,22 @@ test("a duplicated champion binds a cast to one copy; the wrong copy skips it", 
 
   // Bind it to the 2nd copy (by current slot order)…
   await page.getByRole("button", { name: "Who casts this" }).click();
-  await page.getByRole("menuitem", { name: "Kael (2nd)" }).click();
-  // A bound copy shows its ordinal beside the face.
-  await expect(page.getByRole("button", { name: "Who casts this" })).toHaveText(/2nd$/);
+  await page.getByRole("menuitem", { name: /^Kael\sII$/ }).click();
+  // A bound copy shows its number on the face.
+  await expect(page.getByRole("button", { name: "Who casts this" })).toHaveText(/II$/);
   expect((await savedNodes(page))[0].champ).toMatchObject({ type_id: KAEL, nth: 2 });
 
   // …and on copy 1's turn the step is skipped like a cooldown, with the why
   // in the dot's hover.
   // The dot is named by its reason, as its hover says it.
-  await page.getByLabel("skipped · not the 2nd copy's turn").hover();
-  await expect(page.getByRole("tooltip")).toContainText("Skipped · Not the 2nd copy's turn");
+  await page.getByLabel(/^skipped · not Kael\sII's turn$/i).hover();
+  await expect(page.getByRole("tooltip")).toContainText(/Skipped · Not Kael\sII's turn/);
 
   // The rail gives each copy its own row; a tile on the 2nd adds a cast of it.
   const rows = page.getByTestId("rail-member");
   await expect(rows).toHaveCount(2);
-  await expect(rows.nth(0).getByText("1st")).toBeVisible();
-  await expect(rows.nth(1).getByText("2nd")).toBeVisible();
+  await expect(rows.nth(0).getByText("I", { exact: true })).toBeVisible();
+  await expect(rows.nth(1).getByText("II", { exact: true })).toBeVisible();
   await rows.nth(1).getByRole("button", { name: /Slash/ }).click();
   expect((await savedNodes(page)).at(-1).champ).toMatchObject({ type_id: KAEL, nth: 2 });
 });
@@ -1354,10 +1355,10 @@ test("two copies of one enemy are told apart by slot order", async ({ page }) =>
     page.getByRole("button", { name: "Target", exact: true }),
   );
   await expect(page.getByRole("button", { name: "Target", exact: true })).toHaveText(
-    "Chimera (2nd)",
+    /^Chimera\sII$/,
   );
   // The list's one face says which copy.
-  await expect(page.getByRole("button", { name: "Chimera (2nd)" }).last()).toHaveText("2nd");
+  await expect(page.getByRole("button", { name: /^Chimera\sII$/ }).last()).toHaveText("II");
   expect((await savedNodes(page))[0].target).toMatchObject({
     t: "champ",
     order: [{ type_id: 5000, nth: 2 }],
@@ -4294,6 +4295,65 @@ test("the manual's example offers no templates: it keeps nothing", async ({ page
   await manual.getByLabel("Drag condition").first().click({ button: "right" });
   await expect(page.getByRole("menu").first()).toBeVisible();
   await expect(page.getByRole("menuitem", { name: /^Save as template/ })).toHaveCount(0);
+});
+
+test("Count and Stop on one line of a counting group give the same head back", async ({ page }) => {
+  // Hydra heads with neither Decapitated nor Serpent's Will.
+  const lacks = (id: string, kind: string) => ({
+    t: "cond",
+    id,
+    subject: { s: "counted" },
+    metric: { m: "effect", kind, when: "now" },
+    cmp: "eq",
+    value: { v: "lit", n: 0 },
+  });
+  const heads = {
+    t: "group",
+    id: "g1",
+    op: "and",
+    count: { side: "enemy", n: 2 },
+    terms: [lacks("e1", "MinotaurIncreaseDamageTaken"), lacks("e2", "NewbieDefence")],
+  };
+  const node = { kind: "if", id: "i1", cond: heads, then: [cast("c1", SLASH)], else: [] };
+  await mockTauri(page, { overrides: { ...BOARD, store_get: doc([node]) } });
+  await openBoard(page);
+  const inner = page.getByRole("group", { name: "nested condition group" });
+  const saved = async () => (await savedBattle(page)).plan[0].cond;
+  const count = async () => {
+    await page.locator('[data-term="e2"]').focus();
+    await page.keyboard.press("Shift+F10");
+    await page.getByRole("menuitem", { name: "Count how many match" }).click();
+    await expect(inner).toHaveCount(1);
+    await expect.poll(async () => (await saved()).terms[1].count).toEqual({ side: "enemy", n: 1 });
+  };
+
+  // From the group's menu…
+  await count();
+  await inner.locator("[data-term]").first().focus();
+  await page.keyboard.press("Shift+F10");
+  const stop = page.getByRole("menuitem", { name: "Stop counting" });
+  await expect(stop).toContainText("the one the group around it is counting");
+  await stop.click();
+  await expect(inner).toHaveCount(0);
+  await expect.poll(saved).toEqual(heads);
+
+  // …and from its "whom" chip.
+  await count();
+  await inner.getByRole("button", { name: "Whom to count" }).click();
+  await stop.click();
+  await expect(inner).toHaveCount(0);
+  await expect.poll(saved).toEqual(heads);
+
+  // "Any head" is still there to pick for one line.
+  await page.locator('[data-term="e2"]').getByRole("button", { name: "Metric" }).click();
+  await palette(page)
+    .getByRole("menuitem", { name: /^any enemy/ })
+    .click();
+  await palette(page).getByRole("button", { name: "Change", exact: true }).click();
+  await expect
+    .poll(async () => (await saved()).terms[1].subject)
+    .toEqual({ s: "enemy", pick: { p: "atLeast", n: 1 } });
+  expect((await saved()).terms[0].subject).toEqual({ s: "counted" });
 });
 
 test("a group counts who meets all its lines, and stops again", async ({ page }) => {

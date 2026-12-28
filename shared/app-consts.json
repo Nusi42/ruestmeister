@@ -312,6 +312,21 @@
         "field and for a config that has not loaded."
       ]
     },
+    "PROFILE_BUNDLE_KIND": {
+      "value": "profile-bundle",
+      "_doc": ["What a backup file's envelope says it is; a dropped file is told by it."]
+    },
+    "TEAM_FILE_KIND": {
+      "value": "team",
+      "_doc": [
+        "What an exported team's envelope says it is. A team file is ONE team:",
+        "importing it adds, where a backup restores over the top."
+      ]
+    },
+    "ACCOUNT_FILE_KIND": {
+      "value": "account",
+      "_doc": ["What an account file's manifest says it is (`accountfile.rs`)."]
+    },
     "DEFAULT_RESULTS_SHOWN": {
       "value": 5,
       "rust": "usize",
@@ -569,6 +584,14 @@
         "loaded by `decodeCondTemplates` in src/condTemplates.ts). Per account: a",
         "template can name the account's own champions. See `ROUTINES_FAMILY` for",
         "why it lives here."
+      ]
+    },
+    "COPY_NUMBERS_FAMILY": {
+      "value": "copyNumbers",
+      "_doc": [
+        "The store family holding the account's COPY NUMBERS (which of several",
+        "copies of one champion is \"Kael II\"; loaded by `decodeCopyNumbers` in",
+        "src/copyNumberStore.ts). See `ROUTINES_FAMILY` for why it lives here."
       ]
     },
     "VAULT_FAMILY": {

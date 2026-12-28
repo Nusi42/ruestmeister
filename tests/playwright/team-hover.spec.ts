@@ -95,7 +95,8 @@ test(`a team of ${NAMED} shows every face with its name, in team order`, async (
   await expect(plate.locator("img")).toHaveCount(NAMED);
   // Every name written out, in the team's order.
   const names = await plate.locator(":scope > div > span").allTextContents();
-  expect(names).toEqual(champions.slice(0, NAMED).map((c) => c.name));
+  // Each has a copy on the account, so each wears a number.
+  expect(names).toEqual(champions.slice(0, NAMED).map((c) => `${c.name}\u00A0I`));
   // Inside the window: the plate is never cut.
   const box = (await tip.boundingBox())!;
   expect(box.y).toBeGreaterThanOrEqual(0);

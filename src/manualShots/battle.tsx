@@ -506,7 +506,7 @@ function Moves({
   ...card
 }: { by?: "battle.planHeading" | "battle.bestHeading" } & Partial<MovesCardProps>) {
   const t = useT();
-  const filter = useMoveFilter("manual:movesFilter", LANDED);
+  const filter = useMoveFilter("manual:movesFilter", LANDED, null);
   const last = AHEAD[AHEAD.length - 1]!.turn;
   return (
     <MovesCard

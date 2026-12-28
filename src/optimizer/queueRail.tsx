@@ -234,7 +234,14 @@ import {
   queuePlanOf,
   queueMemberIds,
 } from "./queue";
-import { StageTip, fmtRate, gainValue, phaseStage, searchElapsedMs } from "./liveReadout";
+import {
+  STAGE_COUNT,
+  StageTip,
+  fmtRate,
+  gainValue,
+  phaseStage,
+  searchElapsedMs,
+} from "./liveReadout";
 import { MenuIcon } from "../menuIcons";
 
 /** Takes an entry out of the queue — its bin glyph and the drop-to-delete
@@ -2998,8 +3005,12 @@ export function QueueCard({
                         sx={{ textAlign: "right" }}
                         text={
                           active
-                            ? t("queue.npStage", { n: stageOf.step, label: t(stageOf.label) })
-                            : t("queue.npStage", { n: IDLE, label: IDLE })
+                            ? t("queue.npStage", {
+                                n: stageOf.step,
+                                all: STAGE_COUNT,
+                                label: t(stageOf.label),
+                              })
+                            : t("queue.npStage", { n: IDLE, all: STAGE_COUNT, label: IDLE })
                         }
                       />
                       <InfoTip tip={<StageTip />} />

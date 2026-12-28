@@ -59,6 +59,8 @@ import {
   settleGroup,
   takeApart,
   startCount,
+  stopCount,
+  stopsIntoCount,
   withCount,
   nameGroup,
   groupToName,
@@ -1879,6 +1881,65 @@ ok(trialsAfter(trialsNow, [{}]) === trialsNow, "rows that landed nothing change 
     "a line about at least 2 enemies becomes a group that counts 2",
   );
 
+  // Hydra heads with neither Decapitated nor Serpent's Will, or neither
+  // Serpent's Will nor Hex: Count on one line and Stop give the condition back.
+  {
+    const pair = (id: string, a: Cond, b: Cond): CondGroup => ({
+      t: "group",
+      id,
+      op: "and",
+      terms: [a, b],
+    });
+    const heads: CondGroup = {
+      t: "group",
+      id: "heads",
+      op: "or",
+      count: { side: "enemy", n: 2 },
+      terms: [
+        pair("p1", has("cut", CUT), has("will", WILL)),
+        pair("p2", has("will2", WILL), has("hex", "Mark")),
+      ],
+    };
+    const same = (x: CondGroup, y: CondGroup) => JSON.stringify(x) === JSON.stringify(y);
+    // Three heads wear Serpent's Will; only the last meets a pair.
+    const hydra = [head(11, [WILL]), head(12, [WILL]), head(13, [WILL]), head(14, [])];
+    ok(holds(heads, hydra) === false, "one head of the two asked for");
+    ok(holds(heads, [...hydra, head(15, [CUT])]) === true, "a second meets the other pair");
+
+    const nested = startCount(heads, "will")!;
+    const inner = (nested.terms[0] as CondGroup).terms[1] as CondGroup;
+    ok(inner.count?.n === 1 && inner.count.side === "enemy", "a line inside counts for itself");
+    ok(holds(nested, hydra) === true, "…and then ANY head without Serpent's Will is enough");
+    ok(stopsIntoCount(nested, inner.id), "its menu says whom the line returns to");
+    ok(same(stopCount(nested, inner.id), heads), "Stop gives the same head back");
+    const three = startCount(heads, "will")!;
+    const at3 = ((three.terms[0] as CondGroup).terms[1] as CondGroup)!;
+    at3.count = { side: "enemy", n: 3 };
+    ok(same(stopCount(three, at3.id), heads), "whatever number was picked meanwhile");
+
+    // "Any head" stays sayable beside the head counted.
+    const any: Cond = {
+      ...has("any", WILL),
+      subject: { s: "enemy", pick: { p: "atLeast", n: 1 } },
+    };
+    const mixed: CondGroup = { ...heads, op: "and", terms: [has("cut", CUT), any] };
+    ok(holds(mixed, hydra) === true, "a line about any head reads every head");
+
+    // Counting allies: the line inside counts allies too, and comes back.
+    const ours: CondGroup = { ...heads, count: { side: "ally", n: 2 } };
+    const oursNested = startCount(ours, "will")!;
+    const ally = (oursNested.terms[0] as CondGroup).terms[1] as CondGroup;
+    ok(ally.count?.side === "ally", "it counts the side the group around it counts");
+    ok(same(stopCount(oursNested, ally.id), ours), "and stops the same way");
+    // Counting the OTHER side is no question about the unit counted.
+    ally.count = { side: "enemy", n: 2 };
+    const other = (stopCount(oursNested, ally.id).terms[0] as CondGroup).terms[1] as Cond;
+    ok(
+      JSON.stringify(other.subject) === '{"s":"enemy","pick":{"p":"atLeast","n":2}}',
+      "enemies counted inside a count of allies stay at least 2 enemies",
+    );
+  }
+
   // Naming: a name is read where nobody is counted.
   const inner: CondGroup = { t: "group", id: "in", op: "or", terms: [has("x", CUT), lit("a")] };
   const holder = (cond: CondGroup) =>
@@ -1897,6 +1958,24 @@ ok(trialsAfter(trialsNow, [{}]) === trialsNow, "rows that landed nothing change 
     JSON.stringify(guarded.cond.count) === '{"side":"enemy","n":1}',
     "a junk count is at least 1 enemy",
   );
+  // A shared file's huge numbers would freeze the menus that list up to them.
+  const kael = (nth: number) => ({ type_id: 1510, name: "Kael", nth });
+  const huge: Cond = { ...plain, subject: { s: "enemy", pick: { p: "atLeast", n: 1e12 } } };
+  const named: Cond = { ...plain, subject: { s: "ally", pick: { p: "champ", ...kael(1e12) } } };
+  const second: Cond = { ...plain, subject: { s: "ally", pick: { p: "champ", ...kael(2) } } };
+  const big = normalizeTeamBattle({
+    plan: [
+      {
+        ...newIfNode(),
+        cond: { ...neither(1e12), terms: [huge, named, second] },
+      },
+    ],
+  } as never).plan[0] as { cond: CondGroup };
+  const picks = big.cond.terms.map((x) => (x as Cond).subject as { pick: object });
+  ok(big.cond.count?.n === 99, "a huge count is cut");
+  ok(JSON.stringify(picks[0]!.pick) === '{"p":"atLeast","n":99}', "so is a line's own");
+  ok(!("nth" in picks[1]!.pick), "a place no team has means any copy");
+  ok((picks[2]!.pick as { nth?: number }).nth === 2, "a real place stays");
 }
 function shapeOf(x: CondTerm): string {
   if (x.t !== "group") return x.id;

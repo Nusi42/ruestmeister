@@ -17,6 +17,7 @@ import {
   layGameNames,
   onGameNames,
 } from "../gameNames";
+import { nameWithCopy, numberedNames } from "../copyMarks";
 import { ascensionOf, baseTypeId, champHit } from "../heroKind";
 import { decodeGearStats, type GearStats } from "../gearStats";
 import artifactSets from "../../docs/reference/data/artifact-sets.json";
@@ -3121,7 +3122,9 @@ export function teamMatches(
   id: string,
   q: string,
   fold: (text: string) => string,
-  champOf?: (heroId: number) => { name: string | null; shortName: string | null } | null,
+  champOf?: (
+    heroId: number,
+  ) => { id?: number; typeId?: number; name: string | null; shortName: string | null } | null,
 ): boolean {
   const team = teams.teams[id];
   if (!team) return false;
@@ -3132,7 +3135,7 @@ export function teamMatches(
   return Object.keys(team.entries).some((key) => {
     const c = champOf?.(Number(key));
     const away = team.absent[key];
-    return champHit(q, fold, { names: [c?.name, c?.shortName, away?.name] });
+    return champHit(q, fold, { names: [...(c ? numberedNames(c) : []), away?.name] });
   });
 }
 
@@ -5275,8 +5278,11 @@ export function champDisplayName(
   t: TranslateFn,
 ): string {
   const hero = displayHeroOf(champ, heroOf);
-  if (!hero) return champNameless(champ, t);
-  return fullName({ name: hero.name, short_name: hero.shortName, type_id: hero.id });
+  if (!champ || !hero) return champNameless(champ, t);
+  return nameWithCopy(
+    fullName({ name: hero.name, short_name: hero.shortName, type_id: hero.id }),
+    champ,
+  );
 }
 
 /**
@@ -5292,8 +5298,11 @@ export function champDisplayShortName(
   t: TranslateFn,
 ): string {
   const hero = displayHeroOf(champ, heroOf);
-  if (!hero) return champNameless(champ, t);
-  return shortName({ name: hero.name, short_name: hero.shortName, type_id: hero.id });
+  if (!champ || !hero) return champNameless(champ, t);
+  return nameWithCopy(
+    shortName({ name: hero.name, short_name: hero.shortName, type_id: hero.id }),
+    champ,
+  );
 }
 
 /** The corpus row a champion NAMES herself by — her own, else her base

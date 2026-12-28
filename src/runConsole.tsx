@@ -12,6 +12,7 @@
 // (`RunCard`, the Optimizer's Run card), and a ◆ RECORD card under it while
 // a run plays and after (`RecordCard`, the Run queue card's place).
 
+import { teamT } from "./planCopies";
 import { fixed } from "./i18n/locale";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import Box from "@mui/material/Box";
@@ -2071,7 +2072,7 @@ function causeWords(
       no == null
         ? t("runTry.byGone")
         : t(by.k === "skillPriority" ? "runTry.bySkillPriority" : "runTry.byRule", { n: no }),
-    detail: rule ? ruleSummary(t, rule, team.named) : undefined,
+    detail: rule ? ruleSummary(teamT(t, team), rule, team.named) : undefined,
     no,
     rule,
   };
@@ -2122,8 +2123,9 @@ function GoalCard({
   const t = useT();
   const terms = rule ? rule.cond.terms.filter((x) => !x.off) : [];
   const op = rule && t(rule.cond.op === "and" ? "cond.op.and" : "cond.op.or");
+  const say = teamT(t, team);
   const line = (x: CondTerm) =>
-    x.t === "group" ? groupCondText(t, x, team.named) : termLabel(t, x, team.named);
+    x.t === "group" ? groupCondText(say, x, team.named) : termLabel(say, x, team.named);
   return (
     <Stack
       spacing={CONTROLS.gap.wrap}

@@ -189,7 +189,16 @@
       "key": "backend.fileNotAccount",
       "text": "This isn't an account file: {error}",
       "params": ["error"],
-      "_doc": ["Importing an account from a file that is not one, or a damaged one."]
+      "_doc": [
+        "Importing an account from a file that is not one. `error` is the",
+        "parser's reason, or the kind of file it names instead."
+      ]
+    },
+    "ACCOUNT_FILE_DAMAGED": {
+      "key": "backend.accountFileDamaged",
+      "text": "This account file is damaged. Ask for a new one.",
+      "params": [],
+      "_doc": ["An account file whose content does not hold together, or unpacks past its limits."]
     },
     "ACCOUNT_ALREADY_HERE": {
       "key": "backend.accountAlreadyHere",

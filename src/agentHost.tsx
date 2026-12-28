@@ -84,7 +84,8 @@ export function useAgentHost(
         fold,
         openPage: setPage,
         openAbout,
-        saveTeams: (a, teams) => saveTeamsToStore(a.accountId, teams, a.pieces, a.teams),
+        saveTeams: (a, teams) =>
+          saveTeamsToStore(a.accountId, teams, a.pieces, a.teams, a.champions),
         saveTags: (accountId, tags) => saveTagsToStore(accountId, tags),
         saveConfig: app.saveConfig,
         // Only the light families are read here, so the held tags go along:
@@ -95,6 +96,8 @@ export function useAgentHost(
           (await api.storeGet(app.viewAccount ?? undefined, peekKnown()))?.settings?.[
             String(championId)
           ],
+        forgetAccount: app.forgetAccount,
+        reloadStore: app.reloadStore,
         sync: () => app.sync(),
         startBattleRun: app.startBattleRun,
         pauseBattleRun: (on) => {

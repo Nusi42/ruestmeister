@@ -30,25 +30,27 @@ pub const CURRENT: i64 = 36;
 /// Marks a store that holds rows of version `at` ([`CURRENT`] where they were
 /// written), so [`run`] takes the steps after it and no other.
 pub fn starts_at(conn: &Connection, at: i64) -> Result<(), String> {
-    conn.execute_batch(
-        "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
-    )
-    .map_err(appconfig::internal)?;
+    meta_table(conn)?;
     conn.execute(
-        "INSERT OR REPLACE INTO meta (key, value) VALUES ('schema_version', ?1)",
+        "INSERT INTO meta (key, value) VALUES ('schema_version', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = ?1",
         [at.to_string()],
     )
     .map(|_| ())
     .map_err(appconfig::internal)
 }
 
-/// Runs every step the store has not reached yet. Idempotent: a store at
-/// [`CURRENT`] is left alone.
-pub fn run(conn: &Connection) -> Result<(), String> {
+fn meta_table(conn: &Connection) -> Result<(), String> {
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);",
     )
-    .map_err(appconfig::internal)?;
+    .map_err(appconfig::internal)
+}
+
+/// Runs every step the store has not reached yet. Idempotent: a store at
+/// [`CURRENT`] is left alone.
+pub fn run(conn: &Connection) -> Result<(), String> {
+    meta_table(conn)?;
     let at: i64 = conn
         .query_row("SELECT value FROM meta WHERE key = 'schema_version'", [], |r| {
             r.get::<_, String>(0)
@@ -169,12 +171,7 @@ pub fn run(conn: &Connection) -> Result<(), String> {
         each_teams_row(conn, the_search_goes_back_from_the_goal)?;
     }
     if at < CURRENT {
-        conn.execute(
-            "INSERT INTO meta (key, value) VALUES ('schema_version', ?1)
-             ON CONFLICT(key) DO UPDATE SET value = ?1",
-            [CURRENT.to_string()],
-        )
-        .map_err(appconfig::internal)?;
+        starts_at(conn, CURRENT)?;
     }
     Ok(())
 }
@@ -2258,9 +2255,7 @@ fn migrate_settings(doc: &mut Value) -> bool {
     if let Some(context) = s.get_mut("context") {
         // The slice counts by its keys: a setup aimed at nothing held them all
         // as null, and is as old as one aimed at a stage.
-        changed |= ["region", "stage", "stageId", "round", "enemy", "wholeStage"]
-            .iter()
-            .any(|k| context.get(k).is_some());
+        changed |= STAGE_SLICE.iter().any(|k| context.get(k).is_some());
         let (place, source) = split_stage_slice(context);
         if let Some(c) = context.as_object_mut() {
             if !c.contains_key("place") {
@@ -2318,19 +2313,21 @@ fn migrate_settings(doc: &mut Value) -> bool {
     changed
 }
 
+/// The retired keys [`split_stage_slice`] takes off a context.
+const STAGE_SLICE: [&str; 6] = ["region", "stage", "stageId", "round", "enemy", "wholeStage"];
+
 /// Lifts the stage slice off a context: the PLACE it named (by stage id when
 /// it carried one, else by region and stage) and the ENEMY SOURCE the Enemy
 /// card was filled from (one champion, or the whole stage with its folded
-/// sheet). Removes the six retired keys. Returns (place, source); the caller
+/// sheet). Removes [`STAGE_SLICE`]. Returns (place, source); the caller
 /// decides where each lands.
 fn split_stage_slice(context: &mut Value) -> (Option<FightPlace>, Option<Value>) {
     let Some(c) = context.as_object_mut() else { return (None, None) };
-    let region = c.remove("region").and_then(|v| v.as_str().map(String::from));
-    let stage = c.remove("stage").and_then(|v| v.as_i64());
-    let stage_id = c.remove("stageId").and_then(|v| v.as_i64());
-    let round = c.remove("round").and_then(|v| v.as_i64());
-    let enemy = c.remove("enemy").filter(|v| v.is_object());
-    let whole = c.remove("wholeStage").filter(|v| v.is_array());
+    let [region, stage, stage_id, round, enemy, whole] = STAGE_SLICE.map(|k| c.remove(k));
+    let region = region.and_then(|v| v.as_str().map(String::from));
+    let [stage, stage_id, round] = [stage, stage_id, round].map(|v| v.and_then(|v| v.as_i64()));
+    let enemy = enemy.filter(|v| v.is_object());
+    let whole = whole.filter(|v| v.is_array());
     let place = match (stage_id, region) {
         (Some(id), _) if id > 0 => place_of_stage_id(id),
         (_, Some(region)) if !region.is_empty() => {

@@ -29,7 +29,7 @@ function dump() {
   const base = structuredClone(DEFAULT_RESPONSES.store_get) as Record<string, unknown>;
   return {
     ...base,
-    champions: { champions: [championRow(60, 1001), championRow(61, 1002)] },
+    champions: { champions: [championRow(60, 1001), championRow(61, 1022)] },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     // Both weight a stat: a member with none keeps her gear and never searches.
     settings: { "60": { ehpPriority: 100 }, "61": { ehpPriority: 100 } },

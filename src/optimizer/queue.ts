@@ -97,6 +97,7 @@ import {
   EQUIP_SYNC_HOLD,
   OPTIMIZER_PROGRESS_EVENT,
   storeAfterEquip,
+  MIN_CONVERGE_SECONDS,
   uiMsgFromError,
   type OptimizerProgress,
   type OptimizerRunResult,
@@ -1592,12 +1593,12 @@ function watchTick(): void {
   const w = searchWatch;
   if (!w.live) return;
   w.nowMs = Date.now();
-  const configuredMs = Math.max(5, watchCfg?.converge_seconds || DEFAULT_CONVERGE_SECONDS) * 1000;
+  const configuredMs =
+    Math.max(MIN_CONVERGE_SECONDS, watchCfg?.converge_seconds || DEFAULT_CONVERGE_SECONDS) * 1000;
   /** The configured wait in full, whatever share is proved: that share says
    *  little about the rest and depends on the PC. Counts from whichever is
-   *  LATER: the last gain, or the moment the full search started — the
-   *  preliminaries are budget-bounded and must not spend the window
-   *  (measured). */
+   *  LATER: the last gain, or the moment the full search started: the
+   *  stages before it must not spend the window. */
   w.converged =
     !w.paused &&
     w.progress?.phase === "exhaustive" &&

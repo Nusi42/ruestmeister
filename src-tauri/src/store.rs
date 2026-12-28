@@ -32,6 +32,12 @@ use crate::app_events::{SYNC_BULK_READY_EVENT, SYNC_PROGRESS_EVENT};
 /// the identity probe) — still a working single-account store.
 const LOCAL_ACCOUNT: &str = "local";
 
+/// SQL for the name an account shows under: the one it was imported under,
+/// else its in-game name.
+const SHOWN_NAME: &str = "COALESCE(given_name, label)";
+/// SQL for the order of accounts: the user's own first, the last synced first.
+const OWN_FIRST: &str = "imported_ms > 0, last_sync_ms DESC";
+
 /// How long the change probe may keep saying "skip" before a sync reads the
 /// account anyway. The probe covers artifacts only — champion edits move no
 /// counter at all (verified live) — so this is what stops a
@@ -346,8 +352,9 @@ pub(crate) const SUMMONS_FAMILY: &str = "summons";
 // generated (`shared/app-consts.json`). All authored: the two logs record this
 // app's own battles and legs, which no sync can re-read.
 use appconfig::{
-    ARENA_LOG_FAMILY, CONDITION_TEMPLATES_FAMILY, FARMS_FAMILY, FARM_GEAR_FAMILY, FARM_RUNS_FAMILY,
-    FILTERS_FAMILY, FOOD_SETTINGS_FAMILY, LEG_LOG_FAMILY, ROUTINES_FAMILY,
+    ARENA_LOG_FAMILY, CONDITION_TEMPLATES_FAMILY, COPY_NUMBERS_FAMILY, FARMS_FAMILY,
+    FARM_GEAR_FAMILY, FARM_RUNS_FAMILY, FILTERS_FAMILY, FOOD_SETTINGS_FAMILY, LEG_LOG_FAMILY,
+    ROUTINES_FAMILY,
 };
 // The SELLFILE, the VAULT and the ROSTER families are read by the scripts
 // too (`index.db` straight off the disk), so their spelling is generated
@@ -423,7 +430,7 @@ enum Travels {
 /// stay on one PC. One per line, so adding one is a one-line insertion
 /// (rustfmt would otherwise pack it).
 #[rustfmt::skip]
-const FAMILIES: [(&str, Travels); 24] = [
+const FAMILIES: [(&str, Travels); 25] = [
     (TAGS_FAMILY, Travels::WithBundle),
     (TEAMS_FAMILY, Travels::WithBundle),
     (OPTIMIZER_QUEUE_FAMILY, Travels::WithBundle),
@@ -440,6 +447,7 @@ const FAMILIES: [(&str, Travels); 24] = [
     (FARM_RUNS_FAMILY, Travels::WithBundle),
     (FARM_GEAR_FAMILY, Travels::WithBundle),
     (CONDITION_TEMPLATES_FAMILY, Travels::WithBundle),
+    (COPY_NUMBERS_FAMILY, Travels::WithBundle),
     (SELLFILE_FAMILY, Travels::WithBundle),
     (VAULT_FAMILY, Travels::FromGame),
     (ROSTER_FAMILY, Travels::FromGame),
@@ -651,7 +659,7 @@ impl Store {
     pub fn most_recent_account(&self) -> Option<String> {
         let conn = self.conn.lock().unwrap();
         conn.query_row(
-            "SELECT account_id FROM accounts ORDER BY imported_ms > 0, last_sync_ms DESC LIMIT 1",
+            &format!("SELECT account_id FROM accounts ORDER BY {OWN_FIRST} LIMIT 1"),
             [],
             |r| r.get(0),
         )
@@ -679,7 +687,7 @@ impl Store {
     pub fn account_label(&self, account_id: &str) -> Option<Option<String>> {
         let conn = self.conn.lock().unwrap();
         conn.query_row(
-            "SELECT COALESCE(given_name, label) FROM accounts WHERE account_id = ?1",
+            &format!("SELECT {SHOWN_NAME} FROM accounts WHERE account_id = ?1"),
             [account_id],
             |r| r.get::<_, Option<String>>(0),
         )
@@ -1232,22 +1240,18 @@ impl Store {
     /// Writes the rows as they are; [`Self::import_whole`] shaped them.
     fn put_whole(&self, whole: &WholeAccount, name: &str) -> Result<(), String> {
         let id = whole.account_id.as_str();
-        // The account row first, already marked: from its first moment in the
-        // store it is nobody's own, so no backup and no fight picks it up.
-        self.conn
-            .lock()
-            .unwrap()
-            .execute(
-                "INSERT INTO accounts (account_id, label, last_sync_ms, imported_ms, given_name)
-                 VALUES (?1, ?2, ?3, ?4, ?5)
-                 ON CONFLICT(account_id) DO UPDATE SET
-                   label = ?2, last_sync_ms = ?3, imported_ms = ?4, given_name = ?5",
-                rusqlite::params![id, whole.label, whole.last_sync_ms, now_ms(), name],
-            )
-            .map_err(appconfig::internal)?;
-        self.import_rows(id, &whole.authored, ImportMode::Replace)?;
+        // One transaction: the account is here whole, or as it was before.
         let mut conn = self.conn.lock().unwrap();
         let tx = conn.transaction().map_err(appconfig::internal)?;
+        tx.execute(
+            "INSERT INTO accounts (account_id, label, last_sync_ms, imported_ms, given_name)
+             VALUES (?1, ?2, ?3, ?4, ?5)
+             ON CONFLICT(account_id) DO UPDATE SET
+               label = ?2, last_sync_ms = ?3, imported_ms = ?4, given_name = ?5",
+            rusqlite::params![id, whole.label, whole.last_sync_ms, now_ms(), name],
+        )
+        .map_err(appconfig::internal)?;
+        import_rows(&tx, id, &whole.authored, ImportMode::Replace)?;
         for (family, _) in FAMILIES.iter().filter(|(_, t)| *t == Travels::FromGame) {
             tx.execute("DELETE FROM snapshots WHERE account_id = ?1 AND family = ?2", [id, family])
                 .map_err(appconfig::internal)?;
@@ -1304,41 +1308,19 @@ impl Store {
             Ok(out)
         };
 
-        Ok(json!({
-            "presets": rows(
-                "SELECT id, name, champion_id, json, updated_ms FROM presets WHERE account_id = ?1",
-                5,
-            )?,
-            "builds": rows(
-                "SELECT id, champion_id, name, locked, json, updated_ms FROM builds WHERE account_id = ?1",
-                6,
-            )?,
-            "settings": rows(
-                "SELECT champion_id, json, updated_ms FROM settings WHERE account_id = ?1",
-                3,
-            )?,
-            "runs": rows(
-                "SELECT champion_id, json, updated_ms FROM runs WHERE account_id = ?1",
-                3,
-            )?,
-            "history": rows(
-                "SELECT id, champion_id, setup_key, meta, json, finished_ms, locked
-                 FROM optimizer_history WHERE account_id = ?1",
-                7,
-            )?,
-            "snapshots": rows(
-                &format!(
-                    "SELECT family, json, updated_ms FROM snapshots
-                     WHERE account_id = ?1 AND family IN ({})",
-                    authored_in()
-                ),
-                3,
-            )?,
-            "tombstones": rows(
-                "SELECT kind, id, deleted_ms FROM tombstones WHERE account_id = ?1",
-                3,
-            )?,
-        }))
+        let mut doc = serde_json::Map::new();
+        for t in &TRAVELLING {
+            let sql = format!(
+                "SELECT {} FROM {} WHERE account_id = ?1{}",
+                t.columns.join(", "),
+                t.table,
+                t.scope()
+            );
+            doc.insert(t.key.into(), rows(&sql, t.columns.len())?.into());
+        }
+        let buried = rows("SELECT kind, id, deleted_ms FROM tombstones WHERE account_id = ?1", 3)?;
+        doc.insert("tombstones".into(), buried.into());
+        Ok(Value::Object(doc))
     }
 
     /// Applies one account's exported rows, reconciled the way `mode` says
@@ -1366,252 +1348,18 @@ impl Store {
         doc: &Value,
         mode: ImportMode,
     ) -> Result<ImportCounts, String> {
-        let counts = self.import_rows(account_id, doc, mode)?;
+        let mut conn = self.conn.lock().unwrap();
+        let tx = conn.transaction().map_err(appconfig::internal)?;
+        let counts = import_rows(&tx, account_id, doc, mode)?;
+        // Only the user's own accounts are in a bundle (`own_account_ids`): one
+        // that was here from an account file is the user's from now on.
+        tx.execute("UPDATE accounts SET imported_ms = 0 WHERE account_id = ?1", [account_id])
+            .map_err(appconfig::internal)?;
+        tx.commit().map_err(appconfig::internal)?;
         // A bundle is another machine's disk, in whatever shape that machine
         // wrote it: the rows it brought in pass the same read boundary an
         // open does, so the restore is a read like any other.
-        crate::migrations::after_restore(&self.conn.lock().unwrap())?;
-        Ok(counts)
-    }
-
-    /// [`Self::import_account`] without the steps to the live shape.
-    fn import_rows(
-        &self,
-        account_id: &str,
-        doc: &Value,
-        mode: ImportMode,
-    ) -> Result<ImportCounts, String> {
-        let mut conn = self.conn.lock().unwrap();
-        let tx = conn.transaction().map_err(appconfig::internal)?;
-        let mut counts = ImportCounts::default();
-
-        // The account row itself, so an account this machine has never synced
-        // still has somewhere to hang its work.
-        tx.execute(
-            "INSERT INTO accounts (account_id, label, last_sync_ms) VALUES (?1, NULL, 0)
-             ON CONFLICT(account_id) DO NOTHING",
-            [account_id],
-        )
-        .map_err(appconfig::internal)?;
-
-        let arr = |key: &str| -> Vec<Value> {
-            doc.get(key).and_then(Value::as_array).cloned().unwrap_or_default()
-        };
-
-        for row in arr("presets") {
-            let c = cells(&row, 5);
-            counts.presets += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO presets (account_id, id, name, champion_id, json, updated_ms)
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-                         ON CONFLICT(account_id, id) DO UPDATE SET
-                           name = ?3, champion_id = ?4, json = ?5, updated_ms = ?6
-                         {}",
-                        mode.guard("WHERE excluded.updated_ms > presets.updated_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2], c[3], c[4]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        for row in arr("builds") {
-            let c = cells(&row, 6);
-            counts.builds += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO builds
-                           (account_id, id, champion_id, name, locked, json, updated_ms)
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-                         ON CONFLICT(account_id, id) DO UPDATE SET
-                           champion_id = ?3, name = ?4, locked = ?5, json = ?6, updated_ms = ?7
-                         {}",
-                        mode.guard("WHERE excluded.updated_ms > builds.updated_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2], c[3], c[4], c[5]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        for row in arr("settings") {
-            let c = cells(&row, 3);
-            counts.settings += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO settings (account_id, champion_id, json, updated_ms)
-                         VALUES (?1, ?2, ?3, ?4)
-                         ON CONFLICT(account_id, champion_id) DO UPDATE SET
-                           json = ?3, updated_ms = ?4
-                         {}",
-                        mode.guard("WHERE excluded.updated_ms > settings.updated_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        for row in arr("runs") {
-            let c = cells(&row, 3);
-            counts.runs += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO runs (account_id, champion_id, json, updated_ms)
-                         VALUES (?1, ?2, ?3, ?4)
-                         ON CONFLICT(account_id, champion_id) DO UPDATE SET
-                           json = ?3, updated_ms = ?4
-                         {}",
-                        mode.guard("WHERE excluded.updated_ms > runs.updated_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        for row in arr("history") {
-            let c = cells(&row, 7);
-            counts.history += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO optimizer_history
-                           (account_id, id, champion_id, setup_key, meta, json, finished_ms, locked)
-                         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
-                         ON CONFLICT(account_id, id) DO UPDATE SET
-                           champion_id = ?3, setup_key = ?4, meta = ?5, json = ?6,
-                           finished_ms = ?7, locked = ?8
-                         {}",
-                        mode.guard("WHERE excluded.finished_ms > optimizer_history.finished_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2], c[3], c[4], c[5], c[6]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        for row in arr("snapshots") {
-            // Only what travels: a family a bundle should not carry (from the
-            // game, or unknown here) is not the bundle's to plant.
-            let family = row.get(0).and_then(Value::as_str).unwrap_or_default();
-            if !authored_families().any(|f| f == family) {
-                continue;
-            }
-            let c = cells(&row, 3);
-            counts.snapshots += tx
-                .execute(
-                    &format!(
-                        "INSERT INTO snapshots (account_id, family, json, updated_ms)
-                         VALUES (?1, ?2, ?3, ?4)
-                         ON CONFLICT(account_id, family) DO UPDATE SET
-                           json = ?3, updated_ms = ?4
-                         {}",
-                        mode.guard("WHERE excluded.updated_ms > snapshots.updated_ms")
-                    ),
-                    rusqlite::params![account_id, c[0], c[1], c[2]],
-                )
-                .map_err(appconfig::internal)?;
-        }
-
-        // ROLLBACK's destructive half: a row this machine holds that the
-        // bundle does not carry did not exist when the backup was taken, so
-        // putting the account back the way the backup found it means it goes.
-        // Merge never reaches here — there, an unmentioned row is work done
-        // since the handoff and keeping it is the whole point.
-        //
-        // Driven off the ids the bundle DID carry rather than a blanket
-        // delete-then-insert: the rows are already in, so this only has to
-        // remove the surplus, and an account the bundle knows nothing about
-        // is never touched at all.
-        //
-        // Pinned history is the one exception, and it is the same exception
-        // every other cleanup makes (see the schema note on `locked`): a pin
-        // says "never lose this", which outranks the rollback.
-        if mode == ImportMode::Replace {
-            let keep = |key: &str, col: usize| -> HashSet<String> {
-                arr(key).iter().filter_map(|r| r.get(col).map(cell_key)).collect()
-            };
-            // (table, the ids the bundle carried, whether a pin survives)
-            let surplus: [(&str, HashSet<String>, bool); 6] = [
-                ("presets", keep("presets", 0), false),
-                ("builds", keep("builds", 0), false),
-                ("settings", keep("settings", 0), false),
-                ("runs", keep("runs", 0), false),
-                ("optimizer_history", keep("history", 0), true),
-                ("snapshots", keep("snapshots", 0), false),
-            ];
-            for (table, kept, keeps_locked) in surplus {
-                // Which column names a row differs per table, and `snapshots`
-                // is keyed by `family` rather than an id. Asked of the schema
-                // the same way `forget_account` does, so a table reshaped
-                // later cannot leave a stale spelling here.
-                let id_col = match table {
-                    "snapshots" => "family",
-                    "settings" | "runs" => "champion_id",
-                    _ => "id",
-                };
-                // A synced family is NOT the bundle's to delete: the vault and
-                // the roster are re-read from the game and were never in a
-                // bundle in the first place, so their absence says nothing.
-                let scope = if table == "snapshots" {
-                    format!(" AND family IN ({})", authored_in())
-                } else {
-                    String::new()
-                };
-                let pinned = if keeps_locked { " AND locked = 0" } else { "" };
-                let mut stmt = tx
-                    .prepare(&format!(
-                        "SELECT {id_col} FROM {table} WHERE account_id = ?1{scope}{pinned}"
-                    ))
-                    .map_err(appconfig::internal)?;
-                let here: Vec<String> = stmt
-                    .query_map([account_id], |r| json_cell(r, 0).map(|v| cell_key(&v)))
-                    .map_err(appconfig::internal)?
-                    .filter_map(Result::ok)
-                    .collect();
-                drop(stmt);
-                for id in here.iter().filter(|id| !kept.contains(*id)) {
-                    counts.deleted += tx
-                        .execute(
-                            &format!("DELETE FROM {table} WHERE account_id = ?1 AND {id_col} = ?2"),
-                            rusqlite::params![account_id, id],
-                        )
-                        .map_err(appconfig::internal)?;
-                }
-            }
-        }
-
-        // A ROLLBACK restores the deletion LEDGER too, so this machine's own
-        // tombstones go first and the bundle's are what stands.
-        //
-        // Without this the restore quietly loses the rows it was asked to
-        // bring back: a preset deleted here AFTER the backup was taken left a
-        // tombstone newer than the backup's copy of the row, the upsert put
-        // the row back, and `purge_buried` below immediately removed it again
-        // — a "restore last week" that silently could not restore anything
-        // deleted since, which is one of the main reasons to reach for one.
-        //
-        // Merge must NOT do this: there a local tombstone is the other half
-        // of the handoff — this PC's deletion, still owed to the other one.
-        if mode == ImportMode::Replace {
-            tx.execute("DELETE FROM tombstones WHERE account_id = ?1", [account_id])
-                .map_err(appconfig::internal)?;
-        }
-
-        // The other machine's deletions: merge the tombstones (newest wins,
-        // like every row), then purge what is older than its tombstone — the
-        // rows just inserted included, so a deleted row the bundle still
-        // carries does not come back through the same import.
-        for row in arr("tombstones") {
-            let c = cells(&row, 3);
-            tx.execute(
-                "INSERT INTO tombstones (account_id, kind, id, deleted_ms)
-                 VALUES (?1, ?2, ?3, ?4)
-                 ON CONFLICT(account_id, kind, id) DO UPDATE SET deleted_ms = ?4
-                 WHERE excluded.deleted_ms > tombstones.deleted_ms",
-                rusqlite::params![account_id, c[0], c[1], c[2]],
-            )
-            .map_err(appconfig::internal)?;
-        }
-        counts.deleted += purge_buried(&tx, account_id)?;
-
-        tx.commit().map_err(appconfig::internal)?;
+        crate::migrations::after_restore(&conn)?;
         Ok(counts)
     }
 
@@ -1655,6 +1403,119 @@ impl Store {
         log::info!("store: adopted the local placeholder's work into {account_id}: {counts:?}");
         Ok(Some(counts))
     }
+}
+
+/// [`Store::import_account`] without the steps to the live shape.
+fn import_rows(
+    tx: &Connection,
+    account_id: &str,
+    doc: &Value,
+    mode: ImportMode,
+) -> Result<ImportCounts, String> {
+    let mut counts = ImportCounts::default();
+
+    // The account row itself, so an account this machine has never synced
+    // still has somewhere to hang its work.
+    tx.execute(
+        "INSERT INTO accounts (account_id, label, last_sync_ms) VALUES (?1, NULL, 0)
+         ON CONFLICT(account_id) DO NOTHING",
+        [account_id],
+    )
+    .map_err(appconfig::internal)?;
+
+    let arr = |key: &str| -> Vec<Value> {
+        doc.get(key).and_then(Value::as_array).cloned().unwrap_or_default()
+    };
+
+    for t in &TRAVELLING {
+        let sql = t.upsert(mode);
+        for row in arr(t.key).iter().filter(|r| t.carries(r)) {
+            let mut values = vec![rusqlite::types::Value::Text(account_id.to_string())];
+            values.extend(cells(row, t.columns.len()));
+            *(t.count)(&mut counts) += tx
+                .execute(&sql, rusqlite::params_from_iter(values))
+                .map_err(appconfig::internal)?;
+        }
+    }
+
+    // ROLLBACK's destructive half: a row this machine holds that the
+    // bundle does not carry did not exist when the backup was taken, so
+    // putting the account back the way the backup found it means it goes.
+    // Merge never reaches here — there, an unmentioned row is work done
+    // since the handoff and keeping it is the whole point.
+    //
+    // Driven off the ids the bundle DID carry rather than a blanket
+    // delete-then-insert: the rows are already in, so this only has to
+    // remove the surplus, and an account the bundle knows nothing about
+    // is never touched at all.
+    //
+    // Pinned history is the one exception, and it is the same exception
+    // every other cleanup makes (see the schema note on `locked`): a pin
+    // says "never lose this", which outranks the rollback.
+    if mode == ImportMode::Replace {
+        for t in &TRAVELLING {
+            let (table, id_col) = (t.table, t.id());
+            let kept: HashSet<String> =
+                arr(t.key).iter().filter_map(|r| r.get(0).map(cell_key)).collect();
+            let scope = t.scope();
+            let pinned = if t.pins { " AND locked = 0" } else { "" };
+            let mut stmt = tx
+                .prepare(&format!(
+                    "SELECT {id_col} FROM {table} WHERE account_id = ?1{scope}{pinned}"
+                ))
+                .map_err(appconfig::internal)?;
+            let here: Vec<String> = stmt
+                .query_map([account_id], |r| json_cell(r, 0).map(|v| cell_key(&v)))
+                .map_err(appconfig::internal)?
+                .filter_map(Result::ok)
+                .collect();
+            drop(stmt);
+            for id in here.iter().filter(|id| !kept.contains(*id)) {
+                counts.deleted += tx
+                    .execute(
+                        &format!("DELETE FROM {table} WHERE account_id = ?1 AND {id_col} = ?2"),
+                        rusqlite::params![account_id, id],
+                    )
+                    .map_err(appconfig::internal)?;
+            }
+        }
+    }
+
+    // A ROLLBACK restores the deletion LEDGER too, so this machine's own
+    // tombstones go first and the bundle's are what stands.
+    //
+    // Without this the restore quietly loses the rows it was asked to
+    // bring back: a preset deleted here AFTER the backup was taken left a
+    // tombstone newer than the backup's copy of the row, the upsert put
+    // the row back, and `purge_buried` below immediately removed it again
+    // — a "restore last week" that silently could not restore anything
+    // deleted since, which is one of the main reasons to reach for one.
+    //
+    // Merge must NOT do this: there a local tombstone is the other half
+    // of the handoff — this PC's deletion, still owed to the other one.
+    if mode == ImportMode::Replace {
+        tx.execute("DELETE FROM tombstones WHERE account_id = ?1", [account_id])
+            .map_err(appconfig::internal)?;
+    }
+
+    // The other machine's deletions: merge the tombstones (newest wins,
+    // like every row), then purge what is older than its tombstone — the
+    // rows just inserted included, so a deleted row the bundle still
+    // carries does not come back through the same import.
+    for row in arr("tombstones") {
+        let c = cells(&row, 3);
+        tx.execute(
+            "INSERT INTO tombstones (account_id, kind, id, deleted_ms)
+             VALUES (?1, ?2, ?3, ?4)
+             ON CONFLICT(account_id, kind, id) DO UPDATE SET deleted_ms = ?4
+             WHERE excluded.deleted_ms > tombstones.deleted_ms",
+            rusqlite::params![account_id, c[0], c[1], c[2]],
+        )
+        .map_err(appconfig::internal)?;
+    }
+    counts.deleted += purge_buried(tx, account_id)?;
+
+    Ok(counts)
 }
 
 /// Every table keyed by account — the ones with an `account_id` column, read
@@ -1766,6 +1627,122 @@ impl ImportMode {
             Self::Merge => cmp,
             Self::Replace => "",
         }
+    }
+}
+
+/// One table whose rows a bundle or an account file carries: the one home of
+/// what [`Store::export_account`] reads and [`import_rows`] writes.
+struct Travelling {
+    /// Its name in the document.
+    key: &'static str,
+    table: &'static str,
+    /// The cells of a row in the document's order, the row's id first. Files
+    /// already written hold them in this order: a new column goes last.
+    columns: &'static [&'static str],
+    /// The column that says how old a row is.
+    stamp: &'static str,
+    /// Whether a locked row outlives a rollback that does not carry it.
+    pins: bool,
+    count: fn(&mut ImportCounts) -> &mut usize,
+}
+
+const TRAVELLING: [Travelling; 6] = [
+    Travelling {
+        key: "presets",
+        table: "presets",
+        columns: &["id", "name", "champion_id", "json", "updated_ms"],
+        stamp: "updated_ms",
+        pins: false,
+        count: |c| &mut c.presets,
+    },
+    Travelling {
+        key: "builds",
+        table: "builds",
+        columns: &["id", "champion_id", "name", "locked", "json", "updated_ms"],
+        stamp: "updated_ms",
+        pins: false,
+        count: |c| &mut c.builds,
+    },
+    Travelling {
+        key: "settings",
+        table: "settings",
+        columns: &["champion_id", "json", "updated_ms"],
+        stamp: "updated_ms",
+        pins: false,
+        count: |c| &mut c.settings,
+    },
+    Travelling {
+        key: "runs",
+        table: "runs",
+        columns: &["champion_id", "json", "updated_ms"],
+        stamp: "updated_ms",
+        pins: false,
+        count: |c| &mut c.runs,
+    },
+    Travelling {
+        key: "history",
+        table: "optimizer_history",
+        columns: &["id", "champion_id", "setup_key", "meta", "json", "finished_ms", "locked"],
+        stamp: "finished_ms",
+        pins: true,
+        count: |c| &mut c.history,
+    },
+    Travelling {
+        key: SNAPSHOTS,
+        table: SNAPSHOTS,
+        columns: &["family", "json", "updated_ms"],
+        stamp: "updated_ms",
+        pins: false,
+        count: |c| &mut c.snapshots,
+    },
+];
+
+/// The one table that also holds what the game told us, which never travels
+/// this way.
+const SNAPSHOTS: &str = "snapshots";
+
+impl Travelling {
+    fn id(&self) -> &'static str {
+        self.columns[0]
+    }
+
+    /// Narrows a query to the rows that travel. A synced family is NOT the
+    /// bundle's to delete: the vault and the roster are re-read from the game
+    /// and were never in a bundle, so their absence says nothing.
+    fn scope(&self) -> String {
+        if self.table == SNAPSHOTS {
+            format!(" AND family IN ({})", authored_in())
+        } else {
+            String::new()
+        }
+    }
+
+    /// Whether a document's row is one that travels: a family a bundle should
+    /// not carry (from the game, or unknown here) is not the bundle's to plant.
+    fn carries(&self, row: &Value) -> bool {
+        self.table != SNAPSHOTS
+            || row
+                .get(0)
+                .and_then(Value::as_str)
+                .is_some_and(|f| authored_families().any(|a| a == f))
+    }
+
+    /// Binds the account id, then the row's cells in order.
+    fn upsert(&self, mode: ImportMode) -> String {
+        let (table, id, stamp) = (self.table, self.id(), self.stamp);
+        let binds: Vec<String> = (2..self.columns.len() + 2).map(|i| format!("?{i}")).collect();
+        let sets: Vec<String> =
+            self.columns[1..].iter().map(|c| format!("{c} = excluded.{c}")).collect();
+        let newer = format!("WHERE excluded.{stamp} > {table}.{stamp}");
+        format!(
+            "INSERT INTO {table} (account_id, {}) VALUES (?1, {})
+             ON CONFLICT(account_id, {id}) DO UPDATE SET {}
+             {}",
+            self.columns.join(", "),
+            binds.join(", "),
+            sets.join(", "),
+            mode.guard(&newer)
+        )
     }
 }
 
@@ -4142,13 +4119,13 @@ fn account_list(store: &Store) -> Result<Vec<AccountListRow>, String> {
     let conn = store.conn.lock().unwrap();
     let mut stmt = conn
         .prepare(&format!(
-            "SELECT a.account_id, COALESCE(a.given_name, a.label), a.last_sync_ms,
+            "SELECT a.account_id, {SHOWN_NAME}, a.last_sync_ms,
                     COALESCE((SELECT {} FROM snapshots s
                       WHERE s.account_id = a.account_id AND s.family = ?1), 0),
                     COALESCE((SELECT {} FROM snapshots s
                       WHERE s.account_id = a.account_id AND s.family = ?2), 0),
                     a.imported_ms
-             FROM accounts a ORDER BY a.imported_ms > 0, a.last_sync_ms DESC",
+             FROM accounts a ORDER BY {OWN_FIRST}",
             family_len_sql("s.json", "?1"),
             family_len_sql("s.json", "?2"),
         ))
@@ -4303,34 +4280,17 @@ pub fn store_get_from(
     known: Option<KnownFamilies>,
 ) -> Result<Option<StoreDumpOut>, String> {
     let conn = store.conn.lock().unwrap();
-    let account: Option<AccountRow> = match account_id {
-        Some(id) => conn
-            .query_row(
-                "SELECT account_id, COALESCE(given_name, label), last_sync_ms FROM accounts WHERE account_id = ?1",
-                [&id],
-                |r| {
-                    Ok(AccountRow {
-                        account_id: r.get(0)?,
-                        label: r.get(1)?,
-                        last_sync_ms: r.get(2)?,
-                    })
-                },
-            )
-            .ok(),
-        None => conn
-            .query_row(
-                "SELECT account_id, COALESCE(given_name, label), last_sync_ms FROM accounts ORDER BY imported_ms > 0, last_sync_ms DESC LIMIT 1",
-                [],
-                |r| {
-                    Ok(AccountRow {
-                        account_id: r.get(0)?,
-                        label: r.get(1)?,
-                        last_sync_ms: r.get(2)?,
-                    })
-                },
-            )
-            .ok(),
-    };
+    // The account asked for, else the one an app start shows.
+    let account: Option<AccountRow> = conn
+        .query_row(
+            &format!(
+                "SELECT account_id, {SHOWN_NAME}, last_sync_ms FROM accounts
+                 WHERE ?1 IS NULL OR account_id = ?1 ORDER BY {OWN_FIRST} LIMIT 1"
+            ),
+            [&account_id],
+            |r| Ok(AccountRow { account_id: r.get(0)?, label: r.get(1)?, last_sync_ms: r.get(2)? }),
+        )
+        .ok();
     let Some(account) = account else {
         return Ok(None);
     };
@@ -4597,7 +4557,7 @@ pub fn store_save_teams(
 
 /// The families a page loads on its own rather than through `store_get`'s
 /// account dump: read and written whole by the one page that owns each.
-const OWN_FAMILIES: [&str; 9] = [
+const OWN_FAMILIES: [&str; 10] = [
     ROUTINES_FAMILY,
     ARENA_LOG_FAMILY,
     LEG_LOG_FAMILY,
@@ -4607,6 +4567,7 @@ const OWN_FAMILIES: [&str; 9] = [
     FARM_RUNS_FAMILY,
     FARM_GEAR_FAMILY,
     CONDITION_TEMPLATES_FAMILY,
+    COPY_NUMBERS_FAMILY,
 ];
 
 fn own_family(family: &str) -> Result<&'static str, String> {
@@ -5670,6 +5631,25 @@ mod tests {
         }
         let newer = WholeAccount { store_version: crate::migrations::CURRENT + 1, ..whole };
         assert!(store.import_whole(&newer, "x").is_err(), "a newer store is refused");
+    }
+
+    /// A bundle holds the user's own accounts only: one that was here from an
+    /// account file is the user's after a restore, and in the next backup.
+    #[test]
+    fn a_restore_makes_an_imported_account_the_users_own() {
+        let store = store();
+        let whole = WholeAccount {
+            account_id: "mine".into(),
+            label: None,
+            last_sync_ms: 1,
+            store_version: crate::migrations::CURRENT,
+            authored: json!({}),
+            synced: Vec::new(),
+        };
+        store.import_whole(&whole, "x").unwrap();
+        assert!(store.own_account_ids().is_empty());
+        store.import_account("mine", &json!({}), ImportMode::Merge).unwrap();
+        assert_eq!(store.own_account_ids(), ["mine"]);
     }
 
     #[test]

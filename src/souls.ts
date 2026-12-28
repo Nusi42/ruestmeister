@@ -102,3 +102,31 @@ export function spareSouls(
 export function awakenedCount(copies: readonly { blessingGrade: number }[]): number {
   return copies.filter((c) => c.blessingGrade > 0).length;
 }
+
+/** Which of a line's souls wear the tick. The game says how many of a grade
+ *  are ticked, never which: souls of one grade are the same to it. So `order`
+ *  (places in `grades`, the user's own ticks first) picks the faces, and the
+ *  rest fill up from the left. */
+export function tickedFaces(
+  grades: readonly number[],
+  countOf: (grade: number) => number,
+  order: readonly number[] = [],
+): boolean[] {
+  const shown = grades.map(() => false);
+  const left = new Map(grades.map((g) => [g, countOf(g)]));
+  for (const i of [...order, ...grades.keys()]) {
+    const g = grades[i];
+    const n = g == null ? 0 : (left.get(g) ?? 0);
+    if (n <= 0 || shown[i]) continue;
+    shown[i] = true;
+    left.set(g!, n - 1);
+  }
+  return shown;
+}
+
+/** The order after a click on face `i`: the others that wear the tick keep it,
+ *  and she is the next to get it, or the first to lose it. */
+export const orderAfterClick = (shown: readonly boolean[], i: number): number[] => [
+  ...shown.flatMap((on, k) => (on && k !== i ? [k] : [])),
+  i,
+];

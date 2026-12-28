@@ -381,6 +381,7 @@ language column (**de-DE**) is the word that language uses for it, and
 | --- | --- | --- |
 | champion | one member of your roster | Champion |
 | copy | a champion's duplicate: the roster can hold two copies of one champion (also the Copy command, and the battle copy pre-play plays on) | Exemplar (Kopieren, Kopie) |
+| copy number | which of several copies of one champion one is, in Roman numerals after the name (Kael II) | Exemplar-Nummer |
 | roster | every champion on the account | Championliste |
 | unit | anyone on the battle board — a champion or an enemy — when the sentence covers both sides; nowhere else | Einheit |
 | role | which of the game's four kinds a champion is: Attack, Defense, HP or Support | Rolle |
@@ -791,6 +792,7 @@ progress keeps "gerade" ("Andere Champions kämpfen gerade", "Sucht gerade").
 
 | Abbreviation (de-DE) | Means |
 | --- | --- |
+| II, III | Roman numerals: the number of a champion's copy (Kael II) |
 | LP, ANG, GSW, WID, GEN, KQT, KDMG, EP | the game's German stats (DEF stays; the client's K.-QT and K.-DMG without dot and dash) and experience points. A stat is named short everywhere, in prose too |
 | S, N, Sp, S-N, K.o. | the record book's columns: Siege, Niederlagen, Spiele, Siege minus Niederlagen, K.o.; Quote, Serie and Letzte 10 are words |
 | Strg, Entf | keys |

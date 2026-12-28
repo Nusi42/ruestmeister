@@ -12,19 +12,13 @@
 //!   ATK × SPD goal without a required set: 250 s by the plain walk, 5 s by
 //!   layers, on 24 cores; on eHP goals the plain walk did not finish, about
 //!   1 s on 6.
-//! - [`rounds`] walks the space beside a run's plain walk
-//!   ([`super::optimize_with`]): the most promising half-finished builds go
-//!   first, the others wait in a pile for a later round. Nothing is opened
-//!   twice and nothing is dropped, so once every pile is empty the list is
-//!   proven.
+//! - the rounds of [`super::turns`] open the most promising half-finished
+//!   builds first and leave the others for later.
 
-use super::{relevance, score_at_opt, GearGate, Progress, Search, SearchStats, STATS};
-use std::collections::{HashMap, HashSet};
+use super::{relevance, GearGate, Progress, Search, SearchStats, BY_COUNT, SLOTS, STATS};
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::time::Duration;
-
-/// The most slots a build has.
-pub(super) const SLOTS: usize = 9;
 
 /// A half-finished build: the candidate picked in each filled slot. Its sheet
 /// is summed again when needed, because millions of these are held at once.
@@ -37,29 +31,11 @@ const LAYER_MAX: usize = 8_000_000;
 /// How many new half-finished builds may wait before the beaten ones go.
 const BATCH: usize = 4_000_000;
 
-/// How many half-finished builds a round opens per slot, at most.
-const ROUND_OPENS: usize = 8192;
-
-/// A round stops opening a slot once this many new ones were made.
-const ROUND_MAKES: usize = 4_000_000;
-
-/// A slot is opened only while fewer than this wait behind it. With
-/// [`ROUND_MAKES`] it bounds every pile, about 130 MB at its widest.
-const PILE_ENOUGH: usize = 500_000;
-
-/// How many of the strongest a round compares each new build with. One beaten
-/// only by a weaker one stays: it costs time, never a result.
-const ROUND_RIVALS: usize = 500;
-
-/// A round takes its builds evenly from this many steps of what they still
-/// owe to the hardest floor: the highest scores alone all owe too much.
-const BANDS: usize = 24;
-
-/// How many builds a worker takes at a time.
+/// The most builds a worker takes at a time.
 const CHUNK: usize = 64;
 
 /// What the workers of one step watch.
-struct Watch<'a> {
+pub(super) struct Watch<'a> {
     stop: &'a AtomicBool,
     /// The caller is being asked; it parks there while the run is paused.
     hold: AtomicBool,
@@ -67,7 +43,7 @@ struct Watch<'a> {
 
 impl Watch<'_> {
     /// Waits out a pause; false once the run is cancelled.
-    fn go_on(&self) -> bool {
+    pub(super) fn go_on(&self) -> bool {
         while self.hold.load(Relaxed) && !self.stop.load(Relaxed) {
             std::thread::sleep(Duration::from_micros(200));
         }
@@ -75,9 +51,28 @@ impl Watch<'_> {
     }
 }
 
+/// `ids` by the sum of their points' shares of the top of each axis, the most
+/// first; equal ones by id.
+fn strongest_first<'a, I: Copy + Ord>(
+    ids: impl Iterator<Item = I> + Clone,
+    dims: usize,
+    point: impl Fn(I) -> &'a [f64],
+) -> Vec<I> {
+    let mut top = vec![1e-12f64; dims];
+    for i in ids.clone() {
+        for (t, x) in top.iter_mut().zip(point(i)) {
+            *t = t.max(x.abs());
+        }
+    }
+    let mut order: Vec<(f64, I)> =
+        ids.map(|i| (point(i).iter().zip(&top).map(|(x, t)| x / t).sum(), i)).collect();
+    order.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    order.into_iter().map(|(_, i)| i).collect()
+}
+
 /// Runs `work` on every worker and returns what each made. The caller's
 /// callback is not `Send`, so this thread only asks it, and works nothing.
-fn team<T: Send>(
+pub(super) fn team<T: Send>(
     threads: usize,
     stop: &AtomicBool,
     ask: &mut dyn FnMut() -> bool,
@@ -85,6 +80,8 @@ fn team<T: Send>(
 ) -> Vec<T> {
     let watch = Watch { stop, hold: AtomicBool::new(false) };
     std::thread::scope(|scope| {
+        // The caller's callback may panic while the workers wait for it.
+        let _over = super::StopOnPanic(stop);
         let hands: Vec<_> = (0..threads.max(1)).map(|_| scope.spawn(|| work(&watch))).collect();
         let mut nap = Duration::from_micros(200);
         while !hands.iter().all(|h| h.is_finished()) {
@@ -109,14 +106,15 @@ struct Sets {
     /// counting (a floor nothing scores).
     axes: Vec<(usize, f64)>,
     /// The axes where less is better: under a ceiling, or switching a bonus
-    /// off.
-    less: Vec<usize>,
+    /// off. Each with the total below which it can no longer do harm: the open
+    /// slots cannot add enough to cross the limit from there.
+    less: Vec<(usize, f64)>,
     /// `granted[set][count]`: ignore-DEF and ln(damage amp) at that count.
-    granted: Vec<[[f64; 2]; 10]>,
+    granted: Vec<[[f64; 2]; BY_COUNT]>,
     /// `class[set][count]`: the first count from which every number of
     /// further pieces adds the same. Builds of one class in every set gain
     /// the same from the same open slots.
-    class: Vec<[u8; 10]>,
+    class: Vec<[u8; BY_COUNT]>,
     /// The sets with more than one class.
     live: Vec<usize>,
 }
@@ -148,10 +146,31 @@ impl Sets {
                 )
             })
             .collect();
-        let less: Vec<usize> = (0..STATS).filter(|&s| harms[s]).collect();
+        let less: Vec<(usize, f64)> = (0..STATS)
+            .filter(|&s| harms[s])
+            .map(|s| {
+                let gate = |g: &&GearGate| g.axis == s && g.axis_harms();
+                let gates = st
+                    .taken_gates
+                    .iter()
+                    .filter(gate)
+                    .chain(st.damage.iter().flat_map(|d| d.gates.iter()).filter(gate));
+                let limit =
+                    gates.map(|g| g.threshold).chain(st.rules[s].max).fold(f64::INFINITY, f64::min);
+                // A flat shield has no limit: every point of HP costs.
+                let shield =
+                    s == super::HP && st.damage.as_ref().is_some_and(|d| d.dilution.is_some());
+                let safe = if shield {
+                    f64::NEG_INFINITY
+                } else {
+                    limit - search.slot_suffix_unit[filled][s] - 1.0
+                };
+                (s, safe)
+            })
+            .collect();
         let n = search.counts.len();
-        let mut granted = vec![[[0.0; 2]; 10]; n];
-        let mut class = vec![[0u8; 10]; n];
+        let mut granted = vec![[[0.0; 2]; BY_COUNT]; n];
+        let mut class = vec![[0u8; BY_COUNT]; n];
         for si in 1..n {
             for (c, g) in granted[si].iter_mut().enumerate() {
                 let amp = 1.0 + search.amp_by_count[si][c];
@@ -163,10 +182,10 @@ impl Sets {
             // requirement, then the gains of each further piece.
             let ahead = |c: usize| -> Vec<f64> {
                 let mut v = vec![need.saturating_sub(c) as f64];
-                for more in c + 1..=(c + open).min(9) {
+                for more in c + 1..=(c + open).min(SLOTS) {
                     let step = &search.set_deltas[si][more];
                     v.extend(axes.iter().map(|&(s, _)| step[s]));
-                    v.extend(less.iter().map(|&s| step[s]));
+                    v.extend(less.iter().map(|&(s, _)| step[s]));
                     v.extend((0..2).map(|i| granted[si][more][i] - granted[si][more - 1][i]));
                 }
                 // Past nine pieces there is nothing left to wear.
@@ -192,50 +211,59 @@ impl Sets {
     /// the compared axes, then the sets' ignore-DEF and damage amp.
     fn point(&self, sheet: &[f64; STATS], counts: &[u32], out: &mut Vec<f64>) {
         out.extend(self.axes.iter().map(|&(s, enough)| sheet[s].min(enough)));
-        out.extend(self.less.iter().map(|&s| -sheet[s]));
+        out.extend(self.less.iter().map(|&(s, safe)| -sheet[s].max(safe)));
         for i in 0..2 {
             out.push(
-                (1..counts.len()).map(|si| self.granted[si][(counts[si] as usize).min(9)][i]).sum(),
+                (1..counts.len())
+                    .map(|si| self.granted[si][(counts[si] as usize).min(SLOTS)][i])
+                    .sum(),
             );
         }
     }
 
     fn key(&self, counts: &[u32]) -> Box<[u8]> {
-        self.live.iter().map(|&si| self.class[si][(counts[si] as usize).min(9)]).collect()
+        self.live.iter().map(|&si| self.class[si][(counts[si] as usize).min(SLOTS)]).collect()
     }
 }
 
 /// How hard a layer is thinned out.
 #[derive(Clone, Copy)]
-struct Thin {
+pub(super) struct Thin {
     /// A build goes once this many beat or equal it: the length of the list.
-    places: usize,
+    pub places: usize,
     /// How many of the strongest it is compared with.
-    rivals: usize,
+    pub rivals: usize,
+    /// How many of a group later rounds still compare with.
+    pub memory: usize,
 }
 
 /// The builds of one group that enough others do not beat.
-fn unbeaten(ids: &[u32], points: &[f64], dims: usize, thin: Thin, watch: &Watch<'_>) -> Vec<u32> {
+fn unbeaten(
+    ids: &[u32],
+    points: &[f64],
+    dims: usize,
+    thin: Thin,
+    known: &[f64],
+    watch: &Watch<'_>,
+) -> Vec<u32> {
     let point = |i: u32| &points[i as usize * dims..(i as usize + 1) * dims];
-    // Strongest first by the sum of shares: nothing is beaten by one that
-    // comes later, so the kept list never needs a second look.
-    let mut top = vec![1e-12f64; dims];
-    for &i in ids.iter() {
-        for (t, x) in top.iter_mut().zip(point(i)) {
-            *t = t.max(x.abs());
-        }
-    }
-    let mut order: Vec<(f64, u32)> =
-        ids.iter().map(|&i| (point(i).iter().zip(&top).map(|(x, t)| x / t).sum(), i)).collect();
-    order.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+    // Nothing is beaten by one that comes later in this order, so the kept
+    // list never needs a second look.
     let mut kept: Vec<u32> = Vec::new();
-    for (n, &(_, i)) in order.iter().enumerate() {
+    for (n, i) in strongest_first(ids.iter().copied(), dims, point).into_iter().enumerate() {
         if n % 256 == 0 && !watch.go_on() {
             break;
         }
         let p = point(i);
         let beaten = |&&k: &&u32| point(k).iter().zip(p).all(|(a, b)| a >= b);
-        if kept.iter().take(thin.rivals).filter(beaten).take(thin.places).count() < thin.places {
+        let before = known
+            .chunks_exact(dims)
+            .filter(|k| k.iter().zip(p).all(|(a, b)| a >= b))
+            .take(thin.places)
+            .count();
+        if before + kept.iter().take(thin.rivals).filter(beaten).take(thin.places - before).count()
+            < thin.places
+        {
             kept.push(i);
         }
     }
@@ -257,7 +285,7 @@ impl Search<'_> {
             && st.damage.as_ref().is_none_or(|d| d.dilution.is_none() && settled(&d.gates))
     }
 
-    /// Whether [`rounds`] can hold this run's half-finished builds.
+    /// Whether the rounds ([`super::turns`]) can hold this run's half-finished builds.
     pub(super) fn rounds_fit(&self) -> bool {
         self.nonneg
             && !self.count_no_set
@@ -267,7 +295,7 @@ impl Search<'_> {
 
     /// Whether empty piles prove the list. A gate reads the sheet as the game
     /// rounds it, and under Lore of Steel that is not quite what is compared.
-    fn rounds_prove(&self) -> bool {
+    pub(super) fn rounds_prove(&self) -> bool {
         let live = |g: &GearGate| !g.settled();
         self.ctx.los_amp == 0.0
             || !(self.st.taken_gates.iter().any(live)
@@ -275,17 +303,26 @@ impl Search<'_> {
     }
 
     /// The best sheet a half-finished build could still reach, per axis.
-    fn best_reach(&self, run: &[f64; STATS], amort: &[f64; STATS], filled: usize) -> [f64; STATS] {
+    pub(super) fn best_reach(
+        &self,
+        run: &[f64; STATS],
+        amort: &[f64; STATS],
+        filled: usize,
+    ) -> [f64; STATS] {
         let (unit, pot) = (&self.slot_suffix_unit[filled], &self.slot_suffix_pot[filled]);
         std::array::from_fn(|s| (run[s] + unit[s]).min(amort[s] + pot[s]))
     }
 
     /// Tells the caller how far the walk is; false when it asks to stop.
-    fn report(&self, covered: f64, on_progress: &mut dyn FnMut(Progress<'_>) -> bool) -> bool {
+    pub(super) fn report(
+        &self,
+        covered: f64,
+        on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
+    ) -> bool {
         on_progress(Progress {
             evaluated: self.evaluated,
             checked: self.checked,
-            best: if self.inc.is_empty() { 0.0 } else { self.inc.best() },
+            best: self.inc.shown_best(),
             covered,
             phase: self.phase,
             top: &|| self.top_builds(),
@@ -294,7 +331,7 @@ impl Search<'_> {
 
     /// Puts the walk at the end of `path`, the way the plain walk gets there,
     /// and returns the running sheet, the amortized one and the picks.
-    fn stand_at(
+    pub(super) fn stand_at(
         &mut self,
         path: &[u16],
         start: &[f64; STATS],
@@ -313,7 +350,8 @@ impl Search<'_> {
             }
             if c.set_idx != 0 {
                 self.counts[c.set_idx] += 1;
-                let step = &self.set_deltas[c.set_idx][(self.counts[c.set_idx] as usize).min(9)];
+                let step =
+                    &self.set_deltas[c.set_idx][(self.counts[c.set_idx] as usize).min(SLOTS)];
                 for s in 0..STATS {
                     run[s] += step[s];
                 }
@@ -353,7 +391,7 @@ fn by_layers(
     on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
 ) -> bool {
     let n = search.slots.len();
-    let thin = Thin { places: search.st.top_n, rivals: usize::MAX };
+    let thin = Thin { places: search.st.top_n, rivals: usize::MAX, memory: 0 };
     let mut layer: Vec<Path> = vec![[0; SLOTS]];
     for depth in 0..n {
         let last = depth + 1 == n;
@@ -374,7 +412,8 @@ fn by_layers(
             }
             let seen: &Search<'_> = search;
             let mut ask = || seen.report(covered, on_progress);
-            let kept = keep_unbeaten(search, depth + 1, &held, thin, from, &mut ask);
+            let kept =
+                keep_unbeaten(search, depth + 1, &held, thin, &mut Known::new(), from, &mut ask);
             if search.is_cancelled() {
                 return false;
             }
@@ -389,18 +428,18 @@ fn by_layers(
 }
 
 /// What opening some half-finished builds gave.
-struct Made {
+pub(super) struct Made {
     /// How many were opened, from the front.
-    opened: usize,
-    paths: Vec<Path>,
+    pub opened: usize,
+    pub paths: Vec<Path>,
     /// Which opened one each path came from.
-    parents: Vec<u32>,
+    pub parents: Vec<u32>,
 }
 
 /// Gives half-finished builds with `depth` filled slots their next one, until
 /// `enough` new ones are made. The last slot ends in finished builds, which
 /// go to the incumbent.
-fn open(
+pub(super) fn open(
     search: &mut Search<'_>,
     from: From<'_>,
     depth: usize,
@@ -411,6 +450,7 @@ fn open(
 ) -> Made {
     let last = depth + 1 == search.slots.len();
     let (next, made) = (AtomicUsize::new(0), AtomicUsize::new(0));
+    let chunk = (waiting.len() / (from.threads.max(1) * CHUNK)).clamp(1, CHUNK);
     let proto: &Search<'_> = search;
     let mut ask = || proto.report(covered, on_progress);
     let hands = team(from.threads, proto.cancelled, &mut ask, |watch| {
@@ -418,12 +458,12 @@ fn open(
         w.collect = (!last).then(|| (depth + 1, Vec::new()));
         let mut parents: Vec<u32> = Vec::new();
         while made.load(Relaxed) < enough && watch.go_on() {
-            let first = next.fetch_add(CHUNK, Relaxed);
+            let first = next.fetch_add(chunk, Relaxed);
             if first >= waiting.len() {
                 break;
             }
             let had = parents.len();
-            for (i, path) in waiting.iter().enumerate().skip(first).take(CHUNK) {
+            for (i, path) in waiting.iter().enumerate().skip(first).take(chunk) {
                 let (run, amort, mut picks) =
                     w.stand_at(&path[..depth], from.start, from.start_amort);
                 w.dfs(depth, run, amort, &mut picks, &mut |_| true);
@@ -433,11 +473,12 @@ fn open(
         }
         let paths = w.collect.take().map_or(Vec::new(), |c| c.1);
         let stats = std::mem::replace(&mut w.stats, SearchStats::new(0));
-        (paths, parents, w.checked, w.evaluated, stats)
+        (paths, parents, w.checked, w.evaluated, stats, w.raised)
     });
     let opened = next.into_inner().min(waiting.len());
     let mut out = Made { opened, paths: Vec::new(), parents: Vec::new() };
-    for (paths, parents, checked, evaluated, stats) in hands {
+    for (paths, parents, checked, evaluated, stats, raised) in hands {
+        search.raised += raised;
         out.paths.extend(paths);
         out.parents.extend(parents);
         search.checked += checked;
@@ -447,174 +488,24 @@ fn open(
     out
 }
 
-/// A half-finished build that waits for its round.
-#[derive(Clone, Copy)]
-struct Waiting {
-    path: Path,
-    /// The step of what it owes the hardest floor.
-    band: u8,
-    /// The highest score still in its reach.
-    bound: f32,
-    /// Its share of the whole space: a build's share goes to the ones it
-    /// opens into, evenly.
-    share: f32,
-}
+/// The strongest half-finished builds of each set group so far, as points.
+pub(super) type Known = HashMap<Box<[u8]>, Vec<f64>>;
 
-/// The whole space, best first. Every round opens the most promising waiting
-/// builds of each slot; what they open into waits behind the next one. True
-/// once nothing waits any more and that proves the list; the second value is
-/// the settled share of the space.
-pub(super) fn rounds(
-    search: &mut Search<'_>,
-    from: From<'_>,
-    on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
-) -> (bool, f64) {
-    let n = search.slots.len();
-    let thin = Thin { places: search.st.top_n.max(1), rivals: ROUND_RIVALS };
-    let mut piles: Vec<Vec<Waiting>> = vec![Vec::new(); n + 1];
-    piles[0].push(Waiting { path: [0; SLOTS], band: 0, bound: f32::INFINITY, share: 1.0 });
-    let mut covered = 0.0f64;
-    let mut polished: HashSet<Vec<usize>> = HashSet::new();
-    while piles.iter().any(|p| !p.is_empty()) {
-        search.stats.rounds += 1;
-        // A better build is often one or two swaps away from a listed one.
-        for listed in search.inc.snapshot() {
-            if polished.insert(listed.picks.clone()) {
-                search.improve_incumbent(&listed.picks);
-            }
-        }
-        for depth in 0..n {
-            if piles[depth + 1].len() >= PILE_ENOUGH {
-                continue;
-            }
-            let batch = take_best(&mut piles[depth], ROUND_OPENS, search.inc.floor());
-            if batch.is_empty() {
-                continue;
-            }
-            let paths: Vec<Path> = batch.iter().map(|w| w.path).collect();
-            let made = open(search, from, depth, &paths, ROUND_MAKES, covered, on_progress);
-            if search.is_cancelled() {
-                return (false, covered);
-            }
-            piles[depth].extend_from_slice(&batch[made.opened..]);
-            if made.paths.is_empty() {
-                continue;
-            }
-            let seen: &Search<'_> = search;
-            let mut ask = || seen.report(covered, on_progress);
-            let kept = keep_unbeaten(search, depth + 1, &made.paths, thin, from, &mut ask);
-            let mut children = vec![0u32; made.opened];
-            for &p in &made.parents {
-                children[p as usize] += 1;
-            }
-            let share = |i: u32| {
-                let parent = made.parents[i as usize] as usize;
-                batch[parent].share / children[parent] as f32
-            };
-            let kept: Vec<(Path, f32)> =
-                kept.into_iter().map(|i| (made.paths[i as usize], share(i))).collect();
-            let rated = rate(search, depth + 1, &kept, from, &mut ask);
-            if search.is_cancelled() {
-                return (false, covered);
-            }
-            piles[depth + 1].extend(rated);
-        }
-        let open: f64 = piles.iter().flatten().map(|w| f64::from(w.share)).sum();
-        covered = covered.max((1.0 - open).clamp(0.0, 1.0));
-    }
-    (search.rounds_prove(), covered)
-}
-
-/// Takes the `most` most promising builds off a pile, evenly over the bands.
-/// Those that can no longer make the list are settled.
-fn take_best(pile: &mut Vec<Waiting>, most: usize, floor: Option<f64>) -> Vec<Waiting> {
-    if let Some(floor) = floor {
-        // The bound is kept rounded: a hair of slack never drops a contender.
-        pile.retain(|w| f64::from(w.bound) + f64::from(w.bound).abs() * 1e-6 >= floor);
-    }
-    if pile.len() <= most {
-        return std::mem::take(pile);
-    }
-    let mut bands: Vec<Vec<Waiting>> = vec![Vec::new(); BANDS];
-    for w in pile.drain(..) {
-        bands[usize::from(w.band)].push(w);
-    }
-    // The smallest band first: what it leaves of its share goes to the others.
-    bands.sort_by_key(Vec::len);
-    let mut left = most;
-    let mut best = Vec::with_capacity(most);
-    for (n, mut band) in bands.into_iter().enumerate() {
-        let take = (left / (BANDS - n)).min(band.len());
-        left -= take;
-        if take > 0 && take < band.len() {
-            band.select_nth_unstable_by(take, |a, b| {
-                b.bound.total_cmp(&a.bound).then(a.path.cmp(&b.path))
-            });
-        }
-        best.extend_from_slice(&band[..take]);
-        pile.extend_from_slice(&band[take..]);
-    }
-    best
-}
-
-/// Notes for each new build what [`take_best`] goes by.
-fn rate(
-    search: &Search<'_>,
-    filled: usize,
-    made: &[(Path, f32)],
-    from: From<'_>,
-    ask: &mut dyn FnMut() -> bool,
-) -> Vec<Waiting> {
-    let st = search.st;
-    // What a floor still needs, as a share of what the open slots can add.
-    let owed = |min: f64, has: f64, reach: f64| (min - has).max(0.0) / (reach - has).max(1e-9);
-    let top = search.best_reach(from.start, from.start_amort, 0);
-    let hardest = (0..STATS)
-        .filter_map(|s| st.rules[s].min.map(|m| (s, m, owed(m, from.start[s], top[s]))))
-        .max_by(|a, b| a.2.total_cmp(&b.2));
-    let next = AtomicUsize::new(0);
-    const PART: usize = 4096;
-    let hands = team(from.threads, search.cancelled, ask, |watch| {
-        let mut w = search.fork();
-        let mut rated = Vec::new();
-        while watch.go_on() {
-            let first = next.fetch_add(PART, Relaxed);
-            if first >= made.len() {
-                break;
-            }
-            for &(path, share) in made.iter().skip(first).take(PART) {
-                let (run, amort, _) = w.stand_at(&path[..filled], from.start, from.start_amort);
-                let reach = w.best_reach(&run, &amort, filled);
-                // Only what raises the score gets its best case: a flat shield
-                // is worth less the more HP she has.
-                let mut best = run;
-                for &s in &search.score_axes {
-                    best[s] = reach[s];
-                }
-                let through = st
-                    .damage
-                    .as_ref()
-                    .map_or(1.0, |d| d.through(w.ig_amort_now() + w.ig_suffix[filled], &st.ehp));
-                let bound = score_at_opt(&best, st, through, w.amp_ceiling(filled)) as f32;
-                let band = hardest.map_or(0, |(s, m, _)| {
-                    let step = owed(m, run[s], reach[s]) * BANDS as f64;
-                    (step as usize).min(BANDS - 1) as u8
-                });
-                rated.push(Waiting { path, band, bound, share });
-            }
-        }
-        rated
-    });
-    hands.into_iter().flatten().collect()
+/// Cuts a list of points down to the `most` strongest.
+fn strongest_points(list: &mut Vec<f64>, dims: usize, most: usize) {
+    let point = |i: usize| &list[i * dims..(i + 1) * dims];
+    let order = strongest_first(0..list.len() / dims, dims, point);
+    *list = order.into_iter().take(most).flat_map(|i| point(i).iter().copied()).collect();
 }
 
 /// Which builds of a layer enough others do not beat. What a cancelled run
 /// returns means nothing.
-fn keep_unbeaten(
+pub(super) fn keep_unbeaten(
     search: &Search<'_>,
     filled: usize,
     paths: &[Path],
     thin: Thin,
+    known: &mut Known,
     from: From<'_>,
     ask: &mut dyn FnMut() -> bool,
 ) -> Vec<u32> {
@@ -658,19 +549,35 @@ fn keep_unbeaten(
     parts.sort_unstable_by_key(|p| p.0);
     let points: Vec<f64> = parts.into_iter().flat_map(|p| p.1).collect();
     // The widest group first: it is the longest single piece of work.
-    let mut groups: Vec<Vec<u32>> = groups.into_values().collect();
-    groups.sort_unstable_by_key(|g| std::cmp::Reverse(g.len()));
+    let mut groups: Vec<(Box<[u8]>, Vec<u32>)> = groups.into_iter().collect();
+    groups.sort_unstable_by_key(|g| std::cmp::Reverse(g.1.len()));
+    let old: &Known = known;
     let next = AtomicUsize::new(0);
     let kept = team(from.threads, stop, ask, |watch| {
-        let mut kept: Vec<u32> = Vec::new();
+        let mut kept: Vec<(usize, Vec<u32>)> = Vec::new();
         while watch.go_on() {
-            let Some(ids) = groups.get(next.fetch_add(1, Relaxed)) else { break };
-            kept.extend(unbeaten(ids, &points, dims, thin, watch));
+            let g = next.fetch_add(1, Relaxed);
+            let Some((key, ids)) = groups.get(g) else { break };
+            let seen = old.get(key).map_or(&[][..], |k| k);
+            kept.push((g, unbeaten(ids, &points, dims, thin, seen, watch)));
         }
         kept
     });
     if search.is_cancelled() {
         return Vec::new();
     }
-    kept.into_iter().flatten().collect()
+    let mut all = Vec::new();
+    for (g, ids) in kept.into_iter().flatten() {
+        if thin.memory > 0 {
+            let list = known.entry(groups[g].0.clone()).or_default();
+            for &i in ids.iter().take(thin.memory) {
+                list.extend_from_slice(&points[i as usize * dims..(i as usize + 1) * dims]);
+            }
+            if list.len() > thin.memory * dims {
+                strongest_points(list, dims, thin.memory);
+            }
+        }
+        all.extend(ids);
+    }
+    all
 }

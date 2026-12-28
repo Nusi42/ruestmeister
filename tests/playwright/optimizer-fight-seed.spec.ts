@@ -9,7 +9,7 @@
  *    champions that have since left the roster are dropped rather than seeded
  *    as dead rows;
  *  - the ID SPACES ARE DISTINCT in this fixture (roster ids 60/61, type ids
- *    1001/1002) and that is the point. The archive once stored `UnitView.id`
+ *    1001/1022) and that is the point. The archive once stored `UnitView.id`
  *    — the battle-INSTANCE id, a board slot — as if it were a roster id, and
  *    this spec passed anyway because the old fixture used numbers that were
  *    both at once. A fixture where the two spaces overlap cannot fail on the
@@ -44,7 +44,7 @@ import { enemyField, setEnemyField } from "./enemy-card";
 import { acceptConfirm, confirmDialog } from "./confirm";
 import { listedRows, subjectFrame, pickTeamNamed, openSubject } from "./picker";
 
-/** The mock roster is Kael (roster id 60, TYPE id 1001) and Athel (61, 1002).
+/** The mock roster is Kael (roster id 60, TYPE id 1001) and Athel (61, 1022).
  *
  *  A fight names TYPE ids, so these fixtures must never carry 60/61: those are
  *  roster ids, and a fixture that conflates the two is exactly what let the
@@ -52,7 +52,7 @@ import { listedRows, subjectFrame, pickTeamNamed, openSubject } from "./picker";
  *
  *  The "sold since the fight" champion is type id 2001, NOT 1003. Ascension
  *  variants of one champion differ only below `battle.skillKit.heroIdDivisor`
- *  (10), so 1001/1002/1003 are all the SAME champion to `sameChamp` — 1003
+ *  (10), so 1001/1003 are the SAME champion to `sameChamp` — 1003
  *  would resolve to Kael by the variant rule and never read as missing. A
  *  genuinely absent champion has to differ above the divisor. */
 /** Fights are grouped under "Today"/"Yesterday"/a date, so the fixture is
@@ -76,7 +76,7 @@ const FIGHT = {
   stageId: 1250,
   engineVersion: 11700,
   allies: ["Kael", "Athel"],
-  allyTypeIds: [1001, 1002],
+  allyTypeIds: [1001, 1022],
   enemies: ["Hellrazor"],
   enemyTypeIds: [22066],
   hasBoss: true,
@@ -95,7 +95,7 @@ const OLD_DAY_FIGHT = {
   key: "old-day",
   startedMs: FIGHT.startedMs - 3 * DAY_MS,
   allies: ["Athel"],
-  allyTypeIds: [1002],
+  allyTypeIds: [1022],
 };
 
 /** A fight whose champions are all gone from the roster. */
@@ -549,7 +549,7 @@ test("past eight battles the list can be filtered", async ({ page }) => {
     ...FIGHT,
     key: `many-${i}`,
     startedMs: FIGHT.startedMs - i * 60_000,
-    ...(i % 2 === 0 ? {} : { allies: ["Athel"], allyTypeIds: [1002] }),
+    ...(i % 2 === 0 ? {} : { allies: ["Athel"], allyTypeIds: [1022] }),
   }));
   await openOptimizer(page, many);
   await openSeedMenu(page);
@@ -799,7 +799,7 @@ test("a past battle can be kept as a team, with the build it wore", async ({ pag
   });
 
   // The champions who fought…
-  // Roster ids: typeId 1001 is Kael (60) and 1002 is Athel (61).
+  // Roster ids: typeId 1001 is Kael (60) and 1022 is Athel (61).
   expect(saved.order).toEqual([60, 61]);
   // …and THE BUILD THEY WORE, keyed by roster id exactly as a team's own
   // entries are. This is the first thing that ever read `FightSeedPick.gear`:
@@ -884,7 +884,7 @@ test("a team of six is never cut at the row's edge in a narrow window", async ({
   const six = {
     ...FIGHT,
     allies: ["A", "B", "C", "D", "E", "F"],
-    allyTypeIds: [1001, 1002, 1003, 1004, 1005, 1006],
+    allyTypeIds: [1001, 1022, 1003, 1004, 1005, 1006],
     enemies: ["E1", "E2", "E3", "E4", "E5"],
     enemyTypeIds: [22066, 22067, 22068, 22069, 22070],
   };

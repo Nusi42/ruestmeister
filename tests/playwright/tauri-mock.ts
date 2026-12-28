@@ -510,6 +510,11 @@ export const SUMMONS_DOC = {
   events: [],
 };
 
+/** Athel in the default store: a champion of her own beside Kael (1001), by
+ *  the game's id rule (SSOT heroIdDivisor = 10). Two rows of ONE kind are two
+ *  copies, which the app numbers ("Kael II"). */
+export const ATHEL_DISTINCT = 1022;
+
 export const DEFAULT_RESPONSES: Record<string, Responder> = {
   // ---- bridge / app shell -------------------------------------------------
   bridge_health: { state: "online", logged_in: true, scene: "Bastion" },
@@ -741,7 +746,6 @@ export const DEFAULT_RESPONSES: Record<string, Responder> = {
       champions: 0,
     },
   ],
-  store_get: storeDump(),
   store_sync: {
     account_id: "test-social-1",
     label: "Test Account",
@@ -905,10 +909,7 @@ export const DEFAULT_RESPONSES: Record<string, Responder> = {
   store_capture_hero: null,
 
   // ---- corpus lookups (offline in the real app too) -----------------------
-  hero_search: [
-    heroRow(1001, "Kael", "Dark Elves", "magic", "rare"),
-    heroRow(1002, "Athel", "Banner Lords", "force", "rare"),
-  ],
+  ...distinctHeroes(),
   // Champion-type base sheets, by exact type id. Empty by default: the stage
   // picker asks for whatever a wave fields, and a corpus that knows none of
   // them is the honest "no numbers for this champion" state. A spec that wants
@@ -1420,6 +1421,7 @@ function defaultConfig() {
       show_collection: true,
       show_vault: true,
       show_reserve: false,
+      tell_copies: true,
       view_champions: "table",
       view_picker: "grid",
       view_teams: "card",
@@ -1502,14 +1504,6 @@ export function heroRow(
   };
 }
 
-/**
- * The same two champions with DISTINCT base ids. The default store gives Kael
- * 1001 and Athel 1002, which under the game's own id rule (SSOT
- * heroIdDivisor = 10) are ascension VARIANTS of one hero — fine for gear and
- * filter specs, wrong for anything that reasons about "the same champion"
- * (a team refuses to field one hero twice). Specs on those surfaces use
- * this pair: Athel becomes 1022.
- */
 /** The move list's OPENING row — the board before anyone acted, which the
  *  recorder yields for any fight with a recorded turn. A fixture that lists
  *  a turn lists at least this row: the Battle page opens a board by ROW. */
@@ -1536,10 +1530,11 @@ export function openingRow() {
   };
 }
 
-export const ATHEL_DISTINCT = 1022;
+/** The two default champions' store and corpus, made anew: what
+ *  `DEFAULT_RESPONSES` holds, for a spec that changes one of them. */
 export function distinctHeroes(): Record<string, Responder> {
   return {
-    store_get: storeDump(ATHEL_DISTINCT),
+    store_get: storeDump(),
     hero_search: [
       heroRow(1001, "Kael", "Dark Elves", "magic", "rare"),
       heroRow(ATHEL_DISTINCT, "Athel", "Banner Lords", "force", "rare"),
@@ -1552,7 +1547,7 @@ export function distinctHeroes(): Record<string, Responder> {
  * selection, filters and the optimizer's empty states, small enough to read
  * in a failure message.
  */
-function storeDump(athelTypeId = 1002) {
+function storeDump() {
   return {
     accountId: "test-social-1",
     label: "Test Account",
@@ -1565,7 +1560,7 @@ function storeDump(athelTypeId = 1002) {
       // the filled and the empty identity cell are covered.
       champions: [
         champion(60, 1001, "Kael", { typeId: 1, level: 9, rank: "Rank3", activated: true }),
-        champion(61, athelTypeId, "Athel"),
+        champion(61, ATHEL_DISTINCT, "Athel"),
       ],
     },
     bonuses: {},

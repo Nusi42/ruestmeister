@@ -498,11 +498,7 @@ export default function HomePage() {
   const groupBox = (group: (typeof resourceGroups)[number]) => (
     <Box key={group.id === OTHER_GROUP ? "__other" : group.id}>
       <Typography variant="caps" sx={{ display: "block" }}>
-        {t(
-          group.id === OTHER_GROUP
-            ? "home.otherResources"
-            : (GROUP_LABELS[group.id] ?? "home.otherResources"),
-        )}
+        {t((group.id !== OTHER_GROUP && GROUP_LABELS[group.id]) || "home.otherResources")}
       </Typography>
       <ResourceRows
         rows={resourceRows(group.names, group.prefixes, group.rowOf)}

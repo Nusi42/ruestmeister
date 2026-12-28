@@ -16,7 +16,7 @@
  * `familyMs` tag moves on every content write, so the reload repaints
  * fresh either way.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   api,
   type AppConfig,
@@ -26,6 +26,8 @@ import {
   type KnownFamilies,
   type StoreDump,
 } from "../api";
+import { useCopyMarks, type MarkOf } from "../copyMarks";
+import { publishCopies } from "../copyNumberStore";
 import { preloadTypeSheets } from "../champIdentity";
 import { rowOfKind } from "../heroKind";
 import { useApp } from "../state";
@@ -60,7 +62,33 @@ const cache: {
  *  that never fetches (`fetch: false`) still paints what another fetched. */
 const listeners = new Set<() => void>();
 function emit(): void {
+  publishCopies(cache.data);
   for (const l of listeners) l();
+}
+
+const follow = (fn: () => void) => {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+};
+
+/** A champion type's row, for a leaf drawn by the hundred (a portrait): reads
+ *  what a page fetched, never fetches, and holds none of the account. */
+export const useHeroRow = (typeId: number): HeroRow | undefined =>
+  useSyncExternalStore(follow, () => rowOfKind(cache.heroes, typeId));
+
+const heroLookup =
+  (heroes: Map<number, HeroRow> | null, _marks: MarkOf) =>
+  (typeId: number): HeroRow | undefined =>
+    rowOfKind(heroes, typeId);
+
+/** A page's `heroOf`. Champions are named with it (`champDisplayName`, the
+ *  roster rows), and a name carries the copy's number: it is another function
+ *  whenever a number changes, so every name made with it is made again. */
+export function useHeroLookup(
+  heroes: Map<number, HeroRow> | null,
+): (typeId: number) => HeroRow | undefined {
+  const marks = useCopyMarks();
+  return useMemo(() => heroLookup(heroes, marks), [heroes, marks]);
 }
 
 /** What a page that loads the account its OWN way read — the Optimizer keeps
@@ -242,7 +270,13 @@ onTeamsSaved((accountId, teams) => {
  *  `onTeamsSaved`. */
 export function saveTeamsFromOutside(teams: Teams): void {
   if (!cache.data) return;
-  void saveTeamsToStore(cache.data.accountId, teams, cache.data.pieces, cache.data.teams);
+  void saveTeamsToStore(
+    cache.data.accountId,
+    teams,
+    cache.data.pieces,
+    cache.data.teams,
+    cache.data.champions,
+  );
 }
 
 /**
@@ -353,10 +387,7 @@ export function useAccount({ fetch = true }: { fetch?: boolean } = {}) {
     [],
   );
 
-  const heroOf = useCallback(
-    (typeId: number): HeroRow | undefined => rowOfKind(heroes, typeId),
-    [heroes],
-  );
+  const heroOf = useHeroLookup(heroes);
 
   // Tag edits are optimistic: state first, store after. The live sync poll
   // refetches on a timer, so a refetch that started before the write landed
@@ -376,7 +407,13 @@ export function useAccount({ fetch = true }: { fetch?: boolean } = {}) {
   // Optimizer's plan and snapshot writes must not lose to this cache's.
   const saveTeams = useCallback((teams: Teams) => {
     if (cache.data)
-      void saveTeamsToStore(cache.data.accountId, teams, cache.data.pieces, cache.data.teams);
+      void saveTeamsToStore(
+        cache.data.accountId,
+        teams,
+        cache.data.pieces,
+        cache.data.teams,
+        cache.data.champions,
+      );
   }, []);
 
   /** The gear-statistics record, as the upgrade run leaves it. Through the

@@ -16,6 +16,9 @@ import {
   newTeamBattle,
   normalizeTeamBattle,
   sameChamp,
+  champKey,
+  mapOurChamps,
+  type ChampRef,
   type FieldedTeam,
   type FightPlace,
   type PoolChamp,
@@ -142,7 +145,7 @@ export function fieldTeam(
     id,
     name: team.name,
     slots: members.slice(0, n),
-    bench: members.slice(n).map(({ type_id, name }) => ({ type_id, name })),
+    bench: members.slice(n),
     absent: team.order.flatMap((heroId) => {
       const gone = champById.has(heroId) ? undefined : team.absent[String(heroId)];
       return gone
@@ -237,6 +240,56 @@ export function skipsFollowMembers(was: Teams | null, now: Teams): Teams {
     const next = Object.keys(moved).length ? { ...search, skipSkills: moved } : search;
     out ??= { ...now, teams: { ...now.teams } };
     out.teams[id] = { ...team, battle: { ...team.battle, search: next } };
+  }
+  return out ?? now;
+}
+
+/**
+ * THE PLAN FOLLOWS ITS CHAMPIONS: it names a copy by her place among the
+ * team's copies of that champion (`ChampRef.nth`), so where a write moved,
+ * replaced or removed members, each place is counted again for the copy it
+ * meant. A copy put in another's seat takes her over; one who left leaves
+ * "any copy", as a plan carried to another team does (`rebindNodes`). Run on
+ * every team write, beside `skipsFollowMembers`.
+ *
+ * A write that changes the battle too (an undo, an import, an edit on both)
+ * already means its own order and stays as it is.
+ */
+export function plansFollowMembers(
+  was: Teams | null,
+  now: Teams,
+  /** A member's champion, any form (`champKey`); undefined = not known. */
+  kindOf: (heroId: number) => string | number | undefined,
+): Teams {
+  let out: Teams | null = null;
+  for (const [id, team] of Object.entries(now.teams)) {
+    const before = was?.teams[id];
+    if (!before || before.order === team.order) continue;
+    const holds = (t: Team) => {
+      const { plan, battleGoal, named } = t.battle;
+      return JSON.stringify([plan, battleGoal, named]);
+    };
+    const copiesOf = (order: number[], kind: string | number) =>
+      order.filter((h) => !isAbsentId(h) && kindOf(h) === kind);
+    const moved = <C extends ChampRef>(c: C): C => {
+      if (!c.nth) return c;
+      const kind = champKey(c.type_id);
+      const she = copiesOf(before.order, kind)[c.nth - 1];
+      if (she == null) return c;
+      const seat = team.order[before.order.indexOf(she)];
+      const heir =
+        seat != null && !before.order.includes(seat) && kindOf(seat) === kind ? seat : undefined;
+      const copies = copiesOf(team.order, kind);
+      const at = copies.indexOf(team.order.includes(she) ? she : (heir ?? NaN));
+      if (at === c.nth - 1 && copies.length > 1) return c;
+      const { nth: _was, ...any } = c;
+      return (at >= 0 && copies.length > 1 ? { ...any, nth: at + 1 } : any) as C;
+    };
+    const next = mapOurChamps(team.battle, moved);
+    if (JSON.stringify([next.plan, next.battleGoal, next.named]) === holds(team)) continue;
+    if (holds(before) !== holds(team)) continue;
+    out ??= { ...now, teams: { ...now.teams } };
+    out.teams[id] = { ...team, battle: { ...team.battle, ...next } };
   }
   return out ?? now;
 }

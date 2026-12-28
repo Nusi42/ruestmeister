@@ -1472,6 +1472,13 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "settings.boardEveryWeight": "Jedes von Hand gesetzte Gewicht",
   "settings.boardEveryWeightMid": "jedes von Hand gesetzte Gewicht",
   "settings.championLists": "Champion-Listen",
+  "settings.tellCopies": "Kopien unterscheiden",
+  "settings.tellCopiesLead":
+    "Jedes Exemplar eines Champions bekommt eine römische Nummer. Ein Porträt ohne Namen daneben zeigt sie.\nExemplare in der Reservehöhle bekommen keine.",
+  "settings.tellCopiesReset": "Zurücksetzen",
+  "settings.tellCopiesResetTitle": "Alle Exemplare neu nummerieren?",
+  "settings.tellCopiesResetDetail":
+    "Exemplare in einem Team kommen zuerst, dann die zuletzt eingesetzten, dann die stärksten. Ein Champion kann eine andere Nummer bekommen.\nNummern, die du selbst geändert hast, gehen verloren.",
   "settings.showByDefault": "Standardmäßig zeigen",
   "settings.placeCollection": "Sammlung",
   "settings.placeVault": "Haupthöhle",
@@ -1598,7 +1605,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "plans.dropHere": "Hier ablegen",
   "plans.dropAtTheEnd": "…oder am Ende",
   "field.title": "Team",
-  "field.problemBound": "{name} ({nth}) ist gebunden, aber das Team hat nur {copies} davon.",
+  "field.problemBound":
+    "Eine Fähigkeitspriorität nennt ein anderes Exemplar von {name}, aber das Team hat nur {copies}.",
   "field.problemTooManyPool": "{count} {count|one:Reserve|other:Reserven}, hier höchstens {max}.",
   "field.leads": "Führt das Team an",
   "field.leadsTip": "Das Team erhält die Aura des Champions.",
@@ -2499,6 +2507,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "champMenu.heading": "Champion",
   "champMenu.headingMany": "{count} {count|one:Champion|other:Champions}",
   "champMenu.tags": "Markierungen",
+  "champMenu.copyNumber": "Exemplar-Nummer",
+  "champMenu.copyNumberSwap": "Die beiden tauschen die Nummern.",
   "champMenu.showOnChampions": "Auf der Seite Champions anzeigen",
   "champMenu.lock": "Im Spiel sperren",
   "champMenu.lockDetail": "Schützt vor Verkauf, Futter und Fusionen.",
@@ -2898,9 +2908,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "cond.copy.aria": "Welches Exemplar",
   "cond.copy.any": "jedes Exemplar",
   "cond.copy.anyDetail": "das erste gefundene",
-  "cond.copy.bySlotOrder": "nach Position, vom ersten bis zum letzten",
-  "cond.copy.tip":
-    "Die App nummeriert Exemplare eines Champions nach Position, vom ersten bis zum letzten.",
+  "cond.copy.tip": "Welches Exemplar dieses Champions gemeint ist.",
   "cond.subject.ariaNamed": "Wer: {name}",
   "cond.subject.everyAlly": "jeder Verbündete",
   "cond.subject.rankedAlly": "der Verbündete mit dem…",
@@ -2923,6 +2931,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "Diese Zeile wird eine Gruppe.\nKlicke auf ihr +, um beim selben Gegner oder Verbündeten mehr zu prüfen.",
   "cond.count.stop": "Nicht mehr zählen",
   "cond.count.stopDetail": "Jede Zeile wird dann für sich geprüft.",
+  "cond.count.stopInsideDetail":
+    "Ihre Zeilen werden dann bei dem geprüft, den die Gruppe darum gerade zählt.",
   "cond.count.matched": "{n} von {all} passen.",
   "cond.subject.countedLead": "jeder, den diese Gruppe zählt, einer nach dem anderen",
   "cond.subject.namedEnemy": "ein Gegner, nach Name…",
@@ -3516,7 +3526,6 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "plan.cast.ownerAria": "Wer das einsetzt",
   "plan.cast.anyCopy": "Jedes Exemplar von {name}",
   "plan.cast.anyCopyDetail": "Jedes der beiden Exemplare",
-  "plan.cast.nthDetail": "Das {ordinal} Exemplar nach Position",
   "plan.cast.copiesTip":
     "Eine Fähigkeitspriorität für jedes Exemplar greift bei beiden.\nEine gebundene greift nur bei diesem Exemplar.",
   "plan.cast.singleTip": "Greift im Zug von {name}.",
@@ -3601,7 +3610,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "manual.plan.skillPriorities.whose":
     "Eine CAST-Fähigkeitspriorität wartet auf den Zug ihres eigenen Champions. In jedem anderen Zug überspringt der Plan sie.",
   "manual.plan.skillPriorities.copies":
-    "Ein Team kann zwei Exemplare eines Champions haben. Eine CAST-Fähigkeitspriorität gilt dann für ein beliebiges Exemplar, das 1. oder das 2. Klicke auf das Porträt, um zu wählen.",
+    "Ein Team kann zwei Exemplare eines Champions haben. Eine CAST-Fähigkeitspriorität gilt dann für ein beliebiges Exemplar oder nur für eines, etwa Kael II im Team. Klicke auf das Porträt, um zu wählen. Sie bleibt bei diesem Exemplar, wenn du Champions im Team verschiebst.",
   "manual.plan.build.kits":
     "{kits} listet deine Champions mit ihren Fähigkeiten. Zieh eine Fähigkeit in den Plan. Ein Klick auf eine Fähigkeit fügt sie am Ende an.",
   "manual.plan.build.other":
@@ -4839,6 +4848,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "{used} zeigt, wann ein Champion zuletzt in einem Kampf war, den die App aufgezeichnet oder gespielt hat. Grün heißt: in den letzten {recent} {recent|one:Tag|other:Tagen}. Gelb heißt: vor mehr als {old} {old|one:Tag|other:Tagen}. Andere Kämpfe zählen nicht.",
   "manual.champions.copies":
     "{copies} teilt die Liste in Champions, von denen du ein Exemplar hast, und solche mit zwei oder mehr. So findest du die Exemplare, die du als Futter nutzen könntest.",
+  "manual.champions.copyNumbers":
+    "Exemplare eines Champions haben eine Nummer, etwa Kael I und Kael II bei zwei Exemplaren. Ein Porträt ohne Namen zeigt sie in der Ecke. Die Nummer bleibt beim Exemplar, auch wenn du es auflevelst. Mit Rechtsklick auf einen Champion und {number} tauschst du zwei Nummern. {setting} in den Einstellungen schaltet die Nummern aus.",
   "manual.champions.foodFilter":
     "{food} zeigt, wen ein Farm-Lauf jetzt verbrauchen könnte. Es folgt den Futter-Einstellungen auf der Seite {farm} und deinen Futter-Markierungen. Verbinde zuerst das Spiel. Ohne Spiel können Champions für eine Fusion oder als Fraktionswächter als Futter erscheinen.",
   "manual.champions.guardian":
@@ -4889,7 +4900,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "manual.index.soulMid": "eine Seele",
   "manual.index.copyMid": "ein Exemplar",
   "manual.index.soulTick":
-    "Klicke auf {soul}, um sie in der Seelensammlung des Spiels anzuhaken. Ein zweiter Klick entfernt den Haken. Eine angehakte Seele hat einen Ring. Das Spiel muss verbunden sein. Nichts wird verkauft.",
+    "Klicke auf {soul}, um sie in der Seelensammlung des Spiels anzuhaken. Ein zweiter Klick entfernt den Haken. Eine angehakte Seele hat einen Rahmen wie ein ausgewählter Champion. Das Spiel muss verbunden sein. Nichts wird verkauft.",
   "manual.index.soulKept":
     "Seelen, die du vorher angehakt hast, bleiben angehakt. Ein Haken, den du im Spiel setzt, erscheint auch hier.",
   "manual.index.soulAwaken":
@@ -5457,7 +5468,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "queue.restartConfirmDetail":
     "{n} {n|one:fertiger Eintrag läuft|other:fertige Einträge laufen} noch einmal und {n|one:gibt|other:geben} {held} {held|one:behaltenes Teil|other:behaltene Teile} frei.",
   "queue.npSetup": "{what} · {nth} von {total}",
-  "queue.npStage": "{n}/3 · {label}",
+  "queue.npStage": "{n}/{all} · {label}",
   "queue.npStopped": "Gestoppt",
   "queue.npEvaluated": "{n} bewertet",
   "queue.npGain": "Gewinn · {ago}",
@@ -6011,7 +6022,6 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "ordinal.second": "2.",
   "ordinal.third": "3.",
   "ordinal.nth": "{n}.",
-  "plan.champCopy": "{name} ({ordinal})",
   "plan.skillSlot": "A{n}",
   "plan.kind.ifMid": "Bedingung",
   "plan.kind.castMid": "Fähigkeit einsetzen",
@@ -6073,8 +6083,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "plan.why.notShownInPvp": "Wird im PvP nicht gezeigt",
   "plan.why.notTheirTurn": "{name} ist nicht dran",
   "plan.why.skillExcludesSelf": "Fähigkeit kann nicht auf ihren Anwender zielen",
-  "plan.why.noNthCopy": "Kein {ordinal} Exemplar im Team",
-  "plan.why.notNthCopyTurn": "Nicht der Zug des {ordinal} Exemplars",
+  "plan.why.noNthCopy": "{name} ist nicht im Team",
   "plan.why.notInThisForm": "Fähigkeit nicht in dieser Form",
   "plan.why.skillNotInKit": "Fähigkeit nicht im Kit",
   "plan.why.onCooldown": "Fähigkeit in Abklingzeit ({turns})",
@@ -7250,6 +7259,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.fileNotBackup": "Das ist keine Sicherungsdatei: {error}",
   "backend.fileNotTeam": "Das ist keine Team-Datei: {error}",
   "backend.fileNotAccount": "Das ist keine Kontodatei: {error}",
+  "backend.accountFileDamaged": "Diese Kontodatei ist beschädigt. Lass dir eine neue schicken.",
   "backend.accountAlreadyHere":
     "Dieses Konto ist schon in deiner App. Eine Datei kann es nicht ersetzen.",
   "backend.accountFilesGone": "Diese Dateien sind nicht mehr da.",
@@ -10029,6 +10039,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "agentAsk.open": "{place} im Spiel öffnen?",
   "agentAsk.teams.delete": "Das Team {team} löschen?",
   "agentAsk.tags.delete": "Die Markierung {tag} überall löschen, wo sie genutzt wird?",
+  "agentAsk.copies.reset":
+    "Alle Exemplare von Champions neu nummerieren? Von Hand geänderte Nummern gehen verloren.",
   "agentAsk.game.lockChampions": "{names} im Spiel sperren?",
   "agentAsk.game.unlockChampions": "{names} im Spiel entsperren?",
   "agentAsk.game.openTeamPlace": "{place} im Spiel für {team} öffnen?",

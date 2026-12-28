@@ -384,7 +384,8 @@ weight** goes back. **Old battles count less** and **Learn from** work as on
 
 **Champion lists**: **Show by default** (Collection, Vault, Reserve Vault)
 and the view each list opens with: **Champions page**, **Champion picker**,
-**Teams page**.
+**Teams page**. **Tell copies apart** gives copies of one champion a number,
+such as Kael II. **Reset** numbers them all again.
 
 **Optimizer runs**: **Keep top** builds per run. **Auto-finish after**
 seconds without a better build. **Processor cores** only changes speed.

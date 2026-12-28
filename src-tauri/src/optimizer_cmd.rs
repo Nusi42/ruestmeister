@@ -10,7 +10,7 @@ use appconfig::{app_messages, err_msg, UiMsg};
 use gamelink::surface::surface;
 use optimizer::pool::{self, GameRules, PoolReport, UiSettings};
 use optimizer::{
-    EhpCurve, MasteryDef, Outcome, Piece, Progress, SearchPhase, SetDef, SlotReduction,
+    EhpCurve, MasteryDef, Outcome, Piece, Progress, SearchPhase, SetDef, SlotReduction, SLOTS,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -913,7 +913,7 @@ pub async fn optimizer_run_account(
                     let builds = (p.top)();
                     // Keep-alive polls (the warm start's) materialize no
                     // builds — an empty interim must not clear the Results
-                    // list the minis already populated.
+                    // list an earlier interim filled.
                     if !builds.is_empty() {
                         last_top = std::time::Instant::now();
                         let _ = app.emit(
@@ -1142,10 +1142,7 @@ pub fn optimizer_cancel(state: State<'_, OptimizerState>) {
 
 /// Parks the calling search thread while the soft-pause flag is up; a cancel
 /// breaks the park (the run then ends normally). Returns the parked duration
-/// so wall-clock accounting stays honest. Accepted wart of a SOFT pause: the
-/// search's internal seed/wave budgets are absolute deadlines, so a pause
-/// spanning one spends it and the resumed run may go straight to the
-/// exhaustive pass — exactness is unaffected.
+/// so wall-clock accounting stays honest.
 fn block_while_paused(paused: &AtomicBool, cancel: &AtomicBool) -> std::time::Duration {
     if !paused.load(Ordering::SeqCst) {
         return std::time::Duration::ZERO;
@@ -1393,7 +1390,7 @@ pub fn optimizer_set_ignore_def() -> HashMap<i64, Vec<f64>> {
             let per = pieces_of.get(&g.set).copied().unwrap_or(0);
             let arr: Vec<f64> = if per > 0 {
                 // Classic set: reported count = completions → worn = c·per.
-                (0..=9 / per).map(|c| g.ig[(c * per).min(9)]).collect()
+                (0..=SLOTS / per).map(|c| g.ig[(c * per).min(SLOTS)]).collect()
             } else {
                 g.ig.to_vec() // variable set: reported count = worn pieces
             };

@@ -1658,6 +1658,13 @@ const enUS = {
   "settings.boardEveryWeight": "Every weight set by hand",
   "settings.boardEveryWeightMid": "every weight set by hand",
   "settings.championLists": "Champion lists",
+  "settings.tellCopies": "Tell copies apart",
+  "settings.tellCopiesLead":
+    "Copies of one champion get a number: Kael I, Kael II. A portrait with no name beside it shows the number.\nCopies in the Reserve Vault get none.",
+  "settings.tellCopiesReset": "Reset",
+  "settings.tellCopiesResetTitle": "Number all copies again?",
+  "settings.tellCopiesResetDetail":
+    "Copies in a team come first, then the last used, then the strongest. A champion can get another number.\nNumbers you changed yourself are lost.",
   "settings.showByDefault": "Show by default",
   "settings.placeCollection": "Collection",
   "settings.placeVault": "Vault",
@@ -1813,7 +1820,7 @@ const enUS = {
   "field.title": "Team",
 
   // Team problems, one whole sentence per case.
-  "field.problemBound": "{name} ({nth}) is bound, but the team has only {copies} of them.",
+  "field.problemBound": "A skill priority names another {name}, but the team has only {copies}.",
   "field.problemTooManyPool": "{count} {count|one:reserve|other:reserves}, {max} at most here.",
 
   // ── Team tab: roster pane ───────────────────────────────────────────
@@ -2795,6 +2802,8 @@ const enUS = {
   "champMenu.heading": "Champion",
   "champMenu.headingMany": "{count} {count|one:champion|other:champions}",
   "champMenu.tags": "Tags",
+  "champMenu.copyNumber": "Copy number",
+  "champMenu.copyNumberSwap": "The two swap numbers.",
   "champMenu.showOnChampions": "Show on the Champions page",
   "champMenu.lock": "Lock in the game",
   "champMenu.lockDetail": "The game keeps them safe from selling, food and fusions.",
@@ -3305,8 +3314,7 @@ const enUS = {
   "cond.copy.aria": "Which copy",
   "cond.copy.any": "any copy",
   "cond.copy.anyDetail": "the first one found",
-  "cond.copy.bySlotOrder": "by position, first to last",
-  "cond.copy.tip": "The app numbers copies of one champion by position, first to last.",
+  "cond.copy.tip": "Which copy of this champion you mean.",
 
   // Subjects — who the condition is about.
   "cond.subject.ariaNamed": "Subject: {name}",
@@ -3332,6 +3340,8 @@ const enUS = {
     "This line becomes a group.\nClick its + to check more on the same enemy or ally.",
   "cond.count.stop": "Stop counting",
   "cond.count.stopDetail": "Each line is then checked on its own.",
+  "cond.count.stopInsideDetail":
+    "Its lines are then checked on the one the group around it is counting.",
   "cond.count.matched": "{n} of {all} match.",
   "cond.subject.countedLead": "each one this group counts, one at a time",
   "cond.subject.namedEnemy": "an enemy, by name…",
@@ -3982,7 +3992,6 @@ const enUS = {
   "plan.cast.ownerAria": "Who casts this",
   "plan.cast.anyCopy": "Any {name}",
   "plan.cast.anyCopyDetail": "Either copy",
-  "plan.cast.nthDetail": "The {ordinal} copy by position",
   "plan.cast.copiesTip":
     "A skill priority for any copy fires for either one.\nA bound one fires for that copy only.",
   "plan.cast.singleTip": "Fires on {name}'s turn.",
@@ -4075,7 +4084,7 @@ const enUS = {
   "manual.plan.skillPriorities.whose":
     "A CAST skill priority waits for its own champion's turn. On every other turn the plan skips it.",
   "manual.plan.skillPriorities.copies":
-    "A team can hold two copies of one champion. A CAST skill priority is then for any copy, the 1st or the 2nd. Click its portrait to pick.",
+    "A team can hold two copies of one champion. A CAST skill priority is then for any copy or for one of them, such as Kael II. Click its portrait to pick. It stays with that copy when you move champions in the team.",
   "manual.plan.build.kits":
     "{kits} lists your champions with their skills. Drag a skill into the plan. Click a skill to add it at the end.",
   "manual.plan.build.other":
@@ -5296,6 +5305,8 @@ const enUS = {
     "{used} is when a champion was last in a battle the app recorded or played. Green is within {recent} {recent|one:day|other:days} and amber is more than {old} {old|one:day|other:days} ago. Other battles do not count.",
   "manual.champions.copies":
     "{copies} splits the list into champions you have one copy of and those with two or more. So you find the copies you could use as food.",
+  "manual.champions.copyNumbers":
+    "Copies of one champion have a number: Kael I, Kael II. A portrait without a name shows it in its corner. The number stays with the copy when you level it. Right-click a champion and open {number} to swap two. {setting} in Settings turns the numbers off.",
   "manual.champions.foodFilter":
     "{food} shows who a farm run could use up now. It follows the food settings on the {farm} page and your food marks. Connect the game first. Without it, champions kept for a fusion or as faction guardians can show as food.",
   "manual.champions.guardian":
@@ -5346,7 +5357,7 @@ const enUS = {
   "manual.index.soulMid": "a soul",
   "manual.index.copyMid": "a copy",
   "manual.index.soulTick":
-    "Click {soul} to tick it in the game's Soul Collection. Click it again to untick it. A ticked soul has a ring. The game must be connected. Nothing is sold.",
+    "Click {soul} to tick it in the game's Soul Collection. Click it again to untick it. A ticked soul has the same frame as a selected champion. The game must be connected. Nothing is sold.",
   "manual.index.soulKept":
     "Souls you ticked before stay ticked. A tick you make in the game shows here too.",
   "manual.index.soulAwaken":
@@ -6009,7 +6020,7 @@ const enUS = {
 
   // The live block — what is being searched, and how far along it is.
   "queue.npSetup": "{what} · {nth} of {total}",
-  "queue.npStage": "{n}/3 · {label}",
+  "queue.npStage": "{n}/{all} · {label}",
   "queue.npStopped": "Stopped",
   "queue.npEvaluated": "{n} evaluated",
   "queue.npGain": "Gain · {ago}",
@@ -6641,7 +6652,6 @@ const enUS = {
   "ordinal.nth": "{n}th",
 
   // ── Plans: the decision board ────────────────────────────────────────────
-  "plan.champCopy": "{name} ({ordinal})",
   // A generic kit slot: a plan's skill index is actor-relative, so no captured
   // kit can name the skill it stands for.
   "plan.skillSlot": "A{n}",
@@ -6710,8 +6720,7 @@ const enUS = {
   "plan.why.notShownInPvp": "Not shown in PvP",
   "plan.why.notTheirTurn": "Not {name}'s turn",
   "plan.why.skillExcludesSelf": "Skill can't target its caster",
-  "plan.why.noNthCopy": "No {ordinal} copy on the team",
-  "plan.why.notNthCopyTurn": "Not the {ordinal} copy's turn",
+  "plan.why.noNthCopy": "{name} is not on the team",
   "plan.why.notInThisForm": "Skill not in this form",
   "plan.why.skillNotInKit": "Skill not in kit",
   "plan.why.onCooldown": "Skill on cooldown ({turns})",
@@ -8137,6 +8146,7 @@ const enUS = {
   "backend.fileNotBackup": "This isn't a backup file: {error}",
   "backend.fileNotTeam": "This isn't a team file: {error}",
   "backend.fileNotAccount": "This isn't an account file: {error}",
+  "backend.accountFileDamaged": "This account file is damaged. Ask for a new one.",
   "backend.accountAlreadyHere": "This account is already in your app. A file can't replace it.",
   "backend.accountFilesGone": "These files are no longer there.",
   "backend.fileTooNew":
@@ -10933,6 +10943,8 @@ const enUS = {
   "agentAsk.open": "Open {place} in the game?",
   "agentAsk.teams.delete": "Delete the team {team}?",
   "agentAsk.tags.delete": "Delete the tag {tag} everywhere it is used?",
+  "agentAsk.copies.reset":
+    "Number all copies of champions again? Numbers changed by hand are lost.",
   "agentAsk.game.lockChampions": "Lock {names} in the game?",
   "agentAsk.game.unlockChampions": "Unlock {names} in the game?",
   "agentAsk.game.openTeamPlace": "Open {place} in the game for {team}?",

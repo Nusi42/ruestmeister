@@ -61,6 +61,8 @@ import {
   TruncatedText,
 } from "./components";
 import { historySkillLabel, kitSlotLabel } from "./fightHistory";
+import { CopyBadge } from "./copyBadge";
+import type { CopyMark } from "./copyMarks";
 import { ChampFace } from "./champFaceParts";
 import { MasteryIcon } from "./champIdentity";
 import gameSurface from "./gameSurface";
@@ -1170,16 +1172,20 @@ export function Face({
   typeId,
   name,
   size = CONTROLS.moves.face,
+  copy = null,
 }: {
   typeId: number;
   name: string | null;
   size?: number;
+  /** Which copy she is, where the host knows (`usePlanCopy`). */
+  copy?: CopyMark | null;
 }) {
   const box = { width: size, height: size, flexShrink: 0 };
   if (!typeId) return <Box sx={box} />;
   return (
-    <Box sx={{ ...box, lineHeight: 0 }}>
+    <Box sx={{ ...box, lineHeight: 0, ...(copy && { position: "relative" }) }}>
       <GameIcon kind="hero" id={typeId} size={size} round fallback={(name ?? "?").slice(0, 1)} />
+      {copy && <CopyBadge mark={copy} face={size} />}
     </Box>
   );
 }

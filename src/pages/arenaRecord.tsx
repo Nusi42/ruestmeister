@@ -43,7 +43,7 @@ import {
   type UnitBuild,
 } from "../arenaLog";
 import { Face } from "../moveList";
-import { FaceStrip } from "../rosterPicker";
+import { artFaces, FaceStrip } from "../rosterPicker";
 import { useLiveBanMenu } from "../liveBanMenu";
 import { grouped, signed, since, type Period } from "../arenaStats";
 import {
@@ -1261,7 +1261,7 @@ const shadeOf = (all: number) => (p: number | null) =>
 type MetCardProps = { games: Game[]; scope: MetScope; heroOf: HeroOf };
 
 const facesOf = (heroOf: HeroOf, ids: number[]) =>
-  ids.map((typeId) => ({ typeId, name: champName(heroOf, typeId) }));
+  artFaces(ids, (typeId) => champName(heroOf, typeId));
 
 export function HeadToHeadTab(props: BookProps) {
   const t = useT();

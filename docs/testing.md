@@ -410,14 +410,12 @@ More comes with that import:
 - **Fixtures must match the real shape exactly.** The Home page reads
   `doc.trigger.mode` unguarded; a missing key is a blank screen, not a warning.
   When a fixture mirrors a source-side default (`emptyDoc()`), keep them in step.
-- **The default two champions are VARIANTS of one hero.** Kael is type 1001
-  and Athel 1002, and under the game's own id rule (SSOT `heroIdDivisor` =
-  10) those are ascension variants of the same champion — fine for gear and
-  filter specs, wrong for anything that reasons about "the same champion" (a
-  plan made for Kael fits Athel). Specs on the team-fight surfaces spread
-  **`distinctHeroes()`** into their
-  overrides, which gives Athel `ATHEL_DISTINCT` (1022) in both the store and
-  the hero corpus.
+- **The default two champions are two heroes**: Kael is type 1001, Athel
+  1022 (`ATHEL_DISTINCT`). By the game's own id rule (SSOT `heroIdDivisor` =
+  10) two types that differ only in the last digit are ascension variants of
+  ONE champion, and two rows of one champion are copies, which the app numbers
+  ("Kael II"). So a fixture that means another champion takes an id above the
+  last digit.
 - **Drag gestures** (dnd-kit) are driven with `page.mouse`: down on the
   source, a nudge of a dozen pixels (the pointer sensor arms after a short
   travel), a stepped move to the target, up. Every drag on the Teams page's

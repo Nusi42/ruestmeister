@@ -33,7 +33,7 @@ function dump(queueEntries: unknown[] = [], opts: { trioMembers?: number[] } = {
   return {
     ...base,
     champions: {
-      champions: [championRow(60, 1001), championRow(61, 1002), championRow(62, 1003)],
+      champions: [championRow(60, 1001), championRow(61, 1022), championRow(62, 1003)],
     },
     bonuses: {
       heroes: {
@@ -217,7 +217,9 @@ test("a reserving champion an entry already builds is refused, and says which", 
   const keep = page.getByRole("button", { name: "Keep in queue", exact: true });
   await expect(keep).toBeDisabled();
   await keep.hover({ force: true });
-  await expect(page.getByText(/Trio already has Kael in that gear group/).first()).toBeVisible();
+  await expect(
+    page.getByText(/Trio already has Kael\sII in that gear group/).first(),
+  ).toBeVisible();
 });
 
 test("editing a cued team's members never takes an entry out", async ({ page }) => {

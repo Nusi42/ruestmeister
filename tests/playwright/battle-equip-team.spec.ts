@@ -26,7 +26,7 @@ function dump(kaelWears: number) {
     champions: {
       champions: [
         championRow(60, 1001, { "1": kaelWears }),
-        championRow(61, 1002, kaelWears === 9002 ? {} : { "1": 9002 }),
+        championRow(61, 1022, kaelWears === 9002 ? {} : { "1": 9002 }),
       ],
     },
     teams: {
@@ -109,7 +109,7 @@ test("a Grim Forest team counts its whole pool, not the first five", async ({ pa
   const store = dump(9001);
   // Kael (drifted) is SIXTH: the fight picks its five from the whole deck.
   const pool = [62, 63, 64, 65];
-  store.champions.champions.push(...pool.map((id) => championRow(id, 1002, {})));
+  store.champions.champions.push(...pool.map((id) => championRow(id, 1022, {})));
   store.teams.teams.p1 = teamOf([61, ...pool, 60], {
     name: "CB team",
     entries: {

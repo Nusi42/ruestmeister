@@ -28,18 +28,18 @@ import {
   whenStamp,
 } from "./components";
 import { useT, type TranslateFn } from "./i18n";
-import { grouped } from "./i18n/locale";
+import { grouped, sizeOf } from "./i18n/locale";
 import { FLOATING_NOTE_MS } from "./motion";
-import { sizeOf } from "./pages/backupCard";
 import { useApp } from "./state";
 import { CONTROLS, TABULAR } from "./theme";
 
 type Request =
   | { kind: "export"; accountId: string; name: string }
-  | { kind: "import"; path: string; file: AccountFilePeek }
+  | { kind: "import"; nth: number; path: string; file: AccountFilePeek }
   | { kind: "error"; text: string };
 
 let request: Request | null = null;
+let imports = 0;
 const listeners = new Set<() => void>();
 function show(next: Request | null) {
   request = next;
@@ -57,7 +57,8 @@ export function openAccountExport(accountId: string, name: string) {
 /** Reads the file and asks before anything is imported; rejects with the
  *  reason when it is no account file this app can take. */
 export async function openAccountImport(path: string): Promise<void> {
-  show({ kind: "import", path, file: await api.accountFileRead(path) });
+  const file = await api.accountFileRead(path);
+  show({ kind: "import", nth: ++imports, path, file });
 }
 
 /** The account menu's Import: pick a file, then the same dialog a drop opens. */
@@ -89,11 +90,18 @@ export function AccountFileHost() {
     return () => clearTimeout(timer);
   }, [now]);
   if (now == null) return null;
-  const close = () => show(null);
+  // Only what THIS dialog asked: another file may have been dropped while its
+  // import ran, and its dialog stands there now.
+  const close = () => {
+    if (request === now) show(null);
+  };
   if (now.kind === "error") return <FloatingNote text={now.text} tone="error" />;
   if (now.kind === "export")
-    return <ExportDialog accountId={now.accountId} name={now.name} onClose={close} />;
-  return <ImportDialog path={now.path} file={now.file} onClose={close} />;
+    return (
+      <ExportDialog key={now.accountId} accountId={now.accountId} name={now.name} onClose={close} />
+    );
+  // Another file dropped while the dialog stands: its own name, not the last one's.
+  return <ImportDialog key={now.nth} path={now.path} file={now.file} onClose={close} />;
 }
 
 function Head(props: { children: ReactNode }) {
@@ -326,7 +334,7 @@ function Fact(props: { label: string; children: string }) {
 function ImportDialog(props: { path: string; file: AccountFilePeek; onClose: () => void }) {
   const { path, file, onClose } = props;
   const t = useT();
-  const { refreshAccounts, setViewAccount } = useApp();
+  const { reloadStore, setViewAccount } = useApp();
   const inGame = file.label ?? t("account.unnamed");
   const [name, setName] = useState(file.imported_as ?? file.label ?? "");
   const [busy, setBusy] = useState(false);
@@ -338,7 +346,7 @@ function ImportDialog(props: { path: string; file: AccountFilePeek; onClose: () 
     setError(null);
     try {
       const id = await api.accountImport(path, name);
-      await refreshAccounts();
+      await reloadStore();
       setViewAccount(id);
       onClose();
     } catch (e) {

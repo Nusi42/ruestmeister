@@ -8,7 +8,7 @@
  */
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
-import { distinctHeroes, heroRow, mockTauri, readInvokeLog } from "./tauri-mock";
+import { afterCommand, distinctHeroes, heroRow, mockTauri, readInvokeLog } from "./tauri-mock";
 
 /** Kael's kind (his copy is type 1001), and Siphi's, whom nobody owns. */
 const KAEL = 1000;
@@ -34,7 +34,7 @@ const soul = (baseTypeId: number, grade: number, count: number) => ({
   count,
 });
 
-async function openIndex(page: Page, souls: unknown[], ticked: unknown[] = []) {
+async function openIndex(page: Page, souls: unknown[], ticked: unknown = []) {
   const heroes = distinctHeroes();
   await mockTauri(page, {
     overrides: {
@@ -183,7 +183,7 @@ test("a click on a soul ticks it in the game's Soul Collection", async ({ page }
   ]);
 });
 
-test("a soul the game holds ticked wears a ring here", async ({ page }) => {
+test("a soul the game holds ticked wears the frame of a selected champion", async ({ page }) => {
   // Two 6★ souls, one of them ticked in the game's Soul Collection.
   await openIndex(
     page,
@@ -194,9 +194,38 @@ test("a soul the game holds ticked wears a ring here", async ({ page }) => {
   const faces = page.locator(`[data-soul-line="${KAEL}"] [data-soul]`);
   await expect(faces.and(page.locator("[data-ticked]"))).toHaveCount(1);
   await expect(faces.first()).toHaveAttribute("data-ticked", "true");
+  // Frame and tint, on this one alone.
+  const look = (i: number) =>
+    faces
+      .nth(i)
+      .locator(":scope > div")
+      .first()
+      .evaluate((e) => [getComputedStyle(e).borderTopColor, getComputedStyle(e).backgroundColor]);
+  const clear = "rgba(0, 0, 0, 0)";
+  expect(await look(0)).not.toContain(clear);
+  expect(await look(1)).toEqual([clear, clear]);
 });
 
-test("a click on a ringed soul unticks it; the others stay ticked", async ({ page }) => {
+test("of equal souls the one clicked wears the tick", async ({ page }) => {
+  const id = soul(KAEL, 5, 3).id;
+  await openIndex(
+    page,
+    [soul(KAEL, 6, 1), soul(KAEL, 5, 3)],
+    afterCommand("select_soul_in_game", [], [{ id, count: 1 }]),
+  );
+  await page.getByRole("button", { name: "Souls", exact: true }).click();
+  const faces = page.locator(`[data-soul-line="${KAEL}"] [data-soul]`);
+  await faces.nth(3).click();
+  await expect(faces.nth(3)).toHaveAttribute("data-ticked", "true");
+  await expect(faces.and(page.locator("[data-ticked]"))).toHaveCount(1);
+  if (process.env.SOUL_SHOT) {
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: process.env.SOUL_SHOT });
+  }
+});
+
+test("a click on a ticked soul unticks it; the others stay ticked", async ({ page }) => {
   // Two 6★ souls, one ticked; the 5★ one ticked too.
   await openIndex(
     page,

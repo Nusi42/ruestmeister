@@ -26,7 +26,7 @@ function dump() {
       champions: [
         championRow(70, 1006, nine),
         championRow(71, 1001, { "1": 9201 }),
-        championRow(72, 1002, {}),
+        championRow(72, 1022, {}),
       ],
     },
   };
@@ -45,7 +45,7 @@ test("equipment states filter as a union and clear as one chip", async ({ page }
   await mockTauri(page, {
     overrides: {
       store_get: dump(),
-      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1002, "Athel")],
+      hero_search: [heroRow(1006, "Sigmund"), heroRow(1001, "Kael"), heroRow(1022, "Athel")],
     },
   });
   await page.goto("/");

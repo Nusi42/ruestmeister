@@ -32,9 +32,12 @@ import { ChampFace } from "./champFaceParts";
 import type { FaceSource } from "./faceCard";
 import { useT, type TranslateFn } from "./i18n";
 import { rarityName } from "./relics";
+import { OwnCopyBadge } from "./copyBadge";
+import { compareCopies, nameWithCopy } from "./copyMarks";
 import { ChampBadgeRow, type IdentitySubject } from "./champIdentity";
 import { type ChampLocation } from "./optimizer/model";
 import { AFFINITY_ROSTER_ORDER, RARITY_ORDER } from "./heroKind";
+import { useHeroRow } from "./optimizer/useAccount";
 import { shortName } from "./stats";
 import { GameIcon } from "./icons";
 import { CONTROLS, RARITY_COLORS, STAR_COLORS } from "./theme";
@@ -58,7 +61,7 @@ const lastIfMissing = (order: string[], v: string | null) => {
  * The in-game roster order: the game's champion list sorted By Rank, its
  * default (SSOT `heroType._orderComment`). Stars ↓, level ↓, ascension ↓,
  * rarity ↓, empowerment ↓, awakening ↓, affinity (Void highest), base id ↓,
- * newest copy first.
+ * then the copy's number, else newest copy first.
  */
 export function rosterOrder(a: RosterChamp, b: RosterChamp): number {
   return (
@@ -70,6 +73,7 @@ export function rosterOrder(a: RosterChamp, b: RosterChamp): number {
     b.blessingGrade - a.blessingGrade ||
     affinityRank(b.affinity) - affinityRank(a.affinity) ||
     b.baseId - a.baseId ||
+    compareCopies(a, b) ||
     b.id - a.id
   );
 }
@@ -147,7 +151,7 @@ export function hasFactionLabel(name: string | null | undefined): boolean {
  *  would not fit (the portrait grid). Placeholder-aware and falls back to the
  *  full name, exactly like the battle cards — same helper, one behaviour. */
 export function rosterShortName(c: RosterChamp): string {
-  return shortName({ short_name: c.shortName, name: c.name, type_id: c.typeId });
+  return nameWithCopy(shortName({ short_name: c.shortName, name: c.name, type_id: c.typeId }), c);
 }
 
 // ---- roster vocabulary the filter catalog reads --------------------------
@@ -177,6 +181,7 @@ export function ChampAvatar({
   identity,
   badgeSize,
   badgesInside,
+  copy,
 }: {
   champ: RosterChamp;
   size?: number;
@@ -194,6 +199,9 @@ export function ChampAvatar({
   /** The bottom row sits on the art rather than hanging below it
    *  (`ChampBadgeRow`'s `inside`). */
   badgesInside?: boolean;
+  /** NO NAME stands beside this portrait: it says which copy she is.
+   *  "bare" = only while its table hides the names. */
+  copy?: boolean | "bare";
 }) {
   const border = (champ.rarity && RARITY_COLORS[champ.rarity]) || "transparent";
   const grade = Math.max(0, Math.min(6, champ.grade));
@@ -248,12 +256,15 @@ export function ChampAvatar({
       inside={badgesInside}
     />
   );
-  if (!stars && !badges) return frame;
+  if (!stars && !badges && !copy) return frame;
   return (
-    <Box sx={{ position: "relative", flexShrink: 0 }}>
+    <Box data-portrait-box="" sx={{ position: "relative", flexShrink: 0 }}>
       {frame}
       {stars && <StarRow count={grade} ascended={ascended} awakened={awakened} />}
       {badges}
+      {copy && (
+        <OwnCopyBadge id={champ.id} typeId={champ.typeId} face={size} bare={copy === "bare"} />
+      )}
     </Box>
   );
 }
@@ -326,7 +337,10 @@ export function FaceStrip({
   seats = false,
   affinity = false,
   stars = false,
+  named = false,
 }: {
+  /** Her name stands beside the strip: the face wears no copy number. */
+  named?: boolean;
   /** The faces to draw, in board order. A roster row draws her portrait
    *  with its rarity frame; an `ArtFace` (a type id and a name — an archived
    *  fight's ally, who may not be on the roster at all) draws the shipped
@@ -459,9 +473,10 @@ export function FaceStrip({
                 stars={stars}
                 affinity={affinity}
                 badgeSize={CONTROLS.champBadgeRow.markStrip}
+                copy={!named}
               />
             ) : (
-              <ArtAvatar face={c} size={size} />
+              <ArtAvatar face={c} size={size} copy={!named} />
             )}
             {mark && (
               <Box
@@ -542,8 +557,8 @@ export function FaceStrip({
         // It is deliberately its own small thing rather than a `CountBadge`:
         // that one is 18px tall with room for a word, so "+293" spanned two
         // faces and sat across the middle of them.
-        // This is one line of digits in the bottom-right corner, where a
-        // portrait carries the least of its subject. Its hover is the WHOLE
+        // This is one line of digits in the top-right corner: the one below
+        // it is the copy's number. Its hover is the WHOLE
         // team (`TeamPlate`), not just the ones it stands for.
         <IconLabel
           label={t("faceStrip.teamCount", { count: all })}
@@ -618,19 +633,35 @@ export type ArtFace = {
   /** The account's copy, where the face is one of ours: her card is then
    *  hers, not a stranger's. */
   id?: number;
-  /** Her rarity, where the caller knows it: the frame then wears its colour,
-   *  as a roster portrait's does. */
+  /** Her rarity where the caller knows better than the game's list, which the
+   *  portrait reads itself (`ArtAvatar`). */
   rarity?: string | null;
 };
+
+/** Champions a list knows by type id, as faces. `heroIdOf`: the account's copy
+ *  in place `i`, where that is known (a battle's build names who fought) — she
+ *  then wears her number. Never for an enemy, and never a guess. */
+export const artFaces = (
+  typeIds: readonly number[],
+  nameOf: (typeId: number) => string | null | undefined,
+  heroIdOf?: (i: number) => number | undefined,
+): ArtFace[] =>
+  typeIds.map((typeId, i) => ({
+    typeId,
+    name: nameOf(typeId) ?? null,
+    id: heroIdOf?.(i) || undefined,
+  }));
 
 /** A face's name in words, with the empower level that tells two copies
  *  apart. A capture that kept no name says so in words, never the type id
  *  (that stays the portrait's `alt`, where evidence belongs). */
 function faceName(t: TranslateFn, c: RosterChamp | ArtFace): string {
-  return isRosterChamp(c) && c.empower > 0
+  if (!isRosterChamp(c)) return c.name == null ? t("champion.gone") : nameWithCopy(c.name, c);
+  const name = c.name == null ? null : nameWithCopy(c.name, c);
+  return c.empower > 0
     ? // name-mark-allow: drawn in the name look by its caller (ChampName, the plate's own name)
-      t("faceStrip.nameEmpowered", { name: c.name ?? "", empower: c.empower })
-    : (c.name ?? t("champion.gone"));
+      t("faceStrip.nameEmpowered", { name: name ?? "", empower: c.empower })
+    : (name ?? t("champion.gone"));
 }
 
 /** The slot of a champion the roster no longer has (a ghost, the hover says
@@ -792,12 +823,25 @@ export function isRosterChamp(c: RosterChamp | ArtFace): c is RosterChamp {
   return "grade" in c;
 }
 
-/** The portrait frame with nothing but the shipped art in it — no rarity
- *  colour (unknown for a type id alone), no stars. The same box as
+/** The portrait of a champion known by type alone: the shipped art in her
+ *  rarity's frame, no stars (those are a copy's, and today's would be wrong
+ *  on a past battle). It looks her rarity up ITSELF: left to the callers, most
+ *  lists forgot it and drew every champion in one plain frame. The same box as
  *  `ChampAvatar`'s so a strip mixing the two lines up. */
-export function ArtAvatar({ face, size }: { face: ArtFace; size: number }) {
+export function ArtAvatar({
+  face,
+  size,
+  copy = false,
+}: {
+  face: ArtFace;
+  size: number;
+  /** As `ChampAvatar`'s: no name stands beside it, so it says which copy. */
+  copy?: boolean;
+}) {
   const alt = face.name ?? String(face.typeId);
-  return (
+  const known = useHeroRow(face.typeId)?.rarity;
+  const rarity = face.rarity ?? known;
+  const frame = (
     <Box
       data-portrait=""
       sx={{
@@ -807,7 +851,7 @@ export function ArtAvatar({ face, size }: { face: ArtFace; size: number }) {
         ...ROUNDED,
         borderWidth: CONTROLS.avatar.ring,
         borderStyle: "solid",
-        borderColor: (face.rarity && RARITY_COLORS[face.rarity]) || "divider",
+        borderColor: (rarity && RARITY_COLORS[rarity]) || "divider",
         overflow: "hidden",
         display: "flex",
         alignItems: "center",
@@ -823,6 +867,13 @@ export function ArtAvatar({ face, size }: { face: ArtFace; size: number }) {
         alt={alt}
         framed
       />
+    </Box>
+  );
+  if (!copy || face.id == null) return frame;
+  return (
+    <Box sx={{ position: "relative", flexShrink: 0 }}>
+      {frame}
+      <OwnCopyBadge id={face.id} typeId={face.typeId} face={size} />
     </Box>
   );
 }

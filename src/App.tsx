@@ -975,15 +975,8 @@ function accountName(t: TranslateFn, label: string | null | undefined): string {
  */
 function AccountButton() {
   const t = useT();
-  const {
-    accounts,
-    viewAccount,
-    setViewAccount,
-    account,
-    liveAccount,
-    syncError,
-    refreshAccounts,
-  } = useApp();
+  const { accounts, viewAccount, setViewAccount, account, liveAccount, syncError, forgetAccount } =
+    useApp();
   const confirm = useConfirm();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
 
@@ -999,12 +992,7 @@ function AccountButton() {
       action: t("account.forgetAction"),
     });
     if (!ok) return;
-    await api.storeDeleteAccount(id);
-    if (viewAccount === id) {
-      const next = accounts.find((a) => a.account_id !== id);
-      if (next) setViewAccount(next.account_id);
-    }
-    await refreshAccounts();
+    await forgetAccount(id);
   };
   const row = accounts.find((a) => a.account_id === viewAccount);
   const viewingLive = viewAccount != null && viewAccount === liveAccount;

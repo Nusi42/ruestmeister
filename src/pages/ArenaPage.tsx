@@ -194,7 +194,14 @@ import { battleGear } from "../battleBuild";
 import { SetsCell } from "../optimizer/gearDetail";
 import { pieceIndex, SETS_BY_SKILL } from "../optimizer/model";
 import CheckroomRounded from "@mui/icons-material/CheckroomRounded";
-import { ArtAvatar, ChampName, FaceStrip, FitFaceStrip, type ArtFace } from "../rosterPicker";
+import {
+  ArtAvatar,
+  artFaces,
+  ChampName,
+  FaceStrip,
+  FitFaceStrip,
+  type ArtFace,
+} from "../rosterPicker";
 import { nodeShotBytes } from "../shotButton";
 import { Face, type UnitSummary } from "../moveList";
 import { fmtNum } from "../stats";
@@ -235,8 +242,17 @@ const BOOK_TABS: readonly Tab[] = ["record", "champions", "headToHead", "battles
  *  its numbers means lives in the page's manual (`ARENA_MANUAL`). */
 const cardTip = (lines: string[]) => <TipContent points={lines} />;
 
-const faces = (ids: number[], heroOf: HeroOf): ArtFace[] =>
-  ids.map((typeId) => ({ typeId, name: heroOf(typeId)?.name ?? null }));
+/** `builds`: OUR side's, parallel to `ids` — each names the copy who fought. */
+const faces = (
+  ids: number[],
+  heroOf: HeroOf,
+  builds?: readonly (UnitBuild | undefined)[],
+): ArtFace[] =>
+  artFaces(
+    ids,
+    (typeId) => heroOf(typeId)?.name,
+    (i) => builds?.[i]?.heroId,
+  );
 
 /** A strip's `sourceOf` for faces of one recorded battle, slot by slot:
  *  `builds` is parallel to the strip's faces (`buildsInOrder`). */
@@ -928,7 +944,10 @@ function LeadTeams(props: {
 }) {
   const { strip, sizes } = props;
   if (sizes.length < 2)
-    return <FitFaceStrip {...strip} max={Number.MAX_SAFE_INTEGER} markOf={props.markOf} />;
+    // The right-click stays the battle row's own menu.
+    return (
+      <FitFaceStrip {...strip} max={Number.MAX_SAFE_INTEGER} markOf={props.markOf} menu={false} />
+    );
   return (
     // As wide as the lead (its grid puts a strip at its start, at its own
     // width): each third then fits its faces to its share.
@@ -943,6 +962,7 @@ function LeadTeams(props: {
               size={CONTROLS.avatar.pickRowEnemy}
               max={1}
               markOf={props.markOf}
+              menu={false}
             />
           </Box>
         );
@@ -1148,8 +1168,13 @@ export function BattleRows(props: {
           // Joined in board order, then both put in the rounds' order.
           const rounds = props.roundsOf?.(b);
           const strip = (teams: number[][], side: Side) => {
-            const board = faces(teams.flat(), props.heroOf);
-            const worn = buildsInOrder(board, builds, side === "ours");
+            const ids = teams.flat();
+            const worn = buildsInOrder(
+              ids.map((typeId) => ({ typeId })),
+              builds,
+              side === "ours",
+            );
+            const board = faces(ids, props.heroOf, side === "ours" ? worn : undefined);
             const slots = slotsByRound(teams, rounds ?? [...teams.keys()]);
             return {
               champs: slots.map((i) => board[i]),
@@ -1990,7 +2015,7 @@ export function BattleDetail(props: {
                   the swords between them say "against". */}
               <Box sx={{ ...SIDE_EDGE, borderColor: SIDE_COLOR.ours }}>
                 <FaceStrip
-                  champs={faces(ours, heroOf)}
+                  champs={faces(ours, heroOf, ourBuilds)}
                   count={ours.length}
                   sourceOf={battleFaces(b, ourBuilds, "ours", sinceMs)}
                 />

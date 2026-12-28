@@ -324,7 +324,7 @@ export function HistoryButton({
                     )}
                   />
                 ) : champ ? (
-                  <FaceStrip champs={[champ]} sourceOf={ownSourceOf()} />
+                  <FaceStrip named champs={[champ]} sourceOf={ownSourceOf()} />
                 ) : (
                   <HistoryRounded fontSize="small" />
                 )

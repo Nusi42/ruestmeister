@@ -25,7 +25,7 @@ import gameSurface from "./gameSurface";
 import { champIcon, GameIcon } from "./icons";
 import { useT } from "./i18n";
 import { ChampAvatar, factionLabel, StarRow } from "./rosterPicker";
-import { SOUL_MAX_GRADE, type SoulKind } from "./souls";
+import { orderAfterClick, SOUL_MAX_GRADE, tickedFaces, type SoulKind } from "./souls";
 import { CONTROLS, RARITY_COLORS, SOUL_LOOK } from "./theme";
 import { MenuIcon } from "./menuIcons";
 import { manualMark } from "./pageManual";
@@ -37,7 +37,7 @@ function SoulFace(props: {
   champ: RosterChamp;
   grade: number;
   affinity: boolean;
-  /** Ticked in the game's Soul Collection: ringed. */
+  /** Ticked in the game's Soul Collection: framed as a selected champion. */
   ticked: boolean;
   onMenu: (at: MenuAt) => void;
   /** Ticks this soul in the game (unticks it while ticked); absent while
@@ -75,6 +75,19 @@ function SoulFace(props: {
           cursor: props.onTick ? "pointer" : "default",
         }}
       >
+        {/* The frame and tint of a selected champion (`ChampGridCell`), round
+            the stars too. Out of flow: a tick moves nothing. */}
+        <Box
+          sx={{
+            position: "absolute",
+            ...SOUL_LOOK.tickedInset,
+            borderRadius: CONTROLS.badgeRadius,
+            border: CONTROLS.hairline,
+            borderColor: props.ticked ? "primary.main" : "transparent",
+            bgcolor: props.ticked ? "action.selected" : "transparent",
+            pointerEvents: "none",
+          }}
+        />
         <Box
           sx={{
             width: size,
@@ -86,10 +99,6 @@ function SoulFace(props: {
             borderColor: (champ.rarity && RARITY_COLORS[champ.rarity]) || "transparent",
             bgcolor: SOUL_LOOK.ground,
             boxShadow: full ? SOUL_LOOK.maxGlow : SOUL_LOOK.glow,
-            outlineStyle: props.ticked ? "solid" : "none",
-            outlineWidth: SOUL_LOOK.tickedRing,
-            outlineColor: "primary.main",
-            outlineOffset: SOUL_LOOK.tickedRing,
           }}
         >
           {art && (
@@ -153,6 +162,9 @@ export function SoulLine(props: {
   onTick: (soulId: number, ticked: boolean) => void;
   /** What the game's Soul Collection holds ticked: soul type id → how many. */
   ticked: ReadonlyMap<number, number>;
+  /** Which of her souls the user ticked here, by place (`tickedFaces`). */
+  order: readonly number[] | undefined;
+  onOrder: (order: readonly number[]) => void;
   /** Selects one copy (her roster id) on the Altar's Awaken tab — a click
    *  on her face. */
   onAwaken: (heroId: number) => void;
@@ -170,18 +182,21 @@ export function SoulLine(props: {
   const name = row.name ?? "";
   // The menu, and which soul it was opened on (null: the line itself).
   const [menu, setMenu] = useState<{ at: MenuAt; grade: number | null } | null>(null);
-  // How many of each grade the game holds ticked: that many faces ring.
-  const tickLeft = new Map(kind.ids.map((s) => [s.grade, props.ticked.get(s.id) ?? 0]));
-  const faceTicked = souls.map((g) => {
-    const n = tickLeft.get(g) ?? 0;
-    if (n > 0) tickLeft.set(g, n - 1);
-    return n > 0;
-  });
+  const idOf = (grade: number) => kind.ids.find((s) => s.grade === grade)?.id;
+  const faceTicked = tickedFaces(
+    souls,
+    (grade) => props.ticked.get(idOf(grade) ?? -1) ?? 0,
+    props.order,
+  );
   // A click on a soul toggles its tick in the game, beside every other tick —
   // the line itself still selects nothing.
-  const tickOf = (grade: number, ticked: boolean) => {
-    const id = kind.ids.find((s) => s.grade === grade)?.id;
-    return props.online && id != null ? () => props.onTick(id, !ticked) : undefined;
+  const tickOf = (i: number) => {
+    const id = idOf(souls[i]!);
+    if (!props.online || id == null) return undefined;
+    return () => {
+      props.onOrder(orderAfterClick(faceTicked, i));
+      props.onTick(id, !faceTicked[i]);
+    };
   };
   // The grades of the souls shown that are probably extra.
   const extraGrades = souls.filter((_, i) => props.extra[i]);
@@ -249,7 +264,7 @@ export function SoulLine(props: {
                 affinity={i === 0}
                 ticked={faceTicked[i]}
                 onMenu={(at) => setMenu({ at, grade: g })}
-                onTick={tickOf(g, faceTicked[i])}
+                onTick={tickOf(i)}
               />
             </Box>
           ))}
@@ -306,7 +321,7 @@ export function SoulLine(props: {
                   source={{ k: "copy", heroId: c.id }}
                   info={t(props.online ? "souls.clickToAwaken" : "souls.awakenOffline")}
                 >
-                  <ChampAvatar champ={c} size={CONTROLS.avatar.table} stars />
+                  <ChampAvatar champ={c} size={CONTROLS.avatar.table} stars copy />
                 </ChampFace>
               </Box>
             ))

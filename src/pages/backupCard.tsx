@@ -38,7 +38,7 @@
  * the latest copy, the earlier backups and a file from anywhere as what they
  * are: three sources for one action, in a surface with room for a path.
  */
-import { fixed } from "../i18n/locale";
+import { sizeOf } from "../i18n/locale";
 import { useCallback, useEffect, useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -101,24 +101,6 @@ import { useKeyedResult } from "../uiSession";
 function when(ms: number | null | undefined, t: TranslateFn): string {
   if (ms == null || ms <= 0) return t("backup.neverMid");
   return whenStamp(t, ms);
-}
-
-/** A byte count as the user reads it. The archive is the one thing here big
- *  enough that the unit matters — "1.4 GB" is what makes someone decline a
- *  move that "1503238553 bytes" would not. Rounded to one decimal past MB,
- *  because a backup folder's size is a judgement call, not an accounting. */
-export function sizeOf(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ["KB", "MB", "GB", "TB"];
-  let n = bytes / 1024;
-  let i = 0;
-  while (n >= 1024 && i < units.length - 1) {
-    n /= 1024;
-    i += 1;
-  }
-  // Whole numbers below 10 read better with a decimal ("1.4 GB"), above it
-  // the decimal is noise ("340 MB").
-  return `${n < 10 ? fixed(n, 1) : Math.round(n)} ${units[i]}`;
 }
 
 /** The restore report's unit, counted once. */
@@ -371,7 +353,8 @@ export function BackupCard(props: {
    *  otherwise be stored under one key and read under another, leaving the
    *  readout blank for as long as the folder stays picked. */
   const t = useT();
-  const savedDir = (useApp().config?.profile.dir ?? "").trim();
+  const { config, reloadStore } = useApp();
+  const savedDir = (config?.profile.dir ?? "").trim();
 
   /** The readout, KEYED by the folder it describes (the house rule for
    *  fetch-for-a-subject state). A folder that has just been re-picked reads
@@ -596,6 +579,7 @@ export function BackupCard(props: {
     if (!ok) return;
     await run("restore", async () => {
       const report = await api.profileRestore(path);
+      await reloadStore();
       return restoreSummary(report, t);
     });
   };

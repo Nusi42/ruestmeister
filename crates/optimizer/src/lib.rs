@@ -54,11 +54,9 @@
 //!    score-floor offset;
 //!  - warm start: greedy dives along those same directions seed the top-N
 //!    heap before the search, so the score floor cuts from the first node
-//!    (seed combos are remembered and never double-inserted); floored
-//!    damage runs additionally run capped mini-searches on a per-slot
-//!    shortlist — one open, plus one per top ignore-DEF/amp GRANT-SET
-//!    family with that set required (probe the
-//!    ignore-DEF level the optimum needs and go straight there);
+//!    (seed combos are remembered and never double-inserted);
+//!  - beside the plain walk several other ways of searching take turns over
+//!    one shared list ([`turns`]);
 //!  - optional lexicographic tie breakers (both modes): equal-score builds
 //!    rank by an ordered list of axes (eHP allowed where it isn't already the
 //!    score). Exact — bound cuts keep score-ties alive (< instead of ≤), so
@@ -71,7 +69,8 @@
 //!
 //! Scores are monotone non-decreasing in every stat (weights ≥ 0, caps clamp,
 //! eHP rises with HP and DEF), which is what makes the per-stat optimistic
-//! completion an admissible bound; direction bounds additionally need λ ≥ 0,
+//! completion an admissible bound. What breaks that (a max ceiling, a live stat
+//! gate, a flat shield) is bounded at its best case instead; direction bounds additionally need λ ≥ 0,
 //! which every built direction satisfies.
 
 use serde::{Deserialize, Serialize};
@@ -81,7 +80,11 @@ use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering as AtomicOr
 use std::sync::{Arc, Mutex};
 
 mod layers;
+mod pairs;
 pub mod pool;
+mod room;
+mod set_swaps;
+mod turns;
 
 /// Stat axis order — index into every `[f64; STATS]` sheet. Axes 0..8 are
 /// the classic gear stats (SSOT `artifacts.statKinds` ids 1..8, axis =
@@ -89,6 +92,11 @@ pub mod pool;
 /// `artifacts.anomalousStatKinds` ids 11..18, axis = id − 3 — ids 9/10 are
 /// CriticalHeal/IgnoreDefence, outside the gear axes).
 pub const STATS: usize = 18;
+/// The gear slots of a champion, so the most pieces a build wears of anything.
+/// `pool`'s test `the_slots_are_the_games` holds it to the SSOT's `artifacts.slots`.
+pub const SLOTS: usize = 9;
+/// The size of a table by worn pieces or filled slots: none, up to all.
+pub const BY_COUNT: usize = SLOTS + 1;
 /// INTERNAL axis: the worn sets' damage-TAKEN cut (Stalwart 30% against
 /// hits on the whole team, Defiant 15% per set) — the game sums these into
 /// one modifier, so the axis sums them too, and eHP divides by `1 − Σ` with
@@ -231,10 +239,10 @@ pub struct SetTier {
 pub struct SetTaken {
     pub set: i64,
     /// The damage-taken cut at each worn count (→ [`SET_CUT`]).
-    pub by_count: [f64; 10],
+    pub by_count: [f64; BY_COUNT],
     /// The shield's share of HP at each worn count (→ [`SET_SHIELD`]).
     #[serde(default)]
-    pub shield: [f64; 10],
+    pub shield: [f64; BY_COUNT],
 }
 
 /// The run's set definitions with the worn sets' damage-TAKEN cuts and
@@ -265,13 +273,13 @@ pub fn sets_for_run<'a>(
         let lines_at = |n: usize| -> Vec<StatLine> {
             channels
                 .iter()
-                .filter(|(_, v)| v[n.min(9)] > 0.0)
-                .map(|(axis, v)| StatLine { stat: *axis, flat: true, value: v[n.min(9)] / amp })
+                .filter(|(_, v)| v[n.min(SLOTS)] > 0.0)
+                .map(|(axis, v)| StatLine { stat: *axis, flat: true, value: v[n.min(SLOTS)] / amp })
                 .collect()
         };
         if def.tiers.is_empty() {
             let per = def.pieces.max(1) as usize;
-            let comps = 9 / per;
+            let comps = SLOTS / per;
             let linear = channels
                 .iter()
                 .all(|(_, v)| (1..=comps).all(|c| (v[c * per] - c as f64 * v[per]).abs() <= 1e-9));
@@ -1096,7 +1104,7 @@ impl DamageObjective {
         let mut amp = 1.0;
         for (set, n) in worn {
             if let Some(g) = self.set_grants.iter().find(|g| g.set == *set) {
-                let i = (*n as usize).min(9);
+                let i = (*n as usize).min(SLOTS);
                 ig += g.ig[i];
                 amp *= 1.0 + g.dmg_mul[i];
             }
@@ -1194,7 +1202,7 @@ pub struct Settings {
     pub required_sets: Vec<(i64, u32)>,
     /// Per-slot include flags, index 0 = slot 1 (searched slots only — kept
     /// slots arrive as `fixed` pieces, empty slots as neither).
-    pub slot_enabled: [bool; 9],
+    pub slot_enabled: [bool; SLOTS],
     /// Ordered lexicographic tie breakers for equal-score builds — both
     /// modes (survival breaks exact eHP ties; an Ehp key there is redundant
     /// and `solver_settings` drops it). Empty = ties rank arbitrarily (and
@@ -1434,28 +1442,28 @@ pub struct SlotReduction {
 #[derive(Debug, Clone, Serialize)]
 pub struct SearchStats {
     /// dfs entries per depth.
-    pub nodes: [u64; 10],
+    pub nodes: [u64; BY_COUNT],
     /// Node kills: required-set feasibility shortfall / max-cap overshoot.
-    pub kill_feasibility: [u64; 10],
-    pub kill_maxcap: [u64; 10],
+    pub kill_feasibility: [u64; BY_COUNT],
+    pub kill_maxcap: [u64; BY_COUNT],
     /// Node kills by a curve-profile frontier, per profile per depth.
-    pub kill_profile: Vec<[u64; 10]>,
+    pub kill_profile: Vec<[u64; BY_COUNT]>,
     /// Frontier runs / points scanned per profile per depth — the profile
     /// check's cost proxy (each point is a handful of float ops).
-    pub profile_runs: Vec<[u64; 10]>,
-    pub profile_points: Vec<[u64; 10]>,
+    pub profile_runs: Vec<[u64; BY_COUNT]>,
+    pub profile_points: Vec<[u64; BY_COUNT]>,
     /// Direction-bound evaluations (innermost cost proxy) per depth.
-    pub dir_evals: [u64; 10],
+    pub dir_evals: [u64; BY_COUNT],
     /// Slot-breaks by a dead direction / by the nonlinear score bound, and
     /// how many not-yet-tried candidates each break skipped.
-    pub dir_break: [u64; 10],
-    pub dir_break_skipped: [u64; 10],
-    pub score_break: [u64; 10],
-    pub score_break_skipped: [u64; 10],
+    pub dir_break: [u64; BY_COUNT],
+    pub dir_break_skipped: [u64; BY_COUNT],
+    pub score_break: [u64; BY_COUNT],
+    pub score_break_skipped: [u64; BY_COUNT],
     /// Slot-breaks by the slot-restricted joint completion bound (the
     /// depth+1 profile frontier at the candidate-suffix optimistic child).
-    pub sfx_break: [u64; 10],
-    pub sfx_break_skipped: [u64; 10],
+    pub sfx_break: [u64; BY_COUNT],
+    pub sfx_break_skipped: [u64; BY_COUNT],
     /// Leaves rejected by the exact min/max floor check.
     pub leaf_infeasible: u64,
     /// Incumbent score right after the warm start (f64::MIN if none) and
@@ -1470,26 +1478,26 @@ pub struct SearchStats {
     pub warm_floor: f64,
     /// Slots walked by layers ([`layers::walk`]); 0 for the plain walk.
     pub layers: usize,
-    /// Rounds of the full sweep ([`layers::rounds`]); 0 for the plain walk.
+    /// Rounds of the full sweep ([`turns`]); 0 for the plain walk.
     pub rounds: usize,
 }
 
 impl SearchStats {
     fn new(profiles: usize) -> Self {
         SearchStats {
-            nodes: [0; 10],
-            kill_feasibility: [0; 10],
-            kill_maxcap: [0; 10],
-            kill_profile: vec![[0; 10]; profiles],
-            profile_runs: vec![[0; 10]; profiles],
-            profile_points: vec![[0; 10]; profiles],
-            dir_evals: [0; 10],
-            dir_break: [0; 10],
-            dir_break_skipped: [0; 10],
-            score_break: [0; 10],
-            score_break_skipped: [0; 10],
-            sfx_break: [0; 10],
-            sfx_break_skipped: [0; 10],
+            nodes: [0; BY_COUNT],
+            kill_feasibility: [0; BY_COUNT],
+            kill_maxcap: [0; BY_COUNT],
+            kill_profile: vec![[0; BY_COUNT]; profiles],
+            profile_runs: vec![[0; BY_COUNT]; profiles],
+            profile_points: vec![[0; BY_COUNT]; profiles],
+            dir_evals: [0; BY_COUNT],
+            dir_break: [0; BY_COUNT],
+            dir_break_skipped: [0; BY_COUNT],
+            score_break: [0; BY_COUNT],
+            score_break_skipped: [0; BY_COUNT],
+            sfx_break: [0; BY_COUNT],
+            sfx_break_skipped: [0; BY_COUNT],
             leaf_infeasible: 0,
             warm_best: f64::MIN,
             warm_secs: 0.0,
@@ -1519,7 +1527,7 @@ impl SearchStats {
             self.sfx_break[d] += other.sfx_break[d];
             self.sfx_break_skipped[d] += other.sfx_break_skipped[d];
         }
-        let fold = |dst: &mut [[u64; 10]], src: &[[u64; 10]]| {
+        let fold = |dst: &mut [[u64; BY_COUNT]], src: &[[u64; BY_COUNT]]| {
             for (a, b) in dst.iter_mut().zip(src.iter()) {
                 for d in 0..10 {
                     a[d] += b[d];
@@ -1551,6 +1559,9 @@ pub struct Outcome {
     /// 0.0 when the run never reached that pass, which
     /// is itself the truth: nothing was proved at all.
     pub covered: f64,
+    /// No build scores above this, proven: the best one's own score once the run
+    /// is complete. None before anything is known, and for a proven empty list.
+    pub limit: Option<f64>,
     /// Dominance-reduction stats per active slot.
     pub reduction: Vec<SlotReduction>,
     /// Cut accounting for this run (see [`SearchStats`]).
@@ -1563,9 +1574,8 @@ pub struct Outcome {
     pub tie_tolerance: f64,
 }
 
-/// Which walk of a run is currently reporting. One run performs SEVERAL
-/// sequential tree walks (seed minis → the exhaustive pass), and each walk legitimately restarts `covered` at 0 — without a
-/// phase tag the UI's progress bar looked broken.
+/// Which stage of a run is currently reporting. Each legitimately restarts
+/// `covered` at 0 — without a phase tag the UI's progress bar looked broken.
 /// `Prepare` is reserved for the caller's pre-search ghost runs (the search
 /// itself never reports it).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
@@ -1573,8 +1583,7 @@ pub struct Outcome {
 pub enum SearchPhase {
     /// Ghost potentials / score divisors before the real search.
     Prepare,
-    /// Bounded mini-searches over a shortlist seed the incumbent heap
-    /// (their `covered` is forced to 0 — see [`optimize_sub`]).
+    /// The tables are built and the warm start finds the first builds.
     Seed,
     /// The exhaustive pass — the only walk whose `covered` honestly means
     /// "this share of the whole space is settled".
@@ -1612,6 +1621,18 @@ fn keepalive<'a>() -> Progress<'a> {
         covered: 0.0,
         phase: SearchPhase::Seed,
         top: &Vec::new,
+    }
+}
+
+/// Sets its flag when the thread that holds it panics. A thread scope waits for
+/// every worker before the panic goes on, and the workers wait for this flag.
+struct StopOnPanic<'a>(&'a AtomicBool);
+
+impl Drop for StopOnPanic<'_> {
+    fn drop(&mut self) {
+        if std::thread::panicking() {
+            self.0.store(true, AtomicOrdering::Relaxed);
+        }
     }
 }
 
@@ -1823,7 +1844,7 @@ pub fn worn_set_axes(st: &Settings, worn: &[(i64, u32)]) -> (f64, f64) {
     let mut shield = 0.0;
     for t in &st.set_taken {
         if let Some((_, n)) = worn.iter().find(|(set, _)| *set == t.set) {
-            let i = (*n as usize).min(9);
+            let i = (*n as usize).min(SLOTS);
             cut += t.by_count[i];
             shield += t.shield[i];
         }
@@ -1986,7 +2007,7 @@ fn settle_gates(
             hi[s] += e[s];
         }
     }
-    for slot in 1..=9u8 {
+    for slot in 1..=SLOTS as u8 {
         if !st.slot_enabled[(slot - 1) as usize] {
             continue;
         }
@@ -2008,7 +2029,7 @@ fn settle_gates(
         }
     }
     for d in sets {
-        let at: Vec<[f64; STATS]> = (0..=9u32).map(|n| set_bonus_at(d, n, ctx)).collect();
+        let at: Vec<[f64; STATS]> = (0..=SLOTS as u32).map(|n| set_bonus_at(d, n, ctx)).collect();
         for s in 0..STATS {
             lo[s] += at.iter().map(|b| b[s]).fold(0.0, f64::min);
             hi[s] += at.iter().map(|b| b[s]).fold(0.0, f64::max);
@@ -2106,8 +2127,8 @@ fn set_bonus_at(def: &SetDef, n: u32, ctx: &ChampionCtx) -> [f64; STATS] {
 /// Per-set incremental deltas plus the depth-aware upper bound on additional
 /// set gains from k remaining picks.
 struct SetTables {
-    /// set id → delta of the TOTAL bonus when the worn count reaches n (1..=9).
-    deltas: HashMap<i64, [[f64; STATS]; 10]>,
+    /// set id → delta of the TOTAL bonus when the worn count reaches n.
+    deltas: HashMap<i64, [[f64; STATS]; BY_COUNT]>,
     /// set id → per-axis worst-case single-piece jump (max delta over
     /// counts) — a piece can never unlock more of its own set than this.
     /// Phantom lives in the SUFFIX (shrinks with depth): the deep arm.
@@ -2120,7 +2141,7 @@ struct SetTables {
     /// (grows with depth): the shallow arm. Bounds take the min of both.
     amort_by_set: HashMap<i64, [f64; STATS]>,
     /// ub_by_remaining[k][s]: additional set gains reachable with k more picks.
-    ub_by_remaining: [[f64; STATS]; 10],
+    ub_by_remaining: [[f64; STATS]; BY_COUNT],
     /// Every piece/set contribution is ≥ 0 (enables the max-exceeded cut).
     nonneg: bool,
 }
@@ -2133,14 +2154,14 @@ fn set_tables(sets: &[SetDef], ctx: &ChampionCtx, active_slots: u32) -> SetTable
     let mut full = [0.0f64; STATS];
     let mut nonneg = true;
     for d in sets {
-        let mut at = [[0.0; STATS]; 10];
-        for n in 0..=9u32 {
+        let mut at = [[0.0; STATS]; BY_COUNT];
+        for n in 0..=SLOTS as u32 {
             at[n as usize] = set_bonus_at(d, n, ctx);
         }
-        let mut dl = [[0.0; STATS]; 10];
+        let mut dl = [[0.0; STATS]; BY_COUNT];
         let mut amort = [0.0f64; STATS];
         let mut set_unit = [0.0f64; STATS];
-        for n in 1..=9usize {
+        for n in 1..=SLOTS {
             for s in 0..STATS {
                 let v = at[n][s] - at[n - 1][s];
                 dl[n][s] = v;
@@ -2156,7 +2177,7 @@ fn set_tables(sets: &[SetDef], ctx: &ChampionCtx, active_slots: u32) -> SetTable
         // (max over counts, not the final count — tier axes are not monotone).
         for s in 0..STATS {
             let mut m = 0.0f64;
-            for n in 0..=active_slots.min(9) {
+            for n in 0..=active_slots.min(SLOTS as u32) {
                 m = m.max(at[n as usize][s]);
             }
             full[s] += m;
@@ -2165,7 +2186,7 @@ fn set_tables(sets: &[SetDef], ctx: &ChampionCtx, active_slots: u32) -> SetTable
         unit_by_set.insert(d.set, set_unit);
         amort_by_set.insert(d.set, amort);
     }
-    let mut ub = [[0.0; STATS]; 10];
+    let mut ub = [[0.0; STATS]; BY_COUNT];
     for (k, row) in ub.iter_mut().enumerate() {
         for s in 0..STATS {
             row[s] = full[s].min(k as f64 * unit[s].max(0.0));
@@ -2318,7 +2339,7 @@ fn benevolent_sets(
         .filter(|&set| {
             if let Some(def) = sets.iter().find(|d| d.set == set) {
                 let mut prev = set_bonus_at(def, 0, ctx);
-                for n in 1..=9u32 {
+                for n in 1..=SLOTS as u32 {
                     let cur = set_bonus_at(def, n, ctx);
                     for s in 0..STATS {
                         if help[s] && cur[s] < prev[s] - EPS {
@@ -2335,7 +2356,7 @@ fn benevolent_sets(
                 if let Some(g) =
                     st.damage.as_ref().and_then(|d| d.set_grants.iter().find(|g| g.set == set))
                 {
-                    let ladder_ok = |l: &[f64; 10]| l.windows(2).all(|w| w[1] >= w[0] - EPS);
+                    let ladder_ok = |l: &[f64; BY_COUNT]| l.windows(2).all(|w| w[1] >= w[0] - EPS);
                     if !ladder_ok(&g.ig) || !ladder_ok(&g.dmg_mul) {
                         return false;
                     }
@@ -2421,7 +2442,7 @@ fn slot_candidates(
     let mut slots = Vec::new();
     let mut reduction = Vec::new();
     let mut beaten: Vec<(usize, usize)> = Vec::new();
-    for slot in 1..=9u8 {
+    for slot in 1..=SLOTS as u8 {
         if !st.slot_enabled[(slot - 1) as usize] {
             continue;
         }
@@ -2631,7 +2652,7 @@ fn order_candidates(slots: &mut [(u8, Vec<Cand>)], start: &[f64; STATS], st: &Se
             .map(|g| {
                 let mut share = 0.0f64;
                 let mut ampf = 1.0f64;
-                for n in 1..=9usize {
+                for n in 1..=SLOTS {
                     share = share.max(g.ig[n] / n as f64);
                     ampf = ampf.max((1.0 + g.dmg_mul[n].max(0.0)).powf(1.0 / n as f64));
                 }
@@ -2753,6 +2774,8 @@ struct Incumbent {
     /// caller — like the tie KEYS themselves, which reach `offer` only in
     /// tie mode, so the list needs no tie flag of its own.
     tol: f64,
+    /// No build scores above this, as far as proven (only ever falls).
+    limit: AtomicU64,
 }
 
 /// What [`Incumbent`]'s mutex guards.
@@ -2784,7 +2807,22 @@ impl Incumbent {
             len: AtomicUsize::new(0),
             cap,
             tol,
+            limit: AtomicU64::new(f64::INFINITY.to_bits()),
         }
+    }
+
+    /// Notes that no build scores above `limit`.
+    fn limit_to(&self, limit: f64) {
+        // Only the rounds write it, so nothing comes between the two.
+        if limit < f64::from_bits(self.limit.load(AtomicOrdering::Relaxed)) {
+            self.limit.store(limit.to_bits(), AtomicOrdering::Relaxed);
+        }
+    }
+
+    /// The score no build beats, once something is proven about it.
+    fn limit(&self) -> Option<f64> {
+        let limit = f64::from_bits(self.limit.load(AtomicOrdering::Relaxed));
+        limit.is_finite().then_some(limit)
     }
 
     /// The pruning floor: the admission bound once the list is full (worst
@@ -2800,6 +2838,15 @@ impl Incumbent {
     /// Best score so far (`f64::MIN` while nothing was accepted).
     fn best(&self) -> f64 {
         f64::from_bits(self.best.load(AtomicOrdering::Relaxed))
+    }
+
+    /// [`Self::best`] as the progress reports say it: 0 while there is none.
+    fn shown_best(&self) -> f64 {
+        if self.is_empty() {
+            0.0
+        } else {
+            self.best()
+        }
     }
 
     fn is_empty(&self) -> bool {
@@ -3024,67 +3071,6 @@ const DIR_QUIET_AFTER: u64 = 4096;
 /// near the root those point sets are widest.
 const SFX_QUIET_AFTER: u64 = 64;
 
-/// Multiple of the run's own PREPARATION cost that the preliminaries
-/// (the seed minis) may spend before the exhaustive pass starts.
-///
-/// Absolute budgets ("20 s", "10¹² combinations") are the wrong shape:
-/// they bake in one machine's speed and one account's pool, so the same
-/// number is generous on a laptop's small vault and stingy on a fast box's
-/// big one. The portable form is a ratio against work THIS run already did
-/// on THIS hardware — building the profile frontiers, whose cost scales
-/// with slot widths, bucket resolution and how many profiles the config
-/// armed.
-///
-/// Sizing it took three attempts, and the failures are the documentation
-/// (synthetic sweep):
-///  - unbounded: a 3-set pool spent 141 s of a 150 s run seeding and never
-///    finished, where unseeded it COMPLETEd in 132 s;
-///  - 4× flat: fixed every easy shape but starved the hard ones — the
-///    vault-shaped pool fell from 98.5% coverage to 15%, because profile
-///    building is FAST there relative to a search that runs for minutes;
-///  - 40× when `damage_hard`: restored the hard shapes exactly, but at a
-///    45 s cap those runs showed `checked = 0` — the preliminaries had
-///    eaten the ENTIRE run and the exhaustive pass never started. A budget
-///    that large is not a budget.
-///
-/// So the ratio stays modest, and the caller's cancel bridges through every
-/// stage's progress callback — a "share of the run" guard is not expressible
-/// here because the run's length only exists in the caller's callback.
-/// Seeding exists to arm the search, and a seed that replaces the search
-/// cannot prove anything. The minis run on a SHORTLIST, so a build with one
-/// piece outside it stays invisible to them at any budget (measured: 3.4× the
-/// budget, identical find time); this keeps every measured seed find with
-/// margin (harima's optimum lands at 3.7 s of an ~5.9 s budget, sieg's at
-/// 1.9 s).
-const PREP_BUDGET_RATIO: f64 = 16.0 / 3.0;
-
-/// Floor under the preliminaries budget: profile building can be so fast
-/// that a pure ratio would round the seed away on runs that still benefit.
-/// Small enough to be imperceptible on an easy run, never the binding term
-/// on an expensive one.
-const PREP_BUDGET_MIN: std::time::Duration = std::time::Duration::from_millis(170);
-
-/// Share of the preliminaries budget the open (no required grant set) mini may
-/// spend before the per-family minis get their turn. Both are appetite-bound
-/// on damage-hard shapes, and the open one runs first, so without a split of
-/// its own it takes everything: measured on the Nais 4× Stone
-/// Skin case, not one family mini ran. The families are the cheap, targeted
-/// probes — a required set prunes far harder than the open search — so half
-/// the budget is plenty for the open one and buys every family a real look.
-const OPEN_MINI_SHARE: f64 = 0.5;
-
-/// Environment override for the preliminaries budget, in seconds (`0`
-/// disables the seed minis entirely) — a bench knob for judging what the
-/// preliminaries are worth on a given shape, never set by the app.
-fn prep_budget(prep_cost: std::time::Duration) -> std::time::Duration {
-    if let Some(secs) =
-        std::env::var("RUESTMEISTER_SEED_BUDGET").ok().and_then(|v| v.parse::<u64>().ok())
-    {
-        return std::time::Duration::from_secs(secs);
-    }
-    prep_cost.mul_f64(PREP_BUDGET_RATIO).max(PREP_BUDGET_MIN)
-}
-
 /// Cover-set size for the slot-restricted joint break: per candidate index,
 /// the slot's TAIL is covered by ≤ this many representative profiles (every
 /// tail candidate coordinate-wise ≤ some representative). A single
@@ -3100,10 +3086,20 @@ const COVER_PTS: usize = 4;
 /// amortized amp factor.
 type CoverPt = ([f64; STATS], f64, f64);
 
-/// Floor axes a profile folds into its points (further floors ride the
-/// classic direction bounds). Four covers the canonical damage-dealer
-/// config — min SPD, C.RATE at the cap, plus optional ACC and RES floors.
-const PROFILE_FLOORS: usize = 4;
+/// The most floors a profile can hold: every stat and a
+/// required set in every slot. The points of a run hold exactly as many as the
+/// run has ([`Profile`]): room for all of them doubles the time of a check.
+const MOST_FLOORS: usize = STATS + SLOTS;
+
+/// What a piece adds to the score in a straight line: its weighted stats and,
+/// `rider` being the score per stat point, the rider's share.
+fn linear_share(st: &Settings, rider: &[f64; STATS], pot: &[f64; STATS]) -> f64 {
+    (0..STATS)
+        .filter(|&s| st.rules[s].weight > 0.0)
+        .map(|s| st.rules[s].weight * pot[s].max(0.0) / st.potentials[s].max(1e-9))
+        .sum::<f64>()
+        + (0..STATS).map(|s| rider[s] * pot[s].max(0.0)).sum::<f64>()
+}
 
 /// A profile floor's per-candidate contribution. Axes below [`STATS`] are
 /// stat floors (the candidate's pot on that axis); `STATS + si` is a
@@ -3135,7 +3131,7 @@ fn floor_set(axis: usize) -> Option<usize> {
 /// floor — a floor on an unscored axis otherwise decouples from the score
 /// entirely (measured: Siegfrund A3 + SPD≥300 walked 2.5G
 /// checks capped; without the floor the same run proves in 0.15 s).
-type ProfilePoint = (f64, f64, f64, f64, [f64; PROFILE_FLOORS]);
+type ProfilePoint<const N: usize> = (f64, f64, f64, f64, [f64; N]);
 
 /// How much harder the merge metric resists collapsing points that differ
 /// on a FLOOR coordinate: a merge takes the pointwise max, and a phantom
@@ -3156,25 +3152,26 @@ const EXTRA_MERGE_WEIGHT: f64 = 8.0;
 /// only ever helps feasibility), and once over the cap the nearest pair
 /// merges into its pointwise max (dominates both — the bound only loosens,
 /// never under-counts).
-fn pareto_points_nd(pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
-    let dominates = |a: &ProfilePoint, b: &ProfilePoint| {
+fn pareto_points_nd<const N: usize>(pts: Vec<ProfilePoint<N>>, cap: usize) -> Vec<ProfilePoint<N>> {
+    let dominates = |a: &ProfilePoint<N>, b: &ProfilePoint<N>| {
         a.0 >= b.0
             && a.1 >= b.1
             && a.2 >= b.2
             && a.3 >= b.3
             && a.4.iter().zip(b.4.iter()).all(|(x, y)| x >= y)
     };
-    let mut scale = [1e-12f64; 4 + PROFILE_FLOORS];
+    let mut scale = [1e-12f64; 4];
+    let mut floor_scale = [1e-12f64; N];
     for p in &pts {
         scale[0] = scale[0].max(p.0.abs());
         scale[1] = scale[1].max(p.1.abs());
         scale[2] = scale[2].max(p.2.abs());
         scale[3] = scale[3].max(p.3.abs());
         for (k, f) in p.4.iter().enumerate() {
-            scale[4 + k] = scale[4 + k].max(f.abs());
+            floor_scale[k] = floor_scale[k].max(f.abs());
         }
     }
-    let dist = |a: &ProfilePoint, b: &ProfilePoint| {
+    let dist = |a: &ProfilePoint<N>, b: &ProfilePoint<N>| {
         ((a.0 - b.0) / scale[0]).abs()
             + EXTRA_MERGE_WEIGHT * ((a.1 - b.1) / scale[1]).abs()
             + EXTRA_MERGE_WEIGHT * ((a.2 - b.2) / scale[2]).abs()
@@ -3183,17 +3180,17 @@ fn pareto_points_nd(pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
                 .iter()
                 .zip(b.4.iter())
                 .enumerate()
-                .map(|(k, (x, y))| FLOOR_MERGE_WEIGHT * ((x - y) / scale[4 + k]).abs())
+                .map(|(k, (x, y))| FLOOR_MERGE_WEIGHT * ((x - y) / floor_scale[k]).abs())
                 .sum::<f64>()
     };
-    let merge = |a: &ProfilePoint, b: &ProfilePoint| -> ProfilePoint {
-        let mut floors = [0.0; PROFILE_FLOORS];
+    let merge = |a: &ProfilePoint<N>, b: &ProfilePoint<N>| -> ProfilePoint<N> {
+        let mut floors = [0.0; N];
         for (k, f) in floors.iter_mut().enumerate() {
             *f = a.4[k].max(b.4[k]);
         }
         (a.0.max(b.0), a.1.max(b.1), a.2.max(b.2), a.3.max(b.3), floors)
     };
-    let mut front: Vec<ProfilePoint> = Vec::new();
+    let mut front: Vec<ProfilePoint<N>> = Vec::new();
     'insert: for p in pts {
         let mut i = 0;
         while i < front.len() {
@@ -3232,14 +3229,14 @@ fn pareto_points_nd(pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
 /// scanning its points (the common case: kills must otherwise prove every
 /// point dead; measured: 51.5G point scans at one depth alone).
 #[derive(Clone, PartialEq)]
-struct RunGate {
+struct RunGate<const N: usize> {
     gain: f64,
     lin: f64,
-    floors: [f64; PROFILE_FLOORS],
+    floors: [f64; N],
 }
 
-fn gate_of(points: &[ProfilePoint]) -> RunGate {
-    let mut g = RunGate { gain: 0.0, lin: 0.0, floors: [0.0; PROFILE_FLOORS] };
+fn gate_of<const N: usize>(points: &[ProfilePoint<N>]) -> RunGate<N> {
+    let mut g = RunGate { gain: 0.0, lin: 0.0, floors: [0.0; N] };
     for &(gain, _, _, lin, fl) in points {
         g.gain = g.gain.max(gain);
         g.lin = g.lin.max(lin);
@@ -3250,8 +3247,8 @@ fn gate_of(points: &[ProfilePoint]) -> RunGate {
     g
 }
 
-fn gate_max(a: &RunGate, b: &RunGate) -> RunGate {
-    let mut floors = [0.0; PROFILE_FLOORS];
+fn gate_max<const N: usize>(a: &RunGate<N>, b: &RunGate<N>) -> RunGate<N> {
+    let mut floors = [0.0; N];
     for (k, f) in floors.iter_mut().enumerate() {
         *f = a.floors[k].max(b.floors[k]);
     }
@@ -3321,14 +3318,14 @@ enum ProfileKind {
 /// near the leaves, mirroring the mitigation ceiling that makes pure damage
 /// cut. A root-level affine cover was measured too slack (the
 /// damage+eHP combo capped at 300 s where singles prove in seconds).
-struct CurveProfile {
+struct CurveProfile<const N: usize> {
     /// Amortized attribution (banked running) or unit-jump (exact running):
     /// amort cuts shallow, unit cuts deep — the search checks BOTH and
     /// prunes when either fails (each is admissible on its own running).
     amort: bool,
     /// Per depth: (run-end bucket, Pareto points gain-descending, O(1) run
     /// gate) with b ascending and the point set weakening as b climbs.
-    frontier: Vec<Vec<(u32, Vec<ProfilePoint>, RunGate)>>,
+    frontier: Vec<Vec<(u32, Vec<ProfilePoint<N>>, RunGate<N>)>>,
     /// The 2D JOINT frontier (damage runs with a bucketed constraint
     /// floor): per depth, curve-bucket runs each carrying, for every
     /// constraint level k, the Pareto points of completion classes that
@@ -3336,7 +3333,7 @@ struct CurveProfile {
     /// the node's remaining deficit, so "max damage GIVEN the floor still
     /// owed" is charged jointly. Empty when `cfloor` is None. Run gates per
     /// constraint level.
-    frontier2: Vec<Vec<(u32, Vec<Vec<ProfilePoint>>, Vec<RunGate>)>>,
+    frontier2: Vec<Vec<(u32, Vec<Vec<ProfilePoint<N>>>, Vec<RunGate<N>>)>>,
     /// (axis, min, Δ₂) of the bucketed constraint floor.
     cfloor: Option<(usize, f64, f64)>,
     /// Constraint-level count of `frontier2` — the check clamps its
@@ -3348,7 +3345,7 @@ struct CurveProfile {
     /// point at any bucket passes ⇒ the node dies in O(1) — kills are the
     /// common case (93% of depth-6 traffic, measured), and
     /// without this every kill walks every run.
-    fgate: Vec<(RunGate, u32)>,
+    fgate: Vec<(RunGate<N>, u32)>,
     kind: ProfileKind,
     /// Folded floor axes (axis, min): the check skips completion classes
     /// whose floor pots can't lift the running over these minima — the
@@ -3369,7 +3366,7 @@ fn req_floor_index(floor_axes: &[(usize, f64)]) -> Option<usize> {
     floor_axes.iter().position(|&(axis, _)| floor_set(axis).is_some())
 }
 
-impl CurveProfile {
+impl<const N: usize> CurveProfile<N> {
     /// Orders every stored point list by the required-set coordinate
     /// `req_k`, highest first (see [`CurveProfile::req_k`]). Order is free
     /// otherwise: the scan returns on the first point that passes.
@@ -3392,15 +3389,18 @@ impl CurveProfile {
 /// then maximizes the linear form lin + c·gain (c > 0), for which non-hull
 /// points can never win, so that prune is LOSSLESS. Mixed extras/floors
 /// (damage ignore-DEF shares, folded floor pots) take the capped N-D keep.
-fn pareto_points(mut pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
+fn pareto_points<const N: usize>(
+    mut pts: Vec<ProfilePoint<N>>,
+    cap: usize,
+) -> Vec<ProfilePoint<N>> {
     if pts.iter().any(|p| p.1 != pts[0].1 || p.2 != pts[0].2 || p.4 != pts[0].4) {
         return pareto_points_nd(pts, cap);
     }
     let extra = pts.first().map_or(0.0, |p| p.1);
     let pamp = pts.first().map_or(1.0, |p| p.2);
-    let floors = pts.first().map_or([0.0; PROFILE_FLOORS], |p| p.4);
+    let floors = pts.first().map_or([0.0; N], |p| p.4);
     pts.sort_by(|a, b| b.0.total_cmp(&a.0).then(b.3.total_cmp(&a.3)));
-    let mut front: Vec<ProfilePoint> = Vec::new();
+    let mut front: Vec<ProfilePoint<N>> = Vec::new();
     let mut best_lin = f64::NEG_INFINITY;
     for (gain, _, _, lin, _) in pts {
         if lin > best_lin {
@@ -3408,7 +3408,8 @@ fn pareto_points(mut pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
             // Convex prune: q between a and the incoming p is beatable for
             // every c unless the lin-per-gain trade rate strictly falls
             // from (a→q) to (q→p).
-            let rate = |a: &ProfilePoint, b: &ProfilePoint| (b.3 - a.3) / (a.0 - b.0).max(1e-12);
+            let rate =
+                |a: &ProfilePoint<N>, b: &ProfilePoint<N>| (b.3 - a.3) / (a.0 - b.0).max(1e-12);
             while front.len() >= 2 {
                 let a = front[front.len() - 2];
                 let q = front[front.len() - 1];
@@ -3445,7 +3446,7 @@ fn pareto_points(mut pts: Vec<ProfilePoint>, cap: usize) -> Vec<ProfilePoint> {
     front
 }
 
-impl CurveProfile {
+impl<const N: usize> CurveProfile<N> {
     /// Builds the per-depth frontiers over the (ordered) slot candidates.
     /// `curve_axis`/`gain_of` pick the profile's two joint dimensions;
     /// `curve_total` is the root reach on the curved axis for this arm;
@@ -3489,14 +3490,7 @@ impl CurveProfile {
                 c.pot_unit
             }
         };
-        let lin_of = |c: &Cand| -> f64 {
-            let pot = pot_of(c);
-            (0..STATS)
-                .filter(|&s| st.rules[s].weight > 0.0)
-                .map(|s| st.rules[s].weight * pot[s].max(0.0) / st.potentials[s].max(1e-9))
-                .sum::<f64>()
-                + (0..STATS).map(|s| rider[s] * pot[s].max(0.0)).sum::<f64>()
-        };
+        let lin_of = |c: &Cand| linear_share(st, rider, &pot_of(c));
         // Floor pots CLAMP at the floor's own threshold — running totals are
         // never negative, so "pot ≥ min" and "pot = min" pass the check
         // identically. Lossless, and it collapses every saturated
@@ -3504,19 +3498,19 @@ impl CurveProfile {
         // spent entirely on the tight boundary where feasibility actually
         // trades against score.
         let clamp_floor = |k: usize, v: f64| v.min(floor_axes.get(k).map_or(f64::MAX, |&(_, m)| m));
-        let floors_of = |c: &Cand| -> [f64; PROFILE_FLOORS] {
+        let floors_of = |c: &Cand| -> [f64; N] {
             let pot = pot_of(c);
-            let mut out = [0.0; PROFILE_FLOORS];
-            for (k, &(axis, _)) in floor_axes.iter().take(PROFILE_FLOORS).enumerate() {
+            let mut out = [0.0; N];
+            for (k, &(axis, _)) in floor_axes.iter().take(N).enumerate() {
                 out[k] = clamp_floor(k, floor_pot(c, &pot, axis));
             }
             out
         };
         let cap = if floor_axes.is_empty() { EHP_PROFILE_POINTS } else { EHP_PROFILE_POINTS * 2 };
-        let zero: ProfilePoint = (0.0, 0.0, 1.0, 0.0, [0.0; PROFILE_FLOORS]);
+        let zero: ProfilePoint<N> = (0.0, 0.0, 1.0, 0.0, [0.0; N]);
         let mut frontier = vec![Vec::new(); n + 1];
         // f_next[b]: Pareto points of the suffix below; empty = unreachable.
-        let mut f_next: Vec<Vec<ProfilePoint>> = vec![Vec::new(); kb + 1];
+        let mut f_next: Vec<Vec<ProfilePoint<N>>> = vec![Vec::new(); kb + 1];
         f_next[0] = vec![zero];
         frontier[n] = vec![(0, vec![zero], gate_of(&[zero]))];
         let mut fgate = vec![(gate_of(&[]), 0u32); n + 1];
@@ -3525,7 +3519,7 @@ impl CurveProfile {
             if !keep() {
                 return None;
             }
-            let quant: Vec<(usize, ProfilePoint)> = slots[d]
+            let quant: Vec<(usize, ProfilePoint<N>)> = slots[d]
                 .1
                 .iter()
                 .map(|c| {
@@ -3541,12 +3535,12 @@ impl CurveProfile {
                     )
                 })
                 .collect();
-            let mut f: Vec<Vec<ProfilePoint>> = vec![Vec::new(); kb + 1];
+            let mut f: Vec<Vec<ProfilePoint<N>>> = vec![Vec::new(); kb + 1];
             for (b, bucket) in f.iter_mut().enumerate() {
-                let mut pts: Vec<ProfilePoint> = Vec::new();
+                let mut pts: Vec<ProfilePoint<N>> = Vec::new();
                 for &(q, (gain, extra, pamp, lin, fl)) in &quant {
                     for &(cg, cx, cp, clin, cf) in &f_next[b.saturating_sub(q)] {
-                        let mut nf = [0.0; PROFILE_FLOORS];
+                        let mut nf = [0.0; N];
                         for (k, v) in nf.iter_mut().enumerate() {
                             // min(clamp(x)+y, m) = min(x+y, m): clamping is
                             // idempotent under non-negative sums.
@@ -3558,7 +3552,7 @@ impl CurveProfile {
                 *bucket = pareto_points(pts, cap);
             }
             // Compress to runs, keyed by run-END bucket (the admissible edge).
-            let mut runs: Vec<(u32, Vec<ProfilePoint>, RunGate)> = Vec::new();
+            let mut runs: Vec<(u32, Vec<ProfilePoint<N>>, RunGate<N>)> = Vec::new();
             for (b, points) in f.iter().enumerate() {
                 if points.is_empty() {
                     break; // reachability shrinks as b climbs — nothing beyond
@@ -3575,8 +3569,7 @@ impl CurveProfile {
             frontier[d] = runs;
             f_next = f;
         }
-        let floor_axes: Vec<(usize, f64)> =
-            floor_axes.iter().take(PROFILE_FLOORS).copied().collect();
+        let floor_axes: Vec<(usize, f64)> = floor_axes.iter().take(N).copied().collect();
         let req_k = req_floor_index(&floor_axes);
         Some(
             CurveProfile {
@@ -3601,7 +3594,6 @@ impl CurveProfile {
     /// non-negative, so anything past the threshold is equivalent).
     /// `res` = (curve buckets, constraint levels) — one resolution for
     /// every run (see [`DMG2_PROFILE_BUCKETS`]).
-    #[allow(clippy::too_many_arguments)]
     /// See [`CurveProfile::build`] on `keep` — same per-depth cancel poll.
     #[allow(clippy::too_many_arguments)]
     fn build2(
@@ -3636,27 +3628,20 @@ impl CurveProfile {
                 c.pot_unit
             }
         };
-        let lin_of = |c: &Cand| -> f64 {
-            let pot = pot_of(c);
-            (0..STATS)
-                .filter(|&s| st.rules[s].weight > 0.0)
-                .map(|s| st.rules[s].weight * pot[s].max(0.0) / st.potentials[s].max(1e-9))
-                .sum::<f64>()
-                + (0..STATS).map(|s| rider[s] * pot[s].max(0.0)).sum::<f64>()
-        };
+        let lin_of = |c: &Cand| linear_share(st, rider, &pot_of(c));
         let side_floors: Vec<(usize, f64)> =
-            floor_axes.iter().filter(|&&(a, _)| a != caxis).take(PROFILE_FLOORS).copied().collect();
+            floor_axes.iter().filter(|&&(a, _)| a != caxis).take(N).copied().collect();
         let clamp_floor =
             |k: usize, v: f64| v.min(side_floors.get(k).map_or(f64::MAX, |&(_, m)| m));
-        let floors_of = |c: &Cand| -> [f64; PROFILE_FLOORS] {
+        let floors_of = |c: &Cand| -> [f64; N] {
             let pot = pot_of(c);
-            let mut out = [0.0; PROFILE_FLOORS];
+            let mut out = [0.0; N];
             for (k, &(axis, _)) in side_floors.iter().enumerate() {
                 out[k] = clamp_floor(k, floor_pot(c, &pot, axis));
             }
             out
         };
-        let zero: ProfilePoint = (0.0, 0.0, 1.0, 0.0, [0.0; PROFILE_FLOORS]);
+        let zero: ProfilePoint<N> = (0.0, 0.0, 1.0, 0.0, [0.0; N]);
         let mut frontier2 = vec![Vec::new(); n + 1];
         frontier2[n] = vec![{
             // Base: only level 0 is reachable with no picks left.
@@ -3669,13 +3654,13 @@ impl CurveProfile {
         fgate[n] = (gate_of(&[zero]), 0);
         // f_next[b1][b2]: Pareto points of the suffix below (NOT yet
         // suffix-collapsed over b2 — that happens per stored depth).
-        let mut f_next: Vec<Vec<Vec<ProfilePoint>>> = vec![vec![Vec::new(); kb2 + 1]; kb + 1];
+        let mut f_next: Vec<Vec<Vec<ProfilePoint<N>>>> = vec![vec![Vec::new(); kb2 + 1]; kb + 1];
         f_next[0][0] = vec![zero];
         for d in (0..n).rev() {
             if !keep() {
                 return None;
             }
-            let quant: Vec<(usize, usize, ProfilePoint)> = slots[d]
+            let quant: Vec<(usize, usize, ProfilePoint<N>)> = slots[d]
                 .1
                 .iter()
                 .map(|c| {
@@ -3693,15 +3678,15 @@ impl CurveProfile {
                     )
                 })
                 .collect();
-            let mut f: Vec<Vec<Vec<ProfilePoint>>> = vec![vec![Vec::new(); kb2 + 1]; kb + 1];
+            let mut f: Vec<Vec<Vec<ProfilePoint<N>>>> = vec![vec![Vec::new(); kb2 + 1]; kb + 1];
             for b1 in 0..=kb {
                 for b2 in 0..=kb2 {
-                    let mut pts: Vec<ProfilePoint> = Vec::new();
+                    let mut pts: Vec<ProfilePoint<N>> = Vec::new();
                     for &(q1, q2, (gain, extra, pamp, lin, fl)) in &quant {
                         // Levels SATURATE upward (over-claiming — admissible).
                         let p2 = b2.saturating_sub(q2);
                         for &(cg, cx, cp, clin, cf) in &f_next[b1.saturating_sub(q1)][p2] {
-                            let mut nf = [0.0; PROFILE_FLOORS];
+                            let mut nf = [0.0; N];
                             for (k, v) in nf.iter_mut().enumerate() {
                                 *v = clamp_floor(k, fl[k] + cf[k]);
                             }
@@ -3714,10 +3699,10 @@ impl CurveProfile {
             // Stored form: per b1 a suffix-collapse over levels — entry k
             // holds the Pareto union of every cell claiming ≥ k — then
             // run-compression on b1.
-            let mut runs: Vec<(u32, Vec<Vec<ProfilePoint>>, Vec<RunGate>)> = Vec::new();
+            let mut runs: Vec<(u32, Vec<Vec<ProfilePoint<N>>>, Vec<RunGate<N>>)> = Vec::new();
             for b1 in 0..=kb {
-                let mut per_k: Vec<Vec<ProfilePoint>> = vec![Vec::new(); kb2 + 1];
-                let mut acc: Vec<ProfilePoint> = Vec::new();
+                let mut per_k: Vec<Vec<ProfilePoint<N>>> = vec![Vec::new(); kb2 + 1];
+                let mut acc: Vec<ProfilePoint<N>> = Vec::new();
                 for k in (0..=kb2).rev() {
                     if !f[b1][k].is_empty() {
                         let mut merged = acc.clone();
@@ -3764,6 +3749,67 @@ impl CurveProfile {
             }
             .sort_by_req(),
         )
+    }
+}
+
+/// A profile whose points hold exactly the floors its run has.
+enum Profile {
+    F0(CurveProfile<0>),
+    F1(CurveProfile<1>),
+    F2(CurveProfile<2>),
+    F3(CurveProfile<3>),
+    F4(CurveProfile<4>),
+    F5(CurveProfile<5>),
+    F6(CurveProfile<6>),
+    F7(CurveProfile<7>),
+    F8(CurveProfile<8>),
+    Most(CurveProfile<MOST_FLOORS>),
+}
+
+/// Builds the profile that has room for `$count` floors.
+macro_rules! fitted {
+    ($count:expr, $build:ident($($arg:expr),* $(,)?)) => {
+        match $count {
+            0 => CurveProfile::$build($($arg),*).map(Profile::F0),
+            1 => CurveProfile::$build($($arg),*).map(Profile::F1),
+            2 => CurveProfile::$build($($arg),*).map(Profile::F2),
+            3 => CurveProfile::$build($($arg),*).map(Profile::F3),
+            4 => CurveProfile::$build($($arg),*).map(Profile::F4),
+            5 => CurveProfile::$build($($arg),*).map(Profile::F5),
+            6 => CurveProfile::$build($($arg),*).map(Profile::F6),
+            7 => CurveProfile::$build($($arg),*).map(Profile::F7),
+            8 => CurveProfile::$build($($arg),*).map(Profile::F8),
+            _ => CurveProfile::$build($($arg),*).map(Profile::Most),
+        }
+    };
+}
+
+/// Runs `$then` on the profile inside, whatever its room.
+macro_rules! inside {
+    ($profile:expr, $p:ident => $then:expr) => {
+        match $profile {
+            Profile::F0($p) => $then,
+            Profile::F1($p) => $then,
+            Profile::F2($p) => $then,
+            Profile::F3($p) => $then,
+            Profile::F4($p) => $then,
+            Profile::F5($p) => $then,
+            Profile::F6($p) => $then,
+            Profile::F7($p) => $then,
+            Profile::F8($p) => $then,
+            Profile::Most($p) => $then,
+        }
+    };
+}
+
+impl Profile {
+    /// See [`CurveProfile::amort`].
+    fn amort(&self) -> bool {
+        inside!(self, p => p.amort)
+    }
+
+    fn kind(&self) -> &ProfileKind {
+        inside!(self, p => &p.kind)
     }
 }
 
@@ -3914,6 +3960,7 @@ fn ranked_builds(
 /// Whether two builds wear the same pieces in the same state — the id alone
 /// is not the piece: theorycraft lists one artifact several times under its
 /// own id (ascension variants, upgrade shapes).
+#[cfg(test)]
 fn same_pieces(a: &Build, b: &Build) -> bool {
     a.piece_ids == b.piece_ids && a.ascends == b.ascends && a.shapes == b.shapes
 }
@@ -4009,7 +4056,7 @@ struct Search<'a> {
     frontier: Vec<(u32, u32)>,
     /// Dense set idx → delta of the TOTAL bonus when the count reaches n —
     /// the hot loop indexes arrays, never hashes.
-    set_deltas: Vec<[[f64; STATS]; 10]>,
+    set_deltas: Vec<[[f64; STATS]; BY_COUNT]>,
     /// Dense set idx → live worn count (seeded with the fixed pieces).
     counts: Vec<u32>,
     /// Dense set idx → the set's RAW points at a worn count
@@ -4021,7 +4068,7 @@ struct Search<'a> {
     /// are same-group swaps (counts equal, correction equal), an inert set
     /// (no points on a counted axis) or a benevolent one replacing an inert
     /// one (no points on a harming axis).
-    los_pts: Vec<[[f64; STATS]; 10]>,
+    los_pts: Vec<[[f64; STATS]; BY_COUNT]>,
     /// The seed counts (fixed pieces only) — `sheet_of` and the whole
     /// polish/pair machinery assume `counts` sits at this base; the
     /// incumbent descent restores it around its mid-DFS use.
@@ -4037,7 +4084,7 @@ struct Search<'a> {
     /// Every piece/set contribution is ≥ 0 (enables the max-exceeded cut).
     nonneg: bool,
     /// ub_by_remaining[k][s]: additional set gains reachable with k picks.
-    ub_by_remaining: [[f64; STATS]; 10],
+    ub_by_remaining: [[f64; STATS]; BY_COUNT],
     /// Generic direction bounds (see [`Direction`]) — borrowed, see `slots`.
     dirs: &'a [Direction],
     /// [dir][depth][i]: suffix max over candidates i.. of λ·eff / λ·pot /
@@ -4051,7 +4098,7 @@ struct Search<'a> {
     dir_slot_pot: Vec<Vec<f64>>,
     dir_slot_unit: Vec<Vec<f64>>,
     /// [dir][k]: λ · ub_by_remaining[k] (global set optimism, dotted).
-    dir_ub: Vec<[f64; 10]>,
+    dir_ub: Vec<[f64; BY_COUNT]>,
     /// [depth][dir]: λ·running (exact) and λ·running_amort along the active
     /// path — preallocated scratch, the hot loop never allocates. The
     /// AMORTIZED running (each picked set piece banks its amortized share
@@ -4068,9 +4115,9 @@ struct Search<'a> {
     score_scale: f64,
     /// Dense set idx → TOTAL ignore-DEF fraction at a worn count (damage
     /// runs; all-zero rows otherwise). Index 0 (no set) stays zero.
-    ig_by_count: Vec<[f64; 10]>,
+    ig_by_count: Vec<[f64; BY_COUNT]>,
     /// Dense set idx → damage-multiplier DELTA at a worn count.
-    amp_by_count: Vec<[f64; 10]>,
+    amp_by_count: Vec<[f64; BY_COUNT]>,
     /// Dense set idx → amortized PER-PIECE amp factor a (a^n ≥ 1+delta[n]
     /// at every count) — the multiplicative twin of `ig_amort_share`.
     amp_amort_share: Vec<f64>,
@@ -4111,7 +4158,7 @@ struct Search<'a> {
     /// in the search (~candidates × [`COVER_PTS`] × 80 B, twice) and are
     /// read-only once prep is done. Deep-copying them per worker multiplied
     /// the parallel pass's memory footprint and cost measurable per-core
-    /// throughput (see the BACKLOG's bandwidth note).
+    /// throughput.
     cover_pot: Arc<Vec<Vec<Vec<CoverPt>>>>,
     cover_unit: Arc<Vec<Vec<Vec<CoverPt>>>>,
     /// Dense set indices with a nonzero ignore-DEF/amp ladder.
@@ -4119,17 +4166,28 @@ struct Search<'a> {
     /// Set while [`layers::walk`] opens a layer: a node alive at that depth is
     /// noted by its path instead of walked.
     collect: Option<(usize, Vec<layers::Path>)>,
+    /// Set to ask a node for its joint bound ([`Self::joint_bound`]): the score
+    /// it starts from, then the answer.
+    probe: Option<f64>,
+    /// How often this walk raised the best score.
+    raised: usize,
+    /// What the point [`Self::profile_alive`] stopped at reaches.
+    reached: f64,
     /// set_slot_avail[d][set_idx]: how many slots ≥ d stock ≥ 1 candidate
     /// of the set — the EXACT-arm ceiling's extension cap (an armor set
     /// cannot extend through accessory slots; the amortized bank kept
     /// charging its phantom shares there).
     set_slot_avail: Vec<Vec<u8>>,
     /// ig_reach[set_idx][n][e]: max over x ≤ e of the set's TOTAL
-    /// ignore-DEF at worn count n+x (clamped at 9) — the exact-arm ceiling
+    /// ignore-DEF at worn count n+x (clamped at [`SLOTS`]) — the exact-arm ceiling
     /// contribution of a set worn n times with ≤ e placeable extensions.
-    ig_reach: Vec<[[f64; 10]; 10]>,
+    ig_reach: Vec<[[f64; BY_COUNT]; BY_COUNT]>,
     /// The multiplicative twin over (1 + dmg_mul).
-    amp_reach: Vec<[[f64; 10]; 10]>,
+    amp_reach: Vec<[[f64; BY_COUNT]; BY_COUNT]>,
+    /// Every slot's pieces for the swaps of two at once.
+    bundles: Arc<pairs::Bundles>,
+    /// What the open slots can still complete of the damage sets together.
+    room: room::Room,
     /// The champion's own (non-gear) ignore-DEF fraction (damage runs).
     ig_own: f64,
     /// The damage gates' best case ([`DamageObjective::gate_ceiling`]) —
@@ -4140,7 +4198,7 @@ struct Search<'a> {
     /// The curved shares' joint completion bounds — unit and amortized
     /// attributions per scored curve (empty in balanced, or when the pool
     /// carries nothing on a curve's quantized axis). Borrowed, see `slots`.
-    profiles: &'a [CurveProfile],
+    profiles: &'a [Profile],
     /// Per profile per depth: frontier index that last beat the floor — the
     /// scan starts there (strong locality makes "no cut" O(1)).
     profile_hints: Vec<Vec<usize>>,
@@ -4182,9 +4240,8 @@ struct Search<'a> {
     checked: u64,
     visited: u64,
     /// Which walk this search is currently doing — stamped into every
-    /// progress report (the driver flips it between the seeding and the
-    /// exhaustive pass; nested mini-searches get overridden to `Seed` by
-    /// the bridge in [`optimize_sub`]).
+    /// progress report (the driver flips it between the warm start and the
+    /// exhaustive pass).
     phase: SearchPhase,
     stats: SearchStats,
 }
@@ -4199,7 +4256,7 @@ struct Rated {
     gates: [f64; STATS],
 }
 
-impl Search<'_> {
+impl<'a> Search<'a> {
     /// The sheet a build's stat gates read: its GAME-EXACT sheet — the one
     /// [`build_from`] reports and `Build::damage` reads — not the search's
     /// linear one. The two differ only by Lore of Steel's rounding
@@ -4219,7 +4276,7 @@ impl Search<'_> {
         let mut pts = [0.0; STATS];
         for (row, &n) in self.los_pts.iter().zip(counts) {
             if n > 0 {
-                let p = &row[(n as usize).min(9)];
+                let p = &row[(n as usize).min(SLOTS)];
                 for s in 0..STATS {
                     pts[s] += p[s];
                 }
@@ -4259,7 +4316,7 @@ impl Search<'_> {
         let mut amp = 1.0;
         for (si, &n) in counts.iter().enumerate() {
             if n > 0 {
-                let i = (n as usize).min(9);
+                let i = (n as usize).min(SLOTS);
                 ig += self.ig_by_count[si][i];
                 amp *= 1.0 + self.amp_by_count[si][i];
             }
@@ -4320,7 +4377,7 @@ impl Search<'_> {
     /// `counts`: a fork happens between walks, where the prototype sits at
     /// the fixed-piece base, and a worker starts every root subtree from
     /// exactly that base.
-    fn fork(&self) -> Search<'_> {
+    fn fork(&self) -> Search<'a> {
         Search {
             pool: self.pool,
             fixed: self.fixed,
@@ -4370,7 +4427,12 @@ impl Search<'_> {
             cover_unit: self.cover_unit.clone(),
             grant_dense: self.grant_dense.clone(),
             collect: None,
+            probe: None,
+            raised: 0,
+            reached: 0.0,
             set_slot_avail: self.set_slot_avail.clone(),
+            bundles: self.bundles.clone(),
+            room: self.room.clone(),
             ig_reach: self.ig_reach.clone(),
             amp_reach: self.amp_reach.clone(),
             ig_own: self.ig_own,
@@ -4457,7 +4519,7 @@ impl Search<'_> {
             }
             if si != 0 {
                 self.counts[si] += 1;
-                let dl = &self.set_deltas[si][(self.counts[si] as usize).min(9)];
+                let dl = &self.set_deltas[si][(self.counts[si] as usize).min(SLOTS)];
                 for s in 0..STATS {
                     next[s] += dl[s];
                 }
@@ -4525,11 +4587,13 @@ impl Search<'_> {
         let st = self.st;
         // Tie keys cost real math and are only ever read on the accept path,
         // so they are computed lazily INSIDE the lock's decision.
-        self.inc.offer(
+        let raised = self.inc.offer(
             r.score,
             || if tie_mode { tie_keys(totals, &r.gates, st, r.ig, r.amp) } else { Vec::new() },
             picks,
-        )
+        );
+        self.raised += usize::from(raised);
+        raised
     }
 
     /// One greedy dive: root slot takes its `root_rank`-th candidate (for
@@ -4579,7 +4643,7 @@ impl Search<'_> {
                             }
                             if c.set_idx != 0 {
                                 let d = &self.set_deltas[c.set_idx]
-                                    [((counts[c.set_idx] + 1) as usize).min(9)];
+                                    [((counts[c.set_idx] + 1) as usize).min(SLOTS)];
                                 for s in 0..STATS {
                                     g += lambda[s] * d[s];
                                 }
@@ -4596,7 +4660,7 @@ impl Search<'_> {
                             let mut next_counts = counts.clone();
                             if c.set_idx != 0 {
                                 next_counts[c.set_idx] += 1;
-                                let n = (next_counts[c.set_idx] as usize).min(9);
+                                let n = (next_counts[c.set_idx] as usize).min(SLOTS);
                                 let d = &self.set_deltas[c.set_idx][n];
                                 for s in 0..STATS {
                                     t[s] += d[s];
@@ -4620,7 +4684,7 @@ impl Search<'_> {
             }
             if c.set_idx != 0 {
                 counts[c.set_idx] += 1;
-                let d = &self.set_deltas[c.set_idx][(counts[c.set_idx] as usize).min(9)];
+                let d = &self.set_deltas[c.set_idx][(counts[c.set_idx] as usize).min(SLOTS)];
                 for s in 0..STATS {
                     running[s] += d[s];
                 }
@@ -4654,7 +4718,7 @@ impl Search<'_> {
         }
         for (si, &cnt) in counts.iter().enumerate() {
             for n in (self.counts[si] + 1)..=cnt {
-                let d = &self.set_deltas[si][(n as usize).min(9)];
+                let d = &self.set_deltas[si][(n as usize).min(SLOTS)];
                 for s in 0..STATS {
                     totals[s] += d[s];
                 }
@@ -4750,53 +4814,13 @@ impl Search<'_> {
         Some(idx)
     }
 
-    /// Per-slot candidate shortlist for the PAIR neighborhood: the head of
-    /// the slot's own (score-potential) order plus the top donors per floor
-    /// axis — floor donors rank low in score order yet are exactly what a
-    /// pair move must reach for.
-    fn pair_shortlists(&self) -> Vec<Vec<usize>> {
-        const K: usize = 24;
-        const PER_FLOOR: usize = 8;
-        let floors: Vec<usize> = (0..STATS).filter(|&s| self.st.rules[s].min.is_some()).collect();
-        self.slots
-            .iter()
-            .map(|(_, cands)| top_and_per_floor(cands, K, PER_FLOOR, &floors))
-            .collect()
-    }
-
-    /// One best-improvement PAIR move over the shortlists — single swaps
-    /// cannot bridge floor-coupled slots (the boots that break SPD only pay
-    /// off with the gloves that restore C.RATE; polish rejects each half on
-    /// its own), the pair neighborhood can. Returns the improved pick
-    /// vector, or None at a pair-local optimum.
-    fn pair_improve(&self, idx: &[usize], shortlists: &[Vec<usize>]) -> Option<Vec<usize>> {
-        let n = self.slots.len();
-        let (t, c) = self.sheet_of(idx);
-        let mut best = (self.legality_deficit(&t, &c), -self.score_of(&c, &t));
-        let mut out = None;
-        let mut cand = idx.to_vec();
-        for d1 in 0..n {
-            for d2 in (d1 + 1)..n {
-                for &c1 in &shortlists[d1] {
-                    cand[d1] = c1;
-                    for &c2 in &shortlists[d2] {
-                        if c1 == idx[d1] && c2 == idx[d2] {
-                            continue;
-                        }
-                        cand[d2] = c2;
-                        let (t, cc) = self.sheet_of(&cand);
-                        let key = (self.legality_deficit(&t, &cc), -self.score_of(&cc, &t));
-                        if key < best {
-                            best = key;
-                            out = Some(cand.clone());
-                        }
-                    }
-                    cand[d2] = idx[d2];
-                }
-                cand[d1] = idx[d1];
-            }
-        }
-        out
+    /// The best swap of two pieces at once: single swaps cannot bridge slots
+    /// that depend on each other (the boots that break SPD only pay off with
+    /// the gloves that restore C.RATE). None where no two pieces win.
+    fn pair_improve(&self, idx: &[usize]) -> Option<Vec<usize>> {
+        let (totals, counts) = self.sheet_of(idx);
+        let aim = pairs::Aim { goal: self.score_of(&counts, &totals), strict: f64::INFINITY };
+        pairs::best_pair(self, idx, aim, |_| None)
     }
 
     /// Fill the top-N heap from a strong build's single-swap neighborhood:
@@ -4862,7 +4886,8 @@ impl Search<'_> {
                     let mut counts = state.counts.clone();
                     if c.set_idx != 0 {
                         counts[c.set_idx] += 1;
-                        let d = &self.set_deltas[c.set_idx][(counts[c.set_idx] as usize).min(9)];
+                        let d =
+                            &self.set_deltas[c.set_idx][(counts[c.set_idx] as usize).min(SLOTS)];
                         for s in 0..STATS {
                             running[s] += d[s];
                         }
@@ -4993,7 +5018,6 @@ impl Search<'_> {
             legal.into_iter().map(|idx| (exact(self, &idx), idx)).collect();
         ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
         ranked.dedup_by(|a, b| a.1 == b.1);
-        let shortlists = self.pair_shortlists();
         let mut best: Option<(f64, Vec<usize>)> = None;
         for (_, mut cur) in ranked.into_iter().take(5) {
             if !keep() {
@@ -5001,7 +5025,7 @@ impl Search<'_> {
                 return;
             }
             for _round in 0..6 {
-                let Some(imp) = self.pair_improve(&cur, &shortlists) else { break };
+                let Some(imp) = self.pair_improve(&cur) else { break };
                 match self.polish(imp) {
                     Some(p) => cur = p,
                     None => break,
@@ -5028,8 +5052,9 @@ impl Search<'_> {
     /// bound on every completion the caller's sheet stands for. Scan
     /// traffic is charged to `dstat`.
     #[allow(clippy::too_many_arguments)]
-    fn profile_alive(
+    fn profile_alive_in<const N: usize>(
         &mut self,
+        p: &CurveProfile<N>,
         pi: usize,
         fdepth: usize,
         dstat: usize,
@@ -5058,9 +5083,8 @@ impl Search<'_> {
         // None at a node's own entry check, where `counts` is the path.
         tail: Option<(usize, usize)>,
     ) -> bool {
-        let p = &self.profiles[pi];
         // Each folded floor's running value (see [`floor_pot`]).
-        let mut fl_run = [0.0f64; PROFILE_FLOORS];
+        let mut fl_run = [0.0f64; N];
         for (k, &(axis, _)) in p.floor_axes.iter().enumerate() {
             fl_run[k] = match floor_set(axis) {
                 None => run[axis],
@@ -5203,9 +5227,11 @@ impl Search<'_> {
                     if lin_run + lin + curve_part * m_cap <= thr {
                         continue 'points2;
                     }
-                    let m_exact =
-                        dmg_through(ig_amort + extra) * amp_banked * pamp / amp_node.max(1e-9);
-                    if lin_run + lin + curve_part * m_exact <= thr {
+                    let m_exact = (dmg_through(ig_amort + extra) * amp_banked * pamp
+                        / amp_node.max(1e-9))
+                    .min(m_cap);
+                    self.reached = lin_run + lin + curve_part * m_exact;
+                    if self.reached <= thr {
                         continue 'points2;
                     }
                     self.profile_hints[pi][fdepth] = i;
@@ -5270,10 +5296,13 @@ impl Search<'_> {
                 // running ig/amp PLUS this class's own banked shares,
                 // charged jointly (g carries the node amp ceiling; swap it
                 // for the class value).
+                self.reached = lin_run + lin + curve_part * m0;
                 if is_damage {
-                    let m_exact =
-                        dmg_through(ig_amort + extra) * amp_banked * pamp / amp_node.max(1e-9);
-                    if lin_run + lin + curve_part * m_exact <= thr {
+                    let m_exact = (dmg_through(ig_amort + extra) * amp_banked * pamp
+                        / amp_node.max(1e-9))
+                    .min(m_cap);
+                    self.reached = lin_run + lin + curve_part * m_exact;
+                    if self.reached <= thr {
                         continue 'points;
                     }
                 }
@@ -5282,6 +5311,42 @@ impl Search<'_> {
             }
         }
         false
+    }
+
+    /// [`Self::profile_alive_in`] for profile `pi`, whatever its room.
+    #[allow(clippy::too_many_arguments)]
+    #[inline]
+    fn profile_alive(
+        &mut self,
+        pi: usize,
+        fdepth: usize,
+        dstat: usize,
+        run: &[f64; STATS],
+        lin_cover: f64,
+        ig_amort: f64,
+        amp_banked: f64,
+        m_cap: f64,
+        amp_node: f64,
+        dil_node: f64,
+        taken_node: f64,
+        thr: f64,
+        tail: Option<(usize, usize)>,
+    ) -> bool {
+        let profiles = self.profiles;
+        inside!(&profiles[pi], p => self.profile_alive_in(
+            p, pi, fdepth, dstat, run, lin_cover, ig_amort, amp_banked, m_cap, amp_node, dil_node,
+            taken_node, thr, tail,
+        ))
+    }
+
+    /// The candidate each slot has in a build given by its pieces.
+    fn places_of(&self, picks: &[usize]) -> Option<Vec<usize>> {
+        let mut idx = vec![usize::MAX; self.slots.len()];
+        for &pi in picks {
+            let &(d, ci) = self.pool_ci.get(pi).filter(|at| at.0 != u32::MAX)?;
+            idx[d as usize] = ci as usize;
+        }
+        (!idx.contains(&usize::MAX)).then_some(idx)
     }
 
     /// Local descent around a NEW rank-1 the DFS just found: polish +
@@ -5293,33 +5358,44 @@ impl Search<'_> {
     /// and every bound prunes against the weaker floor meanwhile.
     /// Improvements are rare; each descent costs milliseconds.
     fn improve_incumbent(&mut self, picks: &[usize]) {
-        let n = self.slots.len();
-        let mut idx = vec![usize::MAX; n];
-        for &pi in picks {
-            let (d, ci) = match self.pool_ci.get(pi) {
-                Some(&(d, ci)) if d != u32::MAX => (d as usize, ci as usize),
-                _ => return,
-            };
-            idx[d] = ci;
-        }
-        if idx.contains(&usize::MAX) {
-            return;
-        }
+        let Some(idx) = self.places_of(picks) else { return };
         // sheet_of (under polish/pair) builds sheets from the SEED counts —
         // mid-DFS, `counts` holds the active path's worn counts and must be
         // parked for the descent's duration.
         let path_counts = std::mem::replace(&mut self.counts, self.seed_counts.clone());
-        let shortlists = self.pair_shortlists();
         let mut cur = self.polish(idx);
         for _round in 0..6 {
             let Some(c) = cur.as_ref() else { break };
-            let Some(imp) = self.pair_improve(c, &shortlists) else { break };
+            let Some(imp) = self.pair_improve(c) else { break };
             match self.polish(imp) {
                 Some(p) => cur = Some(p),
                 None => break,
             }
         }
         self.counts = path_counts;
+    }
+
+    /// The highest score still in reach of a half-finished build with `filled`
+    /// slots, all profiles asked; infinite where there is none to ask. The walk
+    /// must stand at it ([`Self::stand_at`]).
+    fn joint_bound(&mut self, filled: usize, run: [f64; STATS], amort: [f64; STATS]) -> f64 {
+        if self.profiles.is_empty() || filled >= self.slots.len() {
+            return f64::INFINITY;
+        }
+        let from = self.inc.floor().unwrap_or(0.0).max(0.0);
+        self.probe = Some(from);
+        // Without profiles in play the walk would go on below: it notes the
+        // node instead.
+        let collect = self.collect.replace((filled, Vec::new()));
+        self.dfs(filled, run, amort, &mut Vec::new(), &mut |_| true);
+        let noted = std::mem::replace(&mut self.collect, collect);
+        let bound = self.probe.take().unwrap_or(f64::INFINITY);
+        // A noted node was never asked.
+        if noted.is_some_and(|c| c.1.is_empty()) {
+            bound * (1.0 + 1e-6)
+        } else {
+            f64::INFINITY
+        }
     }
 
     /// Returns true when this node died AT ENTRY on a profile bound — the
@@ -5340,22 +5416,12 @@ impl Search<'_> {
             return false;
         }
         self.visited += 1;
-        if self.visited & 0x3FFF == 0 {
-            let keep = on_progress(Progress {
-                evaluated: self.evaluated,
-                checked: self.checked,
-                best: if self.inc.is_empty() { 0.0 } else { self.inc.best() },
-                covered: self.coverage(depth),
-                phase: self.phase,
-                top: &|| self.top_builds(),
-            });
-            if !keep {
-                self.cancel();
-                return false;
-            }
+        if self.visited & 0x3FFF == 0 && !self.report(self.coverage(depth), on_progress) {
+            self.cancel();
+            return false;
         }
 
-        let dstat = depth.min(9);
+        let dstat = depth.min(SLOTS);
         self.stats.nodes[dstat] += 1;
 
         // Required-set feasibility: enough placeable pieces left?
@@ -5409,7 +5475,7 @@ impl Search<'_> {
         }
 
         let remaining = self.slots.len() - depth; // picks left, incl. this slot
-        let k = remaining.min(9);
+        let k = remaining.min(SLOTS);
 
         // The joint curved-share bounds: when even the profile frontier
         // can't lift the composite score over the floor, the whole node
@@ -5441,7 +5507,7 @@ impl Search<'_> {
             // partially worn ladders whose slots are already behind us.
             let (mut ig_x, mut amp_x) = (self.ig_own + self.ig_gate_hi, self.amp_gate_hi);
             for &si in &self.grant_dense {
-                let nw = (self.counts[si] as usize).min(9);
+                let nw = (self.counts[si] as usize).min(SLOTS);
                 let e = (self.set_slot_avail[depth][si] as usize).min(k);
                 ig_x += self.ig_reach[si][nw][e];
                 amp_x *= self.amp_reach[si][nw][e];
@@ -5449,12 +5515,22 @@ impl Search<'_> {
             ig_cap = ig_cap.min(ig_x);
             amp_node = amp_node.min(amp_x);
         }
+        let mut both_cap = f64::INFINITY;
+        if let Some(d) = self.st.damage.as_ref().filter(|_| damage_node) {
+            let own = self.ig_own + self.ig_gate_hi;
+            let most = self.room.at(depth, &self.counts, |ig| d.through(own + ig, &self.st.ehp));
+            ig_cap = ig_cap.min(own + most.ig);
+            amp_node = amp_node.min(most.amp * self.amp_gate_hi);
+            both_cap = most.both * self.amp_gate_hi;
+        }
         // Mitigation ceiling at this node — one exp, shared by the profile
         // gates and (as the candidate-loop cache seed) the score bound.
         let m_cap = match &self.st.damage {
             Some(d) if d.weight > 0.0 => d.through(ig_cap, &self.st.ehp),
             _ => 1.0,
         };
+        // The profiles multiply both ceilings, so theirs is the pair's.
+        let m_pair = m_cap.min(both_cap / amp_node.max(1e-9));
         // Flat-shield dilution ceiling at the node's EXACT running HP —
         // multiplied into the profile arms only (the score bound computes
         // its own factor from opt[HP] inside value_at). Without the nonneg
@@ -5504,7 +5580,8 @@ impl Search<'_> {
         // check; single-curve runs additionally arm the candidate loop's
         // slot-restricted joint break below.
         let both = self.st.ehp_weight > 0.0 && self.st.damage.is_some();
-        if let Some(floor) = self.inc.floor().filter(|_| !self.profiles.is_empty()) {
+        let floor = self.probe.or_else(|| self.inc.floor());
+        if let Some(floor) = floor.filter(|_| !self.profiles.is_empty()) {
             // NO-cut threshold mirrors the score bound: tie mode keeps
             // exact score ties alive.
             let thr = if self.tie_mode { floor - 1e-9 } else { floor };
@@ -5563,12 +5640,33 @@ impl Search<'_> {
                 };
                 for (pi, p) in self.profiles.iter().enumerate().take(covers.len()) {
                     let reach: &dyn Fn(usize) -> f64 =
-                        if p.amort { &reach_amort } else { &reach_exact };
-                    covers[pi] = match &p.kind {
+                        if p.amort() { &reach_amort } else { &reach_exact };
+                    covers[pi] = match p.kind() {
                         ProfileKind::Ehp { .. } => dmg_cover(reach),
                         ProfileKind::Damage { .. } => ehp_cover(reach),
                     };
                 }
+            }
+            if let Some(from) = self.probe {
+                // Per profile the best any completion class reaches, climbed to
+                // from one that still beats the last; the least of them holds.
+                let mut bound = f64::INFINITY;
+                for pi in 0..self.profiles.len() {
+                    let run = if self.profiles[pi].amort() { running_amort } else { running };
+                    let cover = covers.get(pi).copied().unwrap_or(0.0);
+                    let mut best = from;
+                    while best < bound
+                        && self.profile_alive(
+                            pi, depth, dstat, &run, cover, ig_amort, amp_banked, m_pair, amp_node,
+                            dil_node, taken_node, best, None,
+                        )
+                    {
+                        best = self.reached.max(best * (1.0 + 1e-6)).max(best + 1e-9);
+                    }
+                    bound = bound.min(best);
+                }
+                self.probe = Some(bound);
+                return false;
             }
             // Last-killing profile first — kills cluster, and the second
             // arm otherwise pays its full scan on nodes the first already
@@ -5586,7 +5684,7 @@ impl Search<'_> {
                 // Each profile is admissible against its own running: the
                 // amortized frontier extends the banked totals, the
                 // unit-jump frontier the exact ones.
-                let run = if self.profiles[pi].amort { running_amort } else { running };
+                let run = if self.profiles[pi].amort() { running_amort } else { running };
                 if !self.profile_alive(
                     pi,
                     depth,
@@ -5595,7 +5693,7 @@ impl Search<'_> {
                     covers.get(pi).copied().unwrap_or(0.0),
                     ig_amort,
                     amp_banked,
-                    m_cap,
+                    m_pair,
                     amp_node,
                     dil_node,
                     taken_node,
@@ -5611,7 +5709,7 @@ impl Search<'_> {
 
         if let Some((at, out)) = &mut self.collect {
             if *at == depth {
-                let mut path = [0; layers::SLOTS];
+                let mut path = [0; SLOTS];
                 for (p, f) in path.iter_mut().zip(&self.frontier[..depth]) {
                     *p = f.0 as u16;
                 }
@@ -5860,19 +5958,19 @@ impl Search<'_> {
                         // profile survives the break only if SOME cover
                         // point's child passes its frontier — all points
                         // dead proves the whole tail dead for this arm.
-                        let npts = if self.profiles[pi].amort {
+                        let npts = if self.profiles[pi].amort() {
                             self.cover_pot[depth][i].len()
                         } else {
                             self.cover_unit[depth][i].len()
                         };
                         for pt in 0..npts {
-                            let (stats, igs, ampf) = if self.profiles[pi].amort {
+                            let (stats, igs, ampf) = if self.profiles[pi].amort() {
                                 self.cover_pot[depth][i][pt]
                             } else {
                                 self.cover_unit[depth][i][pt]
                             };
                             let base =
-                                if self.profiles[pi].amort { &running_amort } else { &running };
+                                if self.profiles[pi].amort() { &running_amort } else { &running };
                             let mut child = *base;
                             for s in 0..STATS {
                                 child[s] += stats[s];
@@ -5922,7 +6020,7 @@ impl Search<'_> {
             }
             if si != 0 {
                 self.counts[si] += 1;
-                let d = &self.set_deltas[si][(self.counts[si] as usize).min(9)];
+                let d = &self.set_deltas[si][(self.counts[si] as usize).min(SLOTS)];
                 for s in 0..STATS {
                     next[s] += d[s];
                 }
@@ -5940,56 +6038,9 @@ impl Search<'_> {
     }
 }
 
-/// Work-capped inner search behind a CONCRETE closure type — the
-/// mini-search warm start recurses through this so each generic
-/// instantiation of the search doesn't mint a fresh closure type for its
-/// own recursive call (infinite monomorphization otherwise). The caller's
-/// progress callback is BRIDGED in: the mini's interim builds stream to
-/// the app (its piece ids are real pool ids) and a cancel propagates —
-/// without this the UI sat silent for the mini's whole budget
-/// ("takes a long time to find even the first
-/// matches"). `mini: false` also stops ghost runs from paying a hidden
-/// mini-search each (the damage ghost keeps the floors that arm it).
-fn optimize_sub(
-    pool: &[Piece],
-    fixed: &[Piece],
-    sets: &[SetDef],
-    ctx: &ChampionCtx,
-    st: &Settings,
-    max_checked: u64,
-    deadline: std::time::Instant,
-    on_progress: &mut dyn FnMut(Progress<'_>) -> bool,
-) -> Outcome {
-    // A mini runs INSIDE the parent's seeding phase, on the parent's
-    // thread — splitting it would fight the parent for the same cores over
-    // a shortlist that finishes in seconds anyway.
-    optimize_impl(
-        pool,
-        fixed,
-        sets,
-        ctx,
-        st,
-        Purpose::Ghost,
-        1,
-        &Incumbent::for_run(st),
-        &mut |p: Progress<'_>| {
-            // The mini searches a SHORTLIST, so its `covered` is a fraction of
-            // that narrow space — forwarding it would report the real run as
-            // nearly done while the true search has not started (it misled the
-            // bench's own measurements). Interim builds and the
-            // cancel signal still bridge; coverage is reported as 0, and the
-            // phase reads Seed no matter which walk the NESTED run is doing.
-            let bridged = Progress { covered: 0.0, phase: SearchPhase::Seed, ..p };
-            p.checked < max_checked && std::time::Instant::now() < deadline && on_progress(bridged)
-        },
-    )
-}
-
-/// [`optimize`] without the mini-search warm start — for GHOST probes
-/// (potentials, the Reachable ceilings): a ghost is itself a bounded
-/// single-objective run, and a hidden mini-search inside every damage
-/// ghost turned the ceilings scan from seconds into minutes
-/// ("Reachable seems to be not calculated anymore").
+/// [`optimize`] for GHOST probes (potentials, the Reachable ceilings): a bounded
+/// single-objective run the caller does many of, back to back, so it stays on
+/// one thread.
 pub fn optimize_ghost(
     pool: &[Piece],
     fixed: &[Piece],
@@ -5998,41 +6049,73 @@ pub fn optimize_ghost(
     st: &Settings,
     mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    // A ghost is a bounded single-objective probe that the caller runs many
-    // of, back to back — it stays on one thread so a ceilings scan doesn't
-    // spawn a fleet per probe.
     optimize_impl(
         pool,
         fixed,
         sets,
         ctx,
         st,
-        Purpose::Ghost,
+        Purpose::Plain,
         1,
         &Incumbent::for_run(st),
         &mut on_progress,
     )
 }
 
-/// Runs the exact search on ONE thread. `fixed` are kept-slot pieces (in
-/// every build, never branched over). `on_progress` is called periodically;
-/// returning `false` cancels (the outcome then carries the best-so-far with
-/// `complete: false`).
+/// Runs the plain exact search on ONE thread, so the same input always walks the
+/// same way. `fixed` are kept-slot pieces (in every build, never branched over).
+/// `on_progress` is called periodically; returning `false` cancels (the outcome
+/// then carries the best-so-far with `complete: false`).
 ///
-/// [`optimize_with`] is the same search across several cores.
+/// [`optimize_with`] is what the app runs: more ways to search, on several cores.
 pub fn optimize(
     pool: &[Piece],
     fixed: &[Piece],
     sets: &[SetDef],
     ctx: &ChampionCtx,
     st: &Settings,
-    on_progress: impl FnMut(Progress<'_>) -> bool,
+    mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    optimize_with(pool, fixed, sets, ctx, st, 1, on_progress)
+    let list = Incumbent::for_run(st);
+    optimize_impl(pool, fixed, sets, ctx, st, Purpose::Plain, 1, &list, &mut on_progress)
 }
 
-/// [`optimize`] with the exhaustive pass split across `threads` workers
-/// (see [`run_exhaustive`]). `threads <= 1` is exactly [`optimize`].
+/// One core for both halves of a run: each works while the other waits.
+struct OneCore {
+    /// Whether the ways beside the plain walk have it.
+    beside: AtomicBool,
+    /// One of the two is through: the other keeps the core.
+    alone: AtomicBool,
+}
+
+impl OneCore {
+    /// How long one half works before the other goes on.
+    const SLICE: std::time::Duration = std::time::Duration::from_millis(50);
+
+    /// Called by a half whenever it reports: gives the core away when its slice
+    /// is over, and returns once it has it again.
+    fn share(&self, beside: bool, since: &mut std::time::Instant, stop: &AtomicBool) {
+        let has = || self.beside.load(AtomicOrdering::Acquire) == beside;
+        if has() {
+            if since.elapsed() < Self::SLICE {
+                return;
+            }
+            self.beside.store(!beside, AtomicOrdering::Release);
+        }
+        while !has()
+            && !self.alone.load(AtomicOrdering::Acquire)
+            && !stop.load(AtomicOrdering::Relaxed)
+        {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        *since = std::time::Instant::now();
+    }
+}
+
+/// The search across `threads` workers: half of them walk the space plainly
+/// (see [`run_exhaustive`]), the others search it in several ways that take
+/// turns (see [`turns`]). On one thread the two halves share it by time
+/// ([`OneCore`]).
 ///
 /// The split changes only HOW FAST a run proves, never what it proves: the
 /// workers share one incumbent, so they prune against each other's finds,
@@ -6049,38 +6132,34 @@ pub fn optimize_with(
     threads: usize,
     mut on_progress: impl FnMut(Progress<'_>) -> bool,
 ) -> Outcome {
-    if threads < 2 {
-        let list = Incumbent::for_run(st);
-        return optimize_impl(
-            pool,
-            fixed,
-            sets,
-            ctx,
-            st,
-            Purpose::Search,
-            threads,
-            &list,
-            &mut on_progress,
-        );
-    }
-    // Two walks of the same space share one list. The plain one seeds, sweeps
-    // and reports; the rounds beside it take the slots in another order and
-    // open the most promising builds first. Each finds builds the other needs
+    // Two walks of the same space share one list. The plain one sweeps and
+    // reports; the ways beside it take the slots in another order and open the
+    // most promising builds first. Each finds builds the other needs
     // minutes for, and each prunes with what the other found. The first to
     // come to its end proves the list for both.
     let list = Incumbent::for_run(st);
     let (stop, hold, proven) =
         (AtomicBool::new(false), AtomicBool::new(false), AtomicBool::new(false));
-    let beside = threads / 2;
+    let beside = (threads / 2).max(1);
+    let core = (threads < 2)
+        .then(|| OneCore { beside: AtomicBool::new(false), alone: AtomicBool::new(false) });
     let mut out = std::thread::scope(|scope| {
+        let _over = StopOnPanic(&stop);
         let rounds = scope.spawn(|| {
+            let _over = core.as_ref().map(|c| StopOnPanic(&c.alone));
+            let mut since = std::time::Instant::now();
             let mut go_on = |_: Progress<'_>| {
+                if let Some(core) = &core {
+                    core.share(true, &mut since, &stop);
+                }
                 // The caller parks a paused run inside its report.
                 while hold.load(AtomicOrdering::Relaxed) && !stop.load(AtomicOrdering::Relaxed) {
                     std::thread::sleep(std::time::Duration::from_millis(1));
                 }
                 !stop.load(AtomicOrdering::Relaxed)
             };
+            // Waits for its first slice.
+            go_on(keepalive());
             let out = optimize_impl(
                 pool,
                 fixed,
@@ -6093,21 +6172,28 @@ pub fn optimize_with(
                 &mut go_on,
             );
             proven.store(out.complete, AtomicOrdering::Release);
+            if let Some(core) = &core {
+                core.alone.store(true, AtomicOrdering::Release);
+            }
             out
         });
+        let mut since = std::time::Instant::now();
         let mut out = optimize_impl(
             pool,
             fixed,
             sets,
             ctx,
             st,
-            Purpose::Search,
-            threads - beside,
+            Purpose::Plain,
+            (threads - threads / 2).max(1),
             &list,
             &mut |p| {
                 hold.store(true, AtomicOrdering::Relaxed);
                 let go_on = on_progress(p);
                 hold.store(false, AtomicOrdering::Relaxed);
+                if let Some(core) = &core {
+                    core.share(false, &mut since, &stop);
+                }
                 go_on && !proven.load(AtomicOrdering::Acquire)
             },
         );
@@ -6125,6 +6211,7 @@ pub fn optimize_with(
     // The list as both left it: the plain walk may have been stopped before
     // it could read it.
     let (run, run_sets) = run_settings(st, pool, fixed, sets, ctx);
+    out.limit = if out.complete { (!list.is_empty()).then(|| list.best()) } else { list.limit() };
     out.builds = ranked_builds(list.into_sorted_vec(), pool, fixed, &run_sets, ctx, &run);
     out.tie_tolerance = effective_tie_tolerance(&run);
     out
@@ -6133,13 +6220,19 @@ pub fn optimize_with(
 /// What a run is for.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Purpose {
-    /// The TOP-LEVEL search: mini searches seed it.
-    Search,
-    /// The rounds beside a search ([`layers::rounds`]), and nothing else: the
-    /// search does the seeding.
+    /// The plain walk.
+    Plain,
+    /// The ways that take turns beside it ([`turns`]), and nothing else.
     Rounds,
-    /// A ghost or a mini: no mini searches of its own.
-    Ghost,
+    /// One build and what one or two swaps make of it, for the tests.
+    #[cfg(test)]
+    Swaps,
+    /// [`Self::Swaps`], then the set swaps until none is left.
+    #[cfg(test)]
+    SetSwaps,
+    /// Checks the pair search against trying every pair.
+    #[cfg(test)]
+    Pairs,
     /// A ghost whose one best score must be proven: walked by layers where
     /// that is possible ([`Search::layers_fit`]).
     Maximum,
@@ -6179,6 +6272,7 @@ fn optimize_impl(
                     checked: 0,
                     complete: false,
                     covered: 0.0,
+                    limit: None,
                     reduction,
                     stats: SearchStats::new(0),
                     // No builds were ranked at all.
@@ -6190,7 +6284,7 @@ fn optimize_impl(
     ckpt!();
     // Worn-count ceiling for the set bound: searched AND fixed pieces can
     // stack a set, so the "fully stacked" arm must reach that high.
-    let worn = (slots.len() + fixed.len()).min(9) as u32;
+    let worn = (slots.len() + fixed.len()).min(SLOTS) as u32;
     let tables = set_tables(sets, ctx, worn);
     // Fold each candidate's own-set optimism into its potential vectors
     // (amortized and unit-jump arms), THEN order best-first (the bound and
@@ -6300,7 +6394,7 @@ fn optimize_impl(
             c.set_idx = dense_idx(c.set);
         }
     }
-    let mut set_deltas = vec![[[0.0f64; STATS]; 10]; set_ids.len() + 1];
+    let mut set_deltas = vec![[[0.0f64; STATS]; BY_COUNT]; set_ids.len() + 1];
     for (i, set) in set_ids.iter().enumerate() {
         if let Some(dl) = tables.deltas.get(set) {
             set_deltas[i + 1] = *dl;
@@ -6310,10 +6404,10 @@ fn optimize_impl(
     // still flip (see `Search::gate_sheet`).
     let gates_live =
         !st.taken_gates.is_empty() || st.damage.as_ref().is_some_and(|d| !d.gates.is_empty());
-    let los_pts: Vec<[[f64; STATS]; 10]> = if ctx.los_amp != 0.0 && gates_live {
-        std::iter::once([[0.0; STATS]; 10])
+    let los_pts: Vec<[[f64; STATS]; BY_COUNT]> = if ctx.los_amp != 0.0 && gates_live {
+        std::iter::once([[0.0; STATS]; BY_COUNT])
             .chain(set_ids.iter().map(|id| {
-                let mut rows = [[0.0; STATS]; 10];
+                let mut rows = [[0.0; STATS]; BY_COUNT];
                 if let Some(def) = sets.iter().find(|d| d.set == *id) {
                     for (n, row) in rows.iter_mut().enumerate() {
                         *row = set_points_at(def, n as u32, &ctx.base);
@@ -6334,8 +6428,8 @@ fn optimize_impl(
     // `ig_ceiling` no-op otherwise): exact ignore-DEF and damage-amp by
     // worn count, plus the amortized per-piece ignore-DEF share the
     // depth-refined ceiling banks.
-    let mut ig_by_count = vec![[0.0f64; 10]; set_ids.len() + 1];
-    let mut amp_by_count = vec![[0.0f64; 10]; set_ids.len() + 1];
+    let mut ig_by_count = vec![[0.0f64; BY_COUNT]; set_ids.len() + 1];
+    let mut amp_by_count = vec![[0.0f64; BY_COUNT]; set_ids.len() + 1];
     let mut ig_amort_share = vec![0.0f64; set_ids.len() + 1];
     if let Some(d) = &st.damage {
         for (i, set) in set_ids.iter().enumerate() {
@@ -6346,7 +6440,7 @@ fn optimize_impl(
             amp_by_count[i + 1] = g.dmg_mul;
             let mut share = 0.0f64;
             let mut best_mul = 0.0f64;
-            for n in 1..=9usize {
+            for n in 1..=SLOTS {
                 share = share.max(g.ig[n] / n as f64);
                 best_mul = best_mul.max(g.dmg_mul[n]);
             }
@@ -6358,7 +6452,7 @@ fn optimize_impl(
     let mut amp_amort_share = vec![1.0f64; set_ids.len() + 1];
     for (i, row) in amp_by_count.iter().enumerate().skip(1) {
         let mut a = 1.0f64;
-        for n in 1..=9usize {
+        for n in 1..=SLOTS {
             a = a.max((1.0 + row[n].max(0.0)).powf(1.0 / n as f64));
         }
         amp_amort_share[i] = a;
@@ -6385,13 +6479,13 @@ fn optimize_impl(
             set_slot_avail[d][si] = set_slot_avail[d + 1][si].saturating_add(here[si] as u8);
         }
     }
-    let reach_table = |ladder: &[f64; 10], mult: bool| -> [[f64; 10]; 10] {
-        let mut out = [[0.0; 10]; 10];
-        for n in 0..10usize {
-            for e in 0..10usize {
+    let reach_table = |ladder: &[f64; BY_COUNT], mult: bool| -> [[f64; BY_COUNT]; BY_COUNT] {
+        let mut out = [[0.0; BY_COUNT]; BY_COUNT];
+        for n in 0..BY_COUNT {
+            for e in 0..BY_COUNT {
                 let mut best = f64::MIN;
                 for x in 0..=e {
-                    let v = ladder[(n + x).min(9)];
+                    let v = ladder[(n + x).min(SLOTS)];
                     best = best.max(if mult { 1.0 + v.max(0.0) } else { v });
                 }
                 out[n][e] = best;
@@ -6399,8 +6493,19 @@ fn optimize_impl(
         }
         out
     };
-    let mut ig_reach = vec![[[0.0; 10]; 10]; set_ids.len() + 1];
-    let mut amp_reach = vec![[[1.0; 10]; 10]; set_ids.len() + 1];
+    let room = room::Room::new(
+        &slots,
+        &grant_dense,
+        &st.required_sets
+            .iter()
+            .filter(|&&(_, need)| need > 0)
+            .map(|&(set, need)| (dense_idx(set), need))
+            .collect::<Vec<_>>(),
+        &ig_by_count,
+        &amp_by_count,
+    );
+    let mut ig_reach = vec![[[0.0; BY_COUNT]; BY_COUNT]; set_ids.len() + 1];
+    let mut amp_reach = vec![[[1.0; BY_COUNT]; BY_COUNT]; set_ids.len() + 1];
     for &si in &grant_dense {
         ig_reach[si] = reach_table(&ig_by_count[si], false);
         amp_reach[si] = reach_table(&amp_by_count[si], true);
@@ -6548,6 +6653,8 @@ fn optimize_impl(
     for (set, count) in &fixed_counts {
         amp_cap *= amp_amort_share[dense_idx(*set)].powi(*count as i32);
     }
+    let room_root = room.work_out(0, &counts, |_| 1.0);
+    amp_cap = amp_cap.min(room_root.amp * amp_gate_hi);
     let required_dense: Vec<(usize, u32)> = st
         .required_sets
         .iter()
@@ -6568,6 +6675,7 @@ fn optimize_impl(
             complete: true,
             // Nothing to search: proven empty, so the space IS settled.
             covered: 1.0,
+            limit: None,
             reduction,
             stats: SearchStats::new(0),
             // No builds were ranked at all.
@@ -6650,7 +6758,7 @@ fn optimize_impl(
     // Per-axis optimistic reach at the root — all three arms, each against
     // its own start; the lower edge of every envelope box is the exact
     // start (contributions are non-negative where the families arm).
-    let k_root = n.min(9);
+    let k_root = n.min(SLOTS);
     let reach = |s: usize| {
         (start[s]
             + (slot_suffix[0][s] + tables.ub_by_remaining[k_root][s]).min(slot_suffix_unit[0][s]))
@@ -6661,7 +6769,7 @@ fn optimize_impl(
     // with several ignore-DEF sets in the corpus that read ≥ 100% and made
     // the direction envelope's mitigation constant pure slack).
     let ig_own = st.damage.as_ref().map_or(0.0, |d| d.ignore_def_own);
-    let ig_upper = ig_own + ig_gate_hi + ig_suffix[0];
+    let ig_upper = ig_own + ig_gate_hi + ig_suffix[0].min(room_root.ig);
 
     // McCormick-affine view of L for the direction envelopes: the product
     // term q·ta·tb ≤ q·(b_hi·ta + a_lo·tb − a_lo·b_hi), valid for
@@ -7020,7 +7128,7 @@ fn optimize_impl(
             slot_pot[k] = slot_pot[k + 1] + cand_pot[k][0];
             slot_unit[k] = slot_unit[k + 1] + cand_unit[k][0];
         }
-        let mut ub = [0.0f64; 10];
+        let mut ub = [0.0f64; BY_COUNT];
         for (k, u) in ub.iter_mut().enumerate() {
             *u = dot(&tables.ub_by_remaining[k]);
         }
@@ -7061,8 +7169,7 @@ fn optimize_impl(
     // corner value — never an undercount, so both stay armed.
     let damage_scored = st.damage.as_ref().is_some_and(|d| d.weight > 0.0);
     // Floor axes folded into the profile points — prefer floors the score
-    // does NOT drive (they decouple hardest from a score-only bound), up
-    // to PROFILE_FLOORS; the rest ride the classic direction bounds.
+    // does NOT drive (they decouple hardest from a score-only bound).
     // Required sets go FIRST (see [`floor_pot`]): their count is the one
     // coupling no direction bound can express.
     // The bucketed constraint floors below pick from `stat_floors`, not
@@ -7072,25 +7179,19 @@ fn optimize_impl(
         let mut fl: Vec<(usize, f64)> =
             (0..STATS).filter_map(|s| st.rules[s].min.map(|m| (s, m))).collect();
         fl.sort_by_key(|&(s, _)| score_axes.contains(&s));
-        fl.truncate(PROFILE_FLOORS);
         fl
     };
     let profile_floors: Vec<(usize, f64)> = required_dense
         .iter()
         .map(|&(si, need)| (STATS + si, f64::from(need)))
         .chain(stat_floors.iter().copied())
-        .take(PROFILE_FLOORS)
+        .take(MOST_FLOORS)
         .collect();
-    // Profile building is the run's own calibration sample: its cost scales
-    // with everything that makes a search expensive (slot widths, bucket
-    // resolution, armed profile count) and it is measured on THIS machine,
-    // so the preliminaries budget derived from it needs no absolute number.
-    let prep_started = std::time::Instant::now();
     // The profile DP is the longest callback-free stretch on damage_hard
     // configs (~4 s total on the sieg fixture, `phase_trace`) —
     // checkpoint before it and between the individual frontier builds.
     ckpt!();
-    let mut profiles: Vec<CurveProfile> = Vec::new();
+    let mut profiles: Vec<Profile> = Vec::new();
     if st.ehp_weight > 0.0 {
         let we_scale = st.ehp_weight / st.ehp_potential.max(1e-9);
         let c = st.ehp_curve();
@@ -7099,27 +7200,30 @@ fn optimize_impl(
         for (amort, def_total) in
             [(false, slot_suffix_unit[0][DEF]), (true, slot_suffix_pot[0][DEF])]
         {
-            profiles.extend(CurveProfile::build(
-                &slots,
-                EHP_PROFILE_BUCKETS,
-                DEF,
-                def_total,
-                |delta| ProfileKind::Ehp {
-                    we_scale,
-                    rate,
-                    max_mitigation: mm,
-                    edge_decay: (0..=EHP_PROFILE_BUCKETS)
-                        .map(|b| (-rate * b as f64 * delta).exp())
-                        .collect(),
-                },
-                |pot| pot[HP],
-                |_| 0.0,
-                |_| 1.0,
-                &[0.0; STATS],
-                &profile_floors,
-                st,
-                amort,
-                &mut || on_progress(keepalive()),
+            profiles.extend(fitted!(
+                profile_floors.len(),
+                build(
+                    &slots,
+                    EHP_PROFILE_BUCKETS,
+                    DEF,
+                    def_total,
+                    |delta| ProfileKind::Ehp {
+                        we_scale,
+                        rate,
+                        max_mitigation: mm,
+                        edge_decay: (0..=EHP_PROFILE_BUCKETS)
+                            .map(|b| (-rate * b as f64 * delta).exp())
+                            .collect(),
+                    },
+                    |pot| pot[HP],
+                    |_| 0.0,
+                    |_| 1.0,
+                    &[0.0; STATS],
+                    &profile_floors,
+                    st,
+                    amort,
+                    &mut || on_progress(keepalive()),
+                )
             ));
         }
     }
@@ -7175,37 +7279,11 @@ fn optimize_impl(
             {
                 ckpt!();
                 if cfls.is_empty() {
-                    profiles.extend(CurveProfile::build(
-                        &slots,
-                        DMG_PROFILE_BUCKETS,
-                        CD,
-                        cd_total,
-                        |delta| ProfileKind::Damage {
-                            wm,
-                            kappa,
-                            c0,
-                            coeff,
-                            delta,
-                            cd_delta,
-                            square,
-                        },
-                        gain,
-                        extra,
-                        ampf,
-                        &rider,
-                        &profile_floors,
-                        st,
-                        amort,
-                        &mut || on_progress(keepalive()),
-                    ));
-                } else {
-                    // One resolution for every run — the hard/easy split
-                    // died with the fine grid (see [`DMG2_PROFILE_BUCKETS`]).
-                    let res = (DMG2_PROFILE_BUCKETS, DMG_CFLOOR_BUCKETS);
-                    for &cf in &cfls {
-                        ckpt!();
-                        profiles.extend(CurveProfile::build2(
+                    profiles.extend(fitted!(
+                        profile_floors.len(),
+                        build(
                             &slots,
+                            DMG_PROFILE_BUCKETS,
                             CD,
                             cd_total,
                             |delta| ProfileKind::Damage {
@@ -7221,19 +7299,51 @@ fn optimize_impl(
                             extra,
                             ampf,
                             &rider,
-                            cf,
                             &profile_floors,
                             st,
                             amort,
-                            res,
                             &mut || on_progress(keepalive()),
+                        )
+                    ));
+                } else {
+                    // One resolution for every run — the hard/easy split
+                    // died with the fine grid (see [`DMG2_PROFILE_BUCKETS`]).
+                    let res = (DMG2_PROFILE_BUCKETS, DMG_CFLOOR_BUCKETS);
+                    for &cf in &cfls {
+                        ckpt!();
+                        let side = profile_floors.iter().filter(|f| f.0 != cf.0).count();
+                        profiles.extend(fitted!(
+                            side,
+                            build2(
+                                &slots,
+                                CD,
+                                cd_total,
+                                |delta| ProfileKind::Damage {
+                                    wm,
+                                    kappa,
+                                    c0,
+                                    coeff,
+                                    delta,
+                                    cd_delta,
+                                    square,
+                                },
+                                gain,
+                                extra,
+                                ampf,
+                                &rider,
+                                cf,
+                                &profile_floors,
+                                st,
+                                amort,
+                                res,
+                                &mut || on_progress(keepalive()),
+                            )
                         ));
                     }
                 }
             }
         }
     }
-    let prep_cost = prep_started.elapsed();
     let ndirs = dirs.len();
     let floor_axes: Vec<usize> = (0..STATS).filter(|&s| st.rules[s].min.is_some()).collect();
     // Leaf picks (pool indices) → per-depth candidate indices, for the
@@ -7303,7 +7413,12 @@ fn optimize_impl(
         cover_unit: Arc::new(cover_unit),
         grant_dense,
         collect: None,
+        probe: None,
+        raised: 0,
+        reached: 0.0,
         set_slot_avail,
+        bundles: Arc::new(pairs::bundles(&slots)),
+        room,
         ig_reach,
         amp_reach,
         ig_own,
@@ -7336,8 +7451,8 @@ fn optimize_impl(
         evaluated: 0,
         checked: 0,
         visited: 0,
-        // Seed until the driver flips it: everything before the wave loop
-        // (entry poll, warm start, minis) is the finding-fast stage.
+        // Seed until the driver flips it: everything before the sweep
+        // (tables, entry poll, warm start) is the finding-fast stage.
         phase: SearchPhase::Seed,
     };
 
@@ -7376,257 +7491,23 @@ fn optimize_impl(
             dive_rules.push(DiveRule::Lambda(fl));
         }
     }
-    let warm_started = std::time::Instant::now();
-    // Mini-search seeding (floored damage runs on big pools): the exact
-    // machinery re-run on a per-slot SHORTLIST — the head of each slot's
-    // order, the top floor donors per floor axis, and the best pieces of
-    // every grant set (ig/amp sets couple through the mitigation term, so
-    // the order's own-gain key under-ranks them). Bounds prune a narrow
-    // pool orders of magnitude harder, so a bounded-work recursive call
-    // lands a near-optimal top-N that the local-search warm start provably
-    // can't reach (pair descent stalled 23% under the double-floor optimum,
-    // measured); its builds seed the heap, and the main search
-    // then cuts against a strong floor from node one. Work-capped by
-    // CHECKED count (deterministic), recursion-guarded by pool size, and
-    // additionally by WALL CLOCK: per-check cost swings ~40× with the
-    // profile machinery, so a check budget alone bounds nothing a user
-    // feels. Measured (synthetic `few sets` pool): the seeding
-    // phase ate 141.8 s of a 150 s run and left the search 8 s — the same
-    // pool the pre-speedup solver PROVED COMPLETE in 115 s. The seed only
-    // has to arm the bounds; past that it is competing with the search it
-    // exists to help.
-    let budget = prep_budget(prep_cost);
-    let mini_seed = purpose == Purpose::Search
-        && !budget.is_zero()
-        && st.damage.as_ref().is_some_and(|d| d.weight > 0.0)
-        && (0..STATS).any(|s| st.rules[s].min.is_some());
-    if mini_seed {
-        const TOP: usize = 24;
-        const PER_FLOOR: usize = 8;
-        // 3 per slot per grant set: the family minis below FORCE a grant
-        // set — two per slot starved their required-count builds of stat
-        // choice.
-        const PER_GRANT_SET: usize = 3;
-        const MINI_CHECKS: u64 = 40_000_000;
-        let grant_sets: Vec<i64> =
-            st.damage.as_ref().map_or(Vec::new(), DamageObjective::damage_grant_sets);
-        let floor_axes_all: Vec<usize> =
-            (0..STATS).filter(|&s| st.rules[s].min.is_some()).collect();
-        let mut sub_idx: Vec<usize> = Vec::new();
-        for (_, cands) in search.slots {
-            let mut keep = top_and_per_floor(cands, TOP, PER_FLOOR, &floor_axes_all);
-            for &gs in &grant_sets {
-                // Slot order is best-first, so the first PER_GRANT_SET
-                // members seen (kept or not) are the set's best here.
-                let mut seen = 0;
-                for (i, c) in cands.iter().enumerate() {
-                    if c.set != gs {
-                        continue;
-                    }
-                    if !keep.contains(&i) {
-                        keep.push(i);
-                    }
-                    seen += 1;
-                    if seen >= PER_GRANT_SET {
-                        break;
-                    }
-                }
-            }
-            sub_idx.extend(keep.iter().map(|&i| cands[i].pool_idx));
-        }
-        let seed_deadline = warm_started + budget;
-        // The OPEN mini is appetite-bound on damage-hard shapes, so it gets
-        // its own earlier deadline: it would otherwise spend the whole
-        // budget and leave the per-family minis — the ones that
-        // go straight at a grant set's ladder — with nothing (the family
-        // minis never ran at all on a 4× Stone Skin
-        // damage run, and the 4-Lethal optimum surfaced only when the
-        // exhaustive pass reached it ~130 s in; given a slice, the Lethal
-        // family mini finds it in seconds).
-        let open_deadline = warm_started + budget.mul_f64(OPEN_MINI_SHARE);
-        if sub_idx.len() * 2 < pool.len() {
-            let sub_pool: Vec<Piece> = sub_idx.iter().map(|&i| pool[i].clone()).collect();
-            // Each mini's builds go into the RUN's list the moment that mini
-            // ends — they are legal builds of the open run (a required set
-            // only narrows; offer_idx re-checks legality).
-            // Keyed by the piece's full identity (see [`same_pieces`]): by id
-            // alone, a theorycrafted artifact's last-listed variant stood in
-            // for the one the mini actually picked.
-            let fixed_ids: std::collections::HashSet<i64> = fixed.iter().map(|p| p.id).collect();
-            type PieceKey = (i64, Option<String>, Option<PieceShape>);
-            let mut by_id: HashMap<PieceKey, (usize, usize)> = HashMap::new();
-            for (d, (_, cands)) in slots.iter().enumerate() {
-                for (ci, c) in cands.iter().enumerate() {
-                    let p = &pool[c.pool_idx];
-                    by_id.insert((p.id, p.ascend_variant.clone(), p.shape), (d, ci));
-                }
-            }
-            let offer_builds = |search: &mut Search<'_>, builds: &[Build]| {
-                for b in builds {
-                    let mut idx = vec![usize::MAX; search.slots.len()];
-                    let mut ok = true;
-                    for (k, &pid) in b.piece_ids.iter().enumerate() {
-                        if fixed_ids.contains(&pid) {
-                            continue;
-                        }
-                        let key = (
-                            pid,
-                            b.ascends.get(k).cloned().flatten(),
-                            b.shapes.get(k).copied().flatten(),
-                        );
-                        match by_id.get(&key) {
-                            Some(&(d, ci)) => idx[d] = ci,
-                            None => {
-                                ok = false;
-                                break;
-                            }
-                        }
-                    }
-                    if ok && idx.iter().all(|&v| v != usize::MAX) {
-                        search.offer_idx(&idx);
-                    }
-                }
-            };
-            // Stage-local progress for the Seed walks: share of the seeding
-            // BUDGET spent (wall clock) — the check caps can end a mini
-            // earlier; the bar then simply jumps ahead with the phase.
-            let seed_started = std::time::Instant::now();
-            let seed_secs =
-                seed_deadline.saturating_duration_since(seed_started).as_secs_f64().max(1e-9);
-            // A mini's own report knows only ITS list: a family mini forced
-            // onto one grant set streamed builds far below what the run had
-            // already found, and Results showed them as the top rows until
-            // the next mini or the search took over (a weaker set
-            // "jumping up" in Results). The report
-            // therefore carries the run's list merged with the mini's.
-            let mut seed_progress = |p: Progress<'_>| {
-                let frac = (seed_started.elapsed().as_secs_f64() / seed_secs).min(1.0);
-                let mini_top = p.top;
-                let top = || {
-                    let mut all = ranked_builds(incumbent.snapshot(), pool, fixed, sets, ctx, st);
-                    for b in mini_top() {
-                        if !all.iter().any(|a| same_pieces(a, &b)) {
-                            all.push(b);
-                        }
-                    }
-                    all.sort_by(|a, b| b.score.total_cmp(&a.score));
-                    all.truncate(st.top_n.max(1));
-                    all
-                };
-                let best = if incumbent.is_empty() { p.best } else { p.best.max(incumbent.best()) };
-                on_progress(Progress { covered: frac, best, top: &top, ..p })
-            };
-            let sub_out = optimize_sub(
-                &sub_pool,
-                fixed,
-                sets,
-                ctx,
-                st,
-                MINI_CHECKS,
-                open_deadline,
-                &mut seed_progress,
-            );
-            if !sub_out.complete
-                && sub_out.checked < MINI_CHECKS
-                && std::time::Instant::now() < open_deadline
-            {
-                // Cancelled from outside (not the work cap, and not its own
-                // earlier deadline) — bail out with what we have; the caller
-                // is done with this run.
-                search.cancel();
-            }
-            offer_builds(&mut search, &sub_out.builds);
-            // Per-grant-set FAMILY minis (derive
-            // the ignore-DEF level the optimum needs and go straight
-            // there): the strongest damage builds stack ONE grant set's
-            // ladder, and a required-set mini prunes orders harder than
-            // the open search — each family's near-best lands in seconds.
-            // Families ranked by their best reachable mitigation × amp
-            // factor at a worn count the slots can actually supply.
-            const GRANT_MINIS: usize = 3;
-            const GRANT_MINI_CHECKS: u64 = 8_000_000;
-            if !search.is_cancelled() {
-                if let Some(d) = &st.damage {
-                    let mut per_set_slots: HashMap<i64, u32> = HashMap::new();
-                    for (_, cands) in search.slots {
-                        let mut seen: Vec<i64> = Vec::new();
-                        for c in cands {
-                            if c.set != 0 && !seen.contains(&c.set) {
-                                seen.push(c.set);
-                            }
-                        }
-                        for s in seen {
-                            *per_set_slots.entry(s).or_insert(0) += 1;
-                        }
-                    }
-                    // Slots the run's OWN required sets already claim. A
-                    // family needing more than what is left over cannot be
-                    // worn beside them, so ranking it at that count picks a
-                    // mini that can only come back empty — and the minis are
-                    // a top-N list, so an unreachable family does not merely
-                    // waste its own probe, it EVICTS a reachable one (a run
-                    // requiring 4× Stone Skin never
-                    // probed Lethal or Savage — both feasible at 4 — because
-                    // three families ranked above them at counts of 6 and 9
-                    // that the four committed slots had already ruled out;
-                    // the 4-Lethal optimum then waited for the exhaustive
-                    // pass and arrived ~130 s in).
-                    let searched_slots = search.slots.len() as u32;
-                    let claimed: u32 = st.required_sets.iter().map(|&(_, n)| n).sum();
-                    let free = searched_slots.saturating_sub(claimed);
-                    let mut families: Vec<(f64, i64, u32)> = d
-                        .set_grants
-                        .iter()
-                        .filter_map(|g| {
-                            // Never more than the slots that can supply it,
-                            // and never more than the run has left to give.
-                            let avail = per_set_slots
-                                .get(&g.set)
-                                .copied()
-                                .unwrap_or(0)
-                                .min(9)
-                                .min(free.max(1));
-                            let mut best = (0.0f64, 0u32);
-                            for n in 1..=avail as usize {
-                                let v = d.through(d.ignore_def_own + g.ig[n], &st.ehp)
-                                    * (1.0 + g.dmg_mul[n].max(0.0));
-                                if v > best.0 {
-                                    best = (v, n as u32);
-                                }
-                            }
-                            (best.1 > 0).then_some((best.0, g.set, best.1))
-                        })
-                        .collect();
-                    families.sort_by(|a, b| b.0.total_cmp(&a.0));
-                    for &(_, set, need) in families.iter().take(GRANT_MINIS) {
-                        if std::time::Instant::now() >= seed_deadline {
-                            break; // seeding budget spent — let the search run
-                        }
-                        let mut st_g = st.clone();
-                        st_g.required_sets.push((set, need));
-                        let g_out = optimize_sub(
-                            &sub_pool,
-                            fixed,
-                            sets,
-                            ctx,
-                            &st_g,
-                            GRANT_MINI_CHECKS,
-                            seed_deadline,
-                            &mut seed_progress,
-                        );
-                        if !g_out.complete
-                            && g_out.checked < GRANT_MINI_CHECKS
-                            && std::time::Instant::now() < seed_deadline
-                        {
-                            search.cancel();
-                            break;
-                        }
-                        offer_builds(&mut search, &g_out.builds);
-                    }
-                }
-            }
-        }
+    #[cfg(test)]
+    if purpose == Purpose::Pairs {
+        pairs::check(&search);
+        search.cancel();
     }
+    #[cfg(test)]
+    if matches!(purpose, Purpose::Swaps | Purpose::SetSwaps) {
+        // The last of every slot: the order puts pieces of a good set first.
+        let first: Vec<usize> = search.slots.iter().map(|(_, c)| c[c.len() - 1].pool_idx).collect();
+        search.improve_incumbent(&first);
+        let mut swaps = set_swaps::SetSwaps::default();
+        while purpose == Purpose::SetSwaps && swaps.ready(&mut search) {
+            swaps.turn(&mut search, threads, &mut || true);
+        }
+        search.cancel();
+    }
+    let warm_started = std::time::Instant::now();
     // A test of the sweep must not pass on what the seeding found.
     let bare = by_rounds || cfg!(test) && purpose == Purpose::Maximum;
     if !search.is_cancelled() && !bare {
@@ -7643,17 +7524,18 @@ fn optimize_impl(
 
     let mut picks = Vec::new();
     search.phase = SearchPhase::Exhaustive;
-    // 0.0 when the run never got here: the preliminaries prove nothing, so
+    // 0.0 when the run never got here: the warm start proves nothing, so
     // "no coverage" is the honest reading of a run cancelled before this.
     let mut covered = 0.0;
     if !search.is_cancelled() {
-        // A ghost or a mini keeps the plain walk: it runs on a budget and
-        // over a shortlist.
+        // A ghost or a small search keeps the plain walk: it runs over a
+        // shortlist, or for a moment.
         let (proven, settled) = if purpose == Purpose::Maximum && search.layers_fit() {
             let proven = layers::walk(&mut search, from, &mut on_progress);
             (proven, f64::from(u8::from(proven)))
-        } else if by_rounds && search.rounds_fit() {
-            layers::rounds(&mut search, from, &mut on_progress)
+        } else if by_rounds {
+            let small = turns::Small::of(&search, sets);
+            turns::take_turns(&mut search, from, &small, &mut on_progress)
         } else {
             (false, 0.0)
         };
@@ -7683,6 +7565,7 @@ fn optimize_impl(
         checked,
         complete,
         covered,
+        limit: incumbent.limit(),
         reduction,
         stats,
         tie_tolerance: tie_tol,
@@ -7694,8 +7577,10 @@ fn optimize_impl(
 /// share of all the slots can add. Without a floor the order stays. Measured on
 /// ten 4-piece Stone Skin builds: with an SPD floor the best known build came
 /// within seconds, for some up to 14% above what the widest slot first found.
+/// A piece counts with its share of its set's bonus: an SPD set decides an SPD
+/// floor as much as the boots do.
 fn order_by_hardest_floor(slots: &mut [(u8, Vec<Cand>)], st: &Settings, ctx: &ChampionCtx) {
-    let most = |c: &[Cand], s: usize| c.iter().map(|c| c.eff[s]).fold(0.0, f64::max);
+    let most = |c: &[Cand], s: usize| c.iter().map(|c| c.pot[s]).fold(0.0, f64::max);
     let has = ctx.gearless();
     let hardest = (0..STATS)
         .filter_map(|s| {
@@ -7797,10 +7682,8 @@ fn split_prefixes(slots: &[(u8, Vec<Cand>)], workers: usize) -> Vec<Vec<usize>> 
 /// The exhaustive pass, split across `threads` workers over the ROOT slot's
 /// candidates.
 ///
-/// Why the root, and why only this pass: the preliminaries (seed minis,
-/// warm start) are budget-bounded and exist to ARM the
-/// incumbent — they finish in the seconds a user waits anyway, and their
-/// value is sequential (each arms the next). The exhaustive pass is where
+/// Why the root, and why only this pass: the warm start only ARMS the
+/// incumbent and is over in moments. The exhaustive pass is where
 /// the mass is, and its root candidates are independent subtrees: the only
 /// thing they must share is the incumbent, which they do (see
 /// [`Incumbent`]).
@@ -7937,6 +7820,14 @@ fn run_exhaustive(
             });
         }
 
+        // This fork's counters and every silent worker's last-published pair,
+        // so the stream reports the fleet.
+        let fleet = |checked: u64, evaluated: u64| {
+            live.iter().fold((checked, evaluated), |(c, e), s| {
+                (c + s[0].load(AtomicOrdering::Relaxed), e + s[1].load(AtomicOrdering::Relaxed))
+            })
+        };
+
         // This thread's share, with the reporting.
         let mut picks: Vec<usize> = Vec::new();
         loop {
@@ -7950,14 +7841,7 @@ fn run_exhaustive(
             let mut report = |p: Progress<'_>| {
                 let frac =
                     (done.load(AtomicOrdering::Relaxed) as f64 + p.covered.min(1.0)) / m as f64;
-                // `p` carries this fork's counters; add every silent
-                // worker's last-published pair so the stream reports the
-                // fleet.
-                let (mut checked, mut evaluated) = (p.checked, p.evaluated);
-                for s in &live {
-                    checked += s[0].load(AtomicOrdering::Relaxed);
-                    evaluated += s[1].load(AtomicOrdering::Relaxed);
-                }
+                let (checked, evaluated) = fleet(p.checked, p.evaluated);
                 on_progress(Progress { covered: frac.min(1.0), checked, evaluated, ..p })
             };
             mine.unit_subtree(
@@ -7974,12 +7858,11 @@ fn run_exhaustive(
         // Out of units while others still walk theirs: keep answering the
         // caller, or a cancel would wait for the longest one.
         while home.load(AtomicOrdering::Relaxed) < workers - 1 && !mine.is_cancelled() {
-            let sum =
-                |i: usize| live.iter().map(|s| s[i].load(AtomicOrdering::Relaxed)).sum::<u64>();
+            let (checked, evaluated) = fleet(mine.checked, mine.evaluated);
             let go_on = on_progress(Progress {
-                evaluated: mine.evaluated + sum(1),
-                checked: mine.checked + sum(0),
-                best: if mine.inc.is_empty() { 0.0 } else { mine.inc.best() },
+                evaluated,
+                checked,
+                best: mine.inc.shown_best(),
                 covered: done.load(AtomicOrdering::Relaxed) as f64 / m.max(1) as f64,
                 phase: mine.phase,
                 top: &|| mine.top_builds(),
@@ -8291,7 +8174,7 @@ mod tests {
             potentials: [1.0; STATS],
             ehp_potential: 1.0,
             required_sets: vec![],
-            slot_enabled: [true; 9],
+            slot_enabled: [true; SLOTS],
             tie_breakers: vec![],
             tie_tolerance: 0.0,
             top_n: 5,
@@ -8502,7 +8385,7 @@ mod tests {
     /// Exhaustive reference: every combination, no pruning.
     fn brute_force(pool: &[Piece], defs: &[SetDef], c: &ChampionCtx, st: &Settings) -> Vec<f64> {
         let mut slots: Vec<Vec<&Piece>> = Vec::new();
-        for slot in 1..=9u8 {
+        for slot in 1..=SLOTS as u8 {
             if !st.slot_enabled[(slot - 1) as usize] {
                 continue;
             }
@@ -8653,11 +8536,11 @@ mod tests {
         let pool = pool(77, 3, 5);
         let mut st = survival_settings();
         st.taken_axes = vec![ANOM + 5];
-        let mut by_count = [0.0; 10];
-        for n in 4..=9 {
+        let mut by_count = [0.0; BY_COUNT];
+        for n in 4..=SLOTS {
             by_count[n] = 0.3;
         }
-        st.set_taken = vec![SetTaken { set: 3, by_count, shield: [0.0; 10] }];
+        st.set_taken = vec![SetTaken { set: 3, by_count, shield: [0.0; BY_COUNT] }];
         let defs = sets();
         let folded = sets_for_run(&defs, &st, &ctx()).into_owned();
         let full = brute_force(&pool, &folded, &ctx(), &st);
@@ -8686,12 +8569,12 @@ mod tests {
         let mut st = survival_settings();
         st.taken_axes = vec![ANOM + 5];
         let f = |n: f64| 1.0 - 1.0 / (1.0 + 0.15 * n);
-        let mut by_count = [0.0; 10];
+        let mut by_count = [0.0; BY_COUNT];
         for c in 1..=4 {
             by_count[c * 2] = f(c as f64);
             by_count[c * 2 + 1] = f(c as f64);
         }
-        st.set_taken = vec![SetTaken { set: 1, by_count, shield: [0.0; 10] }];
+        st.set_taken = vec![SetTaken { set: 1, by_count, shield: [0.0; BY_COUNT] }];
         let defs = sets_for_run(&sets(), &st, &ctx()).into_owned();
         let hp_set = defs.iter().find(|d| d.set == 1).unwrap();
         for (worn, comps) in [(2u32, 1.0), (4, 2.0), (6, 3.0)] {
@@ -8710,13 +8593,13 @@ mod tests {
     fn set_shields_add_into_one_and_stay_exact() {
         let pool = pool(91, 3, 6);
         let mut st = survival_settings();
-        let mut shield = [0.0; 10];
-        for n in 2..=9 {
+        let mut shield = [0.0; BY_COUNT];
+        for n in 2..=SLOTS {
             shield[n] = 0.15 * (n / 2) as f64;
         }
         st.set_taken = vec![
-            SetTaken { set: 1, by_count: [0.0; 10], shield },
-            SetTaken { set: 2, by_count: [0.0; 10], shield },
+            SetTaken { set: 1, by_count: [0.0; BY_COUNT], shield },
+            SetTaken { set: 2, by_count: [0.0; BY_COUNT], shield },
         ];
         let defs = sets();
         let folded = sets_for_run(&defs, &st, &ctx()).into_owned();
@@ -9536,7 +9419,7 @@ mod tests {
         st.rules[HP].weight = 1.0;
         st.top_n = 2;
         // Only slot 2 is searched; slot 1 is the kept slot.
-        st.slot_enabled = [false; 9];
+        st.slot_enabled = [false; SLOTS];
         st.slot_enabled[1] = true;
         let c = ctx();
         let out = optimize(&[completes.clone(), plain.clone()], &fixed, &sets(), &c, &st, |_| true);
@@ -9586,7 +9469,7 @@ mod tests {
         ];
         let mut st = balanced_settings();
         st.required_sets = vec![(3, 4)]; // 4-piece set: 3 fixed + 1 searched
-        st.slot_enabled = [false; 9];
+        st.slot_enabled = [false; SLOTS];
         st.slot_enabled[3] = true;
         let out = optimize(&searched, &fixed, &sets(), &ctx(), &st, |_| true);
         assert!(out.complete);
@@ -9724,7 +9607,7 @@ mod tests {
             set_grants: vec![pool::SetDamageGrant {
                 set: 2,
                 ig: [0.0, 0.0, 0.1, 0.1, 0.2, 0.2, 0.3, 0.3, 0.4, 0.4],
-                dmg_mul: [0.0; 10],
+                dmg_mul: [0.0; BY_COUNT],
             }],
             gates: vec![],
             rider: None,
@@ -9940,7 +9823,7 @@ mod tests {
             // ignore-DEF ladder — both channels active at once.
             d.set_grants.push(pool::SetDamageGrant {
                 set: 1,
-                ig: [0.0; 10],
+                ig: [0.0; BY_COUNT],
                 dmg_mul: [0.0, 0.0, 0.08, 0.08, 0.16, 0.16, 0.24, 0.24, 0.32, 0.32],
             });
         }
@@ -10028,7 +9911,7 @@ mod tests {
 
     /// Every sheet the pool can build — the brute-force walk, unfiltered.
     fn all_sheets(pool: &[Piece], defs: &[SetDef], c: &ChampionCtx) -> Vec<[f64; STATS]> {
-        let slots: Vec<Vec<&Piece>> = (1..=9u8)
+        let slots: Vec<Vec<&Piece>> = (1..=SLOTS as u8)
             .map(|slot| pool.iter().filter(|p| p.slot == slot).collect::<Vec<_>>())
             .filter(|v| !v.is_empty())
             .collect();
@@ -10552,6 +10435,113 @@ mod tests {
         }
     }
 
+    /// On one thread both halves share it: never do two work at once, and the
+    /// list is the brute-force one.
+    #[test]
+    fn one_core_is_shared_and_proves() {
+        let core = OneCore { beside: AtomicBool::new(false), alone: AtomicBool::new(false) };
+        let (stop, busy) = (AtomicBool::new(false), AtomicUsize::new(0));
+        let had = [AtomicUsize::new(0), AtomicUsize::new(0)];
+        std::thread::scope(|scope| {
+            for beside in [false, true] {
+                let (core, stop, busy, had) = (&core, &stop, &busy, &had);
+                scope.spawn(move || {
+                    let mut since = std::time::Instant::now();
+                    let mut slices = 0;
+                    if beside {
+                        core.share(true, &mut since, stop);
+                    }
+                    while slices < 4 {
+                        assert_eq!(busy.fetch_add(1, AtomicOrdering::SeqCst), 0, "two at once");
+                        std::thread::sleep(std::time::Duration::from_millis(5));
+                        busy.fetch_sub(1, AtomicOrdering::SeqCst);
+                        let was = since;
+                        core.share(beside, &mut since, stop);
+                        slices += usize::from(since != was);
+                    }
+                    had[usize::from(beside)].store(slices, AtomicOrdering::SeqCst);
+                    core.alone.store(true, AtomicOrdering::Release);
+                });
+            }
+        });
+        assert!(had.iter().all(|h| h.load(AtomicOrdering::SeqCst) == 4));
+
+        for (name, mut st) in round_cases() {
+            st.top_n = 1;
+            let pool = pool(77, 6, 5);
+            let want = brute_force(&pool, &sets(), &ctx(), &st)[0];
+            let out = optimize_with(&pool, &[], &sets(), &ctx(), &st, 1, |_| true);
+            assert!(out.complete, "{name}");
+            assert!((out.builds[0].score - want).abs() < 1e-9 * want.abs().max(1.0), "{name}");
+        }
+    }
+
+    /// Three pieces of a set are worth it only together: neither one nor two
+    /// swaps lead there, the set swap does.
+    #[test]
+    fn a_set_swap_finds_what_smaller_swaps_cannot() {
+        let mut pieces = Vec::new();
+        for slot in 1..=5u8 {
+            for (set, value) in [(0, 100.0), (9, 60.0)] {
+                pieces.push(Piece {
+                    id: pieces.len() as i64 + 1,
+                    slot,
+                    set,
+                    lines: vec![StatLine { stat: ATK, flat: true, value }],
+                    ascend_variant: None,
+                    shape: None,
+                });
+            }
+        }
+        let defs = [SetDef {
+            set: 9,
+            pieces: 3,
+            bonuses: vec![StatLine { stat: ATK, flat: false, value: 0.6 }],
+            tiers: vec![],
+        }];
+        let mut st = Settings { rules: Default::default(), ..balanced_settings() };
+        st.rules[ATK].weight = 1.0;
+        st.top_n = 1;
+        let run = |purpose: Purpose| {
+            let list = Incumbent::for_run(&st);
+            optimize_impl(&pieces, &[], &defs, &ctx(), &st, purpose, 1, &list, &mut |_| true)
+        };
+        let of_set = |out: &Outcome| {
+            let worn = &out.builds[0].piece_ids;
+            pieces.iter().filter(|p| p.set == 9 && worn.contains(&p.id)).count()
+        };
+        assert_eq!(of_set(&run(Purpose::Swaps)), 0);
+        assert_eq!(of_set(&run(Purpose::SetSwaps)), 3);
+    }
+
+    /// The pair search leaves out only what cannot win.
+    #[test]
+    fn the_best_pair_is_what_trying_every_pair_finds() {
+        let mut cases = round_cases();
+        cases.push(("dilution", dilution_settings()));
+        let mut ceiling = damage_settings();
+        ceiling.rules[SPD].min = Some(110.0);
+        ceiling.rules[SPD].max = Some(180.0);
+        cases.push(("ceiling", ceiling));
+        for (_, st) in cases {
+            for seed in [3, 78] {
+                let list = Incumbent::for_run(&st);
+                let pool = pool(seed, 14, 5);
+                optimize_impl(
+                    &pool,
+                    &[],
+                    &sets(),
+                    &ctx(),
+                    &st,
+                    Purpose::Pairs,
+                    1,
+                    &list,
+                    &mut |_| true,
+                );
+            }
+        }
+    }
+
     /// The plain walk still answers the same on several workers: it takes over
     /// where the rounds cannot run or cannot prove.
     #[test]
@@ -10572,7 +10562,7 @@ mod tests {
                     &mut |_| true,
                 )
             };
-            let (rounds, plain) = (run(Purpose::Rounds), run(Purpose::Ghost));
+            let (rounds, plain) = (run(Purpose::Rounds), run(Purpose::Plain));
             assert!(rounds.stats.rounds > 0 && plain.stats.rounds == 0, "{name}");
             assert_eq!(rounds.builds.len(), plain.builds.len(), "{name}");
             for (a, b) in rounds.builds.iter().zip(&plain.builds) {
@@ -10639,6 +10629,20 @@ mod tests {
                 let best = out.builds.first().map_or(0.0, |b| b.score);
                 assert!(best >= shown * (1.0 - 1e-9), "stopped at {after}: {best} after {shown}");
             }
+        }
+    }
+
+    /// A panic in the caller's report comes out of the run: the workers that
+    /// wait for the caller are let go.
+    #[test]
+    fn a_panic_in_the_report_ends_the_run() {
+        let (_, st) = round_cases().swap_remove(1);
+        let pool = pool(92, 9, 7);
+        for threads in [1, 4] {
+            let run = std::panic::AssertUnwindSafe(|| {
+                optimize_with(&pool, &[], &sets(), &ctx(), &st, threads, |_| panic!("report"))
+            });
+            assert!(std::panic::catch_unwind(run).is_err());
         }
     }
 
@@ -11048,7 +11052,7 @@ mod tests {
                 d.enemy_def = 4600.0;
                 d.set_grants.push(pool::SetDamageGrant {
                     set: 3,
-                    ig: [0.0; 10],
+                    ig: [0.0; BY_COUNT],
                     dmg_mul: [0.0, 0.0, 0.0, 0.0, 0.12, 0.12, 0.12, 0.12, 0.24, 0.24],
                 });
             }
@@ -11075,7 +11079,7 @@ mod tests {
                 d.set_grants.push(pool::SetDamageGrant {
                     set: 3,
                     ig: [0.0, 0.0, 0.1, 0.1, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
-                    dmg_mul: [0.0; 10],
+                    dmg_mul: [0.0; BY_COUNT],
                 });
             }
             st.rules[SPD].min = Some(125.0);
@@ -11099,7 +11103,7 @@ mod tests {
                 d.enemy_def = 4600.0;
                 d.set_grants.push(pool::SetDamageGrant {
                     set: 3,
-                    ig: [0.0; 10],
+                    ig: [0.0; BY_COUNT],
                     dmg_mul: [0.0, 0.0, 0.0, 0.0, 0.12, 0.12, 0.12, 0.12, 0.24, 0.24],
                 });
             }
@@ -11146,7 +11150,7 @@ mod tests {
             d.set_grants = vec![pool::SetDamageGrant {
                 set: 9,
                 ig: [0.0, 0.0, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25],
-                dmg_mul: [0.0; 10],
+                dmg_mul: [0.0; BY_COUNT],
             }];
             d.ignore_def_own = 0.0;
         }

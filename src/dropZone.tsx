@@ -43,6 +43,7 @@ import {
   PROFILE_BUNDLE_KIND,
 } from "./api";
 import { AccountFileHost, openAccountImport } from "./accountFile";
+import { useApp } from "./state";
 import { importTeamFile } from "./teamFile";
 import { peekAccount, saveTeamsFromOutside } from "./optimizer/useAccount";
 import { champIndex, defaultSettingsFor } from "./optimizer/model";
@@ -59,6 +60,8 @@ type DropContext = {
   /** A handler lives at module scope and cannot call a hook, so the
    *  translate function is handed to it like `confirm` already is. */
   t: TranslateFn;
+  /** After a kind that writes over the store (`useApp`). */
+  reloadStore: () => Promise<void>;
   /** The tasks document and its writer, for kinds that ADD to the user's own
    *  work rather than restore over it — handed in for the same reason `t` is.
    *  Reading it here, at drop time, is what keeps a handler from writing over
@@ -80,7 +83,7 @@ type DropHandler = {
  */
 const HANDLERS: Record<string, DropHandler> = {
   [PROFILE_BUNDLE_KIND]: {
-    apply: async ({ file, confirm, t }) => {
+    apply: async ({ file, confirm, t, reloadStore }) => {
       // The same question the Backup card asks, for the same reason: this
       // overwrites what is on this PC with what is in the file. A drop is a
       // shortcut to the action, never a way around its confirmation.
@@ -90,7 +93,9 @@ const HANDLERS: Record<string, DropHandler> = {
         action: t("drop.restoreAction"),
       });
       if (!ok) return null;
-      return restoreSummary(await api.profileRestore(file.path), t);
+      const report = await api.profileRestore(file.path);
+      await reloadStore();
+      return restoreSummary(report, t);
     },
   },
   // Someone's account. Its own dialog says what is in the file and asks.
@@ -139,6 +144,7 @@ const HANDLERS: Record<string, DropHandler> = {
 export function DropZone({ children }: { children: ReactNode }) {
   const t = useT();
   const confirm = useConfirm();
+  const { reloadStore } = useApp();
   /** The app state a handler reads, through a ref rather than the closure.
    *
    *  Two reasons, and both bite. The doc and the account arrive
@@ -197,7 +203,7 @@ export function DropZone({ children }: { children: ReactNode }) {
           );
           return;
         }
-        const said = await handler.apply({ file, confirm, t });
+        const said = await handler.apply({ file, confirm, t, reloadStore });
         if (said) setNote(said);
       } catch (e) {
         // `uiMsgFromError`, not `String(e)`: `profile_restore` rejects with a
@@ -208,7 +214,7 @@ export function DropZone({ children }: { children: ReactNode }) {
         busyRef.current = false;
       }
     },
-    [confirm, t],
+    [confirm, reloadStore, t],
   );
 
   useEffect(() => {

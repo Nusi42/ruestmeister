@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 // Deterministic A/B of two optimizer builds over frozen cases — the
 // measurement for a busy machine, where wall clock AND cpu time measure the
-// neighbours (docs/reference/optimizer-performance.md, "Measuring on a busy machine").
+// neighbours (docs/reference/optimizer-performance.md, "How to measure").
 //
-//   node scripts/optimizer-ab.mjs <base bench_case.exe> <new bench_case.exe> <case.json>... [--checks=N] [--seed=S]
+//   node scripts/optimizer-ab.mjs <base bench_case.exe> <new bench_case.exe> <case.json>... [--checks=N]
 //
 // Each case runs single-threaded with a fixed bound-check budget
-// (`checks=`, default 200M) and the seed/wave stage OFF
-// (RUESTMEISTER_SEED_BUDGET=0, or `--seed=S` seconds), so a run is a pure
+// (`checks=`, default 200M): the plain walk alone, so a run is a pure
 // function of the binary and the case. Per case and binary it prints the
 // coverage reached at that budget, the leaves, the best score, and the
 // per-check cost proxies `bench_case stats=on` counts (direction evals and
@@ -26,13 +25,10 @@ const args = process.argv.slice(2);
 const opt = (k, d) => args.find((a) => a.startsWith(`--${k}=`))?.split("=")[1] ?? d;
 const [base, next, ...cases] = args.filter((a) => !a.startsWith("--"));
 if (!base || !next || cases.length === 0) {
-  console.error(
-    "usage: optimizer-ab.mjs <base.exe> <new.exe> <case.json>... [--checks=N] [--seed=S]",
-  );
+  console.error("usage: optimizer-ab.mjs <base.exe> <new.exe> <case.json>... [--checks=N]");
   process.exit(2);
 }
 const checks = opt("checks", "200000000");
-const env = { ...process.env, RUESTMEISTER_SEED_BUDGET: opt("seed", "0") };
 
 const eng = (s) => {
   const m = /^([\d.]+)([kMG]?)$/.exec(s);
@@ -41,7 +37,6 @@ const eng = (s) => {
 
 function run(exe, file) {
   const r = spawnSync(exe, [file, "threads=1", `checks=${checks}`, "cap=100000", "stats=on"], {
-    env,
     encoding: "utf8",
     maxBuffer: 64 << 20,
   });
@@ -74,9 +69,7 @@ function run(exe, file) {
 
 const fmt = (v) =>
   v >= 1e9 ? `${(v / 1e9).toFixed(2)}G` : v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : `${v}`;
-console.log(
-  `checks=${checks} · RUESTMEISTER_SEED_BUDGET=${env.RUESTMEISTER_SEED_BUDGET} · threads=1`,
-);
+console.log(`checks=${checks} · threads=1`);
 console.log("case | covered base→new (×) | leaves | best base / new | direvals | profpts");
 for (const file of cases) {
   const a = run(base, file);

@@ -10,6 +10,7 @@
 //
 // Filtering is the shared gear catalog (`src/filters/gearDims`): this page
 // owns no filter plumbing, only the surface key its state retains under.
+import { nameWithCopy } from "../copyMarks";
 import { useEffect, useMemo, useState } from "react";
 import Alert from "@mui/material/Alert";
 import Stack from "@mui/material/Stack";
@@ -589,7 +590,13 @@ function wearerIndex(
         return team ? { label: team.name, color: team.color } : { label: t("filter.wearer.gone") };
       }
       const c = rows.get(Number(id));
-      return { label: c ? (c.name ?? t("filter.wearer.unnamed")) : t("filter.wearer.gone") };
+      return {
+        label: c
+          ? c.name
+            ? nameWithCopy(c.name, c)
+            : t("filter.wearer.unnamed")
+          : t("filter.wearer.gone"),
+      };
     },
     hitOf: (keys, saved) => {
       const champs = new Set<number>();

@@ -11,6 +11,7 @@
 // the hover) and the row picked says WHICH by slot order, the one thing the
 // plan model counts copies by (`nth`, see `fieldedCopies`).
 
+import { champPickLabel } from "./planCopies";
 import { use, useEffect, useMemo, useState } from "react";
 import Box from "@mui/material/Box";
 import MenuList from "@mui/material/MenuList";
@@ -20,7 +21,14 @@ import AddRounded from "@mui/icons-material/AddRounded";
 import ManageSearchRounded from "@mui/icons-material/ManageSearchRounded";
 import { type FightPlace, type RosterChamp } from "./api";
 import { ChampFace } from "./champFaceParts";
-import { PlanFaceTeamContext, useChampLookup, usePlanFaceSource } from "./champTile";
+import { copyName, nameWithCopy } from "./copyMarks";
+import {
+  PlanFaceTeamContext,
+  useChampLookup,
+  usePlanCopy,
+  usePlanFaceSource,
+  usePlanT,
+} from "./champTile";
 import { arenaOfPlace, type FaceSource } from "./faceCard";
 import { ChoiceChip, ChoiceList, type Choice } from "./choiceChip";
 import { arrayMove } from "@dnd-kit/sortable";
@@ -34,7 +42,7 @@ import {
 } from "./components";
 import { placeLabel, placeStageId } from "./fightPlace";
 import { CatalogueDialog } from "./catalogueDialog";
-import { useT, type I18nKey } from "./i18n";
+import { type I18nKey } from "./i18n";
 import {
   decodePool,
   decodeStageChampions,
@@ -44,15 +52,7 @@ import {
 } from "./optimizer/model";
 import { useAccount } from "./optimizer/useAccount";
 import { Face } from "./moveList";
-import {
-  champPickLabel,
-  ordinal,
-  sameChamp,
-  type ChampRef,
-  type EvalInput,
-  type FieldSlot,
-  type PoolChamp,
-} from "./plans";
+import { sameChamp, type ChampRef, type EvalInput, type FieldSlot, type PoolChamp } from "./plans";
 import { ChampAvatar } from "./rosterPicker";
 import { fullName } from "./stats";
 import { CONTROLS } from "./theme";
@@ -134,7 +134,7 @@ export function NamedChampEditor({
   label: string;
   onPick: (pick: NamedPick) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lookup = useChampLookup();
   // Every option's face opens the card the plan's other faces of her open.
   const sourceOf = usePlanFaceSource();
@@ -163,7 +163,7 @@ export function NamedChampEditor({
           pick: { type_id: s.type_id, name: s.name, nth },
           choice: {
             key: `slot:${i}`,
-            label: r.row.name ?? s.name,
+            label: nameWithCopy(r.row.name ?? s.name, r.row),
             icon: face(r.row, sourceOf({ ...s, nth }, "ally")),
           },
         };
@@ -311,7 +311,7 @@ export function NamedChampChip({
   value: NamedPick;
   onPick: (pick: NamedPick) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const named = value.type_id > 0;
   return (
     <ChoiceChip
@@ -375,11 +375,12 @@ export function ChampOrderChips({
    *  order's own words by default. */
   hint?: string;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const { heroOf } = useAccount();
   const lockedWhy = useEditLock();
   const locked = lockedWhy != null;
   const planSource = usePlanFaceSource();
+  const copyOf = usePlanCopy();
   const missing = required === true && order.length === 0;
   // The game's name where the ref carries none.
   const nameOf = (c: ChampRef) => c.name || heroOf(c.type_id)?.name || "";
@@ -456,7 +457,7 @@ export function ChampOrderChips({
         {order.map((c, i) => (
           <SortableKey key={ids[i]} id={ids[i]}>
             <ChoiceChip
-              ariaLabel={champPickLabel(t, nameOf(c), c.nth)}
+              ariaLabel={champPickLabel(t, { ...c, name: nameOf(c) }, side)}
               // The chip IS her face: the portrait in it opens nothing more.
               icon={
                 <ChampFace
@@ -465,10 +466,15 @@ export function ChampOrderChips({
                   source={{ k: "noCard", why: "inCard" }}
                   menu={false}
                 >
-                  <Face typeId={c.type_id} name={nameOf(c)} size={CONTROLS.plans.skillTile.row} />
+                  <Face
+                    typeId={c.type_id}
+                    name={nameOf(c)}
+                    size={CONTROLS.plans.skillTile.row}
+                    copy={copyOf(c, side)}
+                  />
                 </ChampFace>
               }
-              label={c.nth ? ordinal(t, c.nth) : null}
+              label={null}
               compact
               face={{
                 champ: { typeId: c.type_id },
@@ -477,7 +483,9 @@ export function ChampOrderChips({
               }}
               tip={
                 <Stack>
-                  <Typography variant="heading">{champPickLabel(t, nameOf(c), c.nth)}</Typography>
+                  <Typography variant="heading">
+                    {copyName(nameOf(c), copyOf(c, side)?.n)}
+                  </Typography>
                   {!locked && (
                     <Typography variant="hint">
                       {hoverMarks(hint ?? t("plan.target.orderHint"))}

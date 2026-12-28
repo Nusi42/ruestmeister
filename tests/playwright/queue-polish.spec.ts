@@ -68,7 +68,7 @@ async function open(page: Page, queue: Record<string, unknown>, slowRun = false)
   const dump = {
     ...base,
     champions: {
-      champions: [champ(60, 1001), champ(61, 1002), champ(62, 1003), champ(63, 1004)],
+      champions: [champ(60, 1001), champ(61, 1022), champ(62, 1003), champ(63, 1004)],
     },
     bonuses: { heroes: { "60": { base: {}, total: {}, artifacts: {} } } },
     settings: { "60": { ehpPriority: 100 }, "61": { ehpPriority: 100 } },

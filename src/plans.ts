@@ -14,6 +14,7 @@
 // Conditions on data we can't read yet evaluate as UNKNOWN (never fire) and
 // the editor shows them as such — honest, not silently false.
 
+import { champPickLabel } from "./planCopies";
 import { affinityEdge } from "./affinity";
 import { providers } from "./providers";
 import { boardIsPvp, stageIsPvp } from "./pvpBoard";
@@ -1370,6 +1371,20 @@ export function draftSide(of: LiveLineKind | DraftAct): "ally" | "enemy" {
   return of === "theyPicked" || of === "ban" ? "enemy" : "ally";
 }
 
+/** The most units or copies a stored plan may name: far above any side, and
+ *  small enough to list, which the menus do up to the stored number. */
+const MOST_NAMED = 99;
+
+/** Whether a stored `nth` can be a copy's place in a team. */
+const isCopyPlace = (n: unknown): n is number =>
+  Number.isInteger(n) && (n as number) >= 1 && (n as number) <= MOST_NAMED;
+
+/** A stored "at least n": below one it would hold with nobody meeting it. */
+const atLeastOf = (n: unknown): number =>
+  typeof n === "number" && Number.isFinite(n)
+    ? Math.min(MOST_NAMED, Math.max(1, Math.floor(n)))
+    : 1;
+
 /** A stored champion list: refs with a type id, the rest falls away. */
 function champRefs(v: unknown): ChampRef[] {
   return arr(v).flatMap((c) => {
@@ -1379,7 +1394,7 @@ function champRefs(v: unknown): ChampRef[] {
       type_id: o.type_id,
       name: typeof o.name === "string" ? o.name : "",
     };
-    return typeof o.nth === "number" ? [{ ...ref, nth: o.nth }] : [ref];
+    return isCopyPlace(o.nth) ? [{ ...ref, nth: o.nth }] : [ref];
   });
 }
 
@@ -1544,7 +1559,7 @@ export function normalizeTeamBattle(v: unknown): TeamBattle {
   if (!b || typeof b !== "object") return newTeamBattle();
   return {
     place: normalizeFightPlace(b.place),
-    swap_rules: Array.isArray(b.swap_rules) ? b.swap_rules : [],
+    swap_rules: Array.isArray(b.swap_rules) ? guardSubjects(b.swap_rules) : [],
     live: normalizeLiveDraft(b.live),
     plan: Array.isArray(b.plan) ? guardSubjects(sanitizeNodes(b.plan)) : [],
     battleGoal:
@@ -1572,6 +1587,8 @@ function guardSubjects<T>(v: T): T {
   );
   if ((o.s === "ally" || o.s === "enemy") && "pick" in o) o.pick = guardPick(o.pick);
   if (o.t === "group" && "count" in o) o.count = guardCount(o.count);
+  // A place no team has: any copy.
+  if (typeof o.type_id === "number" && "nth" in o && !isCopyPlace(o.nth)) delete o.nth;
   return o as T;
 }
 
@@ -1579,8 +1596,7 @@ function guardSubjects<T>(v: T): T {
  *  asking about nobody. */
 function guardCount(raw: unknown): UnitCount {
   const c = (raw ?? {}) as Record<string, unknown>;
-  const n = typeof c.n === "number" && Number.isFinite(c.n) ? Math.floor(c.n) : 1;
-  return { side: c.side === "ally" ? "ally" : "enemy", n: Math.max(1, n) };
+  return { side: c.side === "ally" ? "ally" : "enemy", n: atLeastOf(c.n) };
 }
 
 function guardPick(raw: unknown): UnitPick {
@@ -1588,11 +1604,8 @@ function guardPick(raw: unknown): UnitPick {
   switch (p.p) {
     case "all":
       return { p: "all" };
-    case "atLeast": {
-      // A count below one would hold with nobody meeting the line.
-      const n = typeof p.n === "number" && Number.isFinite(p.n) ? Math.floor(p.n) : 1;
-      return { p: "atLeast", n: Math.max(1, n) };
-    }
+    case "atLeast":
+      return { p: "atLeast", n: atLeastOf(p.n) };
     case "ranked": {
       const by = p.by as Partial<RankReading> | null | undefined;
       const legal =
@@ -2568,13 +2581,6 @@ export function namedCopies(
   return champ.nth ? [copies[champ.nth - 1]].filter((u): u is BattleUnit => u != null) : copies;
 }
 
-/** "Kael" — or "Kael (2nd)" when `nth` names a copy. The NAME is the game's
- *  own (SSOT #1); only the frame around it is catalog text. */
-export function champPickLabel(t: TranslateFn, name: string, nth?: number): string {
-  // name-mark-allow: the callers mark the whole label
-  return nth ? t("plan.champCopy", { name, ordinal: ordinal(t, nth) }) : name;
-}
-
 /** A key per NUMBER: English builds an ordinal by suffix and other languages
  *  do not, so the first three are their own entries and the rest take one
  *  numbered form. */
@@ -2806,18 +2812,42 @@ function firstCount(term: CondTerm): UnitCount | null {
 }
 
 /** COUNT: group `id` starts counting; a line becomes a counting group of its
- *  own, bound by AND, whose "+" adds what the same unit must also meet. Null
- *  for a named line, which asks about nobody counted. */
+ *  own, bound by AND, whose "+" adds what the same unit must also meet. A term
+ *  about the unit counted around it counts that same side. Null for a named
+ *  line, which asks about nobody counted. */
 export function startCount(root: CondGroup, id: string): CondGroup | null {
   const spot = spotOf(root, id);
   if (!spot || spot.term.t === "ref") return null;
-  const count = firstCount(spot.term) ?? { side: "enemy", n: 1 };
+  const over = readsCounted(spot.term) ? countOver(root, id) : null;
+  const count: UnitCount = over
+    ? { side: over.side, n: 1 }
+    : (firstCount(spot.term) ?? { side: "enemy", n: 1 });
   if (spot.term.t === "group") return editGroup(root, id, (g) => withCount(g, count));
   const one = withCount(groupOf([spot.term]), count);
   return editGroup(root, spot.parent!.id, (g) => ({
     ...g,
     terms: g.terms.map((x) => (x.id === id ? one : x)),
   }));
+}
+
+/** Whether counting group `id`, once it stops, leaves its lines asking about
+ *  the unit a group AROUND it counts: both count the same side. */
+export function stopsIntoCount(root: CondGroup, id: string): boolean {
+  const g = spotOf(root, id)?.term;
+  return g?.t === "group" && g.count != null && countOver(root, id)?.side === g.count.side;
+}
+
+/** STOP COUNTING: takes `startCount` back. Where a group around it counts the
+ *  same side, the lines ask about that group's unit again; elsewhere each says
+ *  "at least n" itself. A group left with one line melts into it. */
+export function stopCount(root: CondGroup, id: string): CondGroup {
+  const joins = stopsIntoCount(root, id);
+  const next = editGroup(root, id, (g) => {
+    if (!joins) return withCount(g, null);
+    const { count: _was, ...rest } = g;
+    return rest;
+  });
+  return settleGroup(next, id);
 }
 
 /** A term put in at a gap of group `groupId` (before the term now at
@@ -3739,6 +3769,49 @@ export function mapTeamConds(b: CondHolder, f: (g: CondGroup) => CondGroup): Con
   };
 }
 
+export function mapNodes(nodes: PlanNode[], f: (n: PlanNode) => PlanNode): PlanNode[] {
+  return nodes.map((n) => {
+    const m = f(n);
+    return m.kind === "if" ? { ...m, then: mapNodes(m.then, f), else: mapNodes(m.else, f) } : m;
+  });
+}
+
+/** A team with every champion OF OURS its plan, battle goal and named
+ *  conditions name passed through `f` — who casts, whom a cast aims at, whom
+ *  a line asks about. Enemies are counted on the board and stay. */
+export function mapOurChamps(b: CondHolder, f: <C extends ChampRef>(c: C) => C): CondHolder {
+  const subject = (s: SubjectRef): SubjectRef =>
+    s.s === "ally" && s.pick.p === "champ" ? { ...s, pick: f(s.pick) } : s;
+  const metric = (m: MetricRef): MetricRef => (m.m === "acting" && m.name ? f(m) : m);
+  const cond = (g: CondGroup): CondGroup =>
+    mapRefs(
+      mapConds(g, (c) => ({
+        ...c,
+        subject: subject(c.subject),
+        metric: metric(c.metric),
+        value:
+          c.value.v === "ref"
+            ? { ...c.value, subject: subject(c.value.subject), metric: metric(c.value.metric) }
+            : c.value,
+      })),
+      (r) => (r.who ? { ...r, who: f(r.who) } : r),
+    );
+  const target = (p: TargetPolicy): TargetPolicy => {
+    if (p.t === "allyChamp" || p.t === "deadChamp") return { ...p, order: p.order.map(f) };
+    if (p.t === "where" && p.side === "ally" && p.by && "order" in p.by)
+      return { ...p, by: { order: p.by.order.map(f) } };
+    return p;
+  };
+  const out = mapTeamConds(b, cond);
+  return {
+    ...out,
+    plan: mapNodes(out.plan, (n) => {
+      const aimed = "target" in n ? { ...n, target: target(n.target) } : n;
+      return aimed.kind === "cast" ? { ...aimed, champ: f(aimed.champ) } : aimed;
+    }),
+  };
+}
+
 /** How many lines of the team stand for named condition `id`. */
 export function namedUses(b: CondHolder, id: string): number {
   const count = (g: CondGroup): number =>
@@ -3980,9 +4053,9 @@ export type PlanReason =
   /** `turn` = the skill priority was passed only because it is not its champion's
    *  (or that copy's) turn — a flag the board branches on, never the key. */
   | { r: "key"; key: I18nKey; params?: Record<string, string | number>; turn?: true }
-  /** A copy-number reason: `nth` is a NUMBER, spelled as an ordinal by
-   *  [`reasonText`] rather than by the evaluator (which has no `t`). */
-  | { r: "nth"; key: I18nKey; nth: number; turn?: true }
+  /** About the copy a skill priority names, said by [`reasonText`] (the
+   *  evaluator has no `t`, and does not know what the team calls her). */
+  | { r: "copy"; key: I18nKey; champ: ChampRef; turn?: true }
   | { r: "policy"; policy: TargetPolicy }
   /** One of the skill priority's OWN lines kept it back: which part said so (`group`
    *  = the group that was false or unread), so a hover can show that one
@@ -3993,7 +4066,7 @@ export type PlanReason =
  *  never phrase the same reason two ways. */
 export function reasonText(t: TranslateFn, reason: PlanReason): string {
   if (reason.r === "policy") return targetLabel(t, reason.policy, true);
-  if (reason.r === "nth") return t(reason.key, { ordinal: ordinal(t, reason.nth) });
+  if (reason.r === "copy") return t(reason.key, { name: champPickLabel(t, reason.champ, "ally") });
   if (reason.r === "line") return t(reason.key);
   return t(reason.key, reason.params);
 }
@@ -4760,12 +4833,10 @@ function actorMismatch(champ: ChampRef, input: EvalInput): PlanReason | null {
     return { r: "key", key: "plan.why.notTheirTurn", params: { name: champ.name }, turn: true };
   if (!champ.nth) return null;
   const copies = champCopies(input.allies, champ.type_id);
-  // The ordinal is a catalog lookup of its own, so the COPY NUMBER travels and
-  // `reasonText` spells it — see `plan.why.noNthCopy`.
-  if (copies.length < champ.nth) return { r: "nth", key: "plan.why.noNthCopy", nth: champ.nth };
+  if (copies.length < champ.nth) return { r: "copy", key: "plan.why.noNthCopy", champ };
   return copies[champ.nth - 1]?.id === input.unit.id
     ? null
-    : { r: "nth", key: "plan.why.notNthCopyTurn", nth: champ.nth, turn: true };
+    : { r: "copy", key: "plan.why.notTheirTurn", champ, turn: true };
 }
 
 /** Runs the team tree for ONE allied turn (`rawInput.unit` = the actor).
@@ -5240,7 +5311,7 @@ export function refLabel(t: TranslateFn, r: CondRef, named: readonly NamedCond[]
   const said = r.who
     ? t("named.about", {
         name: markName(name),
-        who: markName(champPickLabel(t, r.who.name, r.who.nth)),
+        who: markName(champPickLabel(t, r.who, "ally")),
       })
     : markName(name);
   return r.not ? t("condText.not", { cond: said }) : said;
@@ -5341,7 +5412,7 @@ export function preTermHolds(term: PreTerm, opp: OpponentInfo): boolean | null {
 
 // ---------------------------------- labels ----------------------------------
 
-export function pickLabel(t: TranslateFn, pick: UnitPick): string {
+export function pickLabel(t: TranslateFn, pick: UnitPick, side: "ally" | "enemy"): string {
   switch (pick.p) {
     case "all":
       return t("cond.pick.all");
@@ -5352,13 +5423,13 @@ export function pickLabel(t: TranslateFn, pick: UnitPick): string {
     case "atLeast":
       return t("cond.pick.atLeast", { n: pick.n });
     case "champ":
-      return champPickLabel(t, pick.name, pick.nth);
+      return champPickLabel(t, pick, side);
   }
 }
 
 /** A pick inside a sentence: a champion's name marked, the rest as it reads. */
-const pickInSentence = (t: TranslateFn, pick: UnitPick) =>
-  pick.p === "champ" ? markName(pickLabel(t, pick)) : pickLabel(t, pick);
+const pickInSentence = (t: TranslateFn, pick: UnitPick, side: "ally" | "enemy") =>
+  pick.p === "champ" ? markName(pickLabel(t, pick, side)) : pickLabel(t, pick, side);
 
 export function subjectLabel(t: TranslateFn, s: SubjectRef): string {
   switch (s.s) {
@@ -5368,11 +5439,11 @@ export function subjectLabel(t: TranslateFn, s: SubjectRef): string {
     case "ally":
       return s.pick.p === "atLeast" && s.pick.n === 1
         ? t("cond.subject.anyAlly")
-        : t("cond.subject.allyPick", { pick: pickInSentence(t, s.pick) });
+        : t("cond.subject.allyPick", { pick: pickInSentence(t, s.pick, s.s) });
     case "enemy":
       return s.pick.p === "atLeast" && s.pick.n === 1
         ? t("cond.subject.anyEnemy")
-        : t("cond.subject.enemyPick", { pick: pickInSentence(t, s.pick) });
+        : t("cond.subject.enemyPick", { pick: pickInSentence(t, s.pick, s.s) });
     case "team":
       return t("cond.subject.team");
     case "enemies":
@@ -5490,7 +5561,7 @@ export function metricLabel(t: TranslateFn, m: MetricRef, bare = false): string 
       return bare
         ? t("condText.actingBare")
         : m.name
-          ? t("condText.actingIs", { who: markName(champPickLabel(t, m.name, m.nth)) })
+          ? t("condText.actingIs", { who: markName(champPickLabel(t, m, "ally")) })
           : t("cond.metric.acting");
     // The chip form leaves the skill to its tile and the answer to the
     // yes/no chip beside it: the reading names the question only.
@@ -5622,9 +5693,7 @@ function condBody(t: TranslateFn, c: Cond): string {
       : t("cond.skillUnlocked", { skill });
   }
   if (c.metric.m === "acting" && c.value.v === "lit") {
-    const who = c.metric.name
-      ? markName(champPickLabel(t, c.metric.name, c.metric.nth))
-      : t("cond.someone");
+    const who = c.metric.name ? markName(champPickLabel(t, c.metric, "ally")) : t("cond.someone");
     return c.value.n >= 1 ? t("cond.selfIs", { who }) : t("cond.selfIsNot", { who });
   }
   if (c.metric.m === "chimeraForm" && c.value.v === "lit" && c.value.n >= 1 && c.cmp === "gte")
@@ -5694,11 +5763,11 @@ export function targetLabel(t: TranslateFn, policy: TargetPolicy, inSentence = f
     // kind, the faces beside the chip naming who.
     case "champ": {
       const one = soleChamp(policy.order);
-      return one ? said(champPickLabel(t, one.name, one.nth)) : t("plan.target.enemyInOrder");
+      return one ? said(champPickLabel(t, one, "enemy")) : t("plan.target.enemyInOrder");
     }
     case "allyChamp": {
       const one = soleChamp(policy.order);
-      return one ? said(champPickLabel(t, one.name, one.nth)) : t("plan.target.allyInOrder");
+      return one ? said(champPickLabel(t, one, "ally")) : t("plan.target.allyInOrder");
     }
     case "deadAlly":
       return policy.pick === "highestMaxHp"
@@ -5707,7 +5776,7 @@ export function targetLabel(t: TranslateFn, policy: TargetPolicy, inSentence = f
     case "deadChamp": {
       const one = soleChamp(policy.order);
       return one
-        ? t("plan.target.champFallen", { who: markName(champPickLabel(t, one.name, one.nth)) })
+        ? t("plan.target.champFallen", { who: markName(champPickLabel(t, one, "ally")) })
         : t("plan.target.fallenInOrder");
     }
     // A WHOLE key per SIDE: "ally that fits" and "enemy that fits" are two

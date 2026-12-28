@@ -11,6 +11,7 @@
 // finish dialogs, the Chimera trial panel read, and the outcome. Rules can
 // be authored and backtested now.
 
+import { usePlanT } from "./champTile";
 import { useMemo, useState, type ReactNode } from "react";
 import { useArrivals } from "./arrival";
 import { DndContext, type DragEndEvent } from "@dnd-kit/core";
@@ -69,7 +70,7 @@ import { CopyFromTeamChip, type CopySources } from "./copyFromTeam";
 import { FallRow, fallsDown, RestMark, SpineMark } from "./fall";
 import { type BIN_DROP, BOARD_AUTOSCROLL, boardCollision, lockedSensors, useBoardDnd } from "./dnd";
 import { seenEffects, type useFightPreview } from "./fightPreview";
-import { useT, type I18nKey, type TranslateFn } from "./i18n";
+import { type I18nKey, type TranslateFn } from "./i18n";
 import { type NamedCast } from "./namedChampPick";
 import type { PlaceCost } from "./api";
 import { usePlaceCost } from "./runConsole";
@@ -243,7 +244,7 @@ export function RulesCopyChip({
   sources: CopySources;
   onChange: (patch: Pick<TeamBattle, "battleGoal" | "named">) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   return (
     <CopyFromTeamChip
       sources={sources}
@@ -303,7 +304,7 @@ export function RulesFace({
   /** The lanes judged against the shown turn (`useRulesTraces`). */
   traces: RulesTraces | null;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // A locked team (`EditLock`): nothing on the board can be picked up.
   const locked = useEditLock() != null;
   const rowButtons = useRowButtons();
@@ -569,7 +570,7 @@ export function RetryRow({
   /** What a retry costs at the team's place; null = not known. */
   costNote: I18nKey | null;
 }) {
-  const t = useT();
+  const t = usePlanT();
   return (
     <Stack
       direction="row"
@@ -634,7 +635,7 @@ export function LaneView({
    *  reads after every rule, the ones still to be added included. */
   footer?: React.ReactNode;
 }) {
-  const t = useT();
+  const t = usePlanT();
   const lock = useEditLock();
   const showGaps = dragging?.kind === "rule" && dragging.lane === lane;
   const replace = (id: string, next: FightRule | null) =>
@@ -748,7 +749,7 @@ export function AtEndOtherwise({
   otherwise: AtEndVerdict;
   onPick?: (v: AtEndVerdict) => void;
 }) {
-  const t = useT();
+  const t = usePlanT();
   // The SAME test the decision itself makes (`atEndSpeaks`, src/plans.ts):
   // the card may never promise something other than what the lane does.
   if (!atEndSpeaks(list))
@@ -846,7 +847,7 @@ function RuleRow({
   // Re-renders on a store's tick, then reads that store directly: the
   // React Compiler would cache the read (stale paste, hold, Drive label).
   "use no memo";
-  const t = useT();
+  const t = usePlanT();
   const actions: Choice[] = LANE_ACTIONS[lane].map((a) => ({
     key: a,
     label: t(FIGHT_ACTION_LABEL[a]),
