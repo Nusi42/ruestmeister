@@ -1,6 +1,39 @@
 # Rüstmeister Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.7.1 — 2026-12-29
+English:
+- **New: Copies of a champion get numbers,** like Kael I and Kael II. The numbers show in names, on portraits, in arena battles and in battle plans. Right-click a champion and open **Copy number** to swap two. In Settings you can turn **Tell copies apart** off or number all copies again.
+- **New: Export one account as a zip file for someone who helps you.** It holds your gear, champions, teams, configs, runs and app settings. You can tick to add the arena record, recorded battles and what the app did.
+- **New: Import an account** from such a file. The app first shows what the file holds, then adds it under a name of its own. Your own accounts stay as they are. You can also drop the file on any page. A damaged file changes nothing, and the app says why.
+- **Improved: The Optimizer finds better builds,** above all for damage goals with minimum stats and a required set.
+- **Improved: More results are proven best, and often much sooner.** This helps most for damage that multiplies two stats.
+- **Improved: A run shows three stages:** Preparing, Finding builds and Full sweep.
+- **Improved: By default, a run now stops after 30 seconds without a better build,** instead of 60. A value you saved stays, and you can change it in Settings.
+- **New: A battle plan condition can count who matches all its lines.** For example: at least 2 enemies have neither Poison nor Hex. Every line is checked on the same enemy or ally.
+- **Improved: Home shows your energy, silver and gems** right after the shards.
+- **Fixed: Restoring a backup keeps the eHP tie-breaker you picked.**
+- **Fixed: After you restore a backup, every open page shows the restored work.**
+- **Fixed: The filter of the Turns card lists each kind of Hydra head and summoned unit once.** Before, every head that grew back added another row.
+
+🎬 "I'm Spartacus!" — Spartacus (1960)
+
+Deutsch:
+- **Neu: Exemplare eines Champions bekommen Nummern,** zum Beispiel Kael I und Kael II. Die Nummern stehen bei Namen, auf Porträts, in Arena-Kämpfen und in Kampfplänen. Mit Rechtsklick auf einen Champion öffnest du **Exemplar-Nummer** und tauschst zwei Nummern. In den Einstellungen kannst du **Kopien unterscheiden** ausschalten oder alle Exemplare neu nummerieren.
+- **Neu: Du kannst ein Konto als Zip-Datei für jemanden exportieren, der dir hilft.** Die Datei enthält Ausrüstung, Champions, Teams, Konfigurationen, Läufe und App-Einstellungen. Mit einem Haken kommen Arena-Bilanz, aufgezeichnete Kämpfe und Protokolle dazu.
+- **Neu: Konto importieren** liest so eine Datei ein. Die App zeigt zuerst, was in der Datei steckt. Dann fügt sie das Konto unter einem eigenen Namen hinzu. Deine Konten bleiben, wie sie sind. Du kannst die Datei auch auf eine beliebige Seite ziehen. Eine beschädigte Datei ändert nichts, und die App nennt den Grund.
+- **Verbessert: Der Optimizer findet bessere Builds,** vor allem für Schadensziele mit Mindestwerten und einem Pflicht-Set.
+- **Verbessert: Mehr Ergebnisse sind nachweislich die besten, oft viel früher.** Das hilft vor allem bei Schaden, der zwei Werte malnimmt.
+- **Verbessert: Ein Lauf zeigt drei Stufen:** Vorbereitung, Suche nach Builds und Volle Suche.
+- **Verbessert: Ein Lauf endet jetzt standardmäßig nach 30 Sekunden ohne besseren Build,** statt nach 60. Ein gespeicherter Wert bleibt, und du kannst ihn in den Einstellungen ändern.
+- **Neu: Eine Bedingung im Kampfplan kann zählen, auf wen alle ihre Zeilen zutreffen.** Zum Beispiel: Mindestens 2 Gegner haben weder Gift noch Hex. Jede Zeile wird beim selben Gegner oder Verbündeten geprüft.
+- **Verbessert: Die Seite Start zeigt Energie, Silber und Juwelen** gleich nach den Splittern.
+- **Behoben: Beim Wiederherstellen einer Sicherung bleibt dein gewählter Stichentscheid für eHP erhalten.**
+- **Behoben: Nach dem Wiederherstellen einer Sicherung zeigt jede offene Seite den wiederhergestellten Stand.**
+- **Behoben: Der Filter der Karte Züge listet jede Art von Hydra-Kopf und beschworener Einheit nur einmal.** Vorher kam mit jedem nachgewachsenen Kopf eine Zeile dazu.
+
+🎬 „Ich bin Spartacus!“ — Spartacus (1960)
+
 ## v0.7.0 — 2026-12-26
 English:
 - **The first public release of Rüstmeister.**
