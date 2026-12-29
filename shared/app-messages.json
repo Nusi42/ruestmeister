@@ -804,6 +804,15 @@
       "params": ["error"],
       "_doc": ["A state the user cannot cause or fix (a missing SSOT entry, an internal id). `error` is the machine reason."]
     },
+    "SHUTDOWN_LOCKED": {
+      "key": "backend.shutdownLocked",
+      "text": "Windows is locked and refused the shutdown",
+      "params": [],
+      "_doc": [
+        "The shutdown at a run's end, refused because Windows is locked.",
+        "The user can fix it: the run's own tick for a locked Windows."
+      ]
+    },
     "GAME_NOT_RUNNING": {
       "key": "backend.gameNotRunning",
       "text": "The game is not running",

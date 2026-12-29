@@ -427,6 +427,14 @@ export const keptRuns = (
   return list.filter((r) => r.endedMs >= from);
 };
 
+/** The stored runs with `record` in front; written again, a run is there once. */
+export const runsWith = (
+  list: readonly FarmRunRecord[],
+  record: FarmRunRecord,
+  days: number | undefined,
+): FarmRunRecord[] =>
+  keptRuns([record, ...list.filter((r) => r.id !== record.id)], record.endedMs, days);
+
 function decodeThen(v: unknown): ChampThen | null {
   const x = rec(v);
   const [id, typeId, grade, level] = [x.id, x.typeId, x.grade, x.level].map(count);
@@ -747,7 +755,8 @@ export function useFoodSettings(
 }
 
 /** Adds one run's record and its new gear in front of the stored ones, drops
- *  the runs older than `keepDays` with their gear, and tells every reader. */
+ *  the runs older than `keepDays` with their gear, and tells every reader. A
+ *  run written again replaces itself (`runsWith`). */
 export async function farmRunAdd(
   accountId: string,
   record: FarmRunRecord,
@@ -756,7 +765,7 @@ export async function farmRunAdd(
 ): Promise<void> {
   const owner = { account: accountId };
   const now = decodeFarmRuns(await loadStored(owner, FARM_RUNS_FAMILY));
-  const doc: FarmRuns = { list: keptRuns([record, ...now.list], record.endedMs, keepDays) };
+  const doc: FarmRuns = { list: runsWith(now.list, record, keepDays) };
   await saveStored(owner, FARM_RUNS_FAMILY, doc);
   // ponytail: the gear of every kept run is one document, rewritten per run;
   // a row per run if that ever shows up as slow.
@@ -764,7 +773,7 @@ export async function farmRunAdd(
   const kept = new Set(doc.list.map((r) => r.id));
   const runs = [
     ...(gear.length ? [{ run: record.id, items: [...gear] }] : []),
-    ...held.runs.filter((r) => kept.has(r.run)),
+    ...held.runs.filter((r) => r.run !== record.id && kept.has(r.run)),
   ];
   if (gear.length || runs.length !== held.runs.length)
     await saveStored(owner, FARM_GEAR_FAMILY, encodeFarmGear({ runs }));

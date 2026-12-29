@@ -10,12 +10,7 @@ export function WindowsLockedName() {
   const t = useT();
   return (
     <Box component="span" role="img" aria-label={t("routine.shutdownEven.locked")}>
-      {tNodes(
-        t,
-        "routine.shutdownEven.lockedDrawn",
-        {},
-        { windows: <Glyph of="windows" part bare /> },
-      )}
+      {tNodes(t, "routine.shutdownEven.lockedDrawn", {}, { windows: <Glyph of="windows" part /> })}
     </Box>
   );
 }

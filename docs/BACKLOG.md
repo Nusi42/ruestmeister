@@ -2059,6 +2059,10 @@ boss-specific mechanics live with our own tooling when it lands (E-tier).
 Each needs the live game or the next game patch; none has e2e coverage.
 
 - **On a live account, before a release**
+  · Shut a real PC down once through a routine and once through a farm with
+    shut-down on, and once with Windows locked and its tick on: the
+    `InitiateShutdownW` call (`src-tauri/src/shutdown.rs`), its
+    `ERROR_MACHINE_LOCKED` answer and the question timers have not run live.
   · Equip with a finished background run whose results nobody saw; confirm
     the champions are freed (the see-or-clear route in `free_held_heroes`).
     Writes to the game.

@@ -3105,9 +3105,9 @@ export function RoutineSettings(props: {
           onChange={(on) =>
             props.onChange({
               ...props.routine,
-              // Off clears the exceptions too, so on is "done" alone.
+              // Either way clears the exceptions, so on is "done" alone.
               shutdownOn: on ? ["done"] : [],
-              shutdownLocked: on && props.routine.shutdownLocked,
+              shutdownLocked: false,
             })
           }
         />
@@ -3121,48 +3121,39 @@ export function RoutineSettings(props: {
         />
       </Stack>
       <Stack direction="row" sx={{ flexWrap: "wrap", columnGap: CONTROLS.gap.toolbar }}>
-        {(["cantStart", "failed"] as const).map((end) => (
+        {(["cantStart", "failed", "locked"] as const).map((even) => (
           <FormControlLabel
-            key={end}
+            key={even}
             disabled={props.routine.shutdownOn.length === 0}
             control={
               <Checkbox
-                checked={props.routine.shutdownOn.includes(end)}
+                checked={
+                  even === "locked"
+                    ? props.routine.shutdownLocked
+                    : props.routine.shutdownOn.includes(even)
+                }
                 onChange={(e) =>
                   props.onChange({
                     ...props.routine,
-                    shutdownOn: ROUTINE_ENDS.filter((x) =>
-                      x === end ? e.target.checked : props.routine.shutdownOn.includes(x),
-                    ),
+                    ...(even === "locked"
+                      ? { shutdownLocked: e.target.checked }
+                      : {
+                          shutdownOn: ROUTINE_ENDS.filter((x) =>
+                            x === even ? e.target.checked : props.routine.shutdownOn.includes(x),
+                          ),
+                        }),
                   })
                 }
               />
             }
             label={
               <Typography variant="body">
-                {t(`routine.shutdownEven.${end}`)}
-                <InfoTip tip={t(`routine.shutdownEven.${end}Tip`)} />
+                {even === "locked" ? <WindowsLockedName /> : t(`routine.shutdownEven.${even}`)}
+                <InfoTip tip={t(`routine.shutdownEven.${even}Tip`)} />
               </Typography>
             }
           />
         ))}
-        <FormControlLabel
-          disabled={props.routine.shutdownOn.length === 0}
-          control={
-            <Checkbox
-              checked={props.routine.shutdownLocked}
-              onChange={(e) =>
-                props.onChange({ ...props.routine, shutdownLocked: e.target.checked })
-              }
-            />
-          }
-          label={
-            <Typography variant="body">
-              <WindowsLockedName />
-              <InfoTip tip={t("routine.shutdownEven.lockedTip")} />
-            </Typography>
-          }
-        />
       </Stack>
     </Card>
   );

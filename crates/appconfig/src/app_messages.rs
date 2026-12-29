@@ -675,6 +675,12 @@ pub const GAME_ODD_ANSWER: &str = "backend.gameOddAnswer";
 /// English: "Something went wrong inside the app: {error}"
 pub const APP_INTERNAL: &str = "backend.appInternal";
 
+/// The shutdown at a run's end, refused because Windows is locked.
+/// The user can fix it: the run's own tick for a locked Windows.
+///
+/// English: "Windows is locked and refused the shutdown"
+pub const SHUTDOWN_LOCKED: &str = "backend.shutdownLocked";
+
 /// A read that needs the game's process found none.
 ///
 /// English: "The game is not running"

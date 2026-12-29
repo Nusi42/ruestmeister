@@ -8258,6 +8258,7 @@ const enUS = {
   "backend.gameRefused": "The game refused this: {error}",
   "backend.gameOddAnswer": "The game sent an answer this app can't read: {error}",
   "backend.appInternal": "Something went wrong inside the app: {error}",
+  "backend.shutdownLocked": "Windows is locked and refused the shutdown",
   "backend.gameNotRunning": "The game is not running",
   "backend.gameNoWindow": "The game has no window to show",
   "backend.modelNotHere":

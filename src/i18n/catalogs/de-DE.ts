@@ -7384,6 +7384,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.gameOddAnswer":
     "Das Spiel hat eine Antwort geschickt, die die App nicht lesen kann: {error}",
   "backend.appInternal": "In der App ist etwas schiefgegangen: {error}",
+  "backend.shutdownLocked": "Windows ist gesperrt und hat das Herunterfahren abgelehnt",
   "backend.gameNotRunning": "Das Spiel läuft nicht",
   "backend.gameNoWindow": "Das Spiel hat kein Fenster zum Anzeigen",
   "backend.modelNotHere":

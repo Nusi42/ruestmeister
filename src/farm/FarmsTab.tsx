@@ -525,12 +525,12 @@ export function FarmRunCard(props: {
                 end: SHUTDOWN_ASK_MS.end / 1000,
               })}
               on={run.shutdownOn.length > 0}
-              // Off clears the exceptions too, so on is the farm ending as set.
+              // Either way clears the exceptions, so on is the farm ending as set.
               onChange={(on) =>
                 setRun({
                   ...run,
                   shutdownOn: on ? [...FARM_SHUTDOWN_SWITCH] : [],
-                  shutdownLocked: on && run.shutdownLocked,
+                  shutdownLocked: false,
                 })
               }
             />

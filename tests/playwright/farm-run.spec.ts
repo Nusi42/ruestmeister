@@ -2508,6 +2508,18 @@ test("with Shut down the PC on, the farm's end asks and shuts the PC down", asyn
   });
 });
 
+test("a refused shutdown is the last line of the run's stored log", async ({ page }) => {
+  test.setTimeout(PLAYWRIGHT_TIMEOUTS.realTimeSettles);
+  const refused = "Windows is locked and refused the shutdown";
+  await boot(page, { ...shutsDown(1, ["done", "limit"]), shutdown_pc: fails(refused) });
+  await start(page);
+  await expect(confirmDialog(page)).toContainText("The farm has ended.", { timeout: 45_000 });
+  await acceptConfirm(page, "Shut down");
+  await expect
+    .poll(async () => ((await savedRuns(page))?.[0]?.log as unknown[] | undefined)?.at(-1))
+    .toMatchObject({ k: "shutdownRefused", detail: refused });
+});
+
 test("with Shut down the PC off, the farm's end keeps the PC on", async ({ page }) => {
   test.setTimeout(PLAYWRIGHT_TIMEOUTS.realTimeSettles);
   await boot(page, shutsDown(1));

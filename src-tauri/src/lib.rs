@@ -407,7 +407,7 @@ async fn game_launch(
 #[tauri::command]
 fn shutdown_pc(force_if_locked: bool) -> Result<(), String> {
     #[cfg(windows)]
-    return shutdown::shut_down(force_if_locked).map_err(appconfig::internal);
+    return shutdown::shut_down(force_if_locked).map_err(shutdown::refusal);
     #[cfg(not(windows))]
     {
         let _ = force_if_locked;

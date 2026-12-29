@@ -1590,15 +1590,17 @@ export function FarmRunProvider({ children }: { children: ReactNode }) {
         team: [...whoPlayed.values()],
         log: lines,
       };
-      await farmRunAdd(
-        accountId,
-        record,
-        [...gearLog.values()],
-        appRef.current.config?.recorder.farm_history_keep_days,
-      ).catch(() => {});
+      const store = () =>
+        farmRunAdd(
+          accountId,
+          record,
+          [...gearLog.values()],
+          appRef.current.config?.recorder.farm_history_keep_days,
+        ).catch(() => {});
+      await store();
       // Shut the PC down as the Run settings card asks, once the record is stored;
       // never after Stop or Finish. A run started during the question keeps
-      // the PC on; a refusal is the run's last line.
+      // the PC on; a refusal is the run's last line, stored with it.
       if ((doc.run.shutdownOn as readonly FarmRunEnding[]).includes(ending))
         await shutdownAtEnd(
           t,
@@ -1607,8 +1609,9 @@ export function FarmRunProvider({ children }: { children: ReactNode }) {
             liveRef.current ||
             routineControl.current?.run?.done === false ||
             appRef.current.battleRunNow()?.done === false,
-          (e) => {
+          async (e) => {
             say({ k: "shutdownRefused", detail: uiMsgFromError(t, e) });
+            await store();
           },
           doc.run.shutdownLocked,
         );

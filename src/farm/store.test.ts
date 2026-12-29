@@ -13,6 +13,7 @@ import {
   defaultFarmRun,
   defaultFoodSettings,
   keptRuns,
+  runsWith,
   withScrollList,
 } from "./store";
 import type { AccountData } from "../optimizer/model";
@@ -523,6 +524,14 @@ const DAY = 86_400_000;
 ok(keptRuns([RUN], RUN.endedMs + 59 * DAY, undefined).length === 1, "60 days by default");
 ok(keptRuns([RUN], RUN.endedMs + 61 * DAY, undefined).length === 0, "an older run goes");
 ok(keptRuns([RUN], RUN.endedMs + 5 * DAY, 4).length === 0, "the setting's own days");
+const again = { ...RUN, why: null, log: [] };
+ok(
+  same(runsWith([RUN, { ...RUN, id: "other" }], again, undefined), [
+    again,
+    { ...RUN, id: "other" },
+  ]),
+  "a run written again replaces itself",
+);
 const runs = decodeFarmRuns({
   list: [{ id: "x" }, { ...RUN, farms: [{ farmId: "" }, { farmId: "f", end: "?" }] }],
 });

@@ -2,6 +2,7 @@
 //! It needs no admin rights: every user at the PC holds the shutdown
 //! privilege, but a process has to switch it on for itself first.
 
+use appconfig::{app_messages, err_msg, internal};
 use windows::core::{Error, Owned, Result, PCWSTR};
 use windows::Win32::Foundation::{
     GetLastError, ERROR_MACHINE_LOCKED, ERROR_SUCCESS, HANDLE, WIN32_ERROR,
@@ -17,7 +18,9 @@ use windows::Win32::System::Shutdown::{
 };
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
 
-/// Shuts the PC down now; every open program is asked to close.
+/// Shuts the PC down now; every open program is asked to close. `Ok` says
+/// Windows took the request: a program that will not close can still stop it,
+/// and nothing reports that.
 /// `force_if_locked`: refused because Windows is locked, it is asked once
 /// more by force, which closes every program unasked.
 pub fn shut_down(force_if_locked: bool) -> Result<()> {
@@ -34,6 +37,16 @@ pub fn shut_down(force_if_locked: bool) -> Result<()> {
             )
         })
     })
+}
+
+/// Why Windows refused, as the page says it: a locked Windows is the user's to
+/// fix, anything else is not.
+pub fn refusal(error: Error) -> String {
+    if error == Error::from(ERROR_MACHINE_LOCKED) {
+        err_msg(app_messages::SHUTDOWN_LOCKED)
+    } else {
+        internal(error)
+    }
 }
 
 /// The plain call, then the forced one only where Windows says it is locked.
@@ -100,6 +113,13 @@ mod tests {
         assert_eq!(asked(true, &[locked, locked]), (vec![plain, forced], false));
         assert_eq!(asked(false, &[locked]), (vec![plain], false));
         assert_eq!(asked(true, &[ERROR_ACCESS_DENIED]), (vec![plain], false));
+    }
+
+    #[test]
+    fn only_a_locked_windows_is_named_as_the_reason() {
+        let said = |e: WIN32_ERROR| refusal(e.ok().unwrap_err());
+        assert_eq!(said(ERROR_MACHINE_LOCKED), err_msg(app_messages::SHUTDOWN_LOCKED));
+        assert!(said(ERROR_ACCESS_DENIED).contains(app_messages::APP_INTERNAL));
     }
 
     /// The real privilege, on this test's own process: it shuts nothing down.
