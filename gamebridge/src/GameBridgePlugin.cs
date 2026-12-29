@@ -19,7 +19,7 @@ namespace Ruestmeister.GameBridge
     /// app's `gamelink` client talks to. Started minimal (/status); endpoints
     /// are added as the autopilot needs them.
     /// </summary>
-    [BepInPlugin(PluginId, "ruestmeister Game Bridge", "0.7.1-dev")]
+    [BepInPlugin(PluginId, "ruestmeister Game Bridge", "0.7.1")]
     public sealed class GameBridgePlugin : BasePlugin
     {
         public const string PluginId = "ruestmeister.gamebridge";
