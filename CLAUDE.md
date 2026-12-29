@@ -66,6 +66,7 @@ needs no cross-reference: a reader working on that subject is already there.
 | `docs/modules.md` | Add-ons: signed files the app loads at its start, what one may use of the app (`src/moduleKit.ts`), when `MODULE_API` rises. |
 | `docs/champion-models.md` | Which model and scene a champion has, and how Rüstmeister shows them with plaCast. |
 | `plaCast/` | The submodule (its own MIT repo) that reads models and scenes off the game's files, draws them and exports a pose: `plaCast/docs/models.md`. Ships no game content: its pre-commit hook refuses it. |
+| `docs/several-games.md` | Several Raid clients side by side: what the launcher and the game allow, switching the account in Plarium Play, and how the app closes and reaches one game only. |
 | `docs/battle-runs.md` | When a Play accepts, retries and ends: the four levels, what accept does per place, the four endings a routine will read. |
 | `docs/agent-access.md` | Agent access: the MCP server, the tool registry and its build guard, the chat window and its local model. |
 | `docs/ssot.md` | The three single sources of truth in full: game strings and their annotations, generated constants, catalog text, and the check behind each. |

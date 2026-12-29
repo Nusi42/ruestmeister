@@ -17,6 +17,9 @@ namespace Ruestmeister.GameBridge
             sb.Append('{');
             sb.Append("\"bridge\":\"ruestmeister\",");
             sb.Append("\"version\":\"0.1.0\",");
+            // Two games can run side by side: this is how the app knows which
+            // Raid.exe it is talking to, and closes that one only.
+            sb.Append("\"pid\":").Append(System.Environment.ProcessId).Append(',');
             sb.Append("\"scene\":").Append(Json.String(scene)).Append(',');
             sb.Append("\"logged_in\":").Append(loggedIn ? "true" : "false").Append(',');
             sb.Append("\"unity\":").Append(Json.String(Application.unityVersion)).Append(',');

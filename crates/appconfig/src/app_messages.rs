@@ -743,6 +743,17 @@ pub const GAME_WINDOW_TIMEOUT: &str = "backend.gameWindowTimeout";
 /// English: "The game is not running. Click “{start}” first."
 pub const GAME_NOT_STARTED: &str = "backend.gameNotStarted";
 
+/// More than one game runs and the connection never named its own, so none
+/// is closed or captured.
+///
+/// English: "Several games are open. The app cannot tell which one is meant. Close the others first."
+pub const GAME_UNCLEAR: &str = "backend.gameUnclear";
+
+/// A restart closed its own game; a start could land on the other account.
+///
+/// English: "The game is closed. Another Raid is still open, so start this account in Plarium Play yourself."
+pub const RESTART_OTHER_GAME_OPEN: &str = "backend.restartOtherGameOpen";
+
 /// The bridge is already in the running game but silent; loading it twice is not possible.
 ///
 /// English: "The game connection is loaded but not answering. Restart the game with “{start}”."

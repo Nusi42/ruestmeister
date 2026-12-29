@@ -683,8 +683,13 @@ fn api_failed(error: impl std::fmt::Display) -> String {
 /// printed frame comes back blank — the same recipe as
 /// `scripts/game-screenshot.ps1`, in-process.
 #[tauri::command]
-pub(crate) async fn game_screenshot() -> Result<String, String> {
-    tauri::async_runtime::spawn_blocking(capture_game_window)
+pub(crate) async fn game_screenshot(
+    link: tauri::State<'_, gamelink::GameLink>,
+) -> Result<String, String> {
+    let pid = autopilot::launcher::own_game(&link)
+        .map_err(|e| e.rejection())?
+        .ok_or_else(|| err_msg(app_messages::GAME_NOT_RUNNING))?;
+    tauri::async_runtime::spawn_blocking(move || capture_game_window(pid))
         .await
         .map_err(appconfig::internal)?
         .map(|png| {
@@ -694,12 +699,12 @@ pub(crate) async fn game_screenshot() -> Result<String, String> {
 }
 
 #[cfg(not(windows))]
-fn capture_game_window() -> Result<Vec<u8>, String> {
+fn capture_game_window(_pid: u32) -> Result<Vec<u8>, String> {
     Err(err_msg(app_messages::SCREENSHOT_WINDOWS_ONLY))
 }
 
 #[cfg(windows)]
-fn capture_game_window() -> Result<Vec<u8>, String> {
+fn capture_game_window(pid: u32) -> Result<Vec<u8>, String> {
     use windows::Win32::Foundation::{HWND, RECT};
     use windows::Win32::Graphics::Gdi::{
         BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC,
@@ -718,8 +723,6 @@ fn capture_game_window() -> Result<Vec<u8>, String> {
     /// wire.
     const MAX_WIDTH: i32 = 1280;
 
-    let pid = injector::find_process(autopilot::launcher::GAME_EXE)
-        .ok_or_else(|| err_msg(app_messages::GAME_NOT_RUNNING))?;
     let raw = injector::visible_window(pid).ok_or_else(|| err_msg(app_messages::GAME_NO_WINDOW))?;
     let hwnd = HWND(raw as *mut std::ffi::c_void);
     unsafe {

@@ -892,6 +892,21 @@
       "labels": { "start": "home.startGame" },
       "_doc": ["Attaching to a game that is not running."]
     },
+    "GAME_UNCLEAR": {
+      "key": "backend.gameUnclear",
+      "text": "Several games are open. The app cannot tell which one is meant. Close the others first.",
+      "params": [],
+      "_doc": [
+        "More than one game runs and the connection never named its own, so none",
+        "is closed or captured."
+      ]
+    },
+    "RESTART_OTHER_GAME_OPEN": {
+      "key": "backend.restartOtherGameOpen",
+      "text": "The game is closed. Another Raid is still open, so start this account in Plarium Play yourself.",
+      "params": [],
+      "_doc": ["A restart closed its own game; a start could land on the other account."]
+    },
     "CONNECTION_STUCK": {
       "key": "backend.connectionStuck",
       "text": "The game connection is loaded but not answering. Restart the game with “{start}”.",

@@ -18,6 +18,7 @@ pub mod surface;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
@@ -99,6 +100,10 @@ pub struct GameStatus {
     /// older bridge.
     #[serde(default)]
     pub game: Option<String>,
+    /// The process id of the Raid.exe this bridge runs in. Absent from an
+    /// older bridge.
+    #[serde(default)]
+    pub pid: Option<u32>,
     /// Remaining fields kept verbatim for forward compatibility.
     #[serde(flatten)]
     pub extra: serde_json::Map<String, serde_json::Value>,
@@ -612,6 +617,9 @@ pub struct GameLink {
     /// The `/artifacts` read in flight, shared by every clone (see
     /// [`GameLink::artifacts_raw`]).
     artifacts_flight: Arc<Mutex<Option<ArtifactsFlight>>>,
+    /// The game process the bridge last said it runs in, 0 while unknown.
+    /// Kept when the bridge falls silent: that is when it is needed.
+    game_pid: Arc<AtomicU32>,
 }
 
 /// One `/artifacts` read: whoever asks while it runs waits for its answer.
@@ -677,6 +685,17 @@ impl GameLink {
             http,
             base: Arc::new(RwLock::new(base.into())),
             artifacts_flight: Arc::new(Mutex::new(None)),
+            game_pid: Arc::new(AtomicU32::new(0)),
+        }
+    }
+
+    /// The process id of the game this link talks to, as its bridge last
+    /// reported it — also after that bridge fell silent, so the caller checks
+    /// that the process still runs. `None` before the first answer.
+    pub fn game_pid(&self) -> Option<u32> {
+        match self.game_pid.load(Ordering::Relaxed) {
+            0 => None,
+            pid => Some(pid),
         }
     }
 
@@ -687,6 +706,8 @@ impl GameLink {
         if *base != next {
             log::info!("bridge client retargeted to {next}");
             *base = next;
+            // Another port is another game.
+            self.game_pid.store(0, Ordering::Relaxed);
         }
     }
 
@@ -821,7 +842,11 @@ impl GameLink {
     }
 
     pub async fn status(&self) -> LinkResult<GameStatus> {
-        self.fetch("/status", &[]).await
+        let status: GameStatus = self.fetch("/status", &[]).await?;
+        if let Some(pid) = status.pid {
+            self.game_pid.store(pid, Ordering::Relaxed);
+        }
+        Ok(status)
     }
 
     /// All account resources as a sorted name→value map (the bridge dumps

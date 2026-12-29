@@ -49,8 +49,14 @@ fn win32(op: &'static str, source: windows::core::Error) -> InjectError {
     InjectError::Win32 { op, source }
 }
 
-/// PID of the first running process whose executable name matches `exe_name`
-/// (case-insensitive, e.g. `"Raid.exe"`), if any.
+/// PID of the first running process whose executable name matches `exe_name`,
+/// if any — see [`find_processes`].
+pub fn find_process(exe_name: &str) -> Option<u32> {
+    find_processes(exe_name).into_iter().next()
+}
+
+/// PIDs of every running process whose executable name matches `exe_name`
+/// (case-insensitive, e.g. `"Raid.exe"`).
 ///
 /// A process with no threads is skipped: it has already exited and only
 /// lingers because another process still holds a handle to it (Cloudflare
@@ -59,23 +65,24 @@ fn win32(op: &'static str, source: windows::core::Error) -> InjectError {
 /// be opened, killed, injected or put a window up — taking it for the game
 /// made attaching fail on access denied and a cold start wait out the whole
 /// window timeout while the real game sat next to it.
-pub fn find_process(exe_name: &str) -> Option<u32> {
+pub fn find_processes(exe_name: &str) -> Vec<u32> {
+    let mut pids = Vec::new();
     unsafe {
-        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return pids;
+        };
         let mut entry = PROCESSENTRY32W {
             dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
             ..Default::default()
         };
 
-        let mut pid = None;
         if Process32FirstW(snapshot, &mut entry).is_ok() {
             loop {
                 let len =
                     entry.szExeFile.iter().position(|&c| c == 0).unwrap_or(entry.szExeFile.len());
                 let name = String::from_utf16_lossy(&entry.szExeFile[..len]);
                 if entry.cntThreads > 0 && name.eq_ignore_ascii_case(exe_name) {
-                    pid = Some(entry.th32ProcessID);
-                    break;
+                    pids.push(entry.th32ProcessID);
                 }
                 if Process32NextW(snapshot, &mut entry).is_err() {
                     break;
@@ -83,8 +90,8 @@ pub fn find_process(exe_name: &str) -> Option<u32> {
             }
         }
         let _ = CloseHandle(snapshot);
-        pid
     }
+    pids
 }
 
 /// Whether `pid` has already loaded a module whose file name is `module_name`
@@ -135,7 +142,7 @@ pub fn has_module(pid: u32, module_name: &str) -> bool {
 }
 
 /// Whether the process has a visible top-level window right now — the same
-/// readiness proxy [`wait_for_main_window`] polls for, asked once.
+/// readiness proxy [`wait_for_new_window`] polls for, asked once.
 ///
 /// Lets a caller skip a settle it does not need: a game that has been up for
 /// minutes is already past il2cpp initialization, and paying a fixed delay
@@ -146,6 +153,13 @@ pub fn has_visible_window(pid: u32) -> bool {
         let _ = EnumWindows(Some(enum_window_cb), LPARAM(&mut ctx as *mut _ as isize));
     }
     ctx.found
+}
+
+/// Whether Windows lets us into the process at all. A game started by a program
+/// that runs as administrator runs as one too, and refuses an app that does
+/// not: it can be neither injected nor closed from here.
+pub fn can_open(pid: u32) -> bool {
+    unsafe { OpenProcess(PROCESS_ALL_ACCESS, false, pid).map(|h| drop(CloseHandle(h))).is_ok() }
 }
 
 /// Injects `dll_path` into the process with the given `pid` via a remote
@@ -206,23 +220,35 @@ pub fn visible_window(pid: u32) -> Option<isize> {
     ctx.found.then_some(ctx.hwnd)
 }
 
-/// Waits until the process named `exe_name` has a visible top-level window —
-/// a reliable proxy for "Unity/il2cpp is initialized and rendering", which is
+/// Waits until a process named `exe_name` that is not one of `known` has a
+/// visible top-level window — a reliable proxy for "Unity/il2cpp is initialized and rendering", which is
 /// when it is safe to inject a CLR host. Returns the pid once ready, or `None`
 /// on timeout.
-pub fn wait_for_main_window(exe_name: &str, timeout: Duration) -> Option<u32> {
+pub fn wait_for_new_window(exe_name: &str, known: &[u32], timeout: Duration) -> Option<u32> {
     let start = Instant::now();
     loop {
-        if let Some(pid) = find_process(exe_name) {
-            if has_visible_window(pid) {
-                return Some(pid);
-            }
+        let new = find_processes(exe_name).into_iter().filter(|pid| !known.contains(pid));
+        if let Some(pid) = new.into_iter().find(|&pid| has_visible_window(pid)) {
+            return Some(pid);
         }
         if start.elapsed() >= timeout {
             return None;
         }
         std::thread::sleep(Duration::from_millis(500));
     }
+}
+
+/// Waits until the process `pid` has a visible top-level window. `false` on
+/// timeout.
+pub fn wait_for_window(pid: u32, timeout: Duration) -> bool {
+    let start = Instant::now();
+    while !has_visible_window(pid) {
+        if start.elapsed() >= timeout {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(500));
+    }
+    true
 }
 
 unsafe fn inject_into(

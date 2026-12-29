@@ -8274,6 +8274,10 @@ const enUS = {
   "backend.gameWindowTimeout":
     "The game window did not appear within {seconds} {seconds|one:second|other:seconds}",
   "backend.gameNotStarted": "The game is not running. Click “{start}” first.",
+  "backend.gameUnclear":
+    "Several games are open. The app cannot tell which one is meant. Close the others first.",
+  "backend.restartOtherGameOpen":
+    "The game is closed. Another Raid is still open, so start this account in Plarium Play yourself.",
   "backend.connectionStuck":
     "The game connection is loaded but not answering. Restart the game with “{start}”.",
   "backend.connectionLoadFailed": "The game connection could not be loaded: {error}",

@@ -372,13 +372,16 @@ async fn game_launch(
             // (re)started here and takes the plugin it finds.
             // Launch proceeds on setup failure: an existing
             // bundle may still work.
+            // Replacing it closes EVERY game (they share the file), so with
+            // more than one open it only happens when the file is free.
+            let may_close = autopilot::launcher::running_games().len() <= 1;
             match bridge_kit(&app) {
                 Ok(kit) => {
                     if let Err(e) = autopilot::setup::install_bridge_bundle(
                         config.effective_bundle_dir(),
                         kit,
                         true,
-                        true,
+                        may_close,
                     )
                     .await
                     {
@@ -427,7 +430,13 @@ async fn game_restart(
     link: State<'_, GameLink>,
     cfg: State<'_, ConfigState>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
-    autopilot::launcher::stop_game().await;
+    autopilot::launcher::stop_own_game(&link).await.map_err(|e| e.rejection())?;
+    // The launcher starts the account it was last used with, and the start
+    // below adopts any bridge it finds: with another game open, both could put
+    // this session on the other account. So ours stays closed.
+    if autopilot::launcher::game_is_running() {
+        return Err(err_msg(app_messages::RESTART_OTHER_GAME_OPEN));
+    }
     let outcome = game_launch(app, link.clone(), cfg).await?;
     for _ in 0..UNFINISHED_BOX_TRIES {
         match autopilot::message_box::decline_forbidden_offer(&link).await {

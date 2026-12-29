@@ -1661,10 +1661,19 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   `pageClock` spec should take a fresh context instead of closing a warm
   browser after each test.
 
-- **Two accounts at once: a session per account.** One app process (a
-  second start focuses the running one) holds a list of sessions — account
-  id, bridge port, routine runner, screen — each game on its own bridge
-  port. Steps, in order:
+- **Two accounts at once: a session per account.** One app process holds a
+  list of sessions — account id, bridge port, routine runner, screen — each
+  game on its own bridge port (`docs/several-games.md`). A window shows one
+  account: the account menu switches it, starts an account's game, or opens
+  the account in a window of its own. Steps, in order:
+  · **A list of running games**, each with process, port and account. Start
+    still adopts any bridge it finds (`target_bridge_port`), and a restart
+    beside another game leaves its own closed (`RESTART_OTHER_GAME_OPEN`).
+  · **Fight and routine memory per game**: the statics in `autopilot`
+    (`battle.rs`, `battle_shadow.rs`, `live_arena.rs`) and `runner.rs` are
+    one for the app.
+  · **Start for one account** switches Plarium Play to it, else asks the user
+    to; the game that comes up is checked for the right account.
   · **No backend default account.** `most_recent_account()` (store.rs)
     answers every command that names none (lib.rs, optimizer_cmd.rs): make
     `accountId` required, a missing one an error.
