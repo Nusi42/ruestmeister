@@ -25,6 +25,7 @@ import FortRounded from "@mui/icons-material/FortRounded";
 import Groups3Rounded from "@mui/icons-material/Groups3Rounded";
 import HideSourceRounded from "@mui/icons-material/HideSourceRounded";
 import LocationCityRounded from "@mui/icons-material/LocationCityRounded";
+import Microsoft from "@mui/icons-material/Microsoft";
 import MilitaryTechRounded from "@mui/icons-material/MilitaryTechRounded";
 import MotionPhotosAutoRounded from "@mui/icons-material/MotionPhotosAutoRounded";
 import PanToolRounded from "@mui/icons-material/PanToolRounded";
@@ -131,6 +132,7 @@ export const MEANING_GLYPHS = {
   saved: { Icon: SaveRounded, label: "teams.colSaved" },
   inRelic: { Icon: DiamondRounded, label: "mark.inRelic" },
   best: { Icon: MilitaryTechRounded, label: "book.bestOfColumn", color: "primary.main" },
+  windows: { Icon: Microsoft, label: "mark.windows" },
   ...PLACE_GLYPHS,
 } as const satisfies Record<string, GlyphDef>;
 

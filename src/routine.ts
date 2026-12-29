@@ -89,6 +89,9 @@ export type Routine = {
   restoreGear: boolean;
   /** The ends that shut the PC down once the run is over; empty = never. */
   shutdownOn: RoutineEnd[];
+  /** Where Windows refuses that shutdown because it is locked: by force,
+   *  which closes every program and loses unsaved work. */
+  shutdownLocked: boolean;
 };
 
 export type Routines = { list: Routine[]; currentId: string | null };
@@ -138,6 +141,7 @@ export function newRoutine(name: string): Routine {
     gemsPerDay: 50,
     restoreGear: false,
     shutdownOn: [],
+    shutdownLocked: false,
   };
 }
 
@@ -335,6 +339,8 @@ export function decodeRoutines(raw: unknown): Routines {
         shutdownOn: ROUTINE_ENDS.filter(
           (e) => Array.isArray(x.shutdownOn) && x.shutdownOn.includes(e),
         ),
+        // Added later; a routine saved before never forces it.
+        shutdownLocked: x.shutdownLocked === true,
       },
     ];
   });

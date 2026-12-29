@@ -4,6 +4,7 @@
  * the pill row still between idle and playing (a press never moves a control).
  */
 import { AGENT_CALL_EVENT } from "../../src/appEvents";
+import { acceptConfirm } from "./confirm";
 import { addStep } from "./menus";
 import { expect, test, type Locator, type Page } from "./fixtures";
 import {
@@ -13,6 +14,7 @@ import {
   distinctHeroes,
   emitTauriEvent,
   mockTauri,
+  readInvokeLog,
   slow,
   storeWithTeams,
   teamOf,
@@ -272,4 +274,41 @@ test("the pill says tomorrow for a start set for tomorrow, as the page does", as
   await page.getByRole("button", { name: "Routine run" }).hover();
   await page.clock.runFor(2_000);
   await expect(page.getByRole("tooltip")).toContainText("Waiting to play Daily tomorrow at");
+});
+
+test("ticked for a locked Windows, the routine's end may force the shutdown", async ({ page }) => {
+  // The place is closed: the step cannot start, and the run is over at once.
+  await mockTauri(
+    page,
+    liveArenaMock(daily(["done", "cantStart"]), {
+      place_gate: { open: false, level: null },
+      shutdown_pc: null,
+    }),
+  );
+  await page.goto("/");
+  await openPage(page, "Routine");
+  const locked = page.getByRole("checkbox", { name: "Even when Windows is locked" });
+  await expect(locked).not.toBeChecked();
+  await locked.click();
+  await expect(locked).toBeChecked();
+
+  await page.getByRole("button", { name: "Play", exact: true }).click();
+  // The end's question can stand before the start's has gone: each by its name.
+  await page
+    .getByRole("dialog", { name: "Start the routine?" })
+    .getByRole("button", { name: "Start", exact: true })
+    .click();
+  await expect(page.getByRole("dialog", { name: "Shut down the PC?" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Start the routine?" })).toHaveCount(0);
+  await acceptConfirm(page, "Shut down");
+  await expect
+    .poll(async () =>
+      (await readInvokeLog(page)).filter((c) => c.command === "shutdown_pc").map((c) => c.args),
+    )
+    .toEqual([{ forceIfLocked: true }]);
+
+  // The switch off takes the tick with it.
+  await page.getByRole("switch", { name: SHUTDOWN_SWITCH }).click();
+  await expect(locked).not.toBeChecked();
+  await expect(locked).toBeDisabled();
 });

@@ -10,13 +10,15 @@ import { SHUTDOWN_ASK_MS } from "./routine";
  * Asks before the PC shuts down at a run's end, then shuts it down. The
  * question answers yes unanswered (`SHUTDOWN_ASK_MS.end`); Cancel keeps the
  * PC on, and so does a run that started while it was open (`busy`). A
- * refusal (no right to, a program in the way) goes to `refused`.
+ * refusal (no right to, a program in the way) goes to `refused`;
+ * `forceIfLocked` answers the one for a locked Windows by force.
  */
 export async function shutdownAtEnd(
   t: TranslateFn,
   detail: I18nKey,
   busy: () => boolean,
   refused: (e: unknown) => void | Promise<void>,
+  forceIfLocked = false,
 ): Promise<void> {
   if (!confirmRef.current) return;
   const now = await confirmRef.current({
@@ -29,5 +31,5 @@ export async function shutdownAtEnd(
   console.info(
     `[routine] shutdown ${now ? (busy() ? "skipped, a run is live" : "starting") : "cancelled"}`,
   );
-  if (now && !busy()) await api.shutdownPc().catch(refused);
+  if (now && !busy()) await api.shutdownPc(forceIfLocked).catch(refused);
 }

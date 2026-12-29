@@ -121,6 +121,7 @@ export const ROUTINE_MANUAL: PageManual = {
                 failed: "routine.shutdownEven.failed",
               },
             ],
+            ["manual.routine.shutdownLocked", { locked: "routine.shutdownEven.locked" }],
           ],
           // In the toolbar, drawn in the section above.
           elsewhere: ["battleRun.stop", "battleRun.finish"],

@@ -30,6 +30,8 @@ mod search_tree;
 mod sellfile_shelf;
 mod session_once;
 mod sfc_reset;
+#[cfg(windows)]
+mod shutdown;
 mod souls;
 mod stage_drops;
 /// Public for the headless tools (`examples/sync.rs`) — the app and the
@@ -399,26 +401,18 @@ async fn game_launch(
     }
 }
 
-/// Shuts the PC down now: a routine set to shut down when it ends
-/// (`Routine.shutdownOn`), after its last question timed out or was
-/// answered yes. Windows' own `shutdown`; every open program is asked to close.
+/// Shuts the PC down now: a routine or a farm set to shut down when it ends
+/// (`shutdownOn`), after its last question timed out or was answered yes.
+/// `force_if_locked` is its `shutdownLocked` (`shutdown::shut_down`).
 #[tauri::command]
-fn shutdown_pc() -> Result<(), String> {
+fn shutdown_pc(force_if_locked: bool) -> Result<(), String> {
     #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        let out = std::process::Command::new("shutdown")
-            .args(["/s", "/t", "0"])
-            .creation_flags(autopilot::launcher::CREATE_NO_WINDOW)
-            .output()
-            .map_err(appconfig::internal)?;
-        if out.status.success() {
-            return Ok(());
-        }
-        Err(appconfig::internal(String::from_utf8_lossy(&out.stderr).trim().to_string()))
-    }
+    return shutdown::shut_down(force_if_locked).map_err(appconfig::internal);
     #[cfg(not(windows))]
-    Err(appconfig::internal("shutting down the PC is a Windows-only route"))
+    {
+        let _ = force_if_locked;
+        Err(appconfig::internal("shutting down the PC is a Windows-only route"))
+    }
 }
 
 /// WRITE PATH — CLOSES the game and starts it again with the bridge: Stop at

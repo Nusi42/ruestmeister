@@ -2474,13 +2474,13 @@ test("Stop ends the run as yours", async ({ page }) => {
 /** A farm of `battles` with the Run settings card's shut-down setting; the mock's
  *  shutdown answers, and the spec counts how often it was asked. Never a
  *  real PC: the command only reaches the mock. */
-const shutsDown = (battles: number, shutdownOn?: string[]) =>
+const shutsDown = (battles: number, shutdownOn?: string[], shutdownLocked?: boolean) =>
   game(null, {
     store_load_family: byArg("family", {
       foodSettings: FOOD,
       farms: {
         farm: farm("f1", { stop: [{ kind: "battles", count: battles }] }),
-        run: { shutdownOn },
+        run: { shutdownOn, shutdownLocked },
       },
     }),
     shutdown_pc: null,
@@ -2490,7 +2490,7 @@ const shutdowns = async (page: Page) =>
 
 test("with Shut down the PC on, the farm's end asks and shuts the PC down", async ({ page }) => {
   test.setTimeout(PLAYWRIGHT_TIMEOUTS.realTimeSettles);
-  await boot(page, shutsDown(1, ["done", "limit"]));
+  await boot(page, shutsDown(1, ["done", "limit"], true));
   await page.getByRole("button", { name: "Start farm…" }).click();
   await expect(page.getByTestId("farm-confirm-shutdown")).toContainText(
     "Shuts down when the farm ends",
@@ -2502,6 +2502,10 @@ test("with Shut down the PC on, the farm's end asks and shuts the PC down", asyn
   expect(await shutdowns(page)).toBe(0);
   await acceptConfirm(page, "Shut down");
   await expect.poll(() => shutdowns(page)).toBe(1);
+  // Ticked for a locked Windows: the call may force it.
+  expect((await readInvokeLog(page)).find((c) => c.command === "shutdown_pc")?.args).toEqual({
+    forceIfLocked: true,
+  });
 });
 
 test("with Shut down the PC off, the farm's end keeps the PC on", async ({ page }) => {

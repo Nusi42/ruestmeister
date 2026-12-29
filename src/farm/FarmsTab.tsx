@@ -50,6 +50,7 @@ import { uid } from "../model";
 import type { AccountData, Tags } from "../optimizer/model";
 import { grouped } from "../arenaStats";
 import { SHUTDOWN_ASK_MS } from "../routine";
+import { WindowsLockedName } from "../windowsLocked";
 import gameSurface from "../gameSurface";
 import { ItemIcon } from "../icons";
 import { CONTROLS, TABULAR } from "../theme";
@@ -514,7 +515,7 @@ export function FarmRunCard(props: {
               on={run.stepDown}
               onChange={(stepDown) => setRun({ ...run, stepDown })}
             />
-            {/* As the Routine page's: the switch, and the one exception that would
+            {/* As the Routine page's: the switch, and the two exceptions that would
             otherwise keep the PC on — always laid out, dimmed while off. */}
             <SettingSwitch
               label={t("farm.shutdownOn")}
@@ -524,8 +525,14 @@ export function FarmRunCard(props: {
                 end: SHUTDOWN_ASK_MS.end / 1000,
               })}
               on={run.shutdownOn.length > 0}
-              // Off clears the exception too, so on is the farm ending as set.
-              onChange={(on) => setRun({ ...run, shutdownOn: on ? [...FARM_SHUTDOWN_SWITCH] : [] })}
+              // Off clears the exceptions too, so on is the farm ending as set.
+              onChange={(on) =>
+                setRun({
+                  ...run,
+                  shutdownOn: on ? [...FARM_SHUTDOWN_SWITCH] : [],
+                  shutdownLocked: on && run.shutdownLocked,
+                })
+              }
             />
             <SettingSwitch
               label={t("farm.shutdownFailed")}
@@ -540,6 +547,14 @@ export function FarmRunCard(props: {
                     : run.shutdownOn.filter((e) => e !== FARM_SHUTDOWN_TICK),
                 })
               }
+            />
+            <SettingSwitch
+              label={t("routine.shutdownEven.locked")}
+              drawn={<WindowsLockedName />}
+              hover={t("routine.shutdownEven.lockedTip")}
+              disabled={run.shutdownOn.length === 0}
+              on={run.shutdownLocked}
+              onChange={(shutdownLocked) => setRun({ ...run, shutdownLocked })}
             />
           </>
         )}

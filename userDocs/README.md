@@ -1843,6 +1843,9 @@ Battles in a queue. A routine is a list of steps, played one after another.
   seconds. No answer counts as yes.
 - When a step could not start or failed, the PC stays on. **Even when a step
   could not start** and **Even when a step failed** turn it off all the same.
+- Windows can refuse to shut down while it is locked. **Even when Windows is
+  locked** then closes every open program and shuts down. Unsaved work is
+  lost.
 
 #### Saved gear
 
@@ -2444,6 +2447,9 @@ Energy spent toward a goal. The farm is a place, a team and stop rules.
   **Even when the farm failed** turns it off after a failed farm too. The
   start dialog says so when it is on. The app asks before the shutdown and
   waits 60 seconds. No answer counts as yes.
+- Windows can refuse to shut down while it is locked. **Even when Windows is
+  locked** then closes every open program and shuts down. Unsaved work is
+  lost.
 - **Cheaper stage when it does the same** lets a battle play a lower stage or
   difficulty of the same place when it costs less energy. It steps down only
   when the smaller XP still levels each champion as far. A rule on event

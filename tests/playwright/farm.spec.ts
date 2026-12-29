@@ -2635,10 +2635,21 @@ test("the Run settings card's shut-down switch is off at first, and its tick wai
   await expect.poll(saved).toEqual(["done", "limit"]);
   await failed.click();
   await expect.poll(saved).toEqual(["done", "limit", "failed"]);
-  // Off clears the tick too.
+  const locked = page.getByRole("switch", { name: "Even when Windows is locked" });
+  await expect(locked).not.toBeChecked();
+  await locked.click();
+  await expect
+    .poll(
+      async () =>
+        ((await lastSaved(page, "farms"))?.run as { shutdownLocked?: boolean })?.shutdownLocked,
+    )
+    .toBe(true);
+  // Off clears the ticks too.
   await shutdown.click();
   await expect.poll(saved).toEqual([]);
   await expect(failed).not.toBeChecked();
+  await expect(locked).not.toBeChecked();
+  await expect(locked).toBeDisabled();
 });
 
 test("the Run settings card's Cheaper stage switch is on at first and is kept", async ({

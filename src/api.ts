@@ -3600,8 +3600,10 @@ export const api = {
    *  at the Demon Lord, the one way its key survives a battle. Answers the
    *  game's "unfinished battle" question with No. */
   gameRestart: () => invoke<LaunchOutcome>("game_restart"),
-  /** Shuts the PC down now (a routine's last answer, `Routine.shutdownOn`). */
-  shutdownPc: () => invoke<void>("shutdown_pc"),
+  /** Shuts the PC down now (a routine's last answer, `Routine.shutdownOn`).
+   *  `forceIfLocked`: refused because Windows is locked, it closes every
+   *  program unasked and shuts down all the same. */
+  shutdownPc: (forceIfLocked: boolean) => invoke<void>("shutdown_pc", { forceIfLocked }),
   /** Injects the bridge into an already-running game (no restart). */
   gameAttach: () => invoke<LaunchOutcome>("game_attach"),
   /** The add-ons on this PC (`src-tauri/src/modules.rs`). */

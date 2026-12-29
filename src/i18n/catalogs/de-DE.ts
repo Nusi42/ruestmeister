@@ -8576,6 +8576,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "Ein Schlüssel-Schritt ohne Schlüssel gilt als erledigt. Der nächste Schritt spielt, auch mit {stop}.",
   "manual.routine.shutdownEven":
     "Konnte ein Schritt nicht starten oder ist er gescheitert, bleibt der PC an. {cantStart} und {failed} schalten ihn trotzdem aus.",
+  "manual.routine.shutdownLocked":
+    "Ist Windows gesperrt, kann es das Herunterfahren ablehnen. {locked} schließt dann alle offenen Programme und fährt herunter. Nicht Gespeichertes geht verloren.",
   "manual.routine.gear.heading": "Gespeicherte Ausrüstung",
   "manual.routine.gearTeam":
     "Verfluchte Stadt und Finsterwald haben stattdessen {gearTeam}. Jeder Champion dieses Teams, der kämpft, bekommt seine gespeicherte Ausrüstung. Alle anderen behalten, was sie tragen.",
@@ -8951,6 +8953,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "mark.winChance": "Siegchance",
   "mark.battleTime": "Zeit pro Kampf",
   "mark.inRelic": "In einem Relikt",
+  "mark.windows": "Windows",
   "mark.minutes": "{n} Min.",
   "mark.atLeast": "≥ {value}",
   "routine.tryWon": "Gewonnen",
@@ -9065,6 +9068,10 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "routine.shutdownEven.failed": "Auch bei einem Fehlschlag",
   "routine.shutdownEven.failedTip":
     "Ein Schritt ist fehlgeschlagen: eine Meldung, eine verlorene Spielverbindung, ein abgelehnter Start.\nMit Haken: Der PC fährt trotzdem herunter. Ohne Haken: Der PC bleibt an, damit du siehst, was passiert ist.",
+  "routine.shutdownEven.locked": "Auch wenn Windows gesperrt ist",
+  "routine.shutdownEven.lockedDrawn": "Auch wenn {windows} gesperrt ist",
+  "routine.shutdownEven.lockedTip":
+    "Ist Windows gesperrt, kann es das Herunterfahren ablehnen.\nMit Haken: Der PC fährt trotzdem herunter, ohne offene Arbeit zu speichern. Ohne Haken: Der PC bleibt an.",
   "routine.farmPlaying": "Eine Farm läuft",
   "routine.farmPlayingDetail": "Starte die Routine, wenn die Farm vorbei ist.",
   "routine.shutdownStartTitle": "Routine starten?",

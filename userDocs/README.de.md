@@ -2052,6 +2052,9 @@ nacheinander spielen.
 - Konnte ein Schritt nicht starten oder ist er gescheitert, bleibt der PC an.
   **Auch bei einem Startfehler** und **Auch bei einem Fehlschlag** schalten
   ihn trotzdem aus.
+- Ist Windows gesperrt, kann es das Herunterfahren ablehnen. **Auch wenn
+  Windows gesperrt ist** schließt dann alle offenen Programme und fährt
+  herunter. Nicht Gespeichertes geht verloren.
 
 #### Gespeicherte Ausrüstung
 
@@ -2726,6 +2729,9 @@ und Stoppregeln.
   schaltet ihn auch nach einer gescheiterten Farm aus. Ist es an, sagt das der
   Startdialog. Die App fragt vor dem Ausschalten und wartet 60 Sekunden. Ohne
   Antwort gilt Ja.
+- Ist Windows gesperrt, kann es das Herunterfahren ablehnen. **Auch wenn
+  Windows gesperrt ist** schließt dann alle offenen Programme und fährt
+  herunter. Nicht Gespeichertes geht verloren.
 - **Günstigere Stufe, wenn sie dasselbe bringt** lässt einen Kampf eine
   niedrigere Stufe oder Schwierigkeit desselben Orts spielen, wenn sie weniger
   Energie kostet. Das geschieht nur, wenn die kleinere EP-Menge jeden Champion

@@ -3031,6 +3031,7 @@ export function RoutineProvider({ children }: { children: ReactNode }) {
                 if (lastStepId) stepNote(lastStepId, uiMsgFromError(t, e));
                 await flushLines();
               },
+              routine.shutdownLocked,
             );
         } finally {
           appRef.current.holdLiveSync(ROUTINE_SYNC_HOLD, false);

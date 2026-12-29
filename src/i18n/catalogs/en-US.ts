@@ -9440,6 +9440,8 @@ const enUS = {
     "A key step without keys counts as done. The next step plays, even with {stop}.",
   "manual.routine.shutdownEven":
     "When a step could not start or failed, the PC stays on. {cantStart} and {failed} turn it off all the same.",
+  "manual.routine.shutdownLocked":
+    "Windows can refuse to shut down while it is locked. {locked} then closes every open program and shuts down. Unsaved work is lost.",
   "manual.routine.gear.heading": "Saved gear",
   "manual.routine.gearTeam":
     "Cursed City and Grim Forest have {gearTeam} instead. Each champion of that team who fights gets their saved gear. Everyone else keeps what they wear.",
@@ -9808,6 +9810,7 @@ const enUS = {
   "mark.winChance": "Win chance",
   "mark.battleTime": "Time per battle",
   "mark.inRelic": "In a relic",
+  "mark.windows": "Windows",
   // A glyph's value beside it: minutes, a floor.
   "mark.minutes": "{n} min",
   "mark.atLeast": "≥ {value}",
@@ -9928,6 +9931,10 @@ const enUS = {
   "routine.shutdownEven.failed": "Even when a step failed",
   "routine.shutdownEven.failedTip":
     "A step failed: a message box, the game connection lost, a start the game refused.\nTicked: the PC still shuts down. Unticked: the PC stays on, so you can see what happened.",
+  "routine.shutdownEven.locked": "Even when Windows is locked",
+  "routine.shutdownEven.lockedDrawn": "Even when {windows} is locked",
+  "routine.shutdownEven.lockedTip":
+    "Windows can refuse to shut down while it is locked.\nTicked: the PC still shuts down without saving open work. Unticked: the PC stays on.",
   "routine.farmPlaying": "A farm is playing",
   "routine.farmPlayingDetail": "Start the routine when the farm is over.",
   "routine.shutdownStartTitle": "Start the routine?",

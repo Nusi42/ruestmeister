@@ -66,6 +66,7 @@ const farmsLive = {
     brews: { use: "own" },
     newFood: true,
     shutdownOn: ["done", "limit", "failed"],
+    shutdownLocked: true,
     stepDown: true,
   },
 };
@@ -83,6 +84,10 @@ ok(same(json(decodeFarms(json(farmsLive))), farmsLive), "the live farms document
   ok(same(decodeFarms(old).run.shutdownOn, []), "a stored run without shutdownOn never shuts down");
   old.run.shutdownOn = ["you", "failed"];
   ok(same(decodeFarms(old).run.shutdownOn, ["failed"]), "Stop is never a shut-down end");
+  // A run stored before the tick for a locked Windows has no field: off.
+  const unforced = json(farmsLive) as { run: { shutdownLocked?: boolean } };
+  delete unforced.run.shutdownLocked;
+  ok(!decodeFarms(unforced).run.shutdownLocked, "a stored run never forces a locked PC off");
   // A run stored before the step down has no field: off.
   const older = json(farmsLive) as { run: { stepDown?: boolean } };
   delete older.run.stepDown;

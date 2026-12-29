@@ -143,6 +143,7 @@ const food: FoodSettings = {
     brews: { use: "own" },
     newFood: false,
     shutdownOn: [],
+    shutdownLocked: false,
     stepDown: false,
   } as FarmRun;
   const take = farmTake(
@@ -213,6 +214,7 @@ const food: FoodSettings = {
       brews: { use: "off" },
       newFood: false,
       shutdownOn: [],
+      shutdownLocked: false,
       stepDown,
     } as FarmRun;
     const x = { farm, run, data, heroOf, food, leveling, scrolls: null, events: [], refs: [] };
@@ -272,6 +274,7 @@ const food: FoodSettings = {
     brews: { use: "off" },
     newFood: false,
     shutdownOn: [],
+    shutdownLocked: false,
     stepDown: true,
   } as FarmRun;
   const withEvent = {

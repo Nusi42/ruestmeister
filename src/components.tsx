@@ -11141,6 +11141,8 @@ function LabelIcon(props: { icon?: ReactNode }) {
  */
 export function SettingSwitch(props: {
   label: string;
+  /** The label with a picture in place of a word; it speaks `label`. */
+  drawn?: ReactNode;
   on: boolean;
   onChange: (on: boolean) => void;
   detail?: ReactNode;
@@ -11179,7 +11181,7 @@ export function SettingSwitch(props: {
                 noWrap
                 sx={props.error ? { color: "error.main" } : undefined}
               >
-                {props.label}
+                {props.drawn ?? props.label}
               </Typography>
             )}
           </MeasuredHover>

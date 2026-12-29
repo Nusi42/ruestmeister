@@ -281,6 +281,7 @@ import type { HeroOf } from "../teamFight";
 import { champName, PowerValue } from "./arenaRecord";
 import { MenuIcon } from "../menuIcons";
 import { Glyph, type GlyphName } from "../glyphRegistry";
+import { WindowsLockedName } from "../windowsLocked";
 
 /** Won and lost as their glyphs, each with its count; `words` ("3 won · 0
  *  lost") is the hover and the spoken name. */
@@ -3095,7 +3096,7 @@ export function RoutineSettings(props: {
         />
       </FieldRow>
       {/* SHUT DOWN WHEN IT ENDS: one switch, and
-          two exceptions that would otherwise keep the PC on. Always laid
+          three exceptions that would otherwise keep the PC on. Always laid
           out — dimmed while the switch is off — so a click moves nothing. */}
       <Stack direction="row" sx={{ alignItems: "center" }}>
         <SettingSwitch
@@ -3106,6 +3107,7 @@ export function RoutineSettings(props: {
               ...props.routine,
               // Off clears the exceptions too, so on is "done" alone.
               shutdownOn: on ? ["done"] : [],
+              shutdownLocked: on && props.routine.shutdownLocked,
             })
           }
         />
@@ -3144,6 +3146,23 @@ export function RoutineSettings(props: {
             }
           />
         ))}
+        <FormControlLabel
+          disabled={props.routine.shutdownOn.length === 0}
+          control={
+            <Checkbox
+              checked={props.routine.shutdownLocked}
+              onChange={(e) =>
+                props.onChange({ ...props.routine, shutdownLocked: e.target.checked })
+              }
+            />
+          }
+          label={
+            <Typography variant="body">
+              <WindowsLockedName />
+              <InfoTip tip={t("routine.shutdownEven.lockedTip")} />
+            </Typography>
+          }
+        />
       </Stack>
     </Card>
   );

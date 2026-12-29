@@ -33,6 +33,11 @@ const kept = decodeRoutines({
   list: [{ id: "r", steps: [], shutdownOn: ["failed", "x", "done"] }],
 });
 ok(kept.list[0]!.shutdownOn.join() === "done,failed", "known ends kept, in order");
+ok(!old.list[0]!.shutdownLocked, "a routine saved before never forces a locked PC off");
+ok(
+  decodeRoutines({ list: [{ id: "r", steps: [], shutdownLocked: true }] }).list[0]!.shutdownLocked,
+  "the tick for a locked Windows is kept",
+);
 // The arena leg's battle limit reads as every leg's: whole minutes, at least 1.
 const limitOf = (maxMinutes: unknown) => {
   const step = decodeRoutines({

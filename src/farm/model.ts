@@ -210,6 +210,9 @@ export interface FarmRun {
   /** The endings that shut the PC down once the run is over; empty = never.
    *  Stop and Finish (`you`) never do. */
   shutdownOn: FarmShutdownEnd[];
+  /** Where Windows refuses that shutdown because it is locked: by force,
+   *  which closes every program and loses unsaved work. */
+  shutdownLocked: boolean;
   /** A battle may play a cheaper stage of the same place where it does all
    *  the stop rules count the same (`stepDown.ts`); off: always the farm's stage. */
   stepDown: boolean;

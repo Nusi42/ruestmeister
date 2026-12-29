@@ -135,6 +135,7 @@ export function defaultFarmRun(): FarmRun {
     brews: { use: "off" },
     newFood: false,
     shutdownOn: [],
+    shutdownLocked: false,
     // On for a new account: a cheaper stage that does
     // the same only saves energy.
     stepDown: true,
@@ -311,6 +312,8 @@ function decodeRun(v: unknown): FarmRun {
     shutdownOn: FARM_SHUTDOWN_ENDS.filter(
       (e) => Array.isArray(x.shutdownOn) && x.shutdownOn.includes(e),
     ),
+    // Added later; a run stored before never forces it.
+    shutdownLocked: bool(x.shutdownLocked, d.shutdownLocked),
     // Missing in a run stored before the tick: off, as the run
     // always played the farm's own stage. Nothing stored: the default, on.
     stepDown: bool(x.stepDown, v == null ? d.stepDown : false),

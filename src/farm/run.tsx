@@ -1610,6 +1610,7 @@ export function FarmRunProvider({ children }: { children: ReactNode }) {
           (e) => {
             say({ k: "shutdownRefused", detail: uiMsgFromError(t, e) });
           },
+          doc.run.shutdownLocked,
         );
       return { ok: true };
     },
