@@ -110,6 +110,18 @@ The embedded copy keeps SFC's own look and its own settings deliberately — it
 is a second application shown inside ours, and re-skinning it through a frame
 is drift the next SFC release breaks.
 
+### One store for the dev app and the release
+
+WebView2 keeps a frame's `localStorage` apart per SITE of the page around it,
+so the creator's store belongs to `http://asset.localhost` inside
+`http://tauri.localhost`. Under `http://localhost:1420` a dev build's creator
+had a second, separate store. `devUrl` in `src-tauri/tauri.conf.json` is
+therefore `http://dev.tauri.localhost:1420`: the port and the subdomain do not
+count for the site, so the dev app and the release share one store. Plain
+`tauri.localhost` cannot be the dev host: Tauri answers it itself, from the
+built page. A dev build writes to the same creator accounts and sellfiles as
+the installed app.
+
 ### Resetting it (`sfc_reset`)
 
 Settings' creator card offers **Reset the creator**: it clears everything SFC
@@ -120,7 +132,7 @@ The route is the non-obvious part, and it is worth reading before "simplifying"
 it. SFC keeps all of that in `localStorage` under one prefix
 (`SFC_STORAGE_PREFIX` in `shared/app-consts.json`, matching SFC's own
 `APP_KEY_PREFIX`), on the **asset protocol's origin** — `http://asset.localhost`
-on Windows, where our own page is `http://localhost`. Three routes that look
+on Windows, where our own page is `http://tauri.localhost`. Three routes that look
 obvious are all closed:
 
 - **From our JavaScript.** Cross-origin: our page cannot touch the frame's

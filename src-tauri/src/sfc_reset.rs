@@ -9,7 +9,7 @@
 //! nothing to kill and restart, and three more obvious routes are all wrong:
 //!
 //! - **From our own JavaScript.** The frame is a DIFFERENT ORIGIN
-//!   (`http://asset.localhost` on Windows, ours is `http://localhost`), so our
+//!   (`http://asset.localhost` on Windows, ours is `http://tauri.localhost`), so our
 //!   page cannot touch its storage, and SFC exposes no `postMessage` handler
 //!   to ask. Verified empirically: both origins really do appear side by side
 //!   in the profile's Local Storage leveldb.

@@ -4,7 +4,7 @@
   "identifier": "ruestmeister",
   "build": {
     "beforeDevCommand": "npm run dev:bridge && npm run dev",
-    "devUrl": "http://localhost:1420",
+    "devUrl": "http://dev.tauri.localhost:1420",
     "beforeBuildCommand": "npm run build",
     "frontendDist": "../dist"
   },
