@@ -41,6 +41,9 @@ Proven by hand, not in the app yet:
 
 - **One bridge port is one game.** `/status` names the process it runs in
   (`pid`), and `GameLink::game_pid` remembers it after the bridge falls silent.
+- **A start is for an account** (`src-tauri/src/games.rs`): it adopts that
+  account's game, never another's. When only another's is open, the launcher is
+  opened for the user to choose, since it would start its last account.
 - **Closing means one process**: `launcher::own_game` and `stop_own_game`. A
   game that cannot be told apart is never closed. A start closes the launcher
   only.

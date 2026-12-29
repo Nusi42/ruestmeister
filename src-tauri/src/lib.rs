@@ -10,6 +10,7 @@ mod feed;
 mod fightarchive;
 mod filepick;
 mod game_names;
+mod games;
 mod hero_lock;
 mod learned;
 mod leveling;
@@ -321,37 +322,52 @@ fn build_inject_config(
 /// tells the plugin the same number through `InjectConfig::bridge_port` so both
 /// ends agree.
 ///
-/// A bridge that is already listening is adopted wherever it is — a game can
-/// outlive the app, on a port this run would not have picked. Otherwise a free
-/// port is reserved, preferring the configured one: a clash with some other
+/// `Door::Bridge` adopts a bridge that is already listening — a game can
+/// outlive the app, on a port this run would not have picked. `Door::New`
+/// reserves a free port, preferring the configured one: a clash with some other
 /// program on a user's machine then costs a neighbouring port instead of a
 /// bridge that silently never comes up.
-async fn target_bridge_port(
+fn target_bridge_port(
     link: &GameLink,
     inject: &mut autopilot::launcher::InjectConfig,
+    door: games::Door,
 ) -> Result<(), String> {
     let preferred = inject.bridge_port;
-    if let Some(running) = gamelink::ports::discover(preferred).await {
-        if running != preferred {
-            log::info!("found a running bridge on {running} (configured {preferred})");
+    let port = match door {
+        games::Door::Bridge(running) => {
+            if running != preferred {
+                log::info!("found a running bridge on {running} (configured {preferred})");
+            }
+            running
         }
-        inject.bridge_port = running;
-        link.set_port(running);
-        return Ok(());
-    }
-    let port = gamelink::ports::pick_free(preferred).ok_or_else(|| {
-        format!(
-            "no free port for the bridge in {preferred}–{} — close whatever is using them, \
-             or set ports.bridge in the config",
-            preferred.saturating_add(gamelink::ports::RANGE - 1)
-        )
-    })?;
-    if port != preferred {
-        log::warn!("bridge port {preferred} is taken by another program — using {port} instead");
-    }
+        games::Door::Choose => return Err(err_msg(app_messages::CHOOSE_IN_LAUNCHER)),
+        games::Door::New => {
+            let port = gamelink::ports::pick_free(preferred).ok_or_else(|| {
+                format!(
+                    "no free port for the bridge in {preferred}–{} — close whatever is using them, \
+                     or set ports.bridge in the config",
+                    preferred.saturating_add(gamelink::ports::RANGE - 1)
+                )
+            })?;
+            if port != preferred {
+                log::info!("bridge port {preferred} is taken — using {port} instead");
+            }
+            port
+        }
+    };
     inject.bridge_port = port;
     link.set_port(port);
     Ok(())
+}
+
+/// Every running game, with its port and the account logged into it.
+#[tauri::command]
+async fn games_open(
+    link: State<'_, GameLink>,
+    cfg: State<'_, ConfigState>,
+) -> Result<Vec<games::OpenGame>, String> {
+    let preferred = cfg.config.lock().unwrap().ports.bridge;
+    Ok(games::open_games(&link, preferred).await)
 }
 
 /// Brings the game up (cold-starting the launcher chain if needed) and returns
@@ -362,6 +378,7 @@ async fn game_launch(
     app: tauri::AppHandle,
     link: State<'_, GameLink>,
     cfg: State<'_, ConfigState>,
+    account: Option<String>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
     let config = cfg.config.lock().unwrap().clone();
     match config.effective_launch_mode() {
@@ -391,7 +408,19 @@ async fn game_launch(
                 Err(e) => log::warn!("bundled bridge kit unavailable (launching anyway): {e}"),
             }
             let mut inject_cfg = build_inject_config(&app, &config)?;
-            target_bridge_port(&link, &mut inject_cfg).await?;
+            let open = games::open_games(&link, inject_cfg.bridge_port).await;
+            let door =
+                games::door_to_start(&open, account.as_deref(), autopilot::launcher::can_attach());
+            if door == games::Door::Choose {
+                // Ours, stuck beside the other one: out of the new one's way.
+                if link.game_pid().is_some() && link.status().await.is_err() {
+                    autopilot::launcher::stop_own_game(&link).await.map_err(|e| e.rejection())?;
+                }
+                autopilot::launcher::reopen_launcher(&inject_cfg.launcher_exe)
+                    .await
+                    .map_err(|e| e.rejection())?;
+            }
+            target_bridge_port(&link, &mut inject_cfg, door)?;
             autopilot::launcher::ensure_game_running_injected(&link, &inject_cfg)
                 .await
                 .map_err(|e| e.rejection())
@@ -433,11 +462,13 @@ async fn game_restart(
     autopilot::launcher::stop_own_game(&link).await.map_err(|e| e.rejection())?;
     // The launcher starts the account it was last used with, and the start
     // below adopts any bridge it finds: with another game open, both could put
-    // this session on the other account. So ours stays closed.
+    // this session on the other account. So the user chooses it.
     if autopilot::launcher::game_is_running() {
-        return Err(err_msg(app_messages::RESTART_OTHER_GAME_OPEN));
+        let exe = cfg.config.lock().unwrap().effective_launcher_exe();
+        autopilot::launcher::reopen_launcher(&exe).await.map_err(|e| e.rejection())?;
+        return Err(err_msg(app_messages::CHOOSE_IN_LAUNCHER));
     }
-    let outcome = game_launch(app, link.clone(), cfg).await?;
+    let outcome = game_launch(app, link.clone(), cfg, None).await?;
     for _ in 0..UNFINISHED_BOX_TRIES {
         match autopilot::message_box::decline_forbidden_offer(&link).await {
             Ok(Some(label)) => {
@@ -466,6 +497,7 @@ async fn game_attach(
     app: tauri::AppHandle,
     link: State<'_, GameLink>,
     cfg: State<'_, ConfigState>,
+    account: Option<String>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
     let config = cfg.config.lock().unwrap().clone();
     if config.effective_launch_mode() != appconfig::LaunchMode::Inject {
@@ -490,7 +522,9 @@ async fn game_attach(
         Err(e) => log::warn!("bundled bridge kit unavailable (attaching anyway): {e}"),
     }
     let mut inject_cfg = build_inject_config(&app, &config)?;
-    target_bridge_port(&link, &mut inject_cfg).await?;
+    let open = games::open_games(&link, inject_cfg.bridge_port).await;
+    let door = games::door_to_attach(&open, account.as_deref(), autopilot::launcher::can_attach());
+    target_bridge_port(&link, &mut inject_cfg, door)?;
     autopilot::launcher::attach_running_injected(&link, &inject_cfg)
         .await
         .map_err(|e| e.rejection())
@@ -10404,6 +10438,7 @@ pub fn run() {
             game_restart,
             shutdown_pc,
             game_attach,
+            games_open,
             daily_collect,
             account_view,
             verify_game_truth,

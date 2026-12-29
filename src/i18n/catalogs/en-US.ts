@@ -8276,8 +8276,8 @@ const enUS = {
   "backend.gameNotStarted": "The game is not running. Click “{start}” first.",
   "backend.gameUnclear":
     "Several games are open. The app cannot tell which one is meant. Close the others first.",
-  "backend.restartOtherGameOpen":
-    "The game is closed. Another Raid is still open, so start this account in Plarium Play yourself.",
+  "backend.chooseInLauncher":
+    "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”.",
   "backend.connectionStuck":
     "The game connection is loaded but not answering. Restart the game with “{start}”.",
   "backend.connectionLoadFailed": "The game connection could not be loaded: {error}",

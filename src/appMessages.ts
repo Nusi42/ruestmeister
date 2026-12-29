@@ -141,7 +141,7 @@ export const BACKEND_MESSAGE_KEYS = [
   "backend.gameWindowTimeout",
   "backend.gameNotStarted",
   "backend.gameUnclear",
-  "backend.restartOtherGameOpen",
+  "backend.chooseInLauncher",
   "backend.connectionStuck",
   "backend.connectionLoadFailed",
   "backend.connectionFilesBroken",
@@ -413,7 +413,7 @@ export const BACKEND_MSG = {
   GAME_WINDOW_TIMEOUT: "backend.gameWindowTimeout",
   GAME_NOT_STARTED: "backend.gameNotStarted",
   GAME_UNCLEAR: "backend.gameUnclear",
-  RESTART_OTHER_GAME_OPEN: "backend.restartOtherGameOpen",
+  CHOOSE_IN_LAUNCHER: "backend.chooseInLauncher",
   CONNECTION_STUCK: "backend.connectionStuck",
   CONNECTION_LOAD_FAILED: "backend.connectionLoadFailed",
   CONNECTION_FILES_BROKEN: "backend.connectionFilesBroken",
@@ -569,6 +569,7 @@ export function uiMsg(
  *  knows no control's label (`labels` in the spec). */
 const LABELS: Partial<Record<BackendMessageKey, Record<string, I18nKey>>> = {
   "backend.gameNotStarted": { start: "home.startGame" },
+  "backend.chooseInLauncher": { attach: "home.attachToGame" },
   "backend.connectionStuck": { start: "home.startGame" },
   "backend.agentGameReadsOff": { reads: "settings.agentInspect" },
 };

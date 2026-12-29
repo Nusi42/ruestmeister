@@ -87,6 +87,13 @@ pub async fn occupant(port: u16) -> Occupant {
 /// costs nothing on loopback, where an unused port refuses instantly instead
 /// of timing out.
 pub async fn discover(preferred: u16) -> Option<u16> {
+    // Lowest answering port wins, so the outcome does not depend on which
+    // probe happened to finish first — `preferred` is still preferred.
+    discover_all(preferred).await.into_iter().next()
+}
+
+/// Every port one of our bridges answers on, lowest first: one per game.
+pub async fn discover_all(preferred: u16) -> Vec<u16> {
     // Probed CONCURRENTLY, not one after another. Sequentially this is fast
     // only when the bridge is on the preferred port; the miss case — which is
     // every launch of a game that is not running yet — paid the timeout for
@@ -94,13 +101,12 @@ pub async fn discover(preferred: u16) -> Option<u16> {
     // directly in front of the launch the user just asked for.
     let probes = candidates(preferred).map(|port| async move { (port, is_bridge(port).await) });
 
-    // Lowest answering port wins, so the outcome does not depend on which
-    // probe happened to finish first — `preferred` is still preferred.
     futures_util::future::join_all(probes)
         .await
         .into_iter()
-        .find(|(_, ok)| *ok)
+        .filter(|(_, ok)| *ok)
         .map(|(port, _)| port)
+        .collect()
 }
 
 /// Picks a port to start a new bridge on: `preferred` when it is free, else

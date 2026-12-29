@@ -589,6 +589,7 @@ export const DEFAULT_RESPONSES: Record<string, Responder> = {
   // backend does not.
   game_launch: { outcome: "started", seconds: 12 },
   game_attach: { outcome: "attached", seconds: 3 },
+  games_open: [],
   // The startup bridge check. `null` note = already current, which is what a
   // spec that is not about bridge installation should see: no extra line.
   bridge_check: { state: "current", note: null, deferred: false },

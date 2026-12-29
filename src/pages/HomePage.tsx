@@ -383,7 +383,7 @@ function ResourceRows({
 }
 
 export default function HomePage() {
-  const { health, online, config } = useApp();
+  const { health, online, config, viewAccount } = useApp();
   const { battleRun } = useBattleRun();
   const t = useT();
   const confirm = useConfirm();
@@ -595,7 +595,9 @@ export default function HomePage() {
                   busyLabel={t("home.startingGame")}
                   busy={busy === "launch"}
                   onClick={() =>
-                    guard("launch", async () => setSetup(launchNote(t, await api.gameLaunch())))
+                    guard("launch", async () =>
+                      setSetup(launchNote(t, await api.gameLaunch(viewAccount))),
+                    )
                   }
                   disabled={busy !== null}
                 />
@@ -607,7 +609,9 @@ export default function HomePage() {
                   busyLabel={t("home.attaching")}
                   busy={busy === "attach"}
                   onClick={() =>
-                    guard("attach", async () => setSetup(launchNote(t, await api.gameAttach())))
+                    guard("attach", async () =>
+                      setSetup(launchNote(t, await api.gameAttach(viewAccount))),
+                    )
                   }
                   disabled={busy !== null}
                 />

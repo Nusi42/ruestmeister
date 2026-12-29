@@ -133,6 +133,7 @@ import {
   type LadderAsk,
   type LiveDraftCall,
   type NamedEnemy,
+  type OpenGame,
   type OptimizerStatus,
   type PlaceCost,
   type RelicStorageKind,
@@ -4632,6 +4633,40 @@ export const TOOLS: Record<string, ToolDef> = {
       return {
         header: ["usedFor", "target", "holds", "detail"],
         rows: rows.map((r) => [r.used_for, r.target, r.holds ? "y" : "n", r.detail]),
+      };
+    },
+  },
+  "game.list": {
+    area: "game",
+    tier: "extended",
+    risk: "read",
+    offline: true,
+    describe:
+      "The stored accounts and the running games: per row the account, whether its game runs, and whether the app is connected to that game (every other game tool acts on that one). A running game without an account has no bridge yet or is not logged in.",
+    input: { type: "object", properties: {}, additionalProperties: false },
+    run: async () => {
+      const [accounts, games] = await Promise.all([api.storeAccounts(), api.gamesOpen()]);
+      const row = (id: string, name: string, g: OpenGame | undefined) => [
+        id,
+        name,
+        g ? "y" : "n",
+        g?.connected ? "y" : "n",
+      ];
+      const stored = new Set(accounts.map((a) => a.account_id));
+      return {
+        header: ["accountId", "name", "running", "connected"],
+        rows: [
+          ...accounts.map((a) =>
+            row(
+              a.account_id,
+              a.label ?? "",
+              games.find((g) => g.account_id === a.account_id),
+            ),
+          ),
+          ...games
+            .filter((g) => g.account_id == null || !stored.has(g.account_id))
+            .map((g) => row(g.account_id ?? "", g.name ?? "", g)),
+        ],
       };
     },
   },

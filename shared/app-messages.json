@@ -901,11 +901,15 @@
         "is closed or captured."
       ]
     },
-    "RESTART_OTHER_GAME_OPEN": {
-      "key": "backend.restartOtherGameOpen",
-      "text": "The game is closed. Another Raid is still open, so start this account in Plarium Play yourself.",
+    "CHOOSE_IN_LAUNCHER": {
+      "key": "backend.chooseInLauncher",
+      "text": "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”.",
       "params": [],
-      "_doc": ["A restart closed its own game; a start could land on the other account."]
+      "labels": { "attach": "home.attachToGame" },
+      "_doc": [
+        "A start or restart beside another account's game: the launcher would",
+        "start the account it was last used with, so the user chooses."
+      ]
     },
     "CONNECTION_STUCK": {
       "key": "backend.connectionStuck",

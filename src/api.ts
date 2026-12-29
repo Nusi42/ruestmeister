@@ -2927,6 +2927,17 @@ export type StoreSyncReport = {
   pruned?: PruneReport | null;
 };
 
+/** One running game (`games_open`). */
+export type OpenGame = {
+  pid: number | null;
+  /** Null while the game carries no bridge. */
+  port: number | null;
+  account_id: string | null;
+  name: string | null;
+  /** The game the app is connected to. */
+  connected: boolean;
+};
+
 export type StoreAccountRow = {
   account_id: string;
   label: string | null;
@@ -3595,7 +3606,11 @@ export const api = {
   /** Installs the pending bridge update, STOPPING THE GAME to do it. Only
    *  called after the user answers the question a `deferred` check raised. */
   bridgeInstall: () => invoke<BridgeCheck>("bridge_install"),
-  gameLaunch: () => invoke<LaunchOutcome>("game_launch"),
+  /** Every running game, with the account logged into it. */
+  gamesOpen: () => invoke<OpenGame[]>("games_open"),
+  /** Starts `account`'s game, never adopting another account's; without one,
+   *  any game will do. */
+  gameLaunch: (account: string | null = null) => invoke<LaunchOutcome>("game_launch", { account }),
   /** WRITE PATH — closes the game and starts it again with the bridge: Stop
    *  at the Demon Lord, the one way its key survives a battle. Answers the
    *  game's "unfinished battle" question with No. */
@@ -3605,7 +3620,7 @@ export const api = {
    *  program unasked and shuts down all the same. */
   shutdownPc: (forceIfLocked: boolean) => invoke<void>("shutdown_pc", { forceIfLocked }),
   /** Injects the bridge into an already-running game (no restart). */
-  gameAttach: () => invoke<LaunchOutcome>("game_attach"),
+  gameAttach: (account: string | null = null) => invoke<LaunchOutcome>("game_attach", { account }),
   /** The add-ons on this PC (`src-tauri/src/modules.rs`). */
   moduleFiles: () =>
     invoke<{ name: string; version: string; code: string | null }[]>("module_files"),

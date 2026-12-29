@@ -277,6 +277,11 @@ async fn stuck_game(link: &GameLink, port: u16) -> Option<u32> {
     own_game(link).ok().flatten()
 }
 
+/// Whether a game runs that an attach could connect to.
+pub fn can_attach() -> bool {
+    game_without_bridge().is_some_and(injector::can_open)
+}
+
 async fn attach_to(
     link: &GameLink,
     cfg: &InjectConfig,
@@ -455,7 +460,21 @@ fn taskkill(which: &[&str]) -> bool {
     kill.output().map(|o| o.status.success()).unwrap_or(false)
 }
 
+/// Closes the launcher and opens it again WITHOUT a game, for the user to
+/// choose an account in: one that started the game still open would refuse to
+/// start another. The games run on.
+pub async fn reopen_launcher(exe: &Path) -> Result<(), LaunchError> {
+    if stop_launcher() {
+        tokio::time::sleep(SETTLE_AFTER_KILL).await;
+    }
+    run_launcher(exe, &[])
+}
+
 fn spawn_launcher(exe: &Path) -> Result<(), LaunchError> {
+    run_launcher(exe, &[GAME_ID_ARG, TRAY_START_ARG])
+}
+
+fn run_launcher(exe: &Path, args: &[&str]) -> Result<(), LaunchError> {
     if !exe.exists() {
         return Err(LaunchError::LauncherMissing(exe.display().to_string()));
     }
@@ -463,7 +482,7 @@ fn spawn_launcher(exe: &Path) -> Result<(), LaunchError> {
     use std::os::windows::process::CommandExt;
 
     let mut launch = Command::new(exe);
-    launch.args([GAME_ID_ARG, TRAY_START_ARG]).env_remove(ELECTRON_RUN_AS_NODE);
+    launch.args(args).env_remove(ELECTRON_RUN_AS_NODE);
     #[cfg(windows)]
     launch.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP);
     launch.spawn()?;

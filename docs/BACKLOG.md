@@ -1666,9 +1666,9 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   game on its own bridge port (`docs/several-games.md`). A window shows one
   account: the account menu switches it, starts an account's game, or opens
   the account in a window of its own. Steps, in order:
-  · **A list of running games**, each with process, port and account. Start
-    still adopts any bridge it finds (`target_bridge_port`), and a restart
-    beside another game leaves its own closed (`RESTART_OTHER_GAME_OPEN`).
+  · **A connection per account**: every command and loop shares the one
+    managed `GameLink`, so the app talks to one game of those `games_open`
+    lists. A call has to reach the game of the account its window shows.
   · **Fight and routine memory per game**: the statics in `autopilot`
     (`battle.rs`, `battle_shadow.rs`, `live_arena.rs`) and `runner.rs` are
     one for the app.

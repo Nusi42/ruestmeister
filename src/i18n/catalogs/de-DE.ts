@@ -7402,8 +7402,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.gameNotStarted": "Das Spiel läuft nicht. Klicke zuerst auf “{start}”.",
   "backend.gameUnclear":
     "Mehrere Spiele sind offen. Die App erkennt nicht, welches gemeint ist. Schließe zuerst die anderen.",
-  "backend.restartOtherGameOpen":
-    "Das Spiel ist geschlossen. Ein anderes Raid ist noch offen, starte diesen Account also selbst in Plarium Play.",
+  "backend.chooseInLauncher":
+    "Das Spiel eines anderen Accounts ist offen. Wähle diesen Account in Plarium Play und starte dort das Spiel. Klicke dann auf “{attach}”.",
   "backend.connectionStuck":
     "Die Spielverbindung ist geladen, antwortet aber nicht. Starte das Spiel mit “{start}” neu.",
   "backend.connectionLoadFailed": "Die Spielverbindung ließ sich nicht laden: {error}",
