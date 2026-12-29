@@ -3,14 +3,23 @@
  * account in game, moves the window to one of them, or opens it in a window of
  * its own. What the app does once is the main window's alone.
  */
-import { AGENT_CALL_EVENT } from "../../src/appEvents";
+import {
+  ACCOUNT_START_EVENT,
+  AGENT_CALL_EVENT,
+  CONFIG_SAVED_EVENT,
+  SYNC_PROGRESS_EVENT,
+} from "../../src/appEvents";
+import { LANG_KEY } from "../../src/i18n/types";
 import { expect, test, type Page } from "./fixtures";
 import {
   afterCommand,
+  defaultConfigForTest,
   DEFAULT_RESPONSES,
   emitSfcSelection,
+  emitTauriEvent,
   mockTauri,
   readInvokeLog,
+  SLOW,
 } from "./tauri-mock";
 
 const stored = (account_id: string, label: string) => ({
@@ -88,6 +97,30 @@ test("a click on another account in game moves the window to its game", async ({
   await expect(page.getByTestId("sync-chip")).toBeEnabled();
 });
 
+test("a long read of the game before does not hold up the next one's", async ({ page }) => {
+  await mockTauri(page, {
+    overrides: {
+      ...TWO_GAMES,
+      store_sync: afterCommand("account_show", SLOW, { ...ACCOUNTS[1], changed: false }),
+    },
+  });
+  await page.goto("/");
+  await expect.poll(async () => (await calls(page, "store_sync")).length).toBe(1);
+  await emitTauriEvent(page, SYNC_PROGRESS_EVENT, {
+    phase: "stats",
+    done: 10,
+    total: 1000,
+    share: 0.03,
+  });
+  await expect(page.getByText("3%")).toBeVisible();
+  await button(page, "First Account").click();
+  await page.getByRole("menuitem", { name: /Second Account/ }).click();
+  await expect(button(page, "Second Account")).toBeVisible();
+  await expect(page.getByText("3%")).toHaveCount(0);
+  await expect.poll(async () => (await calls(page, "store_sync")).length).toBeGreaterThan(1);
+  await expect(page.getByTestId("sync-chip")).toBeEnabled();
+});
+
 test("an account shown in another window stays there", async ({ page }) => {
   await mockTauri(page, {
     overrides: {
@@ -123,7 +156,8 @@ test("an account in game opens in a window of its own", async ({ page }) => {
     page.getByRole("button", { name: `Open ${label} in its own window` });
   await expect(own("Second Account")).toBeEnabled();
   await expect(own("First Account")).toBeDisabled();
-  await expect(own("Offline Account")).toBeDisabled();
+  // Its game is closed: the slot starts it instead.
+  await expect(own("Offline Account")).toHaveCount(0);
   await own("Second Account").click();
   await expect
     .poll(async () => (await calls(page, "account_window_open")).map((c) => c.args))
@@ -194,4 +228,130 @@ test("a creator's selection reaches the window of its account alone", async ({ p
   await emitSfcSelection(page, [9001, 9002], { account: "another-account" });
   await emitSfcSelection(page, [9002], { account: "test-social-1" });
   await expect(selected).toHaveText(/^1 selected/);
+});
+
+const OFFLINE_TOO = {
+  ...TWO_GAMES,
+  store_accounts: [...ACCOUNTS, stored("acc-off", "Offline Account")],
+};
+
+const step = (page: Page, account: string | null, name: string) =>
+  emitTauriEvent(page, ACCOUNT_START_EVENT, { account, step: name });
+
+test("an account that is not in game is started and shown, asked for once", async ({ page }) => {
+  await mockTauri(page, { overrides: OFFLINE_TOO });
+  await page.goto("/");
+  const start = async () => {
+    await button(page, "First Account").click();
+    await page.getByRole("button", { name: "Start Offline Account" }).click();
+  };
+  await start();
+  const ask = page.getByRole("dialog", { name: "Start another game?" });
+  await ask.getByRole("button", { name: "Cancel" }).click();
+  expect(await calls(page, "account_start")).toEqual([]);
+  await start();
+  await ask.getByRole("button", { name: "Start" }).click();
+  await expect
+    .poll(async () => (await calls(page, "account_start")).map((c) => c.args))
+    .toEqual([{ account: "acc-off" }]);
+  await expect
+    .poll(async () => (await calls(page, "account_show")).map((c) => c.args.account))
+    .toEqual(["acc-off"]);
+});
+
+test("the dialog says what the start needs, and comes back for the user", async ({ page }) => {
+  await mockTauri(page, { overrides: { ...OFFLINE_TOO, account_start: SLOW } });
+  await page.addInitScript(() => localStorage.setItem("ruestmeister.accountStartAsked", "1"));
+  await page.goto("/");
+  await button(page, "First Account").click();
+  await page.getByRole("button", { name: "Start Offline Account" }).click();
+  await expect.poll(async () => (await calls(page, "account_start")).length).toBe(1);
+  await step(page, "acc-off", "launcher");
+  const dialog = page.getByRole("dialog", { name: "Starting Offline Account" });
+  await expect(dialog).toContainText("Plarium Play closes and opens again");
+  await dialog.getByRole("button", { name: "Hide" }).click();
+  await expect(dialog).toHaveCount(0);
+  // No second start while one runs.
+  await button(page, "First Account").click();
+  await expect(page.getByRole("menuitem", { name: /Offline Account/ })).toContainText("Starting…");
+  await expect(page.getByRole("button", { name: "Start Offline Account" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await step(page, "acc-off", "pick");
+  await expect(dialog).toContainText("start the game there");
+  await dialog.getByRole("button", { name: "Stop the start" }).click();
+  await expect.poll(async () => (await calls(page, "account_start_cancel")).length).toBe(1);
+  await emitTauriEvent(page, ACCOUNT_START_EVENT, null);
+  await expect(dialog).toHaveCount(0);
+});
+
+test("another account than the wanted one is shown and named", async ({ page }) => {
+  await mockTauri(page, {
+    overrides: {
+      ...OFFLINE_TOO,
+      account_start: { account_id: "acc-two", name: "Second Account" },
+    },
+  });
+  await page.addInitScript(() => localStorage.setItem("ruestmeister.accountStartAsked", "1"));
+  await page.goto("/");
+  await button(page, "First Account").click();
+  await page.getByRole("button", { name: "Start Offline Account" }).click();
+  await expect(page.getByRole("dialog", { name: "Another account started" })).toContainText(
+    "Second Account",
+  );
+  await expect
+    .poll(async () => (await calls(page, "account_show")).map((c) => c.args.account))
+    .toEqual(["acc-two"]);
+});
+
+test("a new account is chosen in Plarium Play", async ({ page }) => {
+  await mockTauri(page, { overrides: { ...OFFLINE_TOO, account_start: SLOW } });
+  await page.addInitScript(() => localStorage.setItem("ruestmeister.accountStartAsked", "1"));
+  await page.goto("/");
+  await button(page, "First Account").click();
+  await page.getByRole("menuitem", { name: /Start another account/ }).click();
+  await expect
+    .poll(async () => (await calls(page, "account_start")).map((c) => c.args))
+    .toEqual([{ account: null }]);
+  await step(page, null, "pick");
+  await expect(page.getByRole("dialog", { name: "Starting another account" })).toContainText(
+    "Pick the account in Plarium Play",
+  );
+});
+
+test("settings saved in another window show here, and a save here keeps them", async ({ page }) => {
+  await mockTauri(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByRole("button", { name: "Red-green" })).toBeVisible();
+
+  const config = defaultConfigForTest();
+  const theirs = { ...config, appearance: { ...config.appearance, theme: "mist" } };
+  await page.evaluate(async (saved) => {
+    const { __TAURI_INTERNALS__: tauri } = window as unknown as {
+      __TAURI_INTERNALS__: { invoke: (c: string, a: unknown) => Promise<unknown> };
+    };
+    await tauri.invoke("save_config", { config: saved });
+  }, theirs);
+  await emitTauriEvent(page, CONFIG_SAVED_EVENT, null);
+  await expect(page.locator("html")).toHaveAttribute("data-mui-color-scheme", "mist");
+
+  await page.getByRole("button", { name: "Red-green" }).click();
+  await expect.poll(async () => (await calls(page, "save_config")).length).toBe(2);
+  const saved = (await calls(page, "save_config"))[1]!.args!.config as typeof theirs;
+  expect(saved.appearance.theme).toBe("mist");
+  expect(saved.appearance.color_blind).not.toBe(config.appearance.color_blind);
+});
+
+test("a language picked in another window is this one's too", async ({ page, context }) => {
+  await mockTauri(page);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+  const other = await context.newPage();
+  await mockTauri(other);
+  await other.goto("/");
+  await other.evaluate((key) => localStorage.setItem(key, "de-DE"), LANG_KEY);
+  await expect(page.getByRole("button", { name: "Einstellungen" })).toBeVisible();
+  await other.evaluate((key) => localStorage.removeItem(key), LANG_KEY);
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+  await other.close();
 });

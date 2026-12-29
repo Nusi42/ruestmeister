@@ -179,22 +179,24 @@ impl Games {
         let links = self.links();
         let known: Vec<_> = links.iter().map(|l| l.memory::<Known>()).collect();
         let mut used = vec![false; links.len()];
-        let mut left = Vec::new();
-        // An account keeps its link, whatever port its game came back on.
-        for (port, account) in found {
-            let i = account.as_ref().and_then(|a| {
-                (0..links.len())
-                    .find(|&i| !used[i] && known[i].account.lock().unwrap().as_ref() == Some(a))
-            });
-            match i {
-                Some(i) => {
-                    used[i] = true;
-                    if !known[i].starting.load(Ordering::Relaxed) {
-                        links[i].set_port(*port);
-                    }
+        let mut left: Vec<_> = found.iter().map(|(port, account)| (*port, account)).collect();
+        // An account keeps its link, whatever port its game came back on. The
+        // links still right go first: one account can be in two games.
+        for same_port in [true, false] {
+            left.retain(|(port, account)| {
+                let Some(account) = account else { return true };
+                let link = (0..links.len()).find(|&i| {
+                    !used[i]
+                        && (!same_port || links[i].port() == Some(*port))
+                        && known[i].account.lock().unwrap().as_ref() == Some(account)
+                });
+                let Some(i) = link else { return true };
+                used[i] = true;
+                if !known[i].starting.load(Ordering::Relaxed) {
+                    links[i].set_port(*port);
                 }
-                None => left.push((*port, account)),
-            }
+                false
+            });
         }
         // Then the port: the same game, now logged into another account.
         left.retain(|(port, account)| {
@@ -517,6 +519,15 @@ mod tests {
         assert_eq!(games.match_up(&found(&[(2, "b"), (3, "c")])), [3], "a third is its own");
         assert!(games.match_up(&found(&[(2, "b"), (4, "a")])).is_empty());
         assert_eq!(port_of(&games, "a"), Some(4), "back on another port");
+    }
+
+    #[test]
+    fn one_account_in_two_games_is_two_links() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        assert!(games.match_up(&found(&[(1, "b"), (2, "b")])).is_empty());
+        let mut ports: Vec<_> = games.links().iter().filter_map(GameLink::port).collect();
+        ports.sort_unstable();
+        assert_eq!(ports, [1, 2], "no two links on one port");
     }
 
     #[test]

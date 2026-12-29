@@ -907,15 +907,17 @@
       "params": [],
       "_doc": ["Showing an account's game, or opening its window, needs that game."]
     },
-    "CHOOSE_IN_LAUNCHER": {
-      "key": "backend.chooseInLauncher",
-      "text": "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”.",
+    "START_RUNNING": {
+      "key": "backend.startRunning",
+      "text": "Another game is being started. Wait until it is open.",
       "params": [],
-      "labels": { "attach": "home.attachToGame" },
-      "_doc": [
-        "A start or restart beside another account's game: the launcher would",
-        "start the account it was last used with, so the user chooses."
-      ]
+      "_doc": ["One start at a time: there is one launcher."]
+    },
+    "START_STOPPED": {
+      "key": "backend.startStopped",
+      "text": "The start was stopped",
+      "params": [],
+      "_doc": ["The user gave up a start that waited for Plarium Play."]
     },
     "CONNECTION_STUCK": {
       "key": "backend.connectionStuck",

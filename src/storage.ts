@@ -87,6 +87,15 @@ export function localValue(owner: LocalOwner, key: LocalKey): LocalValue {
   return { get: () => loadStored(owner, key), set: (next) => saveStored(owner, key, next) };
 }
 
+/** Hears a local value another window wrote (never this one's own). */
+export function onOtherWindow(key: LocalKey, onChange: () => void): () => void {
+  const hear = (e: StorageEvent) => {
+    if (e.key === key) onChange();
+  };
+  window.addEventListener("storage", hear);
+  return () => window.removeEventListener("storage", hear);
+}
+
 export type LocalList = {
   /** The list now (stable until the next `set`). */
   get: () => readonly string[];

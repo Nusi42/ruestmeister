@@ -6633,7 +6633,33 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "account.ownWindowFront":
     "Ein anderes Fenster zeigt dieses Konto. Klicke, um es nach vorn zu holen.",
   "account.ownWindowHere": "Dieses Fenster zeigt es schon.",
-  "account.ownWindowNoGame": "Starte zuerst das Spiel dieses Kontos.",
+  "account.start": "{account} starten",
+  "account.startDetail": "Das Spiel öffnet sich neben denen, die schon laufen.",
+  "account.startAnother": "Weiteres Konto starten",
+  "account.startAnotherDetail": "Wähle es in Plarium Play. Offene Spiele laufen weiter.",
+  "account.startBusy": "Es wird schon ein Spiel gestartet.",
+  "account.startingRow": "Startet…",
+  "account.startAskTitle": "Ein weiteres Spiel starten?",
+  "account.startAskDetail":
+    "Plarium Play schließt sich und öffnet sich neu. Offene Spiele laufen weiter.\nDie App fragt das nur einmal.",
+  "account.startAskAction": "Starten",
+  "account.startingTitle": "{account} startet",
+  "account.startingAny": "Weiteres Konto startet",
+  "account.startLauncher": "Plarium Play schließt sich und öffnet sich neu.",
+  "account.startPick":
+    "Wähle {account} in Plarium Play und starte dort das Spiel. Die App macht das nächstes Mal für dich.",
+  "account.startPickAny": "Wähle das Konto in Plarium Play und starte dort das Spiel.",
+  "account.startGame": "Das Spiel startet. Das kann zwei Minuten dauern.",
+  "account.startLogin": "Das Spiel ist offen und meldet sich an.",
+  "account.startHide": "Ausblenden",
+  "account.startStop": "Start stoppen",
+  "account.startNoLoginTitle": "Noch kein Konto",
+  "account.startNoLogin":
+    "Das Spiel ist offen, aber es ist noch kein Konto angemeldet. Sieh im Fenster des Spiels nach.",
+  "account.startFailedTitle": "Das Spiel ist nicht gestartet",
+  "account.startOtherTitle": "Ein anderes Konto ist gestartet",
+  "account.startOtherDetail":
+    "Plarium Play hat {account} gestartet. Die App zeigt jetzt dieses Konto.",
   "account.windowTitle": "{account} – {app}",
   "account.syncedAt": "Abgeglichen {when}",
   "account.forgetThisOne": "Dieses Konto vergessen",
@@ -7416,8 +7442,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.gameUnclear":
     "Mehrere Spiele sind offen. Die App erkennt nicht, welches gemeint ist. Schließe zuerst die anderen.",
   "backend.accountNotInGame": "Das Spiel dieses Kontos ist nicht offen. Starte es zuerst.",
-  "backend.chooseInLauncher":
-    "Das Spiel eines anderen Accounts ist offen. Wähle diesen Account in Plarium Play und starte dort das Spiel. Klicke dann auf “{attach}”.",
+  "backend.startRunning": "Ein anderes Spiel wird gerade gestartet. Warte, bis es offen ist.",
+  "backend.startStopped": "Der Start wurde gestoppt",
   "backend.connectionStuck":
     "Die Spielverbindung ist geladen, antwortet aber nicht. Starte das Spiel mit “{start}” neu.",
   "backend.connectionLoadFailed": "Die Spielverbindung ließ sich nicht laden: {error}",
@@ -10112,6 +10138,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "agentAsk.champions.feed":
     "{food} für EP an {name} verfüttern? Das lässt sich nicht rückgängig machen.",
   "agentAsk.game.launch": "Das Spiel starten?",
+  "agentAsk.account.start":
+    "Das Spiel von {account} starten? Plarium Play schließt sich und öffnet sich neu.",
   "agentAsk.game.restart": "Das Spiel schließen und neu starten?",
   "agentAsk.game.attach": "Mit dem laufenden Spiel verbinden?",
   "agentAsk.game.dailyCollect": "Die heutigen Belohnungen im Spiel abholen?",

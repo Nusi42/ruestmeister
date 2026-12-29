@@ -58,6 +58,7 @@ import { clockLabel, DOC_FIND_MIN, findInShippedDoc, stripGameRichText } from ".
 import { presetOptimizerChampion } from "./pages/OptimizerPage";
 import { champEffectsOf } from "./filters/effectDims";
 import { copyMarkOf, numberedNames, roman } from "./copyMarks";
+import { startResult } from "./accountStart";
 import { copyNumbersOf, resetCopyNumbers, setCopyNumber } from "./copyNumberStore";
 import { changeSavedFilters, decodeSavedFilters } from "./filters/savedFilters";
 import { changeCondTemplates } from "./condTemplateStore";
@@ -7821,6 +7822,47 @@ export const TOOLS: Record<string, ToolDef> = {
       return (await ctx.showAccount(id)) === "this_window"
         ? `showing ${id}`
         : `${id} is in its own window; the tools still act on the account shown before`;
+    },
+  },
+  "account.start": {
+    area: "account",
+    tier: "extended",
+    risk: "game",
+    offline: true,
+    describe:
+      "Starts an account's game beside the ones that run (account.list has the ids) and shows it. Closes and reopens Plarium Play, open games go on. The first time for an account the user has to choose it in Plarium Play and press Play, which can take up to 10 minutes. Answers which account came up: it may be another one.",
+    input: {
+      type: "object",
+      properties: { accountId: { type: "string" } },
+      required: ["accountId"],
+      additionalProperties: false,
+    },
+    question: async (args, ctx) =>
+      ctx.t("agentAsk.account.start", {
+        account: await accountLabel(ctx, str(args.accountId) ?? ""),
+      }),
+    run: async (args, ctx) => {
+      const id = str(args.accountId);
+      if (!id) throw new Error("accountId is required");
+      const got = startResult(id, await api.accountStart(id));
+      if (got.kind === "stopped") return "the user stopped the start";
+      if (got.kind === "noLogin") return "the game is open, but no account has logged in yet";
+      const where = await ctx.showAccount(got.accountId);
+      const came = got.kind === "other" ? "another account came up" : "started";
+      return `${came}: ${got.accountId}, ${where === "this_window" ? "shown here" : "in its own window; the tools still act on the account shown before"}`;
+    },
+  },
+  "account.stopStart": {
+    area: "account",
+    tier: "extended",
+    risk: "read",
+    offline: true,
+    describe:
+      "Gives up an account.start that waits for the user to choose the account in Plarium Play. A game that is starting already is not stopped.",
+    input: { type: "object", properties: {}, additionalProperties: false },
+    run: async () => {
+      await api.accountStartCancel();
+      return "stopped waiting";
     },
   },
   "account.openWindow": {

@@ -3498,12 +3498,20 @@ a week for two months. Then one a month.
 Two or more games can be open side by side. The app plays and reads each on
 its own.
 
-1. Open the account menu and pick the second account.
-2. On **Home**, click **Start game**. Plarium Play opens.
-3. Pick that account in Plarium Play and start the game there.
-4. Click **Attach to running game**.
+1. Open the account menu. Click the start button beside an account that is
+   not in game. For one the app does not know yet, click
+   **Start another account**.
+2. Plarium Play closes and opens again. The games that are open go on.
+3. The first time, pick the account in Plarium Play and start the game there.
+   The app remembers its picture and does this step for you from then on.
 
-The account menu then shows a green dot at both accounts.
+When the app cannot find the account, it asks you to pick it. That happens
+when its picture has changed. It also happens when two accounts have the same
+picture.
+To pick the account yourself every time, use **Start another account**.
+
+When the game is open, the app shows its account. The account menu has a green
+dot at each account in game.
 
 - One window: click an account to move the window to its game.
 - A window for each: the first button beside an account in game opens it

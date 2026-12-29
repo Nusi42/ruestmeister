@@ -8,6 +8,10 @@
 /// read is running.
 pub const GAME_NAMES_EVENT: &str = "game://names";
 
+/// The settings were saved (`save_config`). Every window reads them again:
+/// each holds its own copy.
+pub const CONFIG_SAVED_EVENT: &str = "config://saved";
+
 /// How far the newer version's installer is fetched (`src-tauri/src/updates.rs`),
 /// in percent.
 pub const UPDATE_PROGRESS_EVENT: &str = "update://progress";
@@ -28,6 +32,12 @@ pub const SFC_SELLFILE_EVENT: &str = "sfc://sellfile";
 /// Another window reset the Sellfile Creator, and this window's frame was
 /// cleared and sealed with it: it has to be built again.
 pub const SFC_RESET_EVENT: &str = "sfc://reset";
+
+/// What the start of an account's game is doing
+/// (`src-tauri/src/account_start.rs`), to the window that asked: Plarium
+/// Play switches, the user has to choose there, the game comes up, it logs
+/// in. Null when it is over.
+pub const ACCOUNT_START_EVENT: &str = "account://start";
 
 /// Gear ids SellfileCreator just selected in its own inspector. SFC pushes
 /// its whole selection on every click; the gear page highlights the same

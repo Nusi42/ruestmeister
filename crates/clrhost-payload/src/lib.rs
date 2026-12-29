@@ -196,8 +196,10 @@ fn bridge_port() -> Option<String> {
     }
 }
 
-/// Directory holding our managed loader shim (`ruestmeister_Loader.dll`), read from
-/// `%TEMP%\ruestmeister-loaderdir.txt`. When present, its assemblies are added to the
+const LOADER_DLL: &str = "ruestmeister_Loader.dll";
+
+/// Directory holding our managed loader shim ([`LOADER_DLL`]), read from
+/// `%TEMP%\ruestmeister-loaderdir.txt`. When present, the shim is added to the
 /// CoreCLR TPA and `RuestmeisterLoader.LateTrigger.TriggerLoad` is invoked after
 /// `Start()` to fire the plugin load that late injection otherwise misses.
 fn loader_dir() -> Option<PathBuf> {
@@ -291,31 +293,20 @@ fn bootstrap() -> Result<(), String> {
     };
     log("coreclr host API resolved");
 
-    // 3) TPA list = every dll in dotnet\ + core\ (+ our loader dir, if any).
+    // 3) TPA list = every dll in dotnet\ + core\, and the loader shim.
     let mut tpa_entries = dlls_in(&dotnet);
     tpa_entries.extend(dlls_in(&core));
     if let Some(ref d) = loader {
-        // The loader dir is for the SHIM, never the plugin. The app points it
-        // at its own resources folder, which also carries a copy of the
-        // plugin DLL for deployment — and a TPA entry wins assembly
-        // resolution by simple name over BepInEx's `plugins\` file, so the
-        // game silently ran the app's STALE copy after every rebuild that
-        // only touched the bundle (a freshly injected hook
-        // answered "unknown endpoint" while the bundle held it).
-        tpa_entries.extend(
-            dlls_in(d)
-                .into_iter()
-                .filter(|p| !p.to_lowercase().ends_with("ruestmeister_gamebridge.dll")),
-        );
+        // The shim alone, and its folder in no search path: the app points it
+        // at its resources, which carry a copy of the plugin too. The runtime
+        // finds that copy by name before BepInEx's `plugins\` file. A copy
+        // that differs (the bundle stays as it is while another game runs)
+        // ends in "Assembly with same name is already loaded", and the bridge
+        // never answers.
+        tpa_entries.push(d.join(LOADER_DLL).to_string_lossy().into_owned());
     }
     let tpa = tpa_entries.join(";");
     log(&format!("TPA entries: {}", tpa_entries.len()));
-
-    // App paths cover the loader dir too so its assemblies resolve.
-    let app_paths = match &loader {
-        Some(d) => format!("{};{}", search_dirs, d.display()),
-        None => search_dirs.clone(),
-    };
 
     // Build property key/value C-string arrays.
     let cstr = |s: &str| CString::new(s).map_err(|_| "interior NUL in property".to_string());
@@ -328,10 +319,10 @@ fn bootstrap() -> Result<(), String> {
     ];
     let vals_s = [
         tpa.as_str(),
-        app_paths.as_str(),
-        app_paths.as_str(),
-        app_paths.as_str(),
-        app_paths.as_str(),
+        search_dirs.as_str(),
+        search_dirs.as_str(),
+        search_dirs.as_str(),
+        search_dirs.as_str(),
     ];
     let keys_c: Vec<CString> = keys_s.iter().map(|s| cstr(s)).collect::<Result<_, _>>()?;
     let vals_c: Vec<CString> = vals_s.iter().map(|s| cstr(s)).collect::<Result<_, _>>()?;

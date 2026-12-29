@@ -754,11 +754,15 @@ pub const GAME_UNCLEAR: &str = "backend.gameUnclear";
 /// English: "This account's game is not open. Start it first."
 pub const ACCOUNT_NOT_IN_GAME: &str = "backend.accountNotInGame";
 
-/// A start or restart beside another account's game: the launcher would
-/// start the account it was last used with, so the user chooses.
+/// One start at a time: there is one launcher.
 ///
-/// English: "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”."
-pub const CHOOSE_IN_LAUNCHER: &str = "backend.chooseInLauncher";
+/// English: "Another game is being started. Wait until it is open."
+pub const START_RUNNING: &str = "backend.startRunning";
+
+/// The user gave up a start that waited for Plarium Play.
+///
+/// English: "The start was stopped"
+pub const START_STOPPED: &str = "backend.startStopped";
 
 /// The bridge is already in the running game but silent; loading it twice is not possible.
 ///

@@ -488,12 +488,19 @@ eine pro Monat.
 Zwei oder mehr Spiele können nebeneinander offen sein. Die App spielt und
 liest jedes für sich.
 
-1. Öffne das Kontomenü und wähle das zweite Konto.
-2. Klicke auf **Start** auf **Spiel starten**. Plarium Play öffnet sich.
-3. Wähle dieses Konto in Plarium Play und starte dort das Spiel.
-4. Klicke auf **Mit laufendem Spiel verbinden**.
+1. Öffne das Kontomenü. Klicke neben einem Konto, das nicht im Spiel ist, auf
+   den Startknopf. Für ein Konto, das die App noch nicht kennt, klicke auf
+   **Weiteres Konto starten**.
+2. Plarium Play schließt sich und öffnet sich neu. Offene Spiele laufen weiter.
+3. Beim ersten Mal wählst du das Konto in Plarium Play und startest dort das
+   Spiel. Die App merkt sich das Profilbild und macht das ab dann für dich.
 
-Das Kontomenü zeigt dann an beiden Konten einen grünen Punkt.
+Findet die App das Konto nicht, bittet sie dich, es zu wählen. Das passiert,
+wenn du sein Bild geändert hast oder zwei deiner Konten dasselbe haben. Willst
+du das Konto jedes Mal selbst wählen, nimm **Weiteres Konto starten**.
+
+Ist das Spiel offen, zeigt die App sein Konto. Im Kontomenü hat jedes Konto im
+Spiel einen grünen Punkt.
 
 - Ein Fenster: Klicke auf ein Konto, um das Fenster auf sein Spiel
   umzustellen.

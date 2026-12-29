@@ -30,6 +30,7 @@ import {
   DEFAULT_RUN_STOP_AFTER_MISSES,
   DEFAULT_RUN_TIMES,
   BACKEND_MSG,
+  CONFIG_SAVED_EVENT,
   SFC_SELLFILE_EVENT,
   SYNC_BULK_READY_EVENT,
   uiMsg,
@@ -999,6 +1000,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // The Gear screen owns Mirror's machinery; the app owns only the fact
   // that it is on, which is what decides whether that screen stays mounted.
   const [mirrorOn, setMirrorOn] = useState(false);
+  /** A sync of the game shown is running. */
   const syncingRef = useRef(false);
   // The stamp of the last sync that wrote: the account list moves only then.
   const lastSyncMsRef = useRef(-1);
@@ -1048,8 +1050,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (!quiet && game === gameEpochRef.current)
           setSyncError(t("appState.syncFailed", { error: uiMsgFromError(t, e) }));
       } finally {
-        syncingRef.current = false;
-        if (!quiet) setSyncing(false);
+        // One of the game shown before says nothing about this one's.
+        if (game === gameEpochRef.current) {
+          syncingRef.current = false;
+          if (!quiet) setSyncing(false);
+        }
       }
     },
     // `setViewAccount` closes over the live account it records a pick
@@ -1097,6 +1102,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setBridgePaused(false);
     gameEpochRef.current += 1;
     setGameEpoch(gameEpochRef.current);
+    // The other game's sync goes on by itself; this one's may start.
+    syncingRef.current = false;
+    setSyncing(false);
     return where;
   }, []);
 
@@ -1275,6 +1283,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // nothing else moves.
   useEffect(() => {
     const un = listen(SFC_SELLFILE_EVENT, () => setSellfileEpoch((n) => n + 1));
+    return () => {
+      void un.then((f) => f());
+    };
+  }, []);
+
+  // Another window saved the settings (this one's own saves come by too).
+  useEffect(() => {
+    const un = listen(CONFIG_SAVED_EVENT, () => {
+      void api.getConfig().then(
+        (now) => {
+          takeModuleSettings(now.ext);
+          setConfig((prev) => keepIfSame(prev, now));
+        },
+        // Unread: this window keeps its copy, and a save merges anyway.
+        () => {},
+      );
+    });
     return () => {
       void un.then((f) => f());
     };

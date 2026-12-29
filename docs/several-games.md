@@ -22,20 +22,27 @@ them apart. What is still to build is in `docs/BACKLOG.md`.
 
 ## Switching the account in Plarium Play from outside
 
-Proven by hand, not in the app yet:
+What `src-tauri/src/launcher_page.rs` builds on:
 
-- Its page is empty to Windows' accessibility interface unless the launcher is
-  started with `--force-renderer-accessibility`. Then the Play button can be
-  found and pressed by name, without the mouse.
-- The side bar and the account menu stay hidden there even so. The account
-  button is at the bottom left; a click posted to the window
+- **The open launcher takes the start command.** Called again with
+  `-gameid=101`, it starts the account it shows. So the app never presses its
+  Play button, whose word depends on the language. Never close it between the
+  switch and the start: it saves the switch seconds later, and would start the
+  account before.
+- Windows' accessibility interface does not show the side bar or the account
+  menu. The account button is at the bottom left; a click posted to the window
   (`Chrome_RenderWidgetHostHWND`) opens the menu.
-- The other accounts are pictures only. A name shows while the REAL mouse rests
-  on its picture (a posted move does not hold), and Windows' text recognition
-  reads it. Click only on an exact match: the launcher may hold accounts that
-  are someone else's.
-- With the menu open, "add account" sits where the account button was. Check
-  what is on screen before every click.
+- The other accounts are profile pictures only. A name shows while the REAL
+  mouse rests on one (a posted move does not hold), so the app goes by the
+  picture and leaves the mouse alone. Click only on a single clear match: the
+  launcher may hold accounts that are someone else's.
+- With the menu open, "add account" sits where the account button was. The
+  green dot on the signed-in account's picture tells the two apart: without it
+  in that corner, nothing is clicked.
+- **All of it works while the PC is locked**: the launcher still draws and takes
+  posted clicks, and the game starts and logs in. Not tried: a PC that sleeps.
+- A launcher that started a game refuses to switch while that game runs. One
+  opened afterwards does not.
 
 ## How the app keeps them apart
 
@@ -59,6 +66,9 @@ Proven by hand, not in the app yet:
   window is open.
 - **A page reads the account again when its window's port changes**
   (`BridgeHealth`'s `port`), and forgets what it read of the game before.
+- **Settings and the language are one for all windows.** Each window holds a
+  copy: `CONFIG_SAVED_EVENT` has all of them read the settings again, and the
+  language arrives by the browser's own `storage` event (`onOtherWindow`).
 - **A search belongs to its window** (`games::OfWindow<OptimizerState>`), and
   so do its events.
 - **What is remembered about a fight, a run or a shadow hangs off the link**
@@ -77,15 +87,25 @@ Proven by hand, not in the app yet:
 - **One bridge port is one game.** `/status` names the process it runs in
   (`pid`), and `GameLink::game_pid` remembers it after the bridge falls silent.
 - **A start is for an account**: it adopts that
-  account's game, never another's. When only another's is open, the launcher is
-  opened for the user to choose, since it would start its last account.
+  account's game, never another's. Beside other games it goes through
+  `account_start.rs`: the launcher opens again, is switched to the account,
+  and starts it. Where the app does not know the account's picture there,
+  or cannot find it, the user chooses and presses Play, and the app waits for
+  the game. Then it looks who logged in; another account's game stays open and is
+  shown as what it is.
+- **An account's picture in Plarium Play is learned, never asked for**: while
+  the user chooses, the app looks at the picture shown until the game starts
+  (`launcher-pictures.json` in the app data folder: it is this PC's launcher,
+  so it is in no backup). Two accounts with one picture are left to the user.
 - **Closing means one process**: `launcher::own_game` and `stop_own_game`. A
   game that cannot be told apart is never closed. A start closes the launcher
   only.
 - **The payload's config is one set of files in `%TEMP%`**, so injections take
   turns (`INJECTING` in `launcher.rs`).
 - **All games load one plugin file.** Replacing it closes every game, so a
-  start does that only while at most one runs.
+  start does that only while at most one runs. The app's own copy may then be
+  another version than the installed one, so the payload keeps the app's folder
+  out of the runtime's search paths.
 
 Try it without the app: `cargo run -p autopilot --example attach -- start
 42791` (also `attach`, `stop`).

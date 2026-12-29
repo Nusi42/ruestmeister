@@ -28,6 +28,27 @@ use tauri::{Manager, State};
 
 use crate::app_events::{SYNC_BULK_READY_EVENT, SYNC_PROGRESS_EVENT};
 
+/// One sync at a time and game. The background poll and the Farm's gear pass each
+/// call `store_sync`, and two at once each read the counters and the
+/// piece index at their own moment and store them at their own: the one
+/// that read EARLIER could write last, so a game change list reset
+/// between the two reads (a battle's result) was recorded as not yet
+/// seen, and the next sync walked the whole vault again ("a relog",
+/// "another login" — seen in pairs within a second). A
+/// caller arriving while one runs waits, then finds the counters it
+/// left and reads nothing. Every write of the vault and the revision
+/// (the sync, `store_refresh_after_equip`) holds it. Another game's sync does
+/// not wait: an account's first read takes minutes.
+#[derive(Default)]
+struct SyncLock(tokio::sync::Mutex<()>);
+
+/// Whether the game is closed, asked twice: a busy one may miss an answer.
+async fn game_gone(link: &GameLink) -> Option<gamelink::LinkError> {
+    link.status().await.err()?;
+    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+    link.status().await.err()
+}
+
 /// Account key when no social id resolves (e.g. bridge variants that predate
 /// the identity probe) — still a working single-account store.
 const LOCAL_ACCOUNT: &str = "local";
@@ -136,18 +157,6 @@ pub struct Store {
     /// rows are stored. A vault patch runs only within that login; no entry
     /// (the app just started) means the full read.
     vault_session: Mutex<HashMap<String, VaultLogin>>,
-    /// One sync at a time. The background poll and the Farm's gear pass each
-    /// call `store_sync`, and two at once each read the counters and the
-    /// piece index at their own moment and store them at their own: the one
-    /// that read EARLIER could write last, so a game change list reset
-    /// between the two reads (a battle's result) was recorded as not yet
-    /// seen, and the next sync walked the whole vault again ("a relog",
-    /// "another login" — seen in pairs within a second). A
-    /// caller arriving while one runs waits, then finds the counters it
-    /// left and reads nothing. Every write of the vault and the revision
-    /// (the sync, `store_refresh_after_equip`) holds it.
-    /// ponytail: one lock for every account; the game plays one at a time.
-    sync_lock: tokio::sync::Mutex<()>,
     /// What `usage::after_sync` last reconciled each account's usage record
     /// against (see there).
     pub(crate) usage_reconciled: Mutex<HashMap<String, crate::usage::ReconciledFrom>>,
@@ -517,7 +526,6 @@ impl Store {
             dirty: Mutex::new(None),
             seen: Mutex::default(),
             vault_session: Mutex::default(),
-            sync_lock: tokio::sync::Mutex::new(()),
             usage_reconciled: Mutex::default(),
         }
     }
@@ -3200,8 +3208,9 @@ pub async fn sync_account(
 ) -> Result<SyncReport, String> {
     let paths = &surface().paths;
     // Held to the final write: the counters read below and the login the
-    // vault is stored under must be this sync's own (see `Store::sync_lock`).
-    let _one_sync = store.sync_lock.lock().await;
+    // vault is stored under must be this sync's own (see [`SyncLock`]).
+    let one = link.memory::<SyncLock>();
+    let _one_sync = one.0.lock().await;
 
     // Identity: social id keys the account, the in-game name labels it. No
     // account loaded (login screen, a switch in flight) is nothing to sync —
@@ -3687,6 +3696,11 @@ pub async fn sync_account(
             oracle_failed += 1;
             if let Some(e) = &cap.error {
                 log::debug!("oracle capture hero {hero_id}: {e}");
+            }
+            // Every champion left would wait for a closed game in turn, and a
+            // new game on this link would answer for the old one's.
+            if let Some(gone) = game_gone(link).await {
+                return Err(appconfig::link_rejection(gone));
             }
         }
         heroes.insert(hero_id.to_string(), cap_value);
@@ -4480,6 +4494,7 @@ pub fn store_delete_account(
 ) -> Result<(), String> {
     store.authored_write(|| store.delete_account(&account_id))?;
     crate::accountfile::forget_files(&app, &account_id);
+    crate::account_start::forget(&app, &account_id);
     Ok(())
 }
 
@@ -4797,7 +4812,8 @@ pub async fn store_refresh_after_equip(
         return Ok(false);
     }
     // A sync running now would store its older vault and counters over these.
-    let _one_sync = store.sync_lock.lock().await;
+    let one = link.memory::<SyncLock>();
+    let _one_sync = one.0.lock().await;
     // Nothing stored to patch: a first sync has to read the account whole, and
     // patching rows into an absent vault would invent a partial one.
     let stored_vault = store.family_value(&account_id, VAULT_FAMILY);

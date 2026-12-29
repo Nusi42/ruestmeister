@@ -34,7 +34,7 @@ import {
 } from "./types";
 import enUS from "./catalogs/en-US";
 import deDE from "./catalogs/de-DE";
-import { localValue } from "../storage";
+import { localValue, onOtherWindow } from "../storage";
 import { gameCatalogWord, useGameNamesVersion } from "../gameNames";
 import { appLocale, numberLocale, setAppFormats, setAppLocale } from "./locale";
 import { api, type AppConfig } from "../api";
@@ -250,6 +250,17 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     // staying pinned to a choice they made once by agreeing with us.
     storedLang.set(next === detectLanguage() ? null : next);
   }, []);
+
+  // The language is this PC's: picked in one window, it is every window's.
+  useEffect(
+    () =>
+      onOtherWindow(LANG_KEY, () => {
+        const next = storedLanguage();
+        setAppLocale(localeOf(next));
+        setLang(next);
+      }),
+    [],
+  );
 
   // The game's names are part of what `t` answers (catalog words that are
   // game words), and every name-bearing surface already re-renders on `t`:

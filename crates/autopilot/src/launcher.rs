@@ -15,7 +15,7 @@ use gamelink::GameLink;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 /// The launcher's id for Raid: Shadow Legends.
 const GAME_ID_ARG: &str = "-gameid=101";
@@ -26,9 +26,12 @@ const TRAY_START_ARG: &str = "-tray-start";
 /// whoever our parent process is.
 const ELECTRON_RUN_AS_NODE: &str = "ELECTRON_RUN_AS_NODE";
 
+/// The launcher's own process, the one with the window.
+pub const LAUNCHER_EXE: &str = "PlariumPlay.exe";
+
 /// The launcher's processes, kill order. Its Windows service
 /// (PlariumPlayClientService) stays untouched.
-const LAUNCHER_PROCESSES: [&str; 2] = ["PlariumPlay.exe", "PlariumPlay.NetHost.exe"];
+const LAUNCHER_PROCESSES: [&str; 2] = [LAUNCHER_EXE, "PlariumPlay.NetHost.exe"];
 
 /// The game's own process — the injection target, and what the screenshot tool
 /// captures.
@@ -327,7 +330,7 @@ async fn inject_and_await_bridge(
 ) -> Result<u64, LaunchError> {
     // Both Win32 calls block — keep them off the async runtime.
     let payload = cfg.payload_dll.clone();
-    tokio::task::spawn_blocking(move || -> Result<(), LaunchError> {
+    let game = tokio::task::spawn_blocking(move || -> Result<u32, LaunchError> {
         let (found, warm) = match target {
             Target::Running { pid, warm } => {
                 (injector::wait_for_window(pid, WINDOW_TIMEOUT).then_some(pid), warm)
@@ -346,23 +349,28 @@ async fn inject_and_await_bridge(
         std::thread::sleep(settle);
         injector::inject_dll(pid, &payload)?;
         log::info!("CLR-host payload injected into {GAME_EXE} (pid {pid})");
-        Ok(())
+        Ok(pid)
     })
     .await
     .expect("inject task panicked")?;
 
-    let mut waited = Duration::ZERO;
+    // By the clock: a poll that nobody answers takes seconds itself.
+    let start = Instant::now();
     loop {
         // Poll FIRST — an instantly-ready bridge must not pay a sleep.
         if link.status().await.is_ok() {
-            log::info!("injected bridge answering after {}s", waited.as_secs());
-            return Ok(waited.as_secs());
+            let waited = start.elapsed().as_secs();
+            log::info!("injected bridge answering after {waited}s");
+            return Ok(waited);
         }
-        if waited >= LAUNCH_TIMEOUT {
+        if !running_games().contains(&game) {
+            log::warn!("{GAME_EXE} (pid {game}) closed before its bridge answered");
+            return Err(LaunchError::GameNotRunning);
+        }
+        if start.elapsed() >= LAUNCH_TIMEOUT {
             return Err(LaunchError::Timeout(LAUNCH_TIMEOUT.as_secs()));
         }
         tokio::time::sleep(POLL_INTERVAL).await;
-        waited += POLL_INTERVAL;
     }
 }
 
@@ -468,6 +476,26 @@ pub async fn reopen_launcher(exe: &Path) -> Result<(), LaunchError> {
         tokio::time::sleep(SETTLE_AFTER_KILL).await;
     }
     run_launcher(exe, &[])
+}
+
+/// Has the open launcher start the game with the account it shows. It takes
+/// the command from a second call of itself. Never close it for this: it
+/// saves a switched account seconds later, and would start the one before.
+pub fn start_shown_account(exe: &Path) -> Result<(), LaunchError> {
+    spawn_launcher(exe)
+}
+
+/// Injects the bridge into the game that comes up beside those in `known`,
+/// whoever started it.
+pub async fn inject_new_game(
+    link: &GameLink,
+    cfg: &InjectConfig,
+    known: Vec<u32>,
+) -> Result<LaunchOutcome, LaunchError> {
+    let _turn = INJECTING.lock().await;
+    write_payload_config(cfg)?;
+    let seconds = inject_and_await_bridge(link, cfg, Target::New { known }).await?;
+    Ok(LaunchOutcome::Started { seconds })
 }
 
 fn spawn_launcher(exe: &Path) -> Result<(), LaunchError> {

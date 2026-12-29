@@ -119,6 +119,14 @@ import {
 import { AboutDialog, type AboutTab } from "./aboutDialog";
 import { openAccountExport, pickAccountImport, showAccountFiles } from "./accountFile";
 import { MENU_ICONS } from "./menuIcons";
+import {
+  AccountStartDialog,
+  StartNoteDialog,
+  startResult,
+  type StartNote,
+  useAskStart,
+  useStartProgress,
+} from "./accountStart";
 import { TakeOverDialog, useTakeOver } from "./takeOver";
 import { BusyKeeper, UpdateKeeper, useOffer } from "./updates";
 import { isMainWindow } from "./windowRole";
@@ -1050,6 +1058,32 @@ function AccountButton() {
       setShowError(e);
     }
   };
+  const progress = useStartProgress();
+  const [note, setNote] = useState<StartNote | null>(null);
+  const askStart = useAskStart();
+  const starting = progress != null;
+  const nameOf = (id: string | null) =>
+    id == null ? null : accountName(t, rows.find((r) => r.account_id === id)?.label);
+  /** Starts the account's game, or one for whichever account the user picks,
+   *  and shows it. */
+  const start = async (id: string | null) => {
+    setAnchor(null);
+    setShowError(null);
+    if (!(await askStart())) return;
+    try {
+      const got = startResult(id, await api.accountStart(id));
+      if (got.kind === "noLogin")
+        setNote({ title: t("account.startNoLoginTitle"), text: t("account.startNoLogin") });
+      if (got.kind === "open" || got.kind === "other") await showAccount(got.accountId);
+      if (got.kind === "other")
+        setNote({
+          title: t("account.startOtherTitle"),
+          text: t("account.startOtherDetail", { account: markName(accountName(t, got.name)) }),
+        });
+    } catch (e) {
+      setNote({ title: t("account.startFailedTitle"), text: uiMsgFromError(t, e) });
+    }
+  };
   const openOwn = async (id: string) => {
     setAnchor(null);
     setShowError(null);
@@ -1175,9 +1209,11 @@ function AccountButton() {
               detail={
                 live
                   ? t(game?.elsewhere ? "account.inGameElsewhere" : "account.inGame")
-                  : a.imported_ms
-                    ? t("account.importedAt", { when: whenStamp(t, a.imported_ms) })
-                    : t("account.syncedAt", { when: whenStamp(t, a.last_sync_ms) })
+                  : progress?.account === a.account_id
+                    ? t("account.startingRow")
+                    : a.imported_ms
+                      ? t("account.importedAt", { when: whenStamp(t, a.imported_ms) })
+                      : t("account.syncedAt", { when: whenStamp(t, a.last_sync_ms) })
               }
               // The stamp's own hover — in UTC too, and how long ago — in the
               // row's ONE plate: a markup detail would leave the row's text
@@ -1199,19 +1235,25 @@ function AccountButton() {
                 ),
               })}
               actions={[
-                {
-                  icon: <OpenInNewRounded fontSize="small" />,
-                  label: t("account.ownWindow", { account: markName(name) }),
-                  detail: !live
-                    ? t("account.ownWindowNoGame")
-                    : !other
-                      ? t("account.ownWindowHere")
-                      : game.elsewhere
-                        ? t("account.ownWindowFront")
-                        : t("account.ownWindowDetail"),
-                  disabled: !other,
-                  onClick: () => void openOwn(a.account_id),
-                },
+                live
+                  ? {
+                      icon: <OpenInNewRounded fontSize="small" />,
+                      label: t("account.ownWindow", { account: markName(name) }),
+                      detail: !other
+                        ? t("account.ownWindowHere")
+                        : game.elsewhere
+                          ? t("account.ownWindowFront")
+                          : t("account.ownWindowDetail"),
+                      disabled: !other,
+                      onClick: () => void openOwn(a.account_id),
+                    }
+                  : {
+                      icon: <MENU_ICONS.play fontSize="small" />,
+                      label: t("account.start", { account: markName(name) }),
+                      detail: t(starting ? "account.startBusy" : "account.startDetail"),
+                      disabled: starting,
+                      onClick: () => void start(a.account_id),
+                    },
                 ...(a.imported_ms
                   ? [
                       {
@@ -1249,6 +1291,13 @@ function AccountButton() {
         })}
         {rows.length > 0 && <Divider />}
         <MenuRow
+          icon={<MENU_ICONS.play />}
+          label={t("account.startAnother")}
+          detail={t(starting ? "account.startBusy" : "account.startAnotherDetail")}
+          disabled={starting}
+          onClick={() => void start(null)}
+        />
+        <MenuRow
           icon={<MENU_ICONS.importFile />}
           label={t("accountFile.importMenu")}
           detail={t("accountFile.importMenuDetail")}
@@ -1258,6 +1307,8 @@ function AccountButton() {
           }}
         />
       </PickMenu>
+      <AccountStartDialog now={progress} name={nameOf(progress?.account ?? null)} />
+      {note && <StartNoteDialog note={note} onClose={() => setNote(null)} />}
     </>
   );
 }
@@ -1377,7 +1428,8 @@ function StatusHeader({
     <>
       <UpdateSlot onOpen={() => onNavigate("home")} />
       <FarmSlot />
-      <SyncProgressSlot />
+      {/* Another game's port: the read shown was the game's before. */}
+      <SyncProgressSlot key={health?.state === "online" ? health.port : undefined} />
       <RoutineSlot />
       <OptimizerSlot />
       {/* The creator's feed is a LIVE connection like the bridge beside it, so

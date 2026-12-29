@@ -2956,6 +2956,15 @@ export type AccountInGame = {
   /** Another window shows it. */
   elsewhere: boolean;
 };
+/** What the start of an account's game is doing (`ACCOUNT_START_EVENT`). */
+export type AccountStartProgress = {
+  /** Null: whichever account the user picks. */
+  account: string | null;
+  step: "launcher" | "pick" | "game" | "login";
+};
+/** A game that was started, with the account logged into it: null when it did
+ *  not log in in time, and it may be another than the one asked for. */
+export type AccountStarted = { account_id: string | null; name: string | null };
 /** Where an account came up. */
 export type ShownIn = "this_window" | "other_window";
 
@@ -3638,6 +3647,12 @@ export const api = {
     invoke<ShownIn>("account_show", { account, changing }),
   /** Opens the game `account` is in in a window of its own. */
   accountWindowOpen: (account: string) => invoke<ShownIn>("account_window_open", { account }),
+  /** Starts an account's game beside the ones that run, or without one a game
+   *  for whichever account the user picks in Plarium Play. Tells its steps by
+   *  `ACCOUNT_START_EVENT`; null when the user gave it up. */
+  accountStart: (account: string | null) =>
+    invoke<AccountStarted | null>("account_start", { account }),
+  accountStartCancel: () => invoke<void>("account_start_cancel"),
   /** This window plays or searches, or does not any more. */
   windowBusy: (on: boolean) => invoke<void>("window_busy", { on }),
   otherWindowsBusy: () => invoke<boolean>("other_windows_busy"),

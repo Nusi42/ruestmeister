@@ -1655,9 +1655,6 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
   list of sessions — account id, bridge port, routine runner, screen — each
   game on its own bridge port (`docs/several-games.md`). The account menu
   moves a window to another open game or opens it in its own. Steps, in order:
-  · **Start for one account** switches Plarium Play to it, else asks the user
-    to; the game that comes up is checked for the right account. Started from
-    the account menu, each row its own Start and one for a new account.
   · **No backend default account.** `most_recent_account()` (store.rs)
     answers where neither the page nor a game names one (lib.rs, the creator's
     feed; optimizer_cmd.rs): make

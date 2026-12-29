@@ -521,6 +521,8 @@ export const DEFAULT_RESPONSES: Record<string, Responder> = {
   accounts_in_game: [],
   account_show: "this_window",
   account_window_open: "other_window",
+  account_start: { account_id: "acc-off", name: "Offline Account" },
+  account_start_cancel: null,
   window_busy: null,
   other_windows_busy: false,
   // No stage read: the Farm's place picker lists every place.
