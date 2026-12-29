@@ -10,7 +10,6 @@ use appconfig::{app_messages, UiMsg};
 use gamelink::surface::surface;
 use gamelink::GameLink;
 use serde::Deserialize;
-use tauri::State;
 
 use crate::rank_up::{rows, take_gear_off, unfit, Champ};
 
@@ -77,7 +76,7 @@ fn refusal(
 /// changed.
 #[tauri::command]
 pub async fn champion_feed(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     account: String,
     job: FeedAsk,
     allowed: Vec<i64>,

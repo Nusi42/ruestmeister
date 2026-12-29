@@ -43,6 +43,7 @@ import {
   type ResourceMap,
   type SfcFeed,
   type StoreAccountRow,
+  listenHere,
 } from "./api";
 import { useT } from "./i18n";
 import { type SfcSelectionFeed, useSfcSelectionFeed } from "./filters/sfcVerdicts";
@@ -1225,7 +1226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // soon as it has been read rather than at the end of the sync.
   // The epoch bumps again on completion for the stat sheets.
   useEffect(() => {
-    const un = listen(SYNC_BULK_READY_EVENT, () => setSyncEpoch((n) => n + 1));
+    const un = listenHere(SYNC_BULK_READY_EVENT, () => setSyncEpoch((n) => n + 1));
     return () => {
       void un.then((f) => f());
     };

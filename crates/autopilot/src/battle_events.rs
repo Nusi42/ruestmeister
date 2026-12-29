@@ -384,8 +384,8 @@ const READ_TRIES: u32 = 3;
 
 /// Records that would not read, and how often each has been asked. Keyed by
 /// sequence, and emptied as the cursor passes them.
-static FAILED: std::sync::Mutex<std::collections::BTreeMap<i64, u32>> =
-    std::sync::Mutex::new(std::collections::BTreeMap::new());
+#[derive(Default)]
+struct FailedReads(std::sync::Mutex<std::collections::BTreeMap<i64, u32>>);
 
 /// Count one failed read of `seq`: true to ask again (the cursor holds), false
 /// to give up and step over it (the tally is cleared, so a later failure of the
@@ -404,6 +404,7 @@ fn retry_or_skip(failed: &mut std::collections::BTreeMap<i64, u32>, seq: i64) ->
 /// events and the sequence to ask for next.
 pub async fn read_from(link: &GameLink, from: i64) -> LinkResult<(Vec<BattleEvent>, i64)> {
     let list = link.battle_events(false, from).await?;
+    let failed = link.memory::<FailedReads>();
     let mut out = Vec::with_capacity(list.events.len());
     // A record that would not read STOPS the walk, and the cursor stays on
     // it so the next poll asks again — the plugin's ring still holds it for
@@ -423,10 +424,10 @@ pub async fn read_from(link: &GameLink, from: i64) -> LinkResult<(Vec<BattleEven
             Some(ev) => {
                 out.push(ev);
                 next = r.seq + 1;
-                FAILED.lock().unwrap().remove(&r.seq);
+                failed.0.lock().unwrap().remove(&r.seq);
             }
             None => {
-                if retry_or_skip(&mut FAILED.lock().unwrap(), r.seq) {
+                if retry_or_skip(&mut failed.0.lock().unwrap(), r.seq) {
                     log::warn!("battle-events: record {} would not read — asking again", r.seq);
                     return Ok((out, next));
                 }
@@ -445,7 +446,7 @@ pub async fn read_from(link: &GameLink, from: i64) -> LinkResult<(Vec<BattleEven
     // Every record of this batch was dealt with (read, or given up on), so
     // the cursor is the list's own — and nothing at or below it is left to
     // retry.
-    FAILED.lock().unwrap().retain(|seq, _| *seq >= list.next);
+    failed.0.lock().unwrap().retain(|seq, _| *seq >= list.next);
     Ok((out, list.next))
 }
 

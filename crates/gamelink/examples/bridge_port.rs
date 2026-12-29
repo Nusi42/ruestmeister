@@ -33,7 +33,7 @@ fn main() {
             println!();
             match ports::discover(preferred).await {
                 Some(port) => println!("a running bridge would be adopted on {port}"),
-                None => match ports::pick_free(preferred) {
+                None => match ports::pick_free(preferred, &[]) {
                     Some(port) if port == preferred => {
                         println!("no bridge running; a launch would use the preferred port {port}")
                     }

@@ -3,6 +3,8 @@
 // the source of truth: src-tauri/src/lib.rs and src-tauri/src/runner.rs.
 
 import { convertFileSrc, invoke as tauriInvoke } from "@tauri-apps/api/core";
+import type { EventCallback, UnlistenFn } from "@tauri-apps/api/event";
+import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { ClanBossKey } from "./gameSurface";
 import type { SavedTeamLeg } from "./keyLegs";
 import type { DraftAct, LiveLine } from "./plans";
@@ -79,6 +81,12 @@ const invoke: typeof tauriInvoke = (cmd, ...rest) => {
     changedMs = performance.now();
   });
 };
+
+/** Hears an event about the game THIS window shows (Rust `games::tell`). A
+ *  plain `listen` hears what is sent to every other window too, so it would
+ *  take another account's news for its own. */
+export const listenHere = <T>(event: string, onEvent: EventCallback<T>): Promise<UnlistenFn> =>
+  getCurrentWebviewWindow().listen<T>(event, onEvent);
 
 // Event names are cross-language constants: the same string has to be spelled
 // identically here and in Rust, and no compiler checks that. They are

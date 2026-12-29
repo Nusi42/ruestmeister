@@ -48,11 +48,12 @@ mod usage;
 mod zpack;
 
 use crate::app_events::{FIGHT_CHANGED_EVENT, SFC_SELECT_EVENT, SFC_SELLFILE_EVENT};
+use agent::MAIN_WINDOW;
 use appconfig::{app_messages, err_msg, UiMsg, ICON_KIND_ART};
 use gamelink::GameLink;
 use serde::Serialize;
 use std::sync::Mutex;
-use tauri::State;
+use tauri::{Manager, State};
 use tauri_plugin_log::{RotationStrategy, Target, TargetKind, TimezoneStrategy};
 
 /// UI-facing health snapshot of the in-game bridge.
@@ -81,8 +82,8 @@ struct BridgeWatch {
 
 #[tauri::command]
 async fn bridge_health(
-    link: State<'_, GameLink>,
-    watch: State<'_, BridgeWatch>,
+    link: games::Link,
+    watch: games::OfGame<BridgeWatch>,
     cfg: State<'_, ConfigState>,
 ) -> Result<BridgeHealth, String> {
     let outcome = link.status().await;
@@ -132,7 +133,7 @@ fn bridge_port(cfg: &State<'_, ConfigState>) -> Option<u16> {
 /// game's internal resource names.
 #[tauri::command]
 async fn resource_snapshot(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<std::collections::BTreeMap<String, f64>, String> {
     link.resources().await.map_err(appconfig::link_rejection)
 }
@@ -154,7 +155,7 @@ pub(crate) async fn resource_ids_of(
 /// crypt's keys with it before each battle.
 #[tauri::command]
 async fn resource_ids(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<std::collections::BTreeMap<String, f64>, String> {
     resource_ids_of(&link).await
 }
@@ -209,7 +210,7 @@ struct AccountBoard {
 /// account switch can never file one account's counters under another.
 #[tauri::command]
 async fn account_board(
-    link: State<'_, GameLink>,
+    link: games::Link,
     store: State<'_, store::Store>,
 ) -> Result<AccountBoard, String> {
     let (account, resources, shards) = tokio::try_join!(
@@ -318,31 +319,37 @@ fn build_inject_config(
     })
 }
 
-/// Points the app's bridge client at the port this run will actually use, and
-/// tells the plugin the same number through `InjectConfig::bridge_port` so both
-/// ends agree.
+/// Points the injection and `window` at the game `door` leads to, and answers
+/// that game's link.
 ///
-/// `Door::Bridge` adopts a bridge that is already listening — a game can
-/// outlive the app, on a port this run would not have picked. `Door::New`
-/// reserves a free port, preferring the configured one: a clash with some other
-/// program on a user's machine then costs a neighbouring port instead of a
-/// bridge that silently never comes up.
-fn target_bridge_port(
-    link: &GameLink,
-    inject: &mut autopilot::launcher::InjectConfig,
+/// `Door::Bridge` adopts a bridge that is already listening: a game can outlive
+/// the app, on a port this run would not have picked. `Door::New` reserves a
+/// free port, preferring the configured one: a clash with some other program on
+/// a user's machine then costs a neighbouring port instead of a bridge that
+/// silently never comes up. The port is picked BEFORE a new game is listed: a
+/// link on a running game's port would record that game twice.
+fn enter(
+    app: &tauri::AppHandle,
+    window: &str,
+    account: Option<&str>,
+    open: &[games::OpenGame],
     door: games::Door,
-) -> Result<(), String> {
+    inject: &mut autopilot::launcher::InjectConfig,
+) -> Result<GameLink, String> {
     let preferred = inject.bridge_port;
-    let port = match door {
+    let games = app.state::<games::Games>();
+    let (port, link) = match door {
         games::Door::Bridge(running) => {
             if running != preferred {
                 log::info!("found a running bridge on {running} (configured {preferred})");
             }
-            running
+            (running, games.at_port(running))
         }
         games::Door::Choose => return Err(err_msg(app_messages::CHOOSE_IN_LAUNCHER)),
         games::Door::New => {
-            let port = gamelink::ports::pick_free(preferred).ok_or_else(|| {
+            let link = games.link_to_start(window, account, open);
+            let kept = games.ports_but(link.as_ref());
+            let port = gamelink::ports::pick_free(preferred, &kept).ok_or_else(|| {
                 format!(
                     "no free port for the bridge in {preferred}–{} — close whatever is using them, \
                      or set ports.bridge in the config",
@@ -352,22 +359,60 @@ fn target_bridge_port(
             if port != preferred {
                 log::info!("bridge port {preferred} is taken — using {port} instead");
             }
-            port
+            (port, link)
         }
     };
+    let link = link.unwrap_or_else(|| games::add(app, port));
     inject.bridge_port = port;
     link.set_port(port);
-    Ok(())
+    show_game(app, window, &link);
+    Ok(link)
+}
+
+/// Makes `window` show `link`'s game. The creator's feed follows the main
+/// window.
+fn show_game(app: &tauri::AppHandle, window: &str, link: &GameLink) {
+    let games = app.state::<games::Games>();
+    let moved = !games.of_window(window).same_game(link);
+    games.show(window, link);
+    if moved && window == MAIN_WINDOW {
+        let app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            if let Some(old) = app.state::<SfcFeedTask>().0.lock().await.take() {
+                old.stop().await;
+            }
+            sfc_feed_apply(&app).await;
+        });
+    }
+}
+
+/// Starts what runs beside every game: its summon counter and its battle
+/// recorder.
+pub(crate) fn watch_game(app: &tauri::AppHandle, link: &GameLink) {
+    let battle = link.memory::<BattleFlag>();
+    tauri::async_runtime::spawn(summons::watch_loop(link.clone(), app.clone(), battle.clone()));
+    tauri::async_runtime::spawn(battle_recorder_loop(
+        link.clone(),
+        link.memory::<RecorderStore>().0.clone(),
+        app.state::<ConfigState>().config.clone(),
+        app.state::<std::sync::Arc<IconCache>>().inner().clone(),
+        app.clone(),
+        // `None` (no app-data dir) means no archive: a capture must never
+        // fail a fight.
+        app.state::<FightArchive>().get(),
+        battle,
+    ));
 }
 
 /// Every running game, with its port and the account logged into it.
 #[tauri::command]
 async fn games_open(
-    link: State<'_, GameLink>,
+    app: tauri::AppHandle,
+    link: games::Link,
     cfg: State<'_, ConfigState>,
 ) -> Result<Vec<games::OpenGame>, String> {
     let preferred = cfg.config.lock().unwrap().ports.bridge;
-    Ok(games::open_games(&link, preferred).await)
+    Ok(games::look(&app, &link, preferred).await)
 }
 
 /// Brings the game up (cold-starting the launcher chain if needed) and returns
@@ -376,7 +421,8 @@ async fn games_open(
 #[tauri::command]
 async fn game_launch(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    window: tauri::Webview,
+    link: games::Link,
     cfg: State<'_, ConfigState>,
     account: Option<String>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
@@ -408,19 +454,26 @@ async fn game_launch(
                 Err(e) => log::warn!("bundled bridge kit unavailable (launching anyway): {e}"),
             }
             let mut inject_cfg = build_inject_config(&app, &config)?;
-            let open = games::open_games(&link, inject_cfg.bridge_port).await;
+            let open = games::look(&app, &link, inject_cfg.bridge_port).await;
             let door =
                 games::door_to_start(&open, account.as_deref(), autopilot::launcher::can_attach());
             if door == games::Door::Choose {
                 // Ours, stuck beside the other one: out of the new one's way.
-                if link.game_pid().is_some() && link.status().await.is_err() {
-                    autopilot::launcher::stop_own_game(&link).await.map_err(|e| e.rejection())?;
+                let games = app.state::<games::Games>();
+                if let Some(own) = games.link_to_start(window.label(), account.as_deref(), &open) {
+                    if own.game_pid().is_some() && own.status().await.is_err() {
+                        autopilot::launcher::stop_own_game(&own)
+                            .await
+                            .map_err(|e| e.rejection())?;
+                    }
                 }
                 autopilot::launcher::reopen_launcher(&inject_cfg.launcher_exe)
                     .await
                     .map_err(|e| e.rejection())?;
             }
-            target_bridge_port(&link, &mut inject_cfg, door)?;
+            let link =
+                enter(&app, window.label(), account.as_deref(), &open, door, &mut inject_cfg)?;
+            let _starting = games::Starting::new(&link);
             autopilot::launcher::ensure_game_running_injected(&link, &inject_cfg)
                 .await
                 .map_err(|e| e.rejection())
@@ -456,7 +509,8 @@ fn shutdown_pc(force_if_locked: bool) -> Result<(), String> {
 #[tauri::command]
 async fn game_restart(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    window: tauri::Webview,
+    link: games::Link,
     cfg: State<'_, ConfigState>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
     autopilot::launcher::stop_own_game(&link).await.map_err(|e| e.rejection())?;
@@ -468,7 +522,7 @@ async fn game_restart(
         autopilot::launcher::reopen_launcher(&exe).await.map_err(|e| e.rejection())?;
         return Err(err_msg(app_messages::CHOOSE_IN_LAUNCHER));
     }
-    let outcome = game_launch(app, link.clone(), cfg, None).await?;
+    let outcome = game_launch(app, window, link.clone(), cfg, None).await?;
     for _ in 0..UNFINISHED_BOX_TRIES {
         match autopilot::message_box::decline_forbidden_offer(&link).await {
             Ok(Some(label)) => {
@@ -495,7 +549,8 @@ const UNFINISHED_BOX_TRIES: usize = 30;
 #[tauri::command]
 async fn game_attach(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    window: tauri::Webview,
+    link: games::Link,
     cfg: State<'_, ConfigState>,
     account: Option<String>,
 ) -> Result<autopilot::launcher::LaunchOutcome, String> {
@@ -522,9 +577,10 @@ async fn game_attach(
         Err(e) => log::warn!("bundled bridge kit unavailable (attaching anyway): {e}"),
     }
     let mut inject_cfg = build_inject_config(&app, &config)?;
-    let open = games::open_games(&link, inject_cfg.bridge_port).await;
+    let open = games::look(&app, &link, inject_cfg.bridge_port).await;
     let door = games::door_to_attach(&open, account.as_deref(), autopilot::launcher::can_attach());
-    target_bridge_port(&link, &mut inject_cfg, door)?;
+    let link = enter(&app, window.label(), account.as_deref(), &open, door, &mut inject_cfg)?;
+    let _starting = games::Starting::new(&link);
     autopilot::launcher::attach_running_injected(&link, &inject_cfg)
         .await
         .map_err(|e| e.rejection())
@@ -690,9 +746,7 @@ fn cpu_cores_auto() -> usize {
 /// Runs the daily collection tasks; per-task report including any skipped
 /// because their precondition did not hold.
 #[tauri::command]
-async fn daily_collect(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::daily::TaskReport>, String> {
+async fn daily_collect(link: games::Link) -> Result<Vec<autopilot::daily::TaskReport>, String> {
     autopilot::daily::run_daily_collect(&link).await.map_err(|e| e.rejection())
 }
 
@@ -703,7 +757,7 @@ async fn daily_collect(
 /// that difficulty to read its slots.
 #[tauri::command]
 async fn key_leg_state(
-    link: State<'_, GameLink>,
+    link: games::Link,
     ladders: Vec<autopilot::key_state::LadderAsk>,
     secret: Vec<i64>,
     forest_map: Option<String>,
@@ -716,7 +770,7 @@ async fn key_leg_state(
 /// None when the game does not answer.
 #[tauri::command]
 async fn stages_won(
-    link: State<'_, GameLink>,
+    link: games::Link,
     ladders: Vec<autopilot::key_state::LadderAsk>,
 ) -> Result<Option<Vec<autopilot::key_state::LadderBest>>, String> {
     Ok(autopilot::key_state::stages_won(&link, &ladders).await)
@@ -726,7 +780,7 @@ async fn stages_won(
 /// battle under way finishes and no more start. Answers whether one was
 /// going.
 #[tauri::command]
-async fn background_stop(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn background_stop(link: games::Link) -> Result<bool, String> {
     autopilot::background::stop_runs(&link).await
 }
 
@@ -734,10 +788,7 @@ async fn background_stop(link: State<'_, GameLink>) -> Result<bool, String> {
 /// champion picker the game's way, so their skill instructions come along.
 /// Answers the squad the picker then holds.
 #[tauri::command]
-async fn picker_select_presets(
-    link: State<'_, GameLink>,
-    ids: Vec<i64>,
-) -> Result<Vec<i64>, String> {
+async fn picker_select_presets(link: games::Link, ids: Vec<i64>) -> Result<Vec<i64>, String> {
     let dialog = autopilot::heroes_selection::open_dialog(&link)
         .await
         .ok_or_else(|| err_msg(app_messages::PICKER_NOT_OPEN))?;
@@ -750,7 +801,7 @@ async fn picker_select_presets(
 /// which the game wants seen before any other start. Answers whether there
 /// were any.
 #[tauri::command]
-async fn background_see_results(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn background_see_results(link: games::Link) -> Result<bool, String> {
     Ok(autopilot::background::see_results(&link).await)
 }
 
@@ -763,7 +814,7 @@ async fn background_see_results(link: State<'_, GameLink>) -> Result<bool, Strin
 /// which the usage record keeps as its pending run (`usage::begin_run`).
 #[tauri::command]
 async fn background_start(
-    link: State<'_, GameLink>,
+    link: games::Link,
     store: State<'_, store::Store>,
     kind: autopilot::background::BackgroundKind,
     hero_ids: Vec<i64>,
@@ -774,7 +825,7 @@ async fn background_start(
     let squad =
         autopilot::background::start(&link, kind, &hero_ids, super_raid, on_defeat, fortress_keys)
             .await?;
-    if let Some(account) = store.most_recent_account() {
+    if let Some(account) = games::account_or_recent(&link, &store) {
         let stage_id = autopilot::background::state(&link).await.map_or(0, |s| s.stage_id);
         usage::begin_run(&store, &account, now_ms(), stage_id, &squad);
     }
@@ -782,28 +833,26 @@ async fn background_start(
 }
 
 /// Store only — counts the pending background run's battles the game has
-/// played since the last count (`usage::settle_run`), on the account last
-/// synced. Seeing a run's results settles it too ([`settle_usage`]).
+/// played since the last count (`usage::settle_run`), on the game's own
+/// account. Seeing a run's results settles it too ([`settle_usage`]).
 #[tauri::command]
-async fn usage_settle_run(
-    link: State<'_, GameLink>,
-    store: State<'_, store::Store>,
-) -> Result<(), String> {
+async fn usage_settle_run(link: games::Link, store: State<'_, store::Store>) -> Result<(), String> {
     let run = autopilot::background::state(&link).await?;
     // A list that would not read is no answer: the pending run waits.
     if let Some(heroes) = autopilot::background::heroes_in_run(&link).await {
-        settle_usage(&store, &run, &heroes);
+        settle_usage(&link, &store, &run, &heroes);
     }
     Ok(())
 }
 
-/// [`usage::settle_run`] on the account last synced.
+/// [`usage::settle_run`] on the account in `link`'s game.
 fn settle_usage(
+    link: &GameLink,
     store: &store::Store,
     run: &autopilot::background::BackgroundState,
     heroes: &[i64],
 ) {
-    if let Some(account) = store.most_recent_account() {
+    if let Some(account) = games::account_or_recent(link, store) {
         usage::settle_run(store, &account, run, heroes);
     }
 }
@@ -811,15 +860,16 @@ fn settle_usage(
 /// Store only — counts battles the app played that no recording holds (a
 /// quick battle; a background run's count through [`usage_settle_run`]) as
 /// a use of `hero_ids` and the gear they wear (`usage::record_unrecorded`),
-/// on the account last synced.
+/// on the game's own account.
 #[tauri::command]
 fn usage_record_unrecorded(
+    link: games::Link,
     store: State<'_, store::Store>,
     hero_ids: Vec<i64>,
     stage_id: Option<i64>,
     fights: u32,
 ) {
-    if let Some(account) = store.most_recent_account() {
+    if let Some(account) = games::account_or_recent(&link, &store) {
         usage::record_unrecorded(
             &store,
             &account,
@@ -834,7 +884,7 @@ fn usage_record_unrecorded(
 /// READ — whether a background run is going, and its battles and wins.
 #[tauri::command]
 async fn background_state(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<autopilot::background::BackgroundState, String> {
     autopilot::background::state(&link).await
 }
@@ -844,7 +894,7 @@ async fn background_state(
 /// `keyLegs.presetTypes`). A read.
 #[tauri::command]
 async fn key_leg_saved_teams(
-    link: State<'_, GameLink>,
+    link: games::Link,
     leg: String,
 ) -> Result<Vec<autopilot::arena::SavedTeam>, String> {
     reach_game(&link).await?;
@@ -860,9 +910,7 @@ async fn key_leg_saved_teams(
 /// is complete and unclaimed; answers how many quests were claimed and
 /// whether the quest is still in progress.
 #[tauri::command]
-async fn claim_tag_team_key(
-    link: State<'_, GameLink>,
-) -> Result<autopilot::daily::ItemQuests, String> {
+async fn claim_tag_team_key(link: games::Link) -> Result<autopilot::daily::ItemQuests, String> {
     let item = &gamelink::surface::surface().key_legs.tag_team_key.item;
     autopilot::daily::claim_quests_with_item(&link, item).await
 }
@@ -880,7 +928,7 @@ fn minutes(m: Option<u64>) -> Option<std::time::Duration> {
 /// out within `within_hours` (null = any); answers how many keys came.
 #[tauri::command]
 async fn claim_inbox_clan_boss_keys(
-    link: State<'_, GameLink>,
+    link: games::Link,
     within_hours: Option<u64>,
 ) -> Result<u32, String> {
     reach_game(&link).await?;
@@ -890,16 +938,14 @@ async fn claim_inbox_clan_boss_keys(
 
 /// The energy the inbox holds, item by item. A read.
 #[tauri::command]
-async fn energy_stock(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::energy::EnergyItem>, String> {
+async fn energy_stock(link: games::Link) -> Result<Vec<autopilot::energy::EnergyItem>, String> {
     reach_game(&link).await?;
     autopilot::energy::stock(&link).await
 }
 
 /// WRITE — claims one inbox item of energy; answers how much came.
 #[tauri::command]
-async fn energy_claim(link: State<'_, GameLink>, id: i64) -> Result<u32, String> {
+async fn energy_claim(link: games::Link, id: i64) -> Result<u32, String> {
     reach_game(&link).await?;
     autopilot::energy::claim(&link, id).await
 }
@@ -907,7 +953,7 @@ async fn energy_claim(link: State<'_, GameLink>, id: i64) -> Result<u32, String>
 /// WRITE — buys one flask of energy for at most `max_gems` gems.
 #[tauri::command]
 async fn energy_buy(
-    link: State<'_, GameLink>,
+    link: games::Link,
     max_gems: i64,
 ) -> Result<autopilot::energy::EnergyBought, String> {
     reach_game(&link).await?;
@@ -918,7 +964,7 @@ async fn energy_buy(
 /// SSOT `clanBoss.bosses` key); answers how many difficulties were collected.
 /// Nothing waiting = no screen opens.
 #[tauri::command]
-async fn collect_clan_boss_rewards(link: State<'_, GameLink>, boss: String) -> Result<u32, String> {
+async fn collect_clan_boss_rewards(link: games::Link, boss: String) -> Result<u32, String> {
     reach_game(&link).await?;
     autopilot::daily::collect_clan_boss_rewards(&link, &boss).await
 }
@@ -1076,14 +1122,12 @@ async fn bridge_install(
 /// Re-verifies every assumption we make about the game's internals.
 /// Run after a game update to see what drifted.
 #[tauri::command]
-async fn verify_game_truth(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::truth::TruthCheck>, String> {
+async fn verify_game_truth(link: games::Link) -> Result<Vec<autopilot::truth::TruthCheck>, String> {
     autopilot::truth::verify(&link).await.map_err(appconfig::link_rejection)
 }
 
 #[tauri::command]
-async fn account_view(link: State<'_, GameLink>) -> Result<AccountView, String> {
+async fn account_view(link: games::Link) -> Result<AccountView, String> {
     read_account_view(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -1120,7 +1164,7 @@ pub(crate) async fn playing(link: &GameLink, account: &str) -> Result<(), String
 
 #[tauri::command]
 async fn execute_sell(
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: String,
     ids: Vec<i64>,
 ) -> Result<gamelink::SellOutcome, String> {
@@ -1178,7 +1222,7 @@ fn equip_rejection(e: gamelink::LinkError) -> String {
 #[tauri::command]
 async fn preview_equip_batch(
     store: State<'_, store::Store>,
-    link: State<'_, GameLink>,
+    link: games::Link,
     targets: Vec<EquipBatchTargetIn>,
     // Net vault growth (per pool) from the caller's earlier chunks of the
     // same logical batch — see gamelink::plan_equip_batch.
@@ -1305,7 +1349,7 @@ fn worn_pieces(raw: &serde_json::Value, heroes: &[i64]) -> std::collections::Has
 #[tauri::command]
 async fn execute_equip_batch(
     store: State<'_, store::Store>,
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: String,
     targets: Vec<EquipBatchTargetIn>,
 ) -> Result<Vec<EquipBatchPlanOut>, String> {
@@ -1345,7 +1389,7 @@ async fn execute_equip_batch(
 #[tauri::command]
 async fn execute_equip(
     store: State<'_, store::Store>,
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: String,
     hero_id: i64,
     ids: Vec<i64>,
@@ -1380,7 +1424,7 @@ async fn execute_equip(
 /// without leaving the screen it is on. None when the model will not read.
 #[tauri::command]
 async fn arena_free_refresh(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
 ) -> Result<Option<autopilot::arena::FreeRefresh>, String> {
     reach_game(&link).await?;
@@ -1392,7 +1436,7 @@ async fn arena_free_refresh(
 /// price and the tokens held. Opens the screen; spends nothing.
 #[tauri::command]
 async fn arena_board(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
 ) -> Result<autopilot::arena::ArenaBoard, String> {
     reach_game(&link).await?;
@@ -1403,10 +1447,7 @@ async fn arena_board(
 /// already: the player's own press on Arena stats' Chances, never a poll.
 /// Spends nothing.
 #[tauri::command]
-async fn arena_open(
-    link: State<'_, GameLink>,
-    kind: autopilot::arena::ArenaKind,
-) -> Result<(), String> {
+async fn arena_open(link: games::Link, kind: autopilot::arena::ArenaKind) -> Result<(), String> {
     reach_game(&link).await?;
     autopilot::arena::ensure_open(&link, kind).await.map_err(appconfig::link_rejection)
 }
@@ -1414,10 +1455,7 @@ async fn arena_open(
 /// READ — whether the arena's enemy list is on the game's screen now.
 /// Opens nothing.
 #[tauri::command]
-async fn arena_shown(
-    link: State<'_, GameLink>,
-    kind: autopilot::arena::ArenaKind,
-) -> Result<bool, String> {
+async fn arena_shown(link: games::Link, kind: autopilot::arena::ArenaKind) -> Result<bool, String> {
     reach_game(&link).await?;
     Ok(autopilot::arena::is_open(&link, kind).await)
 }
@@ -1427,7 +1465,7 @@ async fn arena_shown(
 /// Opens nothing.
 #[tauri::command]
 async fn arena_board_shown(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
 ) -> Result<Option<autopilot::arena::ArenaBoard>, String> {
     reach_game(&link).await?;
@@ -1439,7 +1477,7 @@ async fn arena_board_shown(
 /// when that price is over `max_gems`.
 #[tauri::command]
 async fn arena_refresh(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     max_gems: i64,
 ) -> Result<autopilot::arena::RefreshOutcome, String> {
@@ -1452,7 +1490,7 @@ async fn arena_refresh(
 /// that runs out later than `held_within_minutes` is kept (null = use any).
 #[tauri::command]
 async fn arena_refill(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     max_gems: i64,
     held_within_minutes: Option<u64>,
@@ -1467,7 +1505,7 @@ async fn arena_refill(
 /// the quests. Opens the screen; spends nothing.
 #[tauri::command]
 async fn live_arena_state(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<autopilot::live_arena::LiveArenaState, String> {
     reach_game(&link).await?;
     autopilot::live_arena::state(&link).await.map_err(appconfig::link_rejection)
@@ -1476,7 +1514,7 @@ async fn live_arena_state(
 /// Collects every Live Arena quest reward that is ready, and with `season`
 /// the season's milestone rewards and chest. The number collected.
 #[tauri::command]
-async fn live_arena_claim(link: State<'_, GameLink>, season: bool) -> Result<u32, String> {
+async fn live_arena_claim(link: games::Link, season: bool) -> Result<u32, String> {
     reach_game(&link).await?;
     autopilot::live_arena::claim(&link, season).await.map_err(appconfig::link_rejection)
 }
@@ -1484,7 +1522,7 @@ async fn live_arena_claim(link: State<'_, GameLink>, season: bool) -> Result<u32
 /// Refills Live Arena tokens while none is left — `arena_refill`'s rules.
 #[tauri::command]
 async fn live_arena_refill(
-    link: State<'_, GameLink>,
+    link: games::Link,
     max_gems: i64,
     held_within_minutes: Option<u64>,
 ) -> Result<autopilot::arena::RefillOutcome, String> {
@@ -1499,7 +1537,7 @@ async fn live_arena_refill(
 /// while a key is left.
 #[tauri::command]
 async fn iron_twins_refill(
-    link: State<'_, GameLink>,
+    link: games::Link,
     region: String,
     max_gems: i64,
 ) -> Result<autopilot::arena::RefillOutcome, String> {
@@ -1511,7 +1549,7 @@ async fn iron_twins_refill(
 /// `sign_up` takes the Win Streak sign-up (one ticket) where the game asks.
 #[tauri::command]
 async fn live_arena_find(
-    link: State<'_, GameLink>,
+    link: games::Link,
     wait_ms: u64,
     sign_up: bool,
 ) -> Result<autopilot::live_arena::FindOutcome, String> {
@@ -1523,7 +1561,7 @@ async fn live_arena_find(
 
 /// Calls off a Live Arena search under way; false when none was up.
 #[tauri::command]
-async fn live_arena_cancel_search(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn live_arena_cancel_search(link: games::Link) -> Result<bool, String> {
     reach_game(&link).await?;
     autopilot::live_arena::cancel_search(&link).await.map_err(appconfig::link_rejection)
 }
@@ -1531,7 +1569,7 @@ async fn live_arena_cancel_search(link: State<'_, GameLink>) -> Result<bool, Str
 /// Plays the open draft to its end from the leg's plan.
 #[tauri::command]
 async fn live_arena_draft(
-    link: State<'_, GameLink>,
+    link: games::Link,
     plan: autopilot::live_arena::DraftPlan,
     limit_ms: u64,
 ) -> Result<autopilot::live_arena::DraftOutcome, String> {
@@ -1543,15 +1581,15 @@ async fn live_arena_draft(
 
 /// Hands the Live Arena draft to the player, or back to the plan.
 #[tauri::command]
-fn live_arena_hold(on: bool) {
-    autopilot::live_arena::hold(on);
+fn live_arena_hold(link: games::Link, on: bool) {
+    autopilot::live_arena::hold(&link, on);
 }
 
 /// One look at the Live Arena battle (Auto kept on unless `auto` is false);
 /// its result once shown.
 #[tauri::command]
 async fn live_arena_finish(
-    link: State<'_, GameLink>,
+    link: games::Link,
     look_ms: u64,
     auto: bool,
 ) -> Result<Option<autopilot::live_arena::LiveResult>, String> {
@@ -1564,7 +1602,7 @@ async fn live_arena_finish(
 /// Opens the champion picker against one enemy, found by account id. Free.
 #[tauri::command]
 async fn arena_open_enemy(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     user_id: i64,
 ) -> Result<(), String> {
@@ -1574,9 +1612,7 @@ async fn arena_open_enemy(
 
 /// The game's saved PvP teams (the group both arenas field from). A read.
 #[tauri::command]
-async fn arena_saved_teams(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::arena::SavedTeam>, String> {
+async fn arena_saved_teams(link: games::Link) -> Result<Vec<autopilot::arena::SavedTeam>, String> {
     reach_game(&link).await?;
     autopilot::arena::saved_teams(&link).await.map_err(appconfig::link_rejection)
 }
@@ -1585,7 +1621,7 @@ async fn arena_saved_teams(
 /// (`mine`) our own attacks — and our defence as it stands now. A read: no screen opens, nothing is spent.
 #[tauri::command]
 async fn arena_defence_log(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
 ) -> Result<DefenceLog, String> {
     reach_game(&link).await?;
@@ -1606,7 +1642,7 @@ struct DefenceLog {
 /// instructions come along) and answers the squad it then holds.
 #[tauri::command]
 async fn arena_select_teams(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     ids: Vec<i64>,
 ) -> Result<Vec<i64>, String> {
@@ -1617,7 +1653,7 @@ async fn arena_select_teams(
 /// team); answers the squad it then holds.
 #[tauri::command]
 async fn arena_select_heroes(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     hero_ids: Vec<i64>,
 ) -> Result<Vec<i64>, String> {
@@ -1629,7 +1665,7 @@ async fn arena_select_heroes(
 /// for the enemy list. Null when none came up.
 #[tauri::command]
 async fn arena_finish(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kind: autopilot::arena::ArenaKind,
     wait_ms: u64,
 ) -> Result<Option<autopilot::arena::ArenaResult>, String> {
@@ -1652,7 +1688,7 @@ async fn arena_finish(
 /// account keeps only the pooled pieces, not the per-champion mapping.
 #[tauri::command]
 async fn try_fitting(
-    link: State<'_, GameLink>,
+    link: games::Link,
     hero_id: i64,
     ids: Vec<i64>,
     worn: Vec<i64>,
@@ -1672,8 +1708,8 @@ async fn try_fitting(
 /// same call, repeated.
 #[tauri::command]
 async fn sell_stage(
-    link: State<'_, GameLink>,
-    tab: State<'_, SellTab>,
+    link: games::Link,
+    tab: games::OfGame<SellTab>,
     account: String,
     family: autopilot::sell_stage::Family,
     ids: Vec<i64>,
@@ -1688,7 +1724,8 @@ async fn sell_stage(
 
 /// The sell tab as the last staging round left it (`sell_stage::TabCache`)
 /// — what lets the next round click a difference instead of walking the
-/// tab. One per app: the game has one gear panel.
+/// tab. One per game: a game has one gear panel.
+#[derive(Default)]
 pub(crate) struct SellTab(pub(crate) tokio::sync::Mutex<Option<autopilot::sell_stage::TabCache>>);
 
 /// Brings the game to `family`'s sell screen without touching a tick and
@@ -1696,8 +1733,8 @@ pub(crate) struct SellTab(pub(crate) tokio::sync::Mutex<Option<autopilot::sell_s
 /// with nothing selected in the app takes their own ticks over.
 #[tauri::command]
 async fn sell_adopt(
-    link: State<'_, GameLink>,
-    tab: State<'_, SellTab>,
+    link: games::Link,
+    tab: games::OfGame<SellTab>,
     family: autopilot::sell_stage::Family,
 ) -> Result<Vec<i64>, String> {
     let mut cache = tab.0.lock().await;
@@ -1717,7 +1754,7 @@ async fn sell_adopt(
 /// lies — unclaimed gear is levelled in the inbox.
 #[tauri::command]
 async fn upgrade_piece(
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: String,
     artifact_id: i64,
     target: i64,
@@ -1733,16 +1770,13 @@ async fn upgrade_piece(
 /// what an upgrade run just changed without the 3.2 s whole-vault walk. A
 /// level alone cannot redraw a card: every stat on it scales with the level.
 #[tauri::command]
-async fn artifact_rows(
-    link: State<'_, GameLink>,
-    ids: Vec<i64>,
-) -> Result<serde_json::Value, String> {
+async fn artifact_rows(link: games::Link, ids: Vec<i64>) -> Result<serde_json::Value, String> {
     link.artifact_rows(&ids).await.map_err(appconfig::link_rejection)
 }
 
 /// The in-game sell panel's Cancel: every tick off, nothing sold.
 #[tauri::command]
-async fn sell_unstage(link: State<'_, GameLink>, tab: State<'_, SellTab>) -> Result<(), String> {
+async fn sell_unstage(link: games::Link, tab: games::OfGame<SellTab>) -> Result<(), String> {
     let mut cache = tab.0.lock().await;
     autopilot::sell_stage::cancel(&link, &mut cache).await.map_err(appconfig::link_rejection)
 }
@@ -1752,7 +1786,7 @@ async fn sell_unstage(link: State<'_, GameLink>, tab: State<'_, SellTab>) -> Res
 /// would tick the piece.
 #[tauri::command]
 async fn sell_show(
-    link: State<'_, GameLink>,
+    link: games::Link,
     family: autopilot::sell_stage::Family,
     artifact_id: i64,
     hint: Option<autopilot::sell_stage::GroupHint>,
@@ -1765,29 +1799,27 @@ async fn sell_show(
 /// Where the game's sell mode stands, read-only — what Mirror polls to notice
 /// the user pressing Sell or Cancel in game.
 #[tauri::command]
-async fn sell_status(
-    link: State<'_, GameLink>,
-) -> Result<autopilot::sell_stage::SellStatus, String> {
+async fn sell_status(link: games::Link) -> Result<autopilot::sell_stage::SellStatus, String> {
     Ok(autopilot::sell_stage::status(&link).await)
 }
 
 /// Dismisses all open overlays/dialogs (e.g. a battle-finish dialog).
 #[tauri::command]
-async fn overlay_close_all(link: State<'_, GameLink>) -> Result<(), String> {
+async fn overlay_close_all(link: games::Link) -> Result<(), String> {
     link.overlay_close_all().await.map_err(appconfig::link_rejection)
 }
 
 /// Navigates to a game screen. `target` is a key from the SSOT
 /// (`navigation.targets`), e.g. "arena" or "dungeons".
 #[tauri::command]
-async fn navigate(link: State<'_, GameLink>, target: String) -> Result<(), String> {
+async fn navigate(link: games::Link, target: String) -> Result<(), String> {
     link.navigate(&target).await.map_err(appconfig::link_rejection)
 }
 
 /// Opens a dungeon screen. `region` is a key from the SSOT
 /// (`navigation.dungeonRegions`), e.g. "dragon".
 #[tauri::command]
-async fn open_dungeon(link: State<'_, GameLink>, region: String) -> Result<(), String> {
+async fn open_dungeon(link: games::Link, region: String) -> Result<(), String> {
     link.open_dungeon(&region).await.map_err(appconfig::link_rejection)
 }
 
@@ -1925,7 +1957,7 @@ async fn open_picker_squad(
 /// the picker lets in are fielded, the rest passed over (`select_pool`).
 #[tauri::command]
 async fn picker_select(
-    link: State<'_, GameLink>,
+    link: games::Link,
     champs: Vec<(i64, String, Option<i64>)>,
     size: Option<usize>,
 ) -> Result<BattleTestReport, String> {
@@ -1953,7 +1985,7 @@ async fn picker_select(
 /// the picker lets in are fielded (`pool_ids`), the rest passed over.
 #[tauri::command]
 async fn test_battle(
-    link: State<'_, GameLink>,
+    link: games::Link,
     champs: Vec<(i64, String, Option<i64>)>,
     switches: autopilot::heroes_selection::FightSwitches,
     size: Option<usize>,
@@ -1991,7 +2023,7 @@ async fn test_battle(
 /// Battle page's Play waits for after opening a fight's place, before it
 /// fields the team with `test_battle`. A read; nothing is touched.
 #[tauri::command]
-async fn picker_open(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn picker_open(link: games::Link) -> Result<bool, String> {
     Ok(autopilot::heroes_selection::open_dialog(&link).await.is_some())
 }
 
@@ -1999,7 +2031,7 @@ async fn picker_open(link: State<'_, GameLink>) -> Result<bool, String> {
 /// any difficulty — the game takes each once. None when it will not read.
 /// A read; nothing is opened.
 #[tauri::command]
-async fn hydra_used_heroes(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>, String> {
+async fn hydra_used_heroes(link: games::Link) -> Result<Option<Vec<i64>>, String> {
     Ok(autopilot::heroes_selection::hydra_used_heroes(&link).await)
 }
 
@@ -2007,10 +2039,7 @@ async fn hydra_used_heroes(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>
 /// fought there this rotation — or None when it takes them. The same rule the
 /// start itself applies. A read; nothing is opened.
 #[tauri::command]
-async fn hydra_refusal(
-    link: State<'_, GameLink>,
-    hero_ids: Vec<i64>,
-) -> Result<Option<UiMsg>, String> {
+async fn hydra_refusal(link: games::Link, hero_ids: Vec<i64>) -> Result<Option<UiMsg>, String> {
     Ok(autopilot::heroes_selection::hydra_refusal(&link, &hero_ids).await)
 }
 
@@ -2023,7 +2052,7 @@ async fn hydra_refusal(
 /// error, which is why a failed read answers `None` too — a picker that is
 /// open but unreadable offers exactly as much as one that is closed.
 #[tauri::command]
-async fn picker_squad(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>, String> {
+async fn picker_squad(link: games::Link) -> Result<Option<Vec<i64>>, String> {
     let Some(dialog) = autopilot::heroes_selection::open_dialog(&link).await else {
         return Ok(None);
     };
@@ -2036,7 +2065,7 @@ async fn picker_squad(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>, Str
 /// the team last PLAYED there and forgets a Saved Team chosen but not played
 /// (SSOT `arena.savedTeams._selectedComment`), so the run puts it back.
 #[tauri::command]
-async fn picker_presets(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>, String> {
+async fn picker_presets(link: games::Link) -> Result<Option<Vec<i64>>, String> {
     let Some(dialog) = autopilot::heroes_selection::open_dialog(&link).await else {
         return Ok(None);
     };
@@ -2057,7 +2086,7 @@ async fn picker_presets(link: State<'_, GameLink>) -> Result<Option<Vec<i64>>, S
 /// picker answers `None` rather than erroring, because a picker that will not
 /// say where it is offers as much as one that is closed.
 #[tauri::command]
-async fn picker_stage(link: State<'_, GameLink>) -> Result<Option<i64>, String> {
+async fn picker_stage(link: games::Link) -> Result<Option<i64>, String> {
     let Some(dialog) = autopilot::heroes_selection::open_dialog(&link).await else {
         return Ok(None);
     };
@@ -2080,7 +2109,7 @@ async fn picker_stage(link: State<'_, GameLink>) -> Result<Option<i64>, String> 
 /// user already chose in the game rather than to a default.
 #[tauri::command]
 async fn picker_switches(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<Option<autopilot::heroes_selection::FightSwitches>, String> {
     let Some(dialog) = autopilot::heroes_selection::open_dialog(&link).await else {
         return Ok(None);
@@ -2091,7 +2120,7 @@ async fn picker_switches(
 /// The full champion roster (raw bridge payload) — team pickers and the
 /// battle-plan builder read names/ids from it.
 #[tauri::command]
-async fn champions_list(link: State<'_, GameLink>) -> Result<serde_json::Value, String> {
+async fn champions_list(link: games::Link) -> Result<serde_json::Value, String> {
     link.champions_raw().await.map_err(appconfig::link_rejection)
 }
 
@@ -2124,9 +2153,7 @@ async fn save_export(
 /// turn meter, stats, skills+cooldowns, status, and buffs/debuffs. Returns
 /// `in_battle: false` when no fight is active. Read-only; poll for updates.
 #[tauri::command]
-async fn battle_state(
-    link: State<'_, GameLink>,
-) -> Result<autopilot::battle::BattleSnapshot, String> {
+async fn battle_state(link: games::Link) -> Result<autopilot::battle::BattleSnapshot, String> {
     let mut snap = autopilot::battle::read(&link).await.map_err(appconfig::link_rejection)?;
     let builds = snap.setup.as_ref().map(|s| s.builds.clone()).unwrap_or_default();
     trackers::decorate(&mut snap, &builds, damage::corpus());
@@ -2138,9 +2165,7 @@ async fn battle_state(
 /// `battle_state`: it is 27+ extra reads that only Chimera has any use for,
 /// and the snapshot is polled every turn.
 #[tauri::command]
-async fn battle_trials(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::battle::TrialView>, String> {
+async fn battle_trials(link: games::Link) -> Result<Vec<autopilot::battle::TrialView>, String> {
     Ok(autopilot::battle::read_trials(&link).await)
 }
 
@@ -2148,7 +2173,7 @@ async fn battle_trials(
 /// it (markup kept). Static text: it answers outside a fight too.
 #[tauri::command]
 async fn trial_texts(
-    link: State<'_, GameLink>,
+    link: games::Link,
     ids: Vec<i64>,
 ) -> Result<std::collections::HashMap<i64, String>, String> {
     Ok(autopilot::battle::trial_texts(&link, &ids).await.into_iter().collect())
@@ -2158,9 +2183,7 @@ async fn trial_texts(
 /// in-game Auto flag, turn counter, the acting champ's castable skills.
 /// Read-only — the half-auto loop polls this.
 #[tauri::command]
-async fn battle_hud_input(
-    link: State<'_, GameLink>,
-) -> Result<autopilot::battle_drive::HudInput, String> {
+async fn battle_hud_input(link: games::Link) -> Result<autopilot::battle_drive::HudInput, String> {
     autopilot::battle_drive::hud_input(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -2169,7 +2192,7 @@ async fn battle_hud_input(
 /// come or go polls. Read-only. An error when the game did not answer, so a
 /// wait for the battle to GO can tell a freeze from an ending.
 #[tauri::command]
-async fn battle_on_screen(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn battle_on_screen(link: games::Link) -> Result<bool, String> {
     link.battle_on_screen_read().await.map_err(appconfig::link_rejection)
 }
 
@@ -2178,7 +2201,7 @@ async fn battle_on_screen(link: State<'_, GameLink>) -> Result<bool, String> {
 /// (`GameLink::match_on_screen_read`). What a routine waits on before it
 /// touches the screen. Read-only. An error when the game did not answer.
 #[tauri::command]
-async fn match_on_screen(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn match_on_screen(link: games::Link) -> Result<bool, String> {
     link.match_on_screen_read().await.map_err(appconfig::link_rejection)
 }
 
@@ -2186,7 +2209,7 @@ async fn match_on_screen(link: State<'_, GameLink>) -> Result<bool, String> {
 /// known to be over: it has no HUD, and some (the Demon Lord's) play an
 /// overlay on their own timers before the result comes. Read-only.
 #[tauri::command]
-async fn battle_result_up(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn battle_result_up(link: games::Link) -> Result<bool, String> {
     Ok(autopilot::dungeon::finish_up(&link).await
         || autopilot::dungeon::quick_result_up(&link).await)
 }
@@ -2196,14 +2219,14 @@ async fn battle_result_up(link: State<'_, GameLink>) -> Result<bool, String> {
 /// True when Auto had to be turned off. Only ever
 /// called from an explicit user action.
 #[tauri::command]
-async fn battle_auto_off(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn battle_auto_off(link: games::Link) -> Result<bool, String> {
     autopilot::battle_drive::ensure_manual(&link).await.map_err(appconfig::link_rejection)
 }
 
 /// WRITE PATH: turns the running fight's Auto back ON — Resume of a run
 /// whose Auto battle Pause handed to the player. True when it had to.
 #[tauri::command]
-async fn battle_auto_on(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn battle_auto_on(link: games::Link) -> Result<bool, String> {
     autopilot::battle_drive::ensure_auto(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -2211,7 +2234,7 @@ async fn battle_auto_on(link: State<'_, GameLink>) -> Result<bool, String> {
 /// turn cap — the battle runner, while it drives the fight. `false` when
 /// that pause is not up; the player's own pause is never pressed.
 #[tauri::command]
-async fn battle_resume_turn_limit(link: State<'_, GameLink>) -> Result<bool, String> {
+async fn battle_resume_turn_limit(link: games::Link) -> Result<bool, String> {
     autopilot::battle_drive::resume_turn_limit(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -2219,7 +2242,7 @@ async fn battle_resume_turn_limit(link: State<'_, GameLink>) -> Result<bool, Str
 /// Auto OFF). Only ever called from an explicit user action (Apply buttons).
 #[tauri::command]
 async fn battle_flick_auto(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<autopilot::battle_drive::FlickReport, String> {
     autopilot::battle_drive::flick_auto(&link).await.map_err(appconfig::link_rejection)
 }
@@ -2230,7 +2253,7 @@ async fn battle_flick_auto(
 /// says what actually happened; callers fall back to the flick on a miss.
 #[tauri::command]
 async fn battle_cast(
-    link: State<'_, GameLink>,
+    link: games::Link,
     kit_index: i64,
     skill_type_id: i64,
     target_hero_id: i64,
@@ -2252,7 +2275,7 @@ async fn battle_cast(
 /// ever runs off a skill priority the user authored.
 #[tauri::command]
 async fn battle_give_up(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<autopilot::battle_drive::GiveUpReport, String> {
     autopilot::battle_drive::give_up(&link).await.map_err(appconfig::link_rejection)
 }
@@ -2260,9 +2283,7 @@ async fn battle_give_up(
 /// The complete recorded action timeline of the current fight (every turn's
 /// action: caster, skill, target). Read on demand, not per poll.
 #[tauri::command]
-async fn battle_log(
-    link: State<'_, GameLink>,
-) -> Result<Vec<autopilot::battle::BattleAction>, String> {
+async fn battle_log(link: games::Link) -> Result<Vec<autopilot::battle::BattleAction>, String> {
     autopilot::battle::read_log(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -2271,7 +2292,7 @@ async fn battle_log(
 /// for the detail panel's Loadout tab.
 #[tauri::command]
 async fn battle_bonuses(
-    link: State<'_, GameLink>,
+    link: games::Link,
     team_index: usize,
     slot: usize,
 ) -> Result<std::collections::BTreeMap<String, autopilot::battle::BonusContribution>, String> {
@@ -2728,7 +2749,7 @@ fn skill_slots() -> &'static std::collections::HashMap<i64, (i64, i64, i64)> {
 /// `kind` is one of the `appconfig::ICON_KIND_*` kinds.
 #[tauri::command]
 async fn icon(
-    link: State<'_, GameLink>,
+    link: games::Link,
     cache: State<'_, std::sync::Arc<IconCache>>,
     kind: String,
     id: String,
@@ -2949,7 +2970,7 @@ async fn art_from_game(
 /// may not be loaded), exactly like [`icon`] returning `None`.
 #[tauri::command]
 async fn icons(
-    link: State<'_, GameLink>,
+    link: games::Link,
     cache: State<'_, std::sync::Arc<IconCache>>,
     kind: String,
     ids: Vec<String>,
@@ -3037,7 +3058,7 @@ async fn warm_effect_icons(link: GameLink, cache: std::sync::Arc<IconCache>) {
 /// asked only for ids no session has ever resolved.
 #[tauri::command]
 async fn artifact_icon_names(
-    link: State<'_, GameLink>,
+    link: games::Link,
     cache: State<'_, std::sync::Arc<IconCache>>,
     ids: Vec<i64>,
 ) -> Result<std::collections::HashMap<String, Option<String>>, String> {
@@ -3098,7 +3119,7 @@ async fn artifact_icon_names(
 /// per game version; the caller caches it for the session.
 #[tauri::command]
 async fn marker_names(
-    link: State<'_, GameLink>,
+    link: games::Link,
 ) -> Result<std::collections::HashMap<String, String>, String> {
     let value = link.marker_names().await.map_err(appconfig::link_rejection)?;
     let mut out = std::collections::HashMap::new();
@@ -3175,8 +3196,10 @@ impl RunningFeed {
 /// boot-time start and a later Settings change.
 fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
     use tauri::{Emitter, Manager};
-    let link = app.state::<GameLink>().inner().clone();
+    // One creator, one feed: it serves the main window's game.
+    let link = app.state::<games::Games>().of_window(MAIN_WINDOW);
     let enrich_link = link.clone();
+    let select_link = link.clone();
     let select_app = app.clone();
     let store_app = app.clone();
     let usage_app = app.clone();
@@ -3215,7 +3238,7 @@ fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
         // The creator does not accept a selection in return, so this is
         // deliberately one-way and cannot feed back a loop.
         .on_select(std::sync::Arc::new(move |selection: sfclink::server::SfcSelection| {
-            let _ = select_app.emit(SFC_SELECT_EVENT, selection);
+            games::tell(&select_app, &select_link, SFC_SELECT_EVENT, selection);
         }))
         // Uploads land in the store the command layer reads.
         .verdicts(verdicts)
@@ -3410,7 +3433,7 @@ async fn sfc_gear(
 #[tauri::command]
 async fn sfc_verdicts(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: State<'_, store::Store>,
     verdicts: State<'_, SfcVerdictState>,
     account_id: Option<String>,
@@ -3514,7 +3537,7 @@ async fn sfc_verdicts(
 #[tauri::command]
 async fn sfc_improvement_chances(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: State<'_, store::Store>,
     verdicts: State<'_, SfcVerdictState>,
     account_id: Option<String>,
@@ -3614,7 +3637,7 @@ fn sfc_endpoint(port: u16) -> String {
 #[tauri::command]
 async fn sfc_frame(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: games::Link,
     account: State<'_, store::Store>,
     cfg: State<'_, ConfigState>,
     feeds: State<'_, SfcFeedTask>,
@@ -4135,9 +4158,11 @@ async fn read_finish_verdict(
 /// config when a fight starts, and that is the ONLY moment older fights are
 /// dropped — never when the Settings number is edited (it autosaves per
 /// keystroke, so "100" typed digit by digit passes through 1 and 10).
+#[derive(Default)]
 pub(crate) struct RecorderData {
     pub(crate) fights: Vec<Fight>,
 }
+#[derive(Default)]
 pub(crate) struct RecorderStore(pub(crate) std::sync::Arc<Mutex<RecorderData>>);
 
 /// Whether a fight is running right now, published by the recorder loop (which
@@ -4311,7 +4336,6 @@ async fn battle_recorder_loop(
     archive_dir: Option<std::path::PathBuf>,
     battle_flag: std::sync::Arc<BattleFlag>,
 ) {
-    use tauri::Emitter;
     let mut last_turn: i64 = -1;
     let mut in_fight = false;
     // The live fight's identity — its start time, set when the fight begins.
@@ -4361,11 +4385,17 @@ async fn battle_recorder_loop(
             // only the published flag falls back to the safe answer.
             Err(_) => {
                 battle_flag.0.store(false, std::sync::atomic::Ordering::Relaxed);
-                learned::game_gone();
-                game_names::game_gone();
+                // What they read is the same in every game: over only when
+                // the last one is gone, or a closed game would have it read
+                // again and again off the one still open.
+                if !app.state::<games::Games>().answered(&link, false) {
+                    learned::game_gone();
+                    game_names::game_gone();
+                }
                 continue;
             }
         };
+        app.state::<games::Games>().answered(&link, true);
         // The game's own pause screen hides the HUD, yet the fight runs on
         // behind it — near its turn cap the game raises it by itself, and
         // Continue resumes the SAME fight. Ending the capture there split
@@ -4569,13 +4599,13 @@ async fn battle_recorder_loop(
                                 // The row moved from memory to disk and grew
                                 // its outcome; a list showing either source
                                 // re-reads.
-                                let _ = done.emit(FIGHT_CHANGED_EVENT, ());
+                                games::tell(&done, &finish_link, FIGHT_CHANGED_EVENT, ());
                             });
                         }
                         // No archive write will announce it, and a dropped
                         // try must leave the lists drawn from memory.
                         None => {
-                            let _ = app_for_archive.emit(FIGHT_CHANGED_EVENT, ());
+                            games::tell(&app_for_archive, &finish_link, FIGHT_CHANGED_EVENT, ());
                         }
                     }
                 });
@@ -4592,10 +4622,10 @@ async fn battle_recorder_loop(
             // SQLite and parses it, and every other holder of the recorder
             // mutex (the fight list, a timeline read, a snapshot) would wait
             // on that parse. The answer is about this instant either way.
-            let ally_gear = ally_gear_at_start(&app);
+            let ally_gear = ally_gear_at_start(&app, &link);
             let account = {
                 use tauri::Manager;
-                app.try_state::<store::Store>().and_then(|s| s.most_recent_account())
+                app.try_state::<store::Store>().and_then(|s| games::account_or_recent(&link, &s))
             };
             let mut d = store.lock().unwrap();
             fight_started_ms = now_ms();
@@ -4790,7 +4820,7 @@ async fn battle_recorder_loop(
                     },
                 );
                 if first {
-                    let _ = app.emit(FIGHT_CHANGED_EVENT, ());
+                    games::tell(&app, &link, FIGHT_CHANGED_EVENT, ());
                 }
                 // Open the next window AT ONCE, so the champion whose turn it
                 // is has a row while still choosing
@@ -5015,13 +5045,13 @@ fn claim_once<'a, U, C, K: Ord>(
 /// Quiet, like every bonus the recorder collects in passing: no store, no
 /// account, no roster or unparseable rows all mean an empty list, never a
 /// disturbed fight.
-fn ally_gear_at_start(app: &tauri::AppHandle) -> Vec<RosterCopy> {
+fn ally_gear_at_start(app: &tauri::AppHandle, link: &GameLink) -> Vec<RosterCopy> {
     use tauri::Manager;
     let mut out = Vec::new();
     let Some(store) = app.try_state::<store::Store>() else {
         return out;
     };
-    let Some(account) = store.most_recent_account() else {
+    let Some(account) = games::account_or_recent(link, &store) else {
         return out;
     };
     let roster = sfclink::server::roster_rows(&store.family_value(&account, store::ROSTER_FAMILY));
@@ -5582,7 +5612,7 @@ async fn board_observations(
 #[tauri::command]
 async fn fight_archive_digest(
     archive: State<'_, FightArchive>,
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     key: String,
 ) -> Result<fightarchive::FightDigest, String> {
     {
@@ -5612,7 +5642,7 @@ async fn fight_archive_digest(
 #[tauri::command]
 async fn fight_archive_open(
     archive: State<'_, FightArchive>,
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     key: String,
 ) -> Result<usize, String> {
     // MEMORY FIRST, by the key the lists hand out (`fight_digest` builds it the
@@ -5674,13 +5704,13 @@ fn hold_past_fight(d: &mut RecorderData, fight: Fight) -> Option<usize> {
 /// from its own polling, so the UI can back off during combat without adding
 /// the very traffic it is trying to avoid. Cheap enough to ask often.
 #[tauri::command]
-fn in_battle(battle: State<'_, std::sync::Arc<BattleFlag>>) -> bool {
+fn in_battle(battle: games::OfGame<BattleFlag>) -> bool {
     battle.in_battle()
 }
 
 /// The recorded fights (oldest first) for the fight selector.
 #[tauri::command(async)]
-fn recorder_fights(rec: State<'_, RecorderStore>) -> Vec<FightMeta> {
+fn recorder_fights(rec: games::OfGame<RecorderStore>) -> Vec<FightMeta> {
     rec.0.lock().unwrap().fights.iter().enumerate().map(|(index, f)| fight_meta(index, f)).collect()
 }
 
@@ -5692,7 +5722,7 @@ fn recorder_fights(rec: State<'_, RecorderStore>) -> Vec<FightMeta> {
 /// 2000 turns) rode along on every poll of every fight held.
 #[tauri::command(async)]
 fn recorder_decisions(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
 ) -> std::collections::BTreeMap<i64, Decision> {
     rec.0.lock().unwrap().fights.get(fight).map(|f| f.decisions.clone()).unwrap_or_default()
@@ -5730,7 +5760,7 @@ fn fight_meta(index: usize, f: &Fight) -> FightMeta {
 /// A fight with no turns yet is skipped: it has no champions to offer, so it
 /// would be a row that cannot be picked.
 #[tauri::command]
-fn recorder_digests(rec: State<'_, RecorderStore>) -> Vec<fightarchive::FightDigest> {
+fn recorder_digests(rec: games::OfGame<RecorderStore>) -> Vec<fightarchive::FightDigest> {
     recorder_digests_of(&rec)
 }
 
@@ -5781,8 +5811,8 @@ pub(crate) fn recorder_digests_of(rec: &RecorderStore) -> Vec<fightarchive::Figh
 /// fight that makes no decisions at all.
 #[tauri::command]
 fn recorder_tag(
-    rec: State<'_, RecorderStore>,
-    battle: State<'_, std::sync::Arc<BattleFlag>>,
+    rec: games::OfGame<RecorderStore>,
+    battle: games::OfGame<BattleFlag>,
     team_id: Option<String>,
     decisions: Option<std::collections::BTreeMap<i64, Decision>>,
     farm_run_id: Option<String>,
@@ -5807,7 +5837,7 @@ fn recorder_tag(
 /// The captured turn timeline (metadata only) of fight `fight`.
 #[tauri::command(async)]
 fn recorder_timeline(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
     from: Option<usize>,
 ) -> Vec<TurnMeta> {
@@ -5880,7 +5910,7 @@ fn timeline_of(f: &Fight, from: usize) -> Vec<TurnMeta> {
 /// The full snapshot at turn `index` of fight `fight`.
 #[tauri::command]
 fn recorder_snapshot(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
     index: usize,
 ) -> Option<autopilot::battle::BattleSnapshot> {
@@ -5891,7 +5921,7 @@ fn recorder_snapshot(
 /// who cast which skill on whom since the previous snapshot.
 #[tauri::command]
 fn recorder_actions(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
     index: usize,
 ) -> Vec<autopilot::battle::BattleAction> {
@@ -6195,7 +6225,7 @@ fn tick_producer(e: &autopilot::battle::EffectView, heal: bool) -> Option<i64> {
 /// does not grow with them — see `history_rows`.
 #[tauri::command(async)]
 fn recorder_history(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
     from: Option<usize>,
 ) -> Vec<HistoryEntry> {
@@ -6397,7 +6427,7 @@ fn row_sites(f: &Fight) -> Vec<(usize, Option<&autopilot::battle_events::BattleE
 /// the last command.
 #[tauri::command]
 fn recorder_board(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     fight: usize,
     row: usize,
 ) -> Option<autopilot::battle::BattleSnapshot> {
@@ -6484,8 +6514,8 @@ fn board_at(f: &Fight, row: usize) -> Option<autopilot::battle::BattleSnapshot> 
 /// cast, and answers nothing).
 #[tauri::command]
 async fn shadow_estimates(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     attacker: autopilot::battle::UnitView,
     targets: Vec<autopilot::battle::UnitView>,
     skill_type_ids: Option<Vec<i64>>,
@@ -6494,7 +6524,8 @@ async fn shadow_estimates(
     // point in its own record: asked there, it stays open to be topped up
     // (BACKLOG B1a) rather than closed on every turn of ours.
     {
-        let mut guard = SHADOW_SESSION.lock().await;
+        let mine = shadows(&link);
+        let mut guard = mine.session.lock().await;
         let point = guard.as_ref().and_then(|s| s.live_point(&rec));
         if let Some(point) = point {
             let r = session_estimates(
@@ -6539,14 +6570,15 @@ async fn shadow_estimates(
 /// session is cast back to its point afterwards, as it was.
 #[tauri::command]
 async fn shadow_session_estimates(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     session: u64,
     attacker: autopilot::battle::UnitView,
     targets: Vec<autopilot::battle::UnitView>,
     skill_type_ids: Option<Vec<i64>>,
 ) -> Result<Vec<damage::SkillDamage>, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     open_session(&mut guard, session)?;
     session_estimates(&link, &rec, &mut guard, None, &attacker, &targets, skill_type_ids).await
 }
@@ -6649,8 +6681,8 @@ impl MoveOutcome {
 /// all sharing the move's share of the time.
 #[tauri::command]
 async fn shadow_moves(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     session: u64,
     picks: Vec<ShadowPick>,
     max_moves: usize,
@@ -6658,12 +6690,13 @@ async fn shadow_moves(
     own_turns: Option<usize>,
     replies: Option<usize>,
 ) -> Result<Vec<MoveOutcome>, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     let r = open.moves(&link, &rec, &picks, max_moves, budget_ms, own_turns, replies).await;
     // Overtaken: the ask that took over closes the session itself, and
     // keeps the live base doing it.
-    let overtaken = ROLLOUT_GEN.load(std::sync::atomic::Ordering::SeqCst) != session;
+    let overtaken = mine.gen.load(std::sync::atomic::Ordering::SeqCst) != session;
     if let Err(e) = &r {
         if !overtaken {
             log::warn!("shadow moves: {e}");
@@ -7041,20 +7074,32 @@ struct ShadowPick {
     target_owner_id: i64,
 }
 
-/// Which ask of the shadow is the newest. One that is not stops at its next
-/// command: the screen asks again every time the record grows, and a fight
-/// playing itself grows it faster than a play-ahead takes, so without this
-/// the asks queue up behind answers nobody will show.
-static ROLLOUT_GEN: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-/// Raised by `shadow_stop`: the play-ahead in flight stops at its next
-/// command and answers with what it has. Cleared as every session opens,
-/// so a stop pressed with none running is nothing.
-static ROLLOUT_HALT: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// The shadow asks of ONE game ([`GameLink::memory`]).
+#[derive(Default)]
+struct Shadows {
+    /// Which ask of the shadow is the newest. One that is not stops at its
+    /// next command: the screen asks again every time the record grows, and a
+    /// fight playing itself grows it faster than a play-ahead takes, so
+    /// without this the asks queue up behind answers nobody will show.
+    gen: std::sync::atomic::AtomicU64,
+    /// Raised by `shadow_stop`: the play-ahead in flight stops at its next
+    /// command and answers with what it has. Cleared as every session opens,
+    /// so a stop pressed with none running is nothing.
+    halt: std::sync::atomic::AtomicBool,
+    session: tokio::sync::Mutex<Option<ShadowSession>>,
+    /// The live fight's setup kept in the bridge by [`shadow_keep_setup`],
+    /// for copies of it opened after the fight is closed.
+    kept_setup: Mutex<Option<autopilot::battle_shadow::Kept>>,
+}
+
+fn shadows(link: &GameLink) -> std::sync::Arc<Shadows> {
+    link.memory::<Shadows>()
+}
 
 /// Stops the play-ahead in flight; the moves played so far still answer.
 #[tauri::command]
-fn shadow_stop() {
-    ROLLOUT_HALT.store(true, std::sync::atomic::Ordering::SeqCst);
+fn shadow_stop(link: games::Link) {
+    shadows(&link).halt.store(true, std::sync::atomic::Ordering::SeqCst);
 }
 
 /// The state a roll-out starts from once the shadow is cast: the board, the
@@ -7261,7 +7306,7 @@ async fn note_arrivals(
 // ---------------------------------------------------------------------------
 
 struct ShadowSession {
-    _lock: tokio::sync::MutexGuard<'static, ()>,
+    _lock: tokio::sync::OwnedMutexGuard<()>,
     gen: u64,
     run: Rollout,
     ai: autopilot::battle_shadow::Ai,
@@ -7360,14 +7405,11 @@ struct Mark {
     skill_places: std::collections::HashMap<UnitKey, Vec<i64>>,
 }
 
-static SHADOW_SESSION: tokio::sync::Mutex<Option<ShadowSession>> =
-    tokio::sync::Mutex::const_new(None);
-
 /// Drops the open session, if any: its objects go, THEN the lock is
 /// released — a shadow cast under a lock freed first could have its objects
 /// dropped from under it.
 async fn close_shadow_session(link: &GameLink) {
-    let taken = SHADOW_SESSION.lock().await.take();
+    let taken = shadows(link).session.lock().await.take();
     release_shadow_session(link, taken).await;
 }
 
@@ -7394,10 +7436,10 @@ const SHADOW_LOCK_RETRY: std::time::Duration = std::time::Duration::from_millis(
 /// good — and an asker that closed once and then simply waited sat behind it.
 /// So the wait is bounded and the close is tried again; a one-shot ask that
 /// holds the lock has no session, and is waited out as before.
-async fn take_shadow(link: &GameLink) -> tokio::sync::MutexGuard<'static, ()> {
+async fn take_shadow(link: &GameLink) -> tokio::sync::OwnedMutexGuard<()> {
     loop {
         close_shadow_session(link).await;
-        let lock = autopilot::battle_shadow::LOCK.lock();
+        let lock = autopilot::battle_shadow::lock(link).lock_owned();
         if let Ok(guard) = tokio::time::timeout(SHADOW_LOCK_RETRY, lock).await {
             return guard;
         }
@@ -7581,11 +7623,11 @@ impl ShadowSession {
             if self.run.moves() - from >= limit {
                 break;
             }
-            if ROLLOUT_GEN.load(Ordering::SeqCst) != self.gen {
+            if shadows(link).gen.load(Ordering::SeqCst) != self.gen {
                 stop = "overtaken";
                 break;
             }
-            if ROLLOUT_HALT.load(Ordering::SeqCst) {
+            if shadows(link).halt.load(Ordering::SeqCst) {
                 stop = "stopped";
                 break;
             }
@@ -7716,19 +7758,14 @@ impl ShadowSession {
     }
 }
 
-/// The live fight's setup kept in the bridge by [`shadow_keep_setup`], for
-/// copies of it opened after the fight is closed.
-static KEPT_SETUP: std::sync::Mutex<Option<autopilot::battle_shadow::Kept>> =
-    std::sync::Mutex::new(None);
-
 /// Keeps the running fight's setup, so [`shadow_open`] with `kept` builds
 /// copies of the fight from its first turn once it is closed — no move is
 /// played in the fight itself. Answers its turn cap.
 #[tauri::command]
-async fn shadow_keep_setup(link: State<'_, GameLink>) -> Result<i64, String> {
+async fn shadow_keep_setup(link: games::Link) -> Result<i64, String> {
     let kept =
         autopilot::battle_shadow::keep_setup(&link).await.map_err(appconfig::link_rejection)?;
-    *KEPT_SETUP.lock().unwrap() = Some(kept);
+    *shadows(&link).kept_setup.lock().unwrap() = Some(kept);
     Ok(kept.max_turns)
 }
 
@@ -7740,33 +7777,35 @@ async fn shadow_keep_setup(link: State<'_, GameLink>) -> Result<i64, String> {
 /// opens only where nothing else holds the shadow.
 #[tauri::command]
 async fn shadow_open(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     kept: Option<bool>,
     if_idle: Option<bool>,
 ) -> Result<ShadowStand, String> {
     use autopilot::battle_shadow as sh;
     use std::sync::atomic::Ordering;
+    let mine = shadows(&link);
     // An ask that must never take the shadow from another (BEST searching
     // ahead): refused while a session is open or an ask holds the shadow —
     // a session busy with an ask counts as held, never waited on.
     if if_idle == Some(true)
-        && (SHADOW_SESSION.try_lock().map_or(true, |s| s.is_some()) || sh::LOCK.try_lock().is_err())
+        && (mine.session.try_lock().map_or(true, |s| s.is_some())
+            || sh::lock(&link).try_lock().is_err())
     {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
     }
     // The generation moves FIRST: an advance in
     // flight on the session before sees it and hands its session back at
     // its next move, rather than this open waiting out a whole play-ahead.
-    let gen = ROLLOUT_GEN.fetch_add(1, Ordering::SeqCst) + 1;
+    let gen = mine.gen.fetch_add(1, Ordering::SeqCst) + 1;
     let lock = take_shadow(&link).await;
-    if ROLLOUT_GEN.load(Ordering::SeqCst) != gen {
+    if mine.gen.load(Ordering::SeqCst) != gen {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
     }
-    ROLLOUT_HALT.store(false, Ordering::SeqCst);
-    let keep = || ROLLOUT_GEN.load(Ordering::SeqCst) == gen && !ROLLOUT_HALT.load(Ordering::SeqCst);
+    mine.halt.store(false, Ordering::SeqCst);
+    let keep = || mine.gen.load(Ordering::SeqCst) == gen && !mine.halt.load(Ordering::SeqCst);
     let shadow = if kept == Some(true) {
-        let kept = (*KEPT_SETUP.lock().unwrap())
+        let kept = (*shadows(&link).kept_setup.lock().unwrap())
             .ok_or_else(|| err_msg(app_messages::SHADOW_NO_KEPT_SETUP))?;
         sh::cast_kept(&link, kept).await
     } else {
@@ -7811,7 +7850,7 @@ async fn shadow_open(
     // Nothing is played yet: an advance with no word would play one move.
     match session.stand(&link).await {
         Ok(stand) => {
-            *SHADOW_SESSION.lock().await = Some(session);
+            *mine.session.lock().await = Some(session);
             Ok(stand)
         }
         Err(e) => {
@@ -8053,7 +8092,7 @@ impl ShadowSession {
             }
             // Another ask took the shadow (the live turn came, while BEST
             // searched ahead): it waits on this one, so this one stops.
-            if ROLLOUT_GEN.load(std::sync::atomic::Ordering::SeqCst) != self.gen {
+            if shadows(link).gen.load(std::sync::atomic::Ordering::SeqCst) != self.gen {
                 return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
             }
             let Some(up) = up else { break "end" };
@@ -8266,8 +8305,8 @@ impl ShadowSession {
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
 async fn shadow_advance(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     session: u64,
     pick: Option<ShadowPick>,
     limit: usize,
@@ -8276,21 +8315,22 @@ async fn shadow_advance(
     enemy: Option<ShadowPick>,
     quick: Option<bool>,
 ) -> Result<ShadowStand, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     use std::sync::atomic::Ordering;
-    if ROLLOUT_GEN.load(Ordering::SeqCst) != open.gen {
+    if mine.gen.load(Ordering::SeqCst) != open.gen {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
     }
     if resume == Some(true) {
-        ROLLOUT_HALT.store(false, Ordering::SeqCst);
+        mine.halt.store(false, Ordering::SeqCst);
         return open.stand(&link).await;
     }
     // STOPPED is not overtaken: the user's Stop is a pause, and the moves
     // played so far are the answer. The flag usually lands BETWEEN two
     // advances (the plan is deciding in the frontend), and answering that
     // with an error threw the whole list away.
-    if ROLLOUT_HALT.load(Ordering::SeqCst) {
+    if mine.halt.load(Ordering::SeqCst) {
         return Ok(open.halted());
     }
     let r = open
@@ -8322,19 +8362,20 @@ async fn shadow_advance(
 /// board.
 #[tauri::command]
 async fn shadow_try(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     session: u64,
     mark: usize,
     pick: ShadowPick,
 ) -> Result<ShadowStand, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     use std::sync::atomic::Ordering;
-    if ROLLOUT_GEN.load(Ordering::SeqCst) != open.gen {
+    if mine.gen.load(Ordering::SeqCst) != open.gen {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
     }
-    if ROLLOUT_HALT.load(Ordering::SeqCst) {
+    if mine.halt.load(Ordering::SeqCst) {
         return Ok(open.halted());
     }
     let Some(m) = open.marks.get(mark).filter(|m| !m.dropped()) else {
@@ -8404,8 +8445,8 @@ fn has_skills(s: &autopilot::battle::BattleSnapshot) -> bool {
 /// places are not known, every pick goes that way.
 #[tauri::command]
 async fn shadow_try_many(
-    link: State<'_, GameLink>,
-    rec: State<'_, RecorderStore>,
+    link: games::Link,
+    rec: games::OfGame<RecorderStore>,
     session: u64,
     mark: usize,
     picks: Vec<ShadowPick>,
@@ -8414,12 +8455,13 @@ async fn shadow_try_many(
 ) -> Result<ShadowTries, String> {
     use autopilot::battle_shadow as sh;
     use std::sync::atomic::Ordering;
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
-    if ROLLOUT_GEN.load(Ordering::SeqCst) != open.gen {
+    if mine.gen.load(Ordering::SeqCst) != open.gen {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
     }
-    if ROLLOUT_HALT.load(Ordering::SeqCst) {
+    if mine.halt.load(Ordering::SeqCst) {
         let stands = picks.iter().map(|_| open.halted()).collect();
         let first = first.map(|_| open.halted());
         return Ok(ShadowTries { first, mark: None, stands, at: picks.len().saturating_sub(1) });
@@ -8773,8 +8815,9 @@ impl ShadowSession {
 /// Closes the shadow `session` names, if it is still the open one — a
 /// caller overtaken meanwhile closes nothing. Safe with none open.
 #[tauri::command]
-async fn shadow_close(link: State<'_, GameLink>, session: u64) -> Result<(), String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+async fn shadow_close(link: games::Link, session: u64) -> Result<(), String> {
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     if guard.as_ref().is_some_and(|s| s.gen == session) {
         release_shadow_session(&link, guard.take()).await;
     }
@@ -8786,11 +8829,12 @@ async fn shadow_close(link: State<'_, GameLink>, session: u64) -> Result<(), Str
 /// AI's own. Empty where a unit of ours is up or the fight is over.
 #[tauri::command]
 async fn shadow_replies(
-    link: State<'_, GameLink>,
+    link: games::Link,
     session: u64,
     cap: usize,
 ) -> Result<Vec<ShadowPick>, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     let board = open.run.last.clone();
     let Some(up) = board.active().filter(|u| !u.is_player && !board.over()).cloned() else {
@@ -8820,7 +8864,7 @@ fn shadow_share_turn_statistics(on: bool) {
 /// The game's frame cap lifted for `ms` while BEST searches (0 = given
 /// back): see `gamelink::GameLink::frame_cap`.
 #[tauri::command]
-async fn game_uncap(link: State<'_, GameLink>, ms: u32) -> Result<serde_json::Value, String> {
+async fn game_uncap(link: games::Link, ms: u32) -> Result<serde_json::Value, String> {
     link.frame_cap(ms).await.map_err(appconfig::link_rejection)
 }
 
@@ -8828,8 +8872,9 @@ async fn game_uncap(link: State<'_, GameLink>, ms: u32) -> Result<serde_json::Va
 /// [`shadow_restore`]: BEST plays each move it tries on from here by the
 /// plan, and starts the next one from the same point. Answers the mark.
 #[tauri::command]
-async fn shadow_mark(link: State<'_, GameLink>, session: u64) -> Result<usize, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+async fn shadow_mark(link: games::Link, session: u64) -> Result<usize, String> {
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     let tag = open.next_mark_tag();
     autopilot::battle_shadow::keep_point_as(&link, &tag)
@@ -8848,14 +8893,15 @@ async fn shadow_mark(link: State<'_, GameLink>, session: u64) -> Result<usize, S
 /// move it tried.
 #[tauri::command]
 async fn shadow_restore(
-    link: State<'_, GameLink>,
+    link: games::Link,
     session: u64,
     mark: usize,
     keep: bool,
     keep_later: bool,
     bare: bool,
 ) -> Result<Option<ShadowStand>, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     let Some(m) = open.marks.get(mark).filter(|m| !m.dropped()) else {
         return Err(err_msg(app_messages::PLAY_AHEAD_STALE));
@@ -8889,12 +8935,9 @@ async fn shadow_restore(
 /// numbers; a released one is stale to [`shadow_restore`]. One not held (or
 /// released already) is nothing.
 #[tauri::command]
-async fn shadow_unmark(
-    link: State<'_, GameLink>,
-    session: u64,
-    marks: Vec<usize>,
-) -> Result<(), String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+async fn shadow_unmark(link: games::Link, session: u64, marks: Vec<usize>) -> Result<(), String> {
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     let open = open_session(&mut guard, session)?;
     let mut ops = Vec::new();
     for &i in &marks {
@@ -8914,10 +8957,11 @@ async fn shadow_unmark(
 /// (`board_value::read`); none between waves.
 #[tauri::command]
 async fn shadow_board(
-    link: State<'_, GameLink>,
+    link: games::Link,
     session: u64,
 ) -> Result<Option<autopilot::board_value::Board>, String> {
-    let mut guard = SHADOW_SESSION.lock().await;
+    let mine = shadows(&link);
+    let mut guard = mine.session.lock().await;
     open_session(&mut guard, session)?;
     let snap =
         autopilot::battle_shadow::snapshot(&link).await.map_err(appconfig::link_rejection)?;
@@ -9721,7 +9765,7 @@ fn units_of(s: &autopilot::battle::BattleSnapshot) -> Vec<(bool, autopilot::batt
 /// Exports a recorded fight as a self-contained JSON string (reloadable on any
 /// PC — snapshots carry their own names/values). The UI downloads it to a file.
 #[tauri::command]
-fn recorder_export(rec: State<'_, RecorderStore>, fight: usize) -> Result<String, String> {
+fn recorder_export(rec: games::OfGame<RecorderStore>, fight: usize) -> Result<String, String> {
     let d = rec.0.lock().unwrap();
     let f = d.fights.get(fight).ok_or_else(|| err_msg(app_messages::RECORDED_BATTLE_GONE))?;
     serde_json::to_string(f).map_err(appconfig::internal)
@@ -9738,7 +9782,7 @@ const MAX_IMPORTED_FIGHT: u64 = 1 << 30;
 /// a long battle takes seconds to unpack and read.
 #[tauri::command(async)]
 fn recorder_import(
-    rec: State<'_, RecorderStore>,
+    rec: games::OfGame<RecorderStore>,
     data: String,
     packed: Option<bool>,
 ) -> Result<usize, String> {
@@ -10116,19 +10160,10 @@ pub fn run() {
 
             // Bridge client on the configured port. A bridge left running by
             // a previous session may be on a neighbouring port (the
-            // configured one having been taken at the time), so adopt one if
-            // it is already listening — every clone follows, including the
-            // recorder loop below.
+            // configured one having been taken at the time), and more than one
+            // may run: `games::look_loop` below finds them.
             let link = GameLink::new(format!("http://localhost:{bridge_port}"));
-            {
-                let link = link.clone();
-                tauri::async_runtime::spawn(async move {
-                    if let Some(port) = gamelink::ports::discover(bridge_port).await {
-                        link.set_port(port);
-                    }
-                });
-            }
-            app.manage(link.clone());
+            app.manage(games::Games::new(link.clone()));
             app.manage(pictures::Pictures::default());
             let config = std::sync::Arc::new(Mutex::new(config));
             app.manage(ConfigState { path, config: config.clone() });
@@ -10256,7 +10291,6 @@ pub fn run() {
             // or rebind it — `sfc_feed_apply` is the one place that does so,
             // at boot and after every config save alike.
             app.manage(SfcFeedTask(tokio::sync::Mutex::new(None)));
-            app.manage(SellTab(tokio::sync::Mutex::new(None)));
             {
                 let handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
@@ -10270,35 +10304,6 @@ pub fn run() {
                 });
             }
 
-            // Battle recorder: keeps the last `recorder.max_fights` fights, read
-            // live off the shared config at every new fight.
-            let store = std::sync::Arc::new(Mutex::new(RecorderData { fights: Vec::new() }));
-            app.manage(RecorderStore(store.clone()));
-            // Published by the loop, read by the sync so its bulk reads stay
-            // off the client while a fight is on.
-            let battle_flag = std::sync::Arc::new(BattleFlag::default());
-            app.manage(battle_flag.clone());
-            // The Summons page's watch: counts the account's summons.
-            tauri::async_runtime::spawn(summons::watch_loop(
-                link.clone(),
-                app.handle().clone(),
-                battle_flag.clone(),
-            ));
-            tauri::async_runtime::spawn(battle_recorder_loop(
-                link,
-                store,
-                config,
-                icon_cache,
-                // The persistent store is managed a few lines below, so the
-                // loop resolves it through the handle rather than taking it
-                // now — it only needs it once a fight actually starts.
-                app.handle().clone(),
-                // Where finished fights are archived. `None` (no app-data dir)
-                // simply means no archive — a capture must never fail a fight.
-                fight_archive_dir.clone(),
-                battle_flag,
-            ));
-
             // Per-account store (index.db) — vault, champions, oracle
             // captures, builds and optimizer settings; offline reopen.
             match store::Store::open(&dir.join("index.db")) {
@@ -10307,14 +10312,18 @@ pub fn run() {
                     // Results seen reset the run's tally: its last battles
                     // are counted first, whoever sees them.
                     let handle = app.handle().clone();
-                    autopilot::background::on_results(Box::new(move |run, heroes| {
+                    autopilot::background::on_results(Box::new(move |link, run, heroes| {
                         if let Some(store) = handle.try_state::<store::Store>() {
-                            settle_usage(&store, run, heroes);
+                            settle_usage(link, &store, run, heroes);
                         }
                     }));
                 }
                 Err(e) => log::error!("account store unavailable: {e}"),
             }
+            // Each game's battle recorder and summon counter; further games
+            // get theirs as they are found.
+            watch_game(app.handle(), &link);
+            tauri::async_runtime::spawn(games::look_loop(app.handle().clone()));
             place_moved_config(app.handle(), moved);
             sfc_verdicts.attach(std::sync::Arc::new(sellfile_shelf::StoreShelf::new(
                 app.handle().clone(),
@@ -10405,7 +10414,6 @@ pub fn run() {
 
             Ok(())
         })
-        .manage(BridgeWatch::default())
         .manage(optimizer_cmd::OptimizerState::default())
         .manage(agent::AgentState::default())
         .manage(model3d::ModelLibrary::default())

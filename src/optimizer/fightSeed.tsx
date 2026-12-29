@@ -17,7 +17,7 @@ import Divider from "@mui/material/Divider";
 import HourglassEmptyRounded from "@mui/icons-material/HourglassEmptyRounded";
 import SaveRounded from "@mui/icons-material/SaveRounded";
 import ScheduleRounded from "@mui/icons-material/ScheduleRounded";
-import { api, FIGHT_CHANGED_EVENT, type FightDigest, type RosterChamp } from "../api";
+import { api, FIGHT_CHANGED_EVENT, listenHere, type FightDigest, type RosterChamp } from "../api";
 import { fightIsTeams, type FightTeamFilter } from "../teamFight";
 import {
   BossMark,
@@ -32,7 +32,6 @@ import {
 import { FightDigestRow, groupFights, matchesFight, useFightFaces } from "../fightArchive";
 import { FaceStrip } from "../rosterPicker";
 import { ownSourceOf } from "../faceCard";
-import { listen } from "@tauri-apps/api/event";
 import { useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useFold, useT } from "../i18n";
 import {
@@ -163,7 +162,7 @@ function subscribeFightEpoch(onChange: () => void): () => void {
     epochListening = true;
     // Module lifetime: the count must keep up even while no list is mounted,
     // or a list mounted later would be handed a pre-change read.
-    listen(FIGHT_CHANGED_EVENT, () => {
+    listenHere(FIGHT_CHANGED_EVENT, () => {
       fightEpoch += 1;
       for (const s of epochSubscribers) s();
     }).catch(() => {

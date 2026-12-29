@@ -16,7 +16,6 @@ use gamelink::surface::{surface, Charged};
 use gamelink::GameLink;
 use serde::Serialize;
 use std::sync::atomic::{AtomicU64, Ordering};
-use tauri::State;
 
 /// Opens the screen a fight starts from — the dungeon region, the named clan
 /// boss, the arena — and says what is left to do by hand.
@@ -40,7 +39,7 @@ pub(crate) async fn open_place_detail(
     // Nothing below runs over a battle or a Live Arena match: the result
     // and background screens it handles would be pressed over the player's.
     link.refuse_over_battle("openPlace").await.map_err(appconfig::link_rejection)?;
-    let mark = STOP_LEFT_RESULT.load(Ordering::SeqCst);
+    let mark = link.memory::<StopMark>().left.load(Ordering::SeqCst);
     if mark == 0
         && autopilot::dungeon::unsaved_finish_up(link).await.map_err(appconfig::link_rejection)?
     {
@@ -50,7 +49,7 @@ pub(crate) async fn open_place_detail(
     // Taken only once it is left: a leave that failed keeps the mark, so a
     // second try is not refused over the Stop's own result. Only THIS mark:
     // a Stop that landed meanwhile keeps its own.
-    take_stop_mark(mark);
+    take_stop_mark(link, mark);
     // A finished background run blocks every press until its results are
     // seen (SSOT `keyLegs.background._resultsComment`) — also one the user
     // started.
@@ -402,7 +401,7 @@ async fn forest_open(
 /// message when something blocks it. None when no Grim Forest picker is open.
 #[tauri::command]
 pub async fn grim_forest_draw(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     difficulty: String,
 ) -> Result<Option<Vec<i64>>, String> {
     drawn_reply(autopilot::grim_forest::draw(&link).await, &difficulty)
@@ -413,7 +412,7 @@ pub async fn grim_forest_draw(
 /// (`autopilot::grim_forest::goblins`). None when the forest will not read.
 #[tauri::command]
 pub async fn grim_forest_goblins(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     difficulty: String,
     slots: Vec<String>,
 ) -> Result<Option<autopilot::grim_forest::Goblins>, String> {
@@ -425,7 +424,7 @@ pub async fn grim_forest_goblins(
 /// draw. None when no Grim Forest picker is open.
 #[tauri::command]
 pub async fn grim_forest_redraw(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     difficulty: String,
 ) -> Result<Option<Vec<i64>>, String> {
     drawn_reply(autopilot::grim_forest::redraw(&link).await, &difficulty)
@@ -436,7 +435,7 @@ pub async fn grim_forest_redraw(
 /// (`autopilot::grim_forest::offered_cards`).
 #[tauri::command]
 pub async fn grim_forest_cards(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     difficulty: Option<String>,
 ) -> Result<autopilot::grim_forest::CardOffer, String> {
     autopilot::grim_forest::offered_cards(&link, difficulty.as_deref())
@@ -448,7 +447,7 @@ pub async fn grim_forest_cards(
 /// open Grim Forest offer (`autopilot::grim_forest::take_card`); false when
 /// it is not offered or would not be taken.
 #[tauri::command]
-pub async fn grim_forest_take_card(link: State<'_, GameLink>, card: i64) -> Result<bool, String> {
+pub async fn grim_forest_take_card(link: crate::games::Link, card: i64) -> Result<bool, String> {
     autopilot::grim_forest::take_card(&link, card).await.map_err(appconfig::link_rejection)
 }
 
@@ -482,7 +481,7 @@ fn blocked_msg(b: autopilot::grim_forest::Blocked, difficulty: &str) -> UiMsg {
 /// its champion picker, anything else is opened on the spot.
 #[tauri::command]
 pub async fn grim_forest_open(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     difficulty: String,
     slot: i64,
 ) -> Result<UiMsg, String> {
@@ -686,7 +685,7 @@ const ARENA_SCREEN: &str = "arena";
 /// a place with no gate to ask. A read.
 #[tauri::command]
 pub async fn place_gate(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     fight: FightPlace,
 ) -> Result<Option<gamelink::Gate>, String> {
     let target = match &fight {
@@ -704,7 +703,7 @@ pub async fn place_gate(
 /// The Battle page's Play: opens the place the team fights (see
 /// `open_place_detail`) and returns what is left to do in game.
 #[tauri::command]
-pub async fn open_place(link: State<'_, GameLink>, fight: FightPlace) -> Result<UiMsg, String> {
+pub async fn open_place(link: crate::games::Link, fight: FightPlace) -> Result<UiMsg, String> {
     open_place_detail(&link, &fight).await
 }
 
@@ -713,7 +712,7 @@ pub async fn open_place(link: State<'_, GameLink>, fight: FightPlace) -> Result<
 /// Spends the place's energy or keys (see `restart_place_detail`).
 #[tauri::command]
 pub async fn restart_place(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     fight: FightPlace,
     switches: autopilot::heroes_selection::FightSwitches,
 ) -> Result<RestartReport, String> {
@@ -725,7 +724,7 @@ pub async fn restart_place(
 /// nothing to accept (a place paid at the start). See
 /// `autopilot::dungeon::accept_finish`.
 #[tauri::command]
-pub async fn accept_result(link: State<'_, GameLink>) -> Result<bool, String> {
+pub async fn accept_result(link: crate::games::Link) -> Result<bool, String> {
     autopilot::dungeon::accept_finish(&link).await.map_err(appconfig::link_rejection)
 }
 
@@ -864,7 +863,7 @@ pub(crate) async fn place_cost_detail(
 
 #[tauri::command]
 pub async fn place_cost(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     fight: FightPlace,
     switches: autopilot::heroes_selection::FightSwitches,
 ) -> Result<Option<PlaceCost>, String> {
@@ -886,9 +885,7 @@ pub struct PickerPriceRow {
 /// Doom Tower secret room won before); None when no picker is open or it
 /// has no price at all. SSOT `heroesSelection._priceComment`.
 #[tauri::command]
-pub async fn picker_price(
-    link: State<'_, GameLink>,
-) -> Result<Option<Vec<PickerPriceRow>>, String> {
+pub async fn picker_price(link: crate::games::Link) -> Result<Option<Vec<PickerPriceRow>>, String> {
     let Some(dialog) = autopilot::heroes_selection::open_dialog(&link).await else {
         return Ok(None);
     };
@@ -939,12 +936,13 @@ const PICKER_PRICE_ROWS: usize = 8;
 /// Hydra and the Chimera the key is kept; at a place charged only for a win
 /// nothing is spent. Never for the Demon Lord — see `game_restart`.
 #[tauri::command]
-pub async fn stop_battle(link: State<'_, GameLink>) -> Result<bool, String> {
+pub async fn stop_battle(link: crate::games::Link) -> Result<bool, String> {
     let stopped =
         autopilot::dungeon::stop_battle(&link).await.map_err(appconfig::link_rejection)?;
     if stopped {
-        let mark = STOP_MARKS.fetch_add(1, Ordering::SeqCst) + 1;
-        STOP_LEFT_RESULT.store(mark, Ordering::SeqCst);
+        let marks = link.memory::<StopMark>();
+        let mark = marks.stops.fetch_add(1, Ordering::SeqCst) + 1;
+        marks.left.store(mark, Ordering::SeqCst);
         // The mark covers THAT screen only: once it is gone (accepted or
         // left in game), a result that comes up later is someone else's.
         // Gone means the game SAID so — a missed poll is not a left screen.
@@ -954,7 +952,7 @@ pub async fn stop_battle(link: State<'_, GameLink>) -> Result<bool, String> {
         // to SEE it, unless a new battle starts first (then it never came,
         // and a later result is that battle's).
         let link = link.inner().clone();
-        let held = move || STOP_LEFT_RESULT.load(Ordering::SeqCst) == mark;
+        let held = move || marks.left.load(Ordering::SeqCst) == mark;
         // A watch never outlives the game: the wait to SEE the screen is
         // short (the Stop already waited for it), and once up it is watched
         // only while the game keeps answering. Giving up only drops the mark,
@@ -982,15 +980,16 @@ pub async fn stop_battle(link: State<'_, GameLink>) -> Result<bool, String> {
                     tokio::time::sleep(STOP_RESULT_POLL).await;
                 }
             }
-            take_stop_mark(mark);
+            take_stop_mark(&link, mark);
         });
     }
     Ok(stopped)
 }
 
 /// Clears the Stop mark if it is still `mark` — never a later Stop's.
-fn take_stop_mark(mark: u64) {
-    let _ = STOP_LEFT_RESULT.compare_exchange(mark, 0, Ordering::SeqCst, Ordering::SeqCst);
+fn take_stop_mark(link: &GameLink, mark: u64) {
+    let marks = link.memory::<StopMark>();
+    let _ = marks.left.compare_exchange(mark, 0, Ordering::SeqCst, Ordering::SeqCst);
 }
 
 /// How often a Stop's result screen is checked for being gone.
@@ -1000,13 +999,18 @@ const STOP_RESULT_APPEAR: std::time::Duration = std::time::Duration::from_secs(5
 /// Polls in a row the game may leave unanswered before a watch gives up.
 const STOP_RESULT_UNANSWERED: u32 = 5;
 
-/// Set while the result screen [`stop_battle`] left up is still up: the one
-/// result the next [`open_place_detail`] may throw away. Taken by that open.
-/// Holds the Stop's number (0 = none), so a mark is only ever cleared by
-/// the open or watcher that saw THAT Stop, never by an older one.
-static STOP_LEFT_RESULT: AtomicU64 = AtomicU64::new(0);
-/// Numbers each Stop for [`STOP_LEFT_RESULT`].
-static STOP_MARKS: AtomicU64 = AtomicU64::new(0);
+/// One game's Stops ([`GameLink::memory`]).
+#[derive(Default)]
+struct StopMark {
+    /// Set while the result screen [`stop_battle`] left up is still up: the
+    /// one result the next [`open_place_detail`] may throw away. Taken by that
+    /// open. Holds the Stop's number (0 = none), so a mark is only ever
+    /// cleared by the open or watcher that saw THAT Stop, never by an older
+    /// one.
+    left: AtomicU64,
+    /// Numbers each Stop for `left`.
+    stops: AtomicU64,
+}
 
 /// Boss entry from the SSOT (`clanBoss.bosses`), or None for an unknown key.
 fn surface_clan_boss(key: &str) -> Option<&'static gamelink::surface::ClanBossEntry> {

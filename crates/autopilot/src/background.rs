@@ -50,10 +50,10 @@ pub async fn heroes_in_run(link: &GameLink) -> Option<Vec<i64>> {
     read_ids(link, &format!("{}.{}", b.state, b.heroes_in_run)).await
 }
 
-/// Told a finished run's tally and champions just before its results are
+/// Told the game and a finished run's tally and champions just before its results are
 /// seen: seeing them resets the tally, and every path to them comes through
 /// [`see_finished_results`].
-pub type ResultsHook = Box<dyn Fn(&BackgroundState, &[i64]) + Send + Sync>;
+pub type ResultsHook = Box<dyn Fn(&GameLink, &BackgroundState, &[i64]) + Send + Sync>;
 
 static ON_RESULTS: std::sync::OnceLock<ResultsHook> = std::sync::OnceLock::new();
 
@@ -296,7 +296,7 @@ pub async fn see_finished_results(link: &GameLink) -> bool {
     }
     if let Some(hook) = ON_RESULTS.get() {
         if let (Ok(run), Some(heroes)) = (state(link).await, heroes_in_run(link).await) {
-            hook(&run, &heroes);
+            hook(link, &run, &heroes);
         }
     }
     if link.context_call(&b.status_overlay, None, &b.result_click, None).await.is_err() {

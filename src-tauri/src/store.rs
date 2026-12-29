@@ -24,7 +24,7 @@ use serde_json::value::RawValue;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::Mutex;
-use tauri::{Emitter, Manager, State};
+use tauri::{Manager, State};
 
 use crate::app_events::{SYNC_BULK_READY_EVENT, SYNC_PROGRESS_EVENT};
 
@@ -3037,9 +3037,9 @@ fn read_prev_capture(store: &Store, account_id: &str) -> PrevCapture {
 #[tauri::command]
 pub async fn store_sync(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     store: State<'_, Store>,
-    battle: State<'_, std::sync::Arc<crate::BattleFlag>>,
+    battle: crate::games::OfGame<crate::BattleFlag>,
     quiet: Option<bool>,
     patch: Option<bool>,
 ) -> Result<SyncReport, String> {
@@ -3074,13 +3074,13 @@ pub async fn store_sync(
         !quiet.unwrap_or(false) && !patch.unwrap_or(false),
         &mut |p| {
             told = true;
-            let _ = app.emit(SYNC_PROGRESS_EVENT, Some(p));
+            crate::games::tell(&app, &link, SYNC_PROGRESS_EVENT, Some(p));
         },
-        &mut || announce_gear_moved(&app),
+        &mut || announce_gear_moved(&app, &link),
     )
     .await;
     if told {
-        let _ = app.emit(SYNC_PROGRESS_EVENT, None::<SyncProgress>);
+        crate::games::tell(&app, &link, SYNC_PROGRESS_EVENT, None::<SyncProgress>);
     }
 
     // A sync that COMPLETED is the first trustworthy moment to reconcile a
@@ -3896,7 +3896,7 @@ fn prune_after_sync(
 /// than only when [`CAPTURE_MAX_AGE_MS`] expires.
 #[tauri::command]
 pub async fn store_capture_hero(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     store: State<'_, Store>,
     hero_id: i64,
     type_id: i64,
@@ -3905,7 +3905,7 @@ pub async fn store_capture_hero(
     // The account on screen when the game cannot name its own: the sheets
     // belong to the champion the user is looking at, never to a placeholder.
     let live = live_account_id(&link).await;
-    let Some(account_id) = live.or_else(|| store.most_recent_account()) else {
+    let Some(account_id) = live.or_else(|| crate::games::account_or_recent(&link, &store)) else {
         return Err(err_msg(app_messages::OPT_NO_ACCOUNT));
     };
 
@@ -4788,7 +4788,7 @@ pub fn store_touch_vault(store: State<'_, Store>, account_id: String) -> Result<
 #[tauri::command]
 pub async fn store_refresh_after_equip(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     store: State<'_, Store>,
     account_id: String,
     ids: Vec<i64>,
@@ -4871,7 +4871,7 @@ pub async fn store_refresh_after_equip(
     // every screen kept the gear as it was before — the Results tab's piece
     // cards still showing the old wearer.
     if changed {
-        announce_gear_moved(&app);
+        announce_gear_moved(&app, &link);
     }
     Ok(true)
 }
@@ -4886,7 +4886,7 @@ pub async fn store_refresh_after_equip(
 #[tauri::command]
 pub async fn champions_refresh(
     app: tauri::AppHandle,
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     store: State<'_, Store>,
     account_id: String,
     ids: Vec<i64>,
@@ -4904,7 +4904,7 @@ pub async fn champions_refresh(
     };
     let changed = write_snapshots(&store, &account_id, None, &[(ROSTER_FAMILY, &merged)])?;
     if changed {
-        let _ = app.emit(SYNC_BULK_READY_EVENT, ());
+        crate::games::tell(&app, &link, SYNC_BULK_READY_EVENT, ());
     }
     Ok(changed)
 }
@@ -4941,8 +4941,8 @@ fn merge_champion_rows(stored: &Value, asked: &[i64], fresh: &[Value]) -> Option
 /// the vault as it stood then. One door, so the sync
 /// and the equip patch that stands in for it cannot tell one and not the
 /// other.
-fn announce_gear_moved(app: &tauri::AppHandle) {
-    let _ = app.emit(SYNC_BULK_READY_EVENT, ());
+fn announce_gear_moved(app: &tauri::AppHandle, link: &GameLink) {
+    crate::games::tell(app, link, SYNC_BULK_READY_EVENT, ());
     crate::sfc_push_update(app);
 }
 

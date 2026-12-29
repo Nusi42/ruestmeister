@@ -114,8 +114,10 @@ pub async fn discover_all(preferred: u16) -> Vec<u16> {
 ///
 /// Ports already serving OUR bridge are skipped like any other occupied port —
 /// callers that want to reuse a running bridge should [`discover`] first.
-pub fn pick_free(preferred: u16) -> Option<u16> {
-    candidates(preferred).find(|&port| is_free(port))
+/// `kept` are ports free to bind that still belong to another game: a closed
+/// one comes back on its own.
+pub fn pick_free(preferred: u16, kept: &[u16]) -> Option<u16> {
+    candidates(preferred).find(|port| !kept.contains(port) && is_free(*port))
 }
 
 /// The ports considered, in order, for a preferred starting point. Saturating
@@ -145,9 +147,10 @@ mod tests {
     fn pick_free_steps_over_an_occupied_preferred_port() {
         let listener = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::LOCALHOST, 0)).unwrap();
         let taken = listener.local_addr().unwrap().port();
-        let picked = pick_free(taken).expect("a free neighbour exists");
+        let picked = pick_free(taken, &[]).expect("a free neighbour exists");
         assert_ne!(picked, taken);
         assert!(picked > taken && picked < taken + RANGE);
+        assert_ne!(pick_free(taken, &[picked]), Some(picked), "another game's port is left alone");
     }
 
     #[test]

@@ -30,11 +30,12 @@ use tokio::time::sleep;
 /// answers none of our turns — the player picks, bans and leads — and only
 /// watches. A draft call is one long wait, so the hold is a flag it reads
 /// each turn rather than an argument.
-static HELD: AtomicBool = AtomicBool::new(false);
+#[derive(Default)]
+struct Held(AtomicBool);
 
 /// Hands the draft to the player (`true`) or back to the plan (`false`).
-pub fn hold(on: bool) {
-    HELD.store(on, Ordering::SeqCst);
+pub fn hold(link: &GameLink, on: bool) {
+    link.memory::<Held>().0.store(on, Ordering::SeqCst);
 }
 
 /// One quest's line on the screen.
@@ -1193,7 +1194,7 @@ pub async fn draft(link: &GameLink, plan: &DraftPlan, limit: Duration) -> LinkRe
         // Held: the turn is the player's. Their picks are the squad's truth,
         // so a resume answers from what they left — the turn still open
         // included; the steps they took log as the game's.
-        if HELD.load(Ordering::SeqCst) {
+        if link.memory::<Held>().0.load(Ordering::SeqCst) {
             trying = false;
             pending = None;
             resync(&mine, &mut picked, &mut by, &mut role_of, (ban_by, lead_by), &mut out.fired);

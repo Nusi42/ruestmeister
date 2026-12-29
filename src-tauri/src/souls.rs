@@ -12,7 +12,6 @@ use gamelink::{surface::surface, GameLink};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
-use tauri::State;
 
 /// How long the Altar and its slots get to come up.
 const OPEN_WAIT: Duration = Duration::from_secs(10);
@@ -27,7 +26,7 @@ const MAX_SLOTS: usize = 3000;
 /// `ticked: false` unticks one. Every other tick stays.
 #[tauri::command]
 pub async fn select_soul_in_game(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     soul_id: i64,
     ticked: bool,
 ) -> Result<(), String> {
@@ -54,7 +53,7 @@ pub struct SoulTarget {
 /// slots as that takes. A soul not named keeps its ticks.
 #[tauri::command]
 pub async fn set_souls_ticked_in_game(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     targets: Vec<SoulTarget>,
 ) -> Result<(), String> {
     let (list, slots) = collection_slots(&link).await?;
@@ -87,7 +86,7 @@ fn slots_to_press(slots: &[SoulSlot], targets: &[SoulTarget]) -> Vec<usize> {
 /// as it is. Nothing is awakened.
 #[tauri::command]
 pub async fn select_champ_to_awaken_in_game(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     hero_id: i64,
 ) -> Result<(), String> {
     select_champ_to_awaken(&link, hero_id).await
@@ -142,7 +141,7 @@ pub struct TickedSoul {
 /// READ — what the game's Soul Collection holds ticked now; none while its
 /// Altar of Souls is closed.
 #[tauri::command]
-pub async fn souls_ticked_in_game(link: State<'_, GameLink>) -> Result<Vec<TickedSoul>, String> {
+pub async fn souls_ticked_in_game(link: crate::games::Link) -> Result<Vec<TickedSoul>, String> {
     souls_ticked_in_game_on(&link).await
 }
 

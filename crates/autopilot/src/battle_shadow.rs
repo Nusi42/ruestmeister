@@ -28,6 +28,7 @@ use gamelink::surface::surface;
 use gamelink::{many_results, reply, take_results, BatchOp, GameLink, LinkError, LinkResult};
 use serde::Serialize;
 use serde_json::Value;
+use std::sync::Arc;
 
 const N_SETUP: &str = "rm-shadow-setup";
 const N_PROC: &str = "rm-shadow";
@@ -73,10 +74,19 @@ const REPLAY_CHUNK: usize = 4;
 /// (`cast_while`) — a caller matches on it to say "overtaken", not "error".
 pub const OVERTAKEN: &str = "the replay was overtaken";
 
-/// ONE shadow at a time: every user holds the same names, so an estimate
-/// and a roll-out running together would drop each other's objects
+/// What is kept about one game's shadow ([`GameLink::memory`]).
+#[derive(Default)]
+struct Kit {
+    lock: Arc<tokio::sync::Mutex<()>>,
+    live_base: std::sync::Mutex<Option<LiveBase>>,
+}
+
+/// ONE shadow at a time in a game: every user holds the same names, so an
+/// estimate and a roll-out running together would drop each other's objects
 /// mid-flight. Callers take this for the whole of their work.
-pub static LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+pub fn lock(link: &GameLink) -> Arc<tokio::sync::Mutex<()>> {
+    link.memory::<Kit>().lock.clone()
+}
 
 fn held(name: &str) -> String {
     format!("@held:{name}")
@@ -93,7 +103,7 @@ fn rejected(message: impl Into<String>) -> LinkError {
 /// fight's own objects (every point is restored into fresh ones). Safe to
 /// call with nothing held.
 pub async fn drop_all(link: &GameLink) {
-    LIVE_BASE.lock().unwrap().take();
+    link.memory::<Kit>().live_base.lock().unwrap().take();
     let (state, stats, record) = point_names(LIVE_TAG);
     let mut names: Vec<&str> = ALL.to_vec();
     names.extend([state.as_str(), stats.as_str(), record.as_str(), N_LIVE_STATS, N_LIVE_RECORD]);
@@ -104,7 +114,7 @@ pub async fn drop_all(link: &GameLink) {
 /// while a live base is held — then the engine stays for the next ask
 /// ([`cast_from_live_base`]). A FAILED ask calls [`drop_all`] instead.
 pub async fn release(link: &GameLink) {
-    if !live_base_held() {
+    if !live_base_held(link) {
         drop_all(link).await;
     }
 }
@@ -129,21 +139,19 @@ struct LiveBase {
     max_turns: i64,
 }
 
-static LIVE_BASE: std::sync::Mutex<Option<LiveBase>> = std::sync::Mutex::new(None);
-
 /// Whether a live base is held: a closing session then leaves the engine
 /// standing for the next ask ([`cast_from_live_base`]).
-pub fn live_base_held() -> bool {
-    LIVE_BASE.lock().unwrap().is_some()
+pub fn live_base_held(link: &GameLink) -> bool {
+    link.memory::<Kit>().live_base.lock().unwrap().is_some()
 }
 
 /// Keeps where `shadow`, cast from the live record of the recorder's fight
 /// `fight`, stands as the live base. An error leaves none kept: the next
 /// ask casts afresh.
 pub async fn keep_live_base(link: &GameLink, fight: u64, shadow: &Shadow) -> LinkResult<()> {
-    LIVE_BASE.lock().unwrap().take();
+    link.memory::<Kit>().live_base.lock().unwrap().take();
     keep_point_as(link, LIVE_TAG).await?;
-    *LIVE_BASE.lock().unwrap() =
+    *link.memory::<Kit>().live_base.lock().unwrap() =
         Some(LiveBase { fight, commands: shadow.replayed, max_turns: shadow.max_turns });
     Ok(())
 }
@@ -158,7 +166,7 @@ pub async fn cast_from_live_base(
     fight: u64,
     keep: &(dyn Fn() -> bool + Sync),
 ) -> LinkResult<Option<Shadow>> {
-    let Some(base) = *LIVE_BASE.lock().unwrap() else { return Ok(None) };
+    let Some(base) = *link.memory::<Kit>().live_base.lock().unwrap() else { return Ok(None) };
     if base.fight != fight {
         return Ok(None);
     }

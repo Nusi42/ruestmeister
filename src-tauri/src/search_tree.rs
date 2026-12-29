@@ -52,7 +52,7 @@ fn name_of(line: &str) -> Option<String> {
 pub(crate) fn search_tree_save(
     app: tauri::AppHandle,
     arch: State<'_, FightArchive>,
-    rec: State<'_, RecorderStore>,
+    rec: crate::games::OfGame<RecorderStore>,
     at: u64,
     doc: String,
 ) -> Result<(), String> {
@@ -78,13 +78,17 @@ pub(crate) fn search_tree_save(
 #[tauri::command]
 pub(crate) fn search_tree_fights(
     arch: State<'_, FightArchive>,
-    rec: State<'_, RecorderStore>,
+    games: State<'_, crate::games::Games>,
 ) -> Result<Vec<FightDigest>, String> {
     let dir = archive(&arch)?;
     let mut known: std::collections::HashMap<String, FightDigest> =
         fightarchive::read_index(&dir).fights.into_iter().map(|d| (d.key.clone(), d)).collect();
-    for d in crate::recorder_digests_of(&rec) {
-        known.entry(d.key.clone()).or_insert(d);
+    // Every game's recorder: a fight still being fought in another game would
+    // read as one that never reached the archive, and lose its trees.
+    for game in games.links() {
+        for d in crate::recorder_digests_of(&game.memory::<RecorderStore>()) {
+            known.entry(d.key.clone()).or_insert(d);
+        }
     }
     Ok(with_trees(&dir, known))
 }

@@ -6,7 +6,6 @@
 use gamelink::surface::surface;
 use gamelink::GameLink;
 use serde_json::Value;
-use tauri::State;
 
 /// A champion's in-game lock now; None when the record does not read.
 async fn locked(link: &GameLink, id: i64) -> Result<Option<bool>, String> {
@@ -23,7 +22,7 @@ async fn locked(link: &GameLink, id: i64) -> Result<Option<bool>, String> {
 /// refused); empty = all set. Champions already as asked are left alone.
 #[tauri::command]
 pub async fn set_hero_locks(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     account: String,
     hero_ids: Vec<i64>,
     locked_on: bool,

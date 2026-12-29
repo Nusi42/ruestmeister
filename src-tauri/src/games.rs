@@ -1,8 +1,275 @@
 //! The games that run right now, and which of them a start or an attach is
 //! about (docs/several-games.md).
 
+use std::collections::HashMap;
+use std::ops::Deref;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+
 use gamelink::{ports, GameLink};
 use serde::Serialize;
+use tauri::ipc::{CommandArg, CommandItem, InvokeError};
+use tauri::{Emitter, Manager, Runtime};
+
+/// How often the ports are asked for games that came up on their own.
+const SCAN_EVERY: std::time::Duration = std::time::Duration::from_secs(15);
+
+/// What is known about one game ([`GameLink::memory`]).
+#[derive(Default)]
+struct Known {
+    /// The account last seen logged into it. Kept when the game closes, so
+    /// its account never falls to another game.
+    account: Mutex<Option<String>>,
+    /// Its bridge answered the recorder's last poll.
+    answering: AtomicBool,
+    /// A start or an attach is bringing its bridge up on the port it has.
+    starting: AtomicBool,
+}
+
+/// The account last seen in `link`'s game.
+pub fn account_of(link: &GameLink) -> Option<String> {
+    link.memory::<Known>().account.lock().unwrap().clone()
+}
+
+/// The account to file something under that happened in `link`'s game: its
+/// own, else the last synced one.
+pub fn account_or_recent(link: &GameLink, store: &crate::store::Store) -> Option<String> {
+    account_of(link).or_else(|| store.most_recent_account())
+}
+
+/// Holds the port of a game being started, until dropped.
+pub struct Starting(Arc<Known>);
+
+impl Starting {
+    pub fn new(link: &GameLink) -> Self {
+        let known = link.memory::<Known>();
+        known.starting.store(true, Ordering::Relaxed);
+        Self(known)
+    }
+}
+
+impl Drop for Starting {
+    fn drop(&mut self) {
+        self.0.starting.store(false, Ordering::Relaxed);
+    }
+}
+
+/// Every game the app knows, one link each, and which one each window shows.
+/// A game stays listed after it closes: its account's calls then find it
+/// closed, and never another account's game.
+pub struct Games {
+    /// Never empty: before any game is known, the first is the configured
+    /// port's.
+    links: RwLock<Vec<GameLink>>,
+    /// By window label. A window that is not listed shows the first game.
+    windows: Mutex<HashMap<String, GameLink>>,
+}
+
+impl Games {
+    pub fn new(first: GameLink) -> Self {
+        Self { links: RwLock::new(vec![first]), windows: Mutex::default() }
+    }
+
+    pub fn links(&self) -> Vec<GameLink> {
+        self.links.read().unwrap().clone()
+    }
+
+    pub fn of_window(&self, label: &str) -> GameLink {
+        let shown = self.windows.lock().unwrap().get(label).cloned();
+        shown.unwrap_or_else(|| self.links.read().unwrap()[0].clone())
+    }
+
+    /// Makes the window `label` show `link`'s game.
+    pub fn show(&self, label: &str, link: &GameLink) {
+        self.windows.lock().unwrap().insert(label.to_owned(), link.clone());
+    }
+
+    /// Notes whether `link`'s bridge answered. False when no game answers.
+    pub fn answered(&self, link: &GameLink, yes: bool) -> bool {
+        link.memory::<Known>().answering.store(yes, Ordering::Relaxed);
+        self.links().iter().any(|l| l.memory::<Known>().answering.load(Ordering::Relaxed))
+    }
+
+    pub fn at_port(&self, port: u16) -> Option<GameLink> {
+        self.links().into_iter().find(|l| l.port() == Some(port))
+    }
+
+    /// The ports of every game but `link`'s.
+    pub fn ports_but(&self, link: Option<&GameLink>) -> Vec<u16> {
+        let mut links = self.links();
+        links.retain(|l| !link.is_some_and(|own| own.same_game(l)));
+        links.iter().filter_map(GameLink::port).collect()
+    }
+
+    /// The link a new game for `account` gets: the one its last game had, else
+    /// the window's own where that game is closed and no other window shows
+    /// it. `None`: it needs a new one.
+    pub fn link_to_start(
+        &self,
+        label: &str,
+        account: Option<&str>,
+        open: &[OpenGame],
+    ) -> Option<GameLink> {
+        let own = account
+            .and_then(|a| self.links().into_iter().find(|l| account_of(l).as_deref() == Some(a)));
+        own.or_else(|| {
+            let shown = self.of_window(label);
+            let closed = !open.iter().any(|g| g.port.is_some() && g.port == shown.port());
+            let elsewhere =
+                self.windows.lock().unwrap().iter().any(|(w, l)| w != label && l.same_game(&shown));
+            (closed && !elsewhere).then_some(shown)
+        })
+    }
+
+    /// Matches the bridges that answer (port, account) to the known games.
+    /// Returns the ports of games not known yet.
+    fn match_up(&self, found: &[(u16, Option<String>)]) -> Vec<u16> {
+        let links = self.links();
+        let known: Vec<_> = links.iter().map(|l| l.memory::<Known>()).collect();
+        let mut used = vec![false; links.len()];
+        let mut left = Vec::new();
+        // An account keeps its link, whatever port its game came back on.
+        for (port, account) in found {
+            let i = account.as_ref().and_then(|a| {
+                (0..links.len())
+                    .find(|&i| !used[i] && known[i].account.lock().unwrap().as_ref() == Some(a))
+            });
+            match i {
+                Some(i) => {
+                    used[i] = true;
+                    if !known[i].starting.load(Ordering::Relaxed) {
+                        links[i].set_port(*port);
+                    }
+                }
+                None => left.push((*port, account)),
+            }
+        }
+        // Then the port: the same game, now logged into another account.
+        left.retain(|(port, account)| {
+            let Some(i) = (0..links.len()).find(|&i| !used[i] && links[i].port() == Some(*port))
+            else {
+                return true;
+            };
+            used[i] = true;
+            if account.is_some() {
+                known[i].account.lock().unwrap().clone_from(account);
+            }
+            false
+        });
+        // Then a link that never had a game.
+        left.retain(|(port, account)| {
+            let free = (0..links.len()).find(|&i| {
+                !used[i]
+                    && known[i].account.lock().unwrap().is_none()
+                    && !known[i].starting.load(Ordering::Relaxed)
+            });
+            let Some(i) = free else { return true };
+            used[i] = true;
+            links[i].set_port(*port);
+            known[i].account.lock().unwrap().clone_from(account);
+            false
+        });
+        left.into_iter().map(|(port, _)| port).collect()
+    }
+}
+
+/// Lists a new game on `port` and starts what runs beside every game.
+pub fn add(app: &tauri::AppHandle, port: u16) -> GameLink {
+    let link = GameLink::localhost(port);
+    app.state::<Games>().links.write().unwrap().push(link.clone());
+    crate::watch_game(app, &link);
+    link
+}
+
+/// Looks for games and takes in the new ones; answers every running game.
+/// One look at a time: two would each take in the same new game.
+pub async fn look(app: &tauri::AppHandle, shown: &GameLink, preferred: u16) -> Vec<OpenGame> {
+    static LOOKING: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+    let _one = LOOKING.lock().await;
+    let found = open_games(preferred).await;
+    let bridged: Vec<_> =
+        found.iter().filter_map(|g| Some((g.port?, g.account_id.clone()))).collect();
+    let games = app.state::<Games>();
+    for port in games.match_up(&bridged) {
+        let link = add(app, port);
+        let account = bridged.iter().find(|(p, _)| *p == port).and_then(|(_, a)| a.clone());
+        *link.memory::<Known>().account.lock().unwrap() = account;
+    }
+    let mine = shown.port();
+    found
+        .into_iter()
+        .map(|g| OpenGame { connected: g.port.is_some() && g.port == mine, ..g })
+        .collect()
+}
+
+/// Takes in games that came up without the app's doing.
+pub async fn look_loop(app: tauri::AppHandle) {
+    loop {
+        let preferred = app.state::<crate::ConfigState>().config.lock().unwrap().ports.bridge;
+        let shown = app.state::<Games>().of_window(crate::MAIN_WINDOW);
+        look(&app, &shown, preferred).await;
+        tokio::time::sleep(SCAN_EVERY).await;
+    }
+}
+
+/// Emits to the windows that show `link`'s game, and to no other. The page
+/// hears it with `listenHere` (src/api.ts).
+pub fn tell(app: &tauri::AppHandle, link: &GameLink, event: &str, payload: impl Serialize + Clone) {
+    let Some(games) = app.try_state::<Games>() else { return };
+    for label in app.webview_windows().keys() {
+        if games.of_window(label).same_game(link) {
+            let _ = app.emit_to(label.as_str(), event, payload.clone());
+        }
+    }
+}
+
+fn of_caller<R: Runtime>(command: &CommandItem<'_, R>) -> GameLink {
+    let webview = command.message.webview_ref();
+    webview.state::<Games>().of_window(webview.label())
+}
+
+/// A command's argument: the link to the game its window shows. Commands take
+/// this, so no page has to say which game it means.
+#[derive(Clone)]
+pub struct Link(GameLink);
+
+impl Link {
+    pub fn inner(&self) -> &GameLink {
+        &self.0
+    }
+}
+
+impl Deref for Link {
+    type Target = GameLink;
+    fn deref(&self) -> &GameLink {
+        &self.0
+    }
+}
+
+impl<'de, R: Runtime> CommandArg<'de, R> for Link {
+    fn from_command(command: CommandItem<'de, R>) -> Result<Self, InvokeError> {
+        Ok(Self(of_caller(&command)))
+    }
+}
+
+/// A command's argument: the `T` kept for the game its window shows
+/// ([`GameLink::memory`]).
+pub struct OfGame<T> {
+    kept: Arc<T>,
+}
+
+impl<T> Deref for OfGame<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        &self.kept
+    }
+}
+
+impl<'de, R: Runtime, T: Default + Send + Sync + 'static> CommandArg<'de, R> for OfGame<T> {
+    fn from_command(command: CommandItem<'de, R>) -> Result<Self, InvokeError> {
+        Ok(Self { kept: of_caller(&command).memory() })
+    }
+}
 
 /// One running game.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -14,13 +281,13 @@ pub struct OpenGame {
     /// The account logged into it, `None` without a bridge or a login.
     pub account_id: Option<String>,
     pub name: Option<String>,
-    /// Whether this is the game the app is connected to.
+    /// Whether this is the game the asking window shows.
     pub connected: bool,
 }
 
 /// Every running game: those with a bridge by port, then those without.
 /// `preferred` is where the port scan starts (the configured port).
-pub async fn open_games(link: &GameLink, preferred: u16) -> Vec<OpenGame> {
+async fn open_games(preferred: u16) -> Vec<OpenGame> {
     let mut games = Vec::new();
     for port in ports::discover_all(preferred).await {
         let game = GameLink::localhost(port);
@@ -31,7 +298,7 @@ pub async fn open_games(link: &GameLink, preferred: u16) -> Vec<OpenGame> {
             port: Some(port),
             account_id: who.social_id,
             name: who.name,
-            connected: game.base_url() == link.base_url(),
+            connected: false,
         });
     }
     let named: Vec<u32> = games.iter().filter_map(|g| g.pid).collect();
@@ -136,13 +403,113 @@ mod tests {
         assert_eq!(door_to_start(&beside, Some("a"), false), Door::Choose);
     }
 
+    fn found(list: &[(u16, &str)]) -> Vec<(u16, Option<String>)> {
+        list.iter().map(|(p, a)| (*p, (!a.is_empty()).then(|| (*a).to_owned()))).collect()
+    }
+
+    /// Games on `ports`, taken in the way [`look`] does.
+    fn games(list: &[(u16, &str)]) -> Games {
+        let games = Games::new(GameLink::localhost(1));
+        for port in games.match_up(&found(list)) {
+            let link = GameLink::localhost(port);
+            let account = list.iter().find(|(p, _)| *p == port).map(|(_, a)| (*a).to_owned());
+            *link.memory::<Known>().account.lock().unwrap() = account;
+            games.links.write().unwrap().push(link);
+        }
+        games
+    }
+
+    fn port_of(games: &Games, account: &str) -> Option<u16> {
+        games.links().iter().find(|l| account_of(l).as_deref() == Some(account))?.port()
+    }
+
+    #[test]
+    fn an_account_keeps_its_game_when_the_ports_swap() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        let a = games.of_window("main");
+        assert!(games.match_up(&found(&[(1, "b"), (2, "a")])).is_empty());
+        assert_eq!((port_of(&games, "a"), port_of(&games, "b")), (Some(2), Some(1)));
+        assert_eq!(a.port(), Some(2), "a link already handed out follows its account");
+    }
+
+    #[test]
+    fn a_closed_game_does_not_hand_its_account_to_the_other() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        assert!(games.match_up(&found(&[(2, "b")])).is_empty());
+        assert_eq!(port_of(&games, "a"), Some(1));
+        assert_eq!(games.match_up(&found(&[(2, "b"), (3, "c")])), [3], "a third is its own");
+        assert!(games.match_up(&found(&[(2, "b"), (4, "a")])).is_empty());
+        assert_eq!(port_of(&games, "a"), Some(4), "back on another port");
+    }
+
+    #[test]
+    fn a_login_switched_in_one_game_stays_that_game() {
+        let games = games(&[(1, "a")]);
+        assert!(games.match_up(&found(&[(1, "")])).is_empty());
+        assert_eq!(port_of(&games, "a"), Some(1), "logging in is no other account");
+        assert!(games.match_up(&found(&[(1, "b")])).is_empty());
+        assert_eq!((games.links().len(), port_of(&games, "b")), (1, Some(1)));
+    }
+
+    #[test]
+    fn the_first_link_goes_to_wherever_the_game_is() {
+        let games = games(&[(5, "a")]);
+        assert_eq!((games.links().len(), port_of(&games, "a")), (1, Some(5)));
+    }
+
+    #[test]
+    fn a_game_being_started_keeps_its_port() {
+        let games = Games::new(GameLink::localhost(1));
+        let link = games.of_window("main");
+        let starting = Starting::new(&link);
+        assert_eq!(games.match_up(&found(&[(2, "b")])), [2]);
+        assert_eq!(link.port(), Some(1));
+        drop(starting);
+        assert!(games.match_up(&found(&[(2, "b")])).is_empty());
+    }
+
+    #[test]
+    fn a_start_never_takes_a_running_games_link() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        let port = |account, answering: &[u16]| {
+            let open: Vec<_> = answering.iter().map(|p| game(Some(*p), None)).collect();
+            games.link_to_start("main", account, &open).and_then(|l| l.port())
+        };
+        assert_eq!(port(Some("b"), &[1]), Some(2), "its last game's");
+        assert_eq!(port(Some("c"), &[1, 2]), None, "the window's game runs");
+        assert_eq!(port(Some("c"), &[2]), Some(1), "the window's game is closed");
+        games.show("other", &games.of_window("main"));
+        assert_eq!(port(Some("c"), &[2]), None, "another window shows it");
+    }
+
+    #[test]
+    fn each_window_reaches_its_own_game_and_memory() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        games.show("other", &games.at_port(2).unwrap());
+        let (main, other) = (games.of_window("main"), games.of_window("other"));
+        assert_eq!((main.port(), other.port()), (Some(1), Some(2)));
+        main.memory::<AtomicBool>().store(true, Ordering::Relaxed);
+        assert!(main.clone().memory::<AtomicBool>().load(Ordering::Relaxed));
+        assert!(!other.memory::<AtomicBool>().load(Ordering::Relaxed));
+        assert_eq!(games.ports_but(Some(&main)), [2]);
+        assert_eq!(games.ports_but(None), [1, 2], "a new game takes none of them");
+    }
+
+    #[test]
+    fn a_closed_game_is_not_every_game_gone() {
+        let games = games(&[(1, "a"), (2, "b")]);
+        let (a, b) = (games.at_port(1).unwrap(), games.at_port(2).unwrap());
+        assert!(games.answered(&a, true));
+        assert!(games.answered(&b, false));
+        assert!(!games.answered(&a, false));
+    }
+
     /// Against the games open right now, read only. Prints no account:
     /// `cargo test -p ruestmeister --lib games::tests::live -- --ignored --nocapture`
     #[tokio::test]
     #[ignore = "needs a running game"]
     async fn live() {
-        let link = GameLink::localhost(appconfig::DEFAULT_BRIDGE_PORT);
-        let games = open_games(&link, appconfig::DEFAULT_BRIDGE_PORT).await;
+        let games = open_games(appconfig::DEFAULT_BRIDGE_PORT).await;
         for g in &games {
             println!(
                 "pid {:?} port {:?} account known {} connected {}",

@@ -59,13 +59,13 @@ import ArrowDropDownRounded from "@mui/icons-material/ArrowDropDownRounded";
 import RefreshRounded from "@mui/icons-material/RefreshRounded";
 import {
   api,
+  listenHere,
   SYNC_PROGRESS_EVENT,
   type AppConfig,
   type NavAutohide,
   type StoreAccountRow,
   type SyncProgress,
 } from "./api";
-import { listen } from "@tauri-apps/api/event";
 import { placeLabel } from "./fightPlace";
 import { useI18n, useT, type I18nKey, type TranslateFn } from "./i18n";
 import { AppProvider, useApp } from "./state";
@@ -887,7 +887,7 @@ function SyncProgressSlot() {
   const t = useT();
   const [read, setRead] = useState<SyncProgress | null>(null);
   useEffect(() => {
-    const un = listen<SyncProgress | null>(SYNC_PROGRESS_EVENT, (e) => setRead(e.payload));
+    const un = listenHere<SyncProgress | null>(SYNC_PROGRESS_EVENT, (e) => setRead(e.payload));
     return () => void un.then((stop) => stop());
   }, []);
   if (!read) return null;

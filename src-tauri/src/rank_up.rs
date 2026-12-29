@@ -11,7 +11,6 @@ use gamelink::surface::surface;
 use gamelink::GameLink;
 use serde::Deserialize;
 use serde_json::Value;
-use tauri::State;
 
 /// One rank-up, as the farm planner names it (`RankJob`).
 #[derive(Debug, Clone, Deserialize)]
@@ -247,7 +246,7 @@ pub(crate) async fn rows(link: &GameLink, ids: &[i64]) -> Result<Vec<Champ>, Str
 /// allow it; answers once the champion reads at the new rank.
 #[tauri::command]
 pub async fn champion_rank_up(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     account: String,
     job: RankUpAsk,
     allowed: Vec<i64>,

@@ -21,7 +21,6 @@ use serde::Serialize;
 use serde_json::Value;
 use std::collections::{BTreeMap, HashSet};
 use std::sync::OnceLock;
-use tauri::State;
 
 /// Relics whose gem slots are read per bridge hop. The probes ride a GET
 /// query: 12 relics of up to 4 slots stay well inside the listener's URL limit
@@ -281,7 +280,7 @@ async fn inventory_of(link: &GameLink) -> Result<RelicInventory, String> {
 /// READ — everything the Relics page shows: the account's relics with their
 /// gem slots, its gems, Basalt per rank and Starstones.
 #[tauri::command]
-pub async fn relic_inventory(link: State<'_, GameLink>) -> Result<RelicInventory, String> {
+pub async fn relic_inventory(link: crate::games::Link) -> Result<RelicInventory, String> {
     inventory_of(&link).await
 }
 
@@ -345,7 +344,7 @@ fn level_refusal(relic: &OwnedRelic, to: i64, starstones: f64) -> Option<String>
 /// only (levelling never fails). Checked first, read back after.
 #[tauri::command]
 pub async fn relic_level_up(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     relic_id: i64,
     to_level: i64,
 ) -> Result<RelicChange, String> {
@@ -452,7 +451,7 @@ fn rank_refusal(
 /// is refused unless `lose_gems`. Checked first, read back after.
 #[tauri::command]
 pub async fn relic_rank_up(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     relic_id: i64,
     material_ids: Vec<i64>,
     basalt: i64,
@@ -632,7 +631,7 @@ async fn open_sell_mode(link: &GameLink, kind: StorageKind) -> Result<(), String
 /// the game's own Sell.
 #[tauri::command]
 pub async fn relic_tick_for_sale(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     kind: StorageKind,
     ids: Vec<i64>,
     ticked: bool,
@@ -689,7 +688,7 @@ async fn tick_for_sale(
 /// on the account.
 #[tauri::command]
 pub async fn relic_show_in_game(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     kind: StorageKind,
     id: i64,
 ) -> Result<(), String> {
@@ -735,7 +734,7 @@ async fn show_in_game(link: &GameLink, kind: StorageKind, id: i64) -> Result<(),
 /// READ — what the game's relic storage holds ticked for sale now, and on
 /// which tab; None while the champion screen is closed or unreadable.
 #[tauri::command]
-pub async fn relic_ticked_for_sale(link: State<'_, GameLink>) -> Result<Option<TickedNow>, String> {
+pub async fn relic_ticked_for_sale(link: crate::games::Link) -> Result<Option<TickedNow>, String> {
     if !dialog_open(&link).await {
         return Ok(None);
     }
@@ -744,7 +743,7 @@ pub async fn relic_ticked_for_sale(link: State<'_, GameLink>) -> Result<Option<T
 
 /// GAME — leaves the relic storage's sell mode; the ticks go with it.
 #[tauri::command]
-pub async fn relic_leave_sell_mode(link: State<'_, GameLink>) -> Result<(), String> {
+pub async fn relic_leave_sell_mode(link: crate::games::Link) -> Result<(), String> {
     if !dialog_open(&link).await {
         return Ok(());
     }

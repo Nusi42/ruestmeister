@@ -11,7 +11,6 @@ use gamelink::surface::{surface, SpendSignal};
 use gamelink::{GameLink, LinkError};
 use serde::Serialize;
 use serde_json::Value;
-use tauri::State;
 
 use crate::roster::int as i;
 use crate::stage_drops::{event_drops, StageDrops};
@@ -185,7 +184,7 @@ fn farmable(rules: &[PointRule]) -> bool {
 /// the client still knows (an announced one has no rules or milestones yet).
 #[tauri::command]
 pub async fn events_now(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     all: Option<bool>,
 ) -> Result<Vec<GameEvent>, String> {
     read_events(&link, all == Some(true)).await
@@ -410,7 +409,7 @@ pub struct HeroScrolls {
 /// `leveling.masteryScrolls`). One whose scrolls do not read is not listed.
 #[tauri::command]
 pub async fn mastery_scrolls(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     hero_ids: Vec<i64>,
 ) -> Result<Vec<HeroScrolls>, String> {
     let s = surface();
@@ -448,7 +447,7 @@ fn scroll_counts(read: &[(String, Value)], all: &BTreeMap<String, i64>) -> BTree
 /// READ — how many the account holds of each of these black-market items.
 #[tauri::command]
 pub async fn held_items(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     items: Vec<String>,
 ) -> Result<BTreeMap<String, i64>, String> {
     let mut out = BTreeMap::new();
@@ -463,7 +462,7 @@ pub async fn held_items(
 /// each of `stage_ids` (a stage that does not read is left out).
 #[tauri::command]
 pub async fn leveling_now(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     stage_ids: Vec<i64>,
 ) -> Result<LevelingNow, String> {
     read_leveling(&link, stage_ids).await

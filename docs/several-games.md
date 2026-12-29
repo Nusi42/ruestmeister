@@ -39,9 +39,22 @@ Proven by hand, not in the app yet:
 
 ## How the app keeps them apart
 
+- **`Games` (`src-tauri/src/games.rs`) holds one `GameLink` per game**, found
+  by its account. A game stays listed after it closes, so its account's calls
+  find it closed and never reach another account's game. The ports are looked
+  through every 15 s for games that came up on their own.
+- **A window shows one game**, and every command reaches that one: a command
+  takes `games::Link`, never a managed link. A page names no game.
+- **What is remembered about a fight, a run or a shadow hangs off the link**
+  (`GameLink::memory`; `games::OfGame<T>` in a command), never in a `static`.
+  Only what is the same in every game (names, static data) is shared.
+- **Each game has its own battle recorder and summon counter** (`watch_game`).
+- **An event about a game goes to the windows that show it** (`games::tell`).
+  The page hears it with `listenHere`: a plain `listen` hears every window's.
+- **There is one Sellfile Creator feed.** It serves the main window's game.
 - **One bridge port is one game.** `/status` names the process it runs in
   (`pid`), and `GameLink::game_pid` remembers it after the bridge falls silent.
-- **A start is for an account** (`src-tauri/src/games.rs`): it adopts that
+- **A start is for an account**: it adopts that
   account's game, never another's. When only another's is open, the launcher is
   opened for the user to choose, since it would start its last account.
 - **Closing means one process**: `launcher::own_game` and `stop_own_game`. A

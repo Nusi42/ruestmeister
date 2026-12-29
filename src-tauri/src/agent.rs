@@ -629,7 +629,7 @@ pub(crate) async fn agent_token(
 #[tauri::command]
 pub(crate) async fn bridge_inspect(
     cfg: State<'_, ConfigState>,
-    link: State<'_, crate::GameLink>,
+    link: crate::games::Link,
     path: String,
 ) -> Result<Value, String> {
     if !cfg.config.lock().unwrap().agent.allow_bridge_inspect {
@@ -683,9 +683,7 @@ fn api_failed(error: impl std::fmt::Display) -> String {
 /// printed frame comes back blank — the same recipe as
 /// `scripts/game-screenshot.ps1`, in-process.
 #[tauri::command]
-pub(crate) async fn game_screenshot(
-    link: tauri::State<'_, gamelink::GameLink>,
-) -> Result<String, String> {
+pub(crate) async fn game_screenshot(link: crate::games::Link) -> Result<String, String> {
     let pid = autopilot::launcher::own_game(&link)
         .map_err(|e| e.rejection())?
         .ok_or_else(|| err_msg(app_messages::GAME_NOT_RUNNING))?;

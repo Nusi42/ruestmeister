@@ -7,8 +7,7 @@
 // drive the creator.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { subjectOfEpochKey, useKeyedResult } from "../uiSession";
-import { listen } from "@tauri-apps/api/event";
-import { api, SFC_SELECT_EVENT, type SfcPieceVerdict, type SfcVerdicts } from "../api";
+import { api, listenHere, SFC_SELECT_EVENT, type SfcPieceVerdict, type SfcVerdicts } from "../api";
 import {
   familyOfSlot,
   type GearFilterCtx,
@@ -270,7 +269,9 @@ const NO_PUSH: SfcSelectPayload = { ids: [], sell: false };
  */
 function useSfcSelection(onSelect: (push: SfcSelectPayload) => void): void {
   useEffect(() => {
-    const un = listen<SfcSelectPayload>(SFC_SELECT_EVENT, (e) => onSelect(e.payload ?? NO_PUSH));
+    const un = listenHere<SfcSelectPayload>(SFC_SELECT_EVENT, (e) =>
+      onSelect(e.payload ?? NO_PUSH),
+    );
     return () => {
       void un.then((f) => f());
     };

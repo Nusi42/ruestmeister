@@ -17,6 +17,7 @@ pub mod surface;
 
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
+use std::any::{Any, TypeId};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -620,7 +621,12 @@ pub struct GameLink {
     /// The game process the bridge last said it runs in, 0 while unknown.
     /// Kept when the bridge falls silent: that is when it is needed.
     game_pid: Arc<AtomicU32>,
+    /// What the app remembers about this one game ([`GameLink::memory`]).
+    memory: Arc<Mutex<Memory>>,
 }
+
+/// One value per type.
+type Memory = HashMap<TypeId, Arc<dyn Any + Send + Sync>>;
 
 /// One `/artifacts` read: whoever asks while it runs waits for its answer.
 type ArtifactsFlight = futures_util::future::Shared<
@@ -686,7 +692,22 @@ impl GameLink {
             base: Arc::new(RwLock::new(base.into())),
             artifacts_flight: Arc::new(Mutex::new(None)),
             game_pid: Arc::new(AtomicU32::new(0)),
+            memory: Arc::default(),
         }
+    }
+
+    /// The `T` kept for THIS game, made empty on the first ask and shared by
+    /// every clone of the link. State about a fight, a run or a shadow lives
+    /// here and never in a `static`: several games run side by side
+    /// (docs/several-games.md).
+    pub fn memory<T: Default + Send + Sync + 'static>(&self) -> Arc<T> {
+        let mut memory = self.memory.lock().unwrap_or_else(|p| p.into_inner());
+        memory
+            .entry(TypeId::of::<T>())
+            .or_insert_with(|| Arc::new(T::default()))
+            .clone()
+            .downcast()
+            .expect("the entry is keyed by its own type")
     }
 
     /// The process id of the game this link talks to, as its bridge last
@@ -709,6 +730,17 @@ impl GameLink {
             // Another port is another game.
             self.game_pid.store(0, Ordering::Relaxed);
         }
+    }
+
+    /// The local port this link talks to.
+    pub fn port(&self) -> Option<u16> {
+        self.base_url().rsplit_once(':').and_then(|(_, port)| port.parse().ok())
+    }
+
+    /// Whether `other` is a clone of this link: the same game, wherever its
+    /// bridge listens.
+    pub fn same_game(&self, other: &GameLink) -> bool {
+        Arc::ptr_eq(&self.memory, &other.memory)
     }
 
     /// Bridge on a local port.

@@ -776,8 +776,9 @@ async fn read_setup(link: &GameLink, player_first: bool, started: bool) -> Optio
     let record = link.context_inspect_quiet(&b.dialog, Some(&record_path)).await.ok();
     let random_seed = field_i32(&dump, &s.random_seed);
     let stage_id = field_i32(&dump, &s.stage_id);
+    let kept = link.memory::<SetupReads>();
     let enemy = once_per_fight(
-        &ENEMY,
+        &kept.enemy,
         (stage_id, random_seed),
         |got| keep_enemy(got, started),
         read_enemy_team(link, b, player_first),
@@ -799,7 +800,7 @@ async fn read_setup(link: &GameLink, player_first: bool, started: bool) -> Optio
             .and_then(|r| nullable_num(r, &b.record.warmup_random_count_field))
             .map(|v| v as i64),
         enemy_modifiers: once_per_fight(
-            &MODIFIERS,
+            &kept.modifiers,
             (stage_id, random_seed),
             |_| true,
             read_enemy_modifiers(link, b),
@@ -808,14 +809,14 @@ async fn read_setup(link: &GameLink, player_first: bool, started: bool) -> Optio
         // An empty builds or leader read is not kept: a setup asked a moment
         // too early is asked again on the next snapshot.
         builds: once_per_fight(
-            &BUILDS,
+            &kept.builds,
             (stage_id, random_seed),
             |got| !got.is_empty(),
             read_builds(link, b, player_first),
         )
         .await,
         leader: once_per_fight(
-            &LEADER,
+            &kept.leader,
             (stage_id, random_seed),
             |got| !got.is_empty(),
             read_leader(link, b, player_first),
@@ -858,10 +859,15 @@ fn keep_enemy(got: &[(i64, i64)], started: bool) -> bool {
 /// it costs round trips, so every snapshot after the first (the recorder's
 /// per-turn read AND the live view's polls) answers from here.
 type FightCache<T> = Mutex<Option<((i64, i64), Vec<T>)>>;
-static MODIFIERS: FightCache<SlotModifiersView> = Mutex::new(None);
-static BUILDS: FightCache<SlotBuildView> = Mutex::new(None);
-static LEADER: FightCache<LeaderShareView> = Mutex::new(None);
-static ENEMY: FightCache<(i64, i64)> = Mutex::new(None);
+
+/// One game's setup reads ([`GameLink::memory`]).
+#[derive(Default)]
+struct SetupReads {
+    modifiers: FightCache<SlotModifiersView>,
+    builds: FightCache<SlotBuildView>,
+    leader: FightCache<LeaderShareView>,
+    enemy: FightCache<(i64, i64)>,
+}
 
 /// `read`, once per fight. `keep`: whether an answer is the fight's answer
 /// (a stage tuned the ordinary way has no modifiers, so an empty one can

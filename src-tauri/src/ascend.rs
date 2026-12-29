@@ -10,7 +10,6 @@ use gamelink::surface::surface;
 use gamelink::{GameLink, LinkError};
 use serde::Deserialize;
 use serde_json::Value;
-use tauri::State;
 
 /// A step's cost: the game's resource id → amount.
 pub type Cost = BTreeMap<String, i64>;
@@ -65,7 +64,7 @@ fn cost_of(raw: &Value) -> Cost {
 /// of a type answers for its base): base type id → steps from ascension 0.
 #[tauri::command]
 pub async fn ascend_costs(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     type_ids: Vec<i64>,
 ) -> Result<BTreeMap<i64, Vec<Cost>>, String> {
     let kit = &surface().battle.skill_kit;
@@ -139,7 +138,7 @@ fn refusal(
 /// answers once she reads at the new ascension.
 #[tauri::command]
 pub async fn champion_ascend(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     account: String,
     job: AscendAsk,
 ) -> Result<(), String> {

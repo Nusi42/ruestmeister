@@ -11,7 +11,6 @@ use gamelink::surface::surface;
 use gamelink::GameLink;
 use serde::Deserialize;
 use serde_json::Value;
-use tauri::State;
 
 use crate::leveling::xp_to_top;
 use autopilot::dump::member;
@@ -88,7 +87,7 @@ async fn standing(link: &GameLink, id: i64) -> Result<Option<(i64, i64, i64)>, S
 /// for nothing; answers once the champion reads changed.
 #[tauri::command]
 pub async fn champion_brew(
-    link: State<'_, GameLink>,
+    link: crate::games::Link,
     account: String,
     job: BrewAsk,
 ) -> Result<(), String> {

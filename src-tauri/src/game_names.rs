@@ -209,8 +209,8 @@ pub fn game_names() -> GameNamesForUi {
 #[tauri::command]
 pub async fn game_names_read(
     app: tauri::AppHandle,
-    link: tauri::State<'_, GameLink>,
-    flag: tauri::State<'_, Arc<crate::BattleFlag>>,
+    link: crate::games::Link,
+    flag: crate::games::OfGame<crate::BattleFlag>,
 ) -> Result<GameNamesStatus, String> {
     while !ONCE.claim() {
         tokio::time::sleep(std::time::Duration::from_millis(200)).await;

@@ -8,7 +8,6 @@ use gamelink::surface::surface;
 use gamelink::GameLink;
 use serde::Serialize;
 use serde_json::Value;
-use tauri::State;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -135,7 +134,7 @@ impl HeroLookup {
 /// The full roster. One bridge round trip for the champions plus the (cached)
 /// localized name map; the corpus join is local.
 #[tauri::command]
-pub async fn roster(link: State<'_, GameLink>) -> Result<Vec<RosterChamp>, String> {
+pub async fn roster(link: crate::games::Link) -> Result<Vec<RosterChamp>, String> {
     let raw = link.champions_raw().await.map_err(appconfig::link_rejection)?;
     let lookup = HeroLookup::load(&link).await;
 
