@@ -17,7 +17,7 @@ import {
 } from "../api";
 import { useApp, useBattleRun } from "../state";
 import { useAccountBoard } from "../accountBoard";
-import { UpdateCard } from "../updates";
+import { UpdateCard, useOffer, useUpdateBeforeGame } from "../updates";
 import {
   BusyButton,
   Card,
@@ -453,8 +453,12 @@ export default function HomePage() {
   // `gameAutostartOnce` is memoised, so the effect re-running as `health`
   // moves offline → online is a no-op rather than a second launch.
   const autostartGame = config?.launch.autostart === true;
+  // A newer version is answered first (`useUpdateBeforeGame`).
+  const updateFirst = useUpdateBeforeGame();
+  const offer = useOffer();
+  const startWaits = autostartGame && health?.state === "offline" && updateFirst;
   useEffect(() => {
-    if (!autostartGame || health?.state !== "offline") return;
+    if (!autostartGame || updateFirst || health?.state !== "offline") return;
     let live = true;
     // The busy mark is set from inside the chain, not from the effect body:
     // a synchronous setState here is a cascading render, and the launch is
@@ -477,7 +481,7 @@ export default function HomePage() {
     return () => {
       live = false;
     };
-  }, [autostartGame, health?.state, confirm, t]);
+  }, [autostartGame, updateFirst, health?.state, confirm, t]);
 
   const { board, live } = useAccountBoard();
   const account = board?.account;
@@ -624,6 +628,11 @@ export default function HomePage() {
           {bridgeNote && (
             <Typography variant="hint" sx={{ display: "block", mt: CONTROLS.gap.toolbar }}>
               {typeof bridgeNote === "string" ? bridgeNote : hoverMarks(uiMsg(t, bridgeNote))}
+            </Typography>
+          )}
+          {startWaits && offer && (
+            <Typography variant="hint" sx={{ display: "block", mt: CONTROLS.gap.toolbar }}>
+              {t("home.startAfterUpdate")}
             </Typography>
           )}
           {setup && (

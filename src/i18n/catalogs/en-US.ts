@@ -6525,7 +6525,7 @@ const enUS = {
   "home.otherResources": "Other",
   "home.bridgeUpdateTitle": "Update the game connection now?",
   "home.bridgeUpdateDetail":
-    "The game closes to install it.\nIf you decline, the update waits for the next start.",
+    "Every open game closes to install it.\nIf you decline, the update waits for the next start.",
   "home.bridgeUpdateAction": "Close game and update",
   "home.bridgeCheckFailed": "Couldn't check the game connection: {error}",
   "home.game": "Game",
@@ -6533,6 +6533,8 @@ const enUS = {
   "home.gameNotRunning": "Game not running or not connected.",
   "home.probingBridge": "Looking for the game…",
   "home.startGame": "Start game",
+  "home.startAfterUpdate":
+    "The game starts once you have answered the update, at the latest in a minute.",
   "home.startingGame": "Starting game…",
   "home.attachToGame": "Attach to running game",
   "home.attaching": "Attaching…",

@@ -5925,7 +5925,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "home.otherResources": "Sonstige",
   "home.bridgeUpdateTitle": "Die Spielverbindung jetzt aktualisieren?",
   "home.bridgeUpdateDetail":
-    "Dazu schließt sich das Spiel.\nWenn du ablehnst, wartet das Update bis zum nächsten Start.",
+    "Dazu schließt sich jedes offene Spiel.\nWenn du ablehnst, wartet das Update bis zum nächsten Start.",
   "home.bridgeUpdateAction": "Spiel schließen und aktualisieren",
   "home.bridgeCheckFailed": "Die Spielverbindung ließ sich nicht prüfen: {error}",
   "home.game": "Spiel",
@@ -5933,6 +5933,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "home.gameNotRunning": "Das Spiel läuft nicht oder ist nicht verbunden.",
   "home.probingBridge": "Suche das Spiel…",
   "home.startGame": "Spiel starten",
+  "home.startAfterUpdate":
+    "Das Spiel startet, sobald du über das Update entschieden hast, spätestens nach einer Minute.",
   "home.startingGame": "Spiel startet…",
   "home.attachToGame": "Mit laufendem Spiel verbinden",
   "home.attaching": "Verbinde…",

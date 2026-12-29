@@ -3311,7 +3311,8 @@ account. Its head shows the account's name.
 - **Game folder** and **Plarium Play**: where the game and its launcher are.
   Empty finds them.
 - **Connection files**: where the game connection's files live.
-- **Start the game with the app**: a running game is attached to.
+- **Start the game with the app**: a running game is attached to. When a newer
+  version of the app is out, the start waits up to a minute for your answer.
 
 **Updates**: with **Look for new versions** the app looks when it starts and
 every 6 hours. It sends nothing about you or your account. **Check now** looks

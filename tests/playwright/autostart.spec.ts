@@ -90,6 +90,44 @@ test("with nothing to attach to, the game is started", async ({ page }) => {
     .toContain("game_launch");
 });
 
+// An install closes the app, and the next version finds the game open: it has
+// to close it again to renew the game connection.
+test("a newer version is answered before the game starts", async ({ page }) => {
+  await mockTauri(page, {
+    overrides: {
+      get_config: launchConfig(true),
+      bridge_health: OFFLINE,
+      update_check: { version: "9.1.0", notes: "" },
+    },
+  });
+  await page.goto("/");
+  await expect(page.getByText(/^The game starts once you have answered/)).toBeVisible();
+  const attached = async () =>
+    (await readInvokeLog(page)).filter((c) => c.command === "game_attach").length;
+  expect(await attached()).toBe(0);
+  await page.getByRole("button", { name: "Later", exact: true }).click();
+  await expect.poll(attached).toBe(1);
+});
+
+test("an update nobody answers holds the game for a minute only", async ({ page }) => {
+  await page.clock.install();
+  await mockTauri(page, {
+    overrides: {
+      get_config: launchConfig(true),
+      bridge_health: OFFLINE,
+      update_check: { version: "9.1.0", notes: "" },
+    },
+  });
+  await page.goto("/");
+  const waits = page.getByText(/^The game starts once you have answered/);
+  await expect(waits).toBeVisible();
+  await page.clock.runFor(61_000);
+  await expect(waits).toHaveCount(0);
+  await expect
+    .poll(async () => (await readInvokeLog(page)).map((c) => c.command))
+    .toContain("game_attach");
+});
+
 test("the game is left alone when the setting is off", async ({ page }) => {
   await mockTauri(page, {
     overrides: { get_config: launchConfig(false), bridge_health: OFFLINE },

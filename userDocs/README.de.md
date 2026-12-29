@@ -3697,7 +3697,8 @@ jedes Konto einzeln. Ihr Kopf zeigt den Namen des Kontos.
   liegen. Ein leeres Feld findet sie selbst.
 - **Verbindungsdateien**: wo die Dateien der Spielverbindung liegen.
 - **Spiel mit der App starten**: Mit einem laufenden Spiel verbindet sich die
-  App.
+  App. Gibt es eine neuere Version der App, wartet der Start bis zu einer
+  Minute auf deine Antwort.
 
 **Updates**: Mit **Nach neuen Versionen suchen** sucht die App beim Start und
 alle 6 Stunden. Sie sendet nichts über dich oder dein Konto. **Jetzt suchen**

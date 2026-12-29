@@ -29,6 +29,10 @@ import { useAppVersion } from "./uiSession";
 const CHECK_EVERY_MS = 6 * HOUR_MS;
 /** How often a wait for the app to finish what it does looks again. */
 const WAIT_LOOK_MS = 1_000;
+/** How long the game's automatic start waits for the first check, and then
+ *  for the answer to the version it found: nobody may be at the PC. */
+const FIRST_CHECK_MS = 10_000;
+const ANSWER_MS = 60_000;
 
 export type UpdateState = {
   /** The newer version there is. */
@@ -43,6 +47,10 @@ export type UpdateState = {
   /** A check the user asked for is under way, and when the last one answered. */
   checking: boolean;
   checkedMs: number | null;
+  /** The first check has answered, failed or taken too long. */
+  tried: boolean;
+  /** The offer was left unanswered for `ANSWER_MS`. */
+  ignored: boolean;
   /** The backend's rejection, worded where it is shown. */
   error: unknown;
 };
@@ -55,6 +63,8 @@ const NONE: UpdateState = {
   later: null,
   checking: false,
   checkedMs: null,
+  tried: false,
+  ignored: false,
   error: null,
 };
 let state = NONE;
@@ -78,10 +88,16 @@ export async function checkForUpdate(asked: boolean): Promise<UpdateInfo | null>
   try {
     const offer = await api.updateCheck();
     // Asked for again: it is shown, whatever was said about it before.
-    set({ offer, checkedMs: Date.now(), checking: false, ...(asked && { later: null }) });
+    set({
+      offer,
+      checkedMs: Date.now(),
+      checking: false,
+      tried: true,
+      ...(asked && { later: null }),
+    });
     return offer;
   } catch (error) {
-    set({ checking: false, ...(asked && { error }) });
+    set({ checking: false, tried: true, ...(asked && { error }) });
     if (asked) throw error;
     return null;
   }
@@ -173,6 +189,28 @@ export function useOffer(): UpdateInfo | null {
   const { offer, later } = useUpdate();
   if (!offer || offer.version === later || offer.version === config?.updates.skipped) return null;
   return offer;
+}
+
+/** Whether the game's automatic start waits for the update: an install closes
+ *  the app, and the next version finds the game open and has to close it to
+ *  renew the game connection. */
+export function useUpdateBeforeGame(): boolean {
+  const { config } = useApp();
+  const { tried, ignored, wanted, phase, error } = useUpdate();
+  const offered = useOffer() != null;
+  const asks = config?.updates.check === true;
+  useEffect(() => {
+    if (!asks || tried) return;
+    const timer = setTimeout(() => set({ tried: true }), FIRST_CHECK_MS);
+    return () => clearTimeout(timer);
+  }, [asks, tried]);
+  useEffect(() => {
+    if (!offered || ignored) return;
+    const timer = setTimeout(() => set({ ignored: true }), ANSWER_MS);
+    return () => clearTimeout(timer);
+  }, [offered, ignored]);
+  if (wanted || phase === "installing") return true;
+  return (asks && !tried) || (offered && !ignored && error == null);
 }
 
 /** Install and restart, or how far that is and what it waits for. */
