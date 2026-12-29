@@ -735,8 +735,8 @@ pub async fn optimizer_input_digest(
 /// `complete: false`.
 #[tauri::command]
 pub async fn optimizer_run_account(
-    app: tauri::AppHandle,
-    state: State<'_, OptimizerState>,
+    window: tauri::Webview,
+    state: crate::games::OfWindow<OptimizerState>,
     store: State<'_, Store>,
     cfg: State<'_, crate::ConfigState>,
     account_id: Option<String>,
@@ -805,7 +805,8 @@ pub async fn optimizer_run_account(
             }
             last_prep = std::time::Instant::now();
             let covered = if total > 0 { done as f64 / total as f64 } else { 0.0 };
-            let _ = app.emit(
+            let _ = window.emit_to(
+                window.label(),
                 PROGRESS_EVENT,
                 ProgressEvent {
                     evaluated: 0,
@@ -848,7 +849,8 @@ pub async fn optimizer_run_account(
         // Prepare ends HERE — announce the next stage immediately. Without
         // this, a config with zero ghosts (pure damage) sat labeled
         // "Preparing" through the search's whole setup + warm start.
-        let _ = app.emit(
+        let _ = window.emit_to(
+            window.label(),
             PROGRESS_EVENT,
             ProgressEvent {
                 evaluated: 0,
@@ -889,7 +891,8 @@ pub async fn optimizer_run_account(
                 // — more just makes the ETA text jitter.
                 if last_emit.elapsed().as_millis() >= 1000 {
                     last_emit = std::time::Instant::now();
-                    let _ = app.emit(
+                    let _ = window.emit_to(
+                        window.label(),
                         PROGRESS_EVENT,
                         ProgressEvent {
                             evaluated: p.evaluated,
@@ -916,7 +919,8 @@ pub async fn optimizer_run_account(
                     // list an earlier interim filled.
                     if !builds.is_empty() {
                         last_top = std::time::Instant::now();
-                        let _ = app.emit(
+                        let _ = window.emit_to(
+                            window.label(),
                             TOP_EVENT,
                             TopEvent {
                                 account_id: account_id.clone(),
@@ -965,7 +969,7 @@ pub async fn optimizer_run_account(
         running.store(false, Ordering::SeqCst);
         // The invoke reply dies with a reloaded webview — the event is the
         // reattach path.
-        let _ = app.emit(DONE_EVENT, &result);
+        let _ = window.emit_to(window.label(), DONE_EVENT, &result);
         result
     })
     .await
@@ -996,7 +1000,7 @@ pub async fn optimizer_run_account(
 /// its progress, and the last finished result — a freshly reloaded UI calls
 /// this on mount to pick up where the old one left off.
 #[tauri::command]
-pub fn optimizer_status(state: State<'_, OptimizerState>) -> RunSnapshot {
+pub fn optimizer_status(state: crate::games::OfWindow<OptimizerState>) -> RunSnapshot {
     state.snapshot.lock().map(|s| s.clone()).unwrap_or_default()
 }
 
@@ -1136,7 +1140,7 @@ pub async fn optimizer_sell_candidates(
 
 /// Stops the active run (it returns its best-so-far, marked incomplete).
 #[tauri::command]
-pub fn optimizer_cancel(state: State<'_, OptimizerState>) {
+pub fn optimizer_cancel(state: crate::games::OfWindow<OptimizerState>) {
     state.cancel.store(true, Ordering::SeqCst);
 }
 
@@ -1158,7 +1162,7 @@ fn block_while_paused(paused: &AtomicBool, cancel: &AtomicBool) -> std::time::Du
 /// parks at its next progress poll — within moments, not instantly — and
 /// resumes exactly where it stopped. No-op when nothing runs.
 #[tauri::command]
-pub fn optimizer_set_paused(state: State<'_, OptimizerState>, paused: bool) {
+pub fn optimizer_set_paused(state: crate::games::OfWindow<OptimizerState>, paused: bool) {
     state.paused.store(paused, Ordering::SeqCst);
     if let Ok(mut snap) = state.snapshot.lock() {
         snap.paused = paused && snap.running;
@@ -1193,7 +1197,7 @@ pub struct StatCeilings {
 /// and the scan dies at its next bound check.
 #[tauri::command]
 pub async fn optimizer_stat_ceilings(
-    state: State<'_, OptimizerState>,
+    state: crate::games::OfWindow<OptimizerState>,
     app: tauri::AppHandle,
     account_id: Option<String>,
     champion_id: i64,
@@ -1530,7 +1534,7 @@ pub struct RosterDamage {
 /// changed and pays for those alone.
 #[tauri::command]
 pub async fn optimizer_roster_damage(
-    state: State<'_, OptimizerState>,
+    state: crate::games::OfWindow<OptimizerState>,
     store: State<'_, Store>,
     account_id: Option<String>,
     // The fight every champion is measured in. The skill pick and crit mode

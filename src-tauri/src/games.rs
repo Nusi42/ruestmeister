@@ -1,7 +1,8 @@
 //! The games that run right now, and which of them a start or an attach is
 //! about (docs/several-games.md).
 
-use std::collections::HashMap;
+use std::any::{Any, TypeId};
+use std::collections::{HashMap, HashSet};
 use std::ops::Deref;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
@@ -20,6 +21,8 @@ struct Known {
     /// The account last seen logged into it. Kept when the game closes, so
     /// its account never falls to another game.
     account: Mutex<Option<String>>,
+    /// That account's name, as the game last said it.
+    name: Mutex<Option<String>>,
     /// Its bridge answered the recorder's last poll.
     answering: AtomicBool,
     /// A start or an attach is bringing its bridge up on the port it has.
@@ -63,11 +66,20 @@ pub struct Games {
     links: RwLock<Vec<GameLink>>,
     /// By window label. A window that is not listed shows the first game.
     windows: Mutex<HashMap<String, GameLink>>,
+    /// The windows with a run, a drive or a search on.
+    busy: Mutex<HashSet<String>>,
+    /// What is kept per window ([`OfWindow`]).
+    kept: Mutex<HashMap<(String, TypeId), Arc<dyn Any + Send + Sync>>>,
 }
 
 impl Games {
     pub fn new(first: GameLink) -> Self {
-        Self { links: RwLock::new(vec![first]), windows: Mutex::default() }
+        Self {
+            windows: Mutex::new(HashMap::from([(crate::MAIN_WINDOW.to_owned(), first.clone())])),
+            links: RwLock::new(vec![first]),
+            busy: Mutex::default(),
+            kept: Mutex::default(),
+        }
     }
 
     pub fn links(&self) -> Vec<GameLink> {
@@ -82,6 +94,46 @@ impl Games {
     /// Makes the window `label` show `link`'s game.
     pub fn show(&self, label: &str, link: &GameLink) {
         self.windows.lock().unwrap().insert(label.to_owned(), link.clone());
+    }
+
+    /// The window `label` is gone.
+    pub fn forget_window(&self, label: &str) {
+        self.windows.lock().unwrap().remove(label);
+        self.set_busy(label, false);
+        self.kept.lock().unwrap().retain(|(l, _), _| l != label);
+    }
+
+    pub fn set_busy(&self, label: &str, on: bool) {
+        let mut busy = self.busy.lock().unwrap();
+        if on {
+            busy.insert(label.to_owned());
+        } else {
+            busy.remove(label);
+        }
+    }
+
+    pub fn busy(&self, label: &str) -> bool {
+        self.busy.lock().unwrap().contains(label)
+    }
+
+    fn kept<T: Default + Send + Sync + 'static>(&self, label: &str) -> Arc<T> {
+        let key = (label.to_owned(), TypeId::of::<T>());
+        let mut kept = self.kept.lock().unwrap();
+        let one = kept.entry(key).or_insert_with(|| Arc::new(T::default())).clone();
+        one.downcast().expect("the entry is keyed by its own type")
+    }
+
+    /// The games that answer with an account logged in: link, account, name.
+    pub fn open(&self) -> Vec<(GameLink, String, Option<String>)> {
+        let links = self.links().into_iter();
+        links
+            .filter_map(|link| {
+                let known = link.memory::<Known>();
+                let account = known.account.lock().unwrap().clone()?;
+                let name = known.name.lock().unwrap().clone();
+                known.answering.load(Ordering::Relaxed).then_some((link, account, name))
+            })
+            .collect()
     }
 
     /// Notes whether `link`'s bridge answered. False when no game answers.
@@ -194,6 +246,11 @@ pub async fn look(app: &tauri::AppHandle, shown: &GameLink, preferred: u16) -> V
         let link = add(app, port);
         let account = bridged.iter().find(|(p, _)| *p == port).and_then(|(_, a)| a.clone());
         *link.memory::<Known>().account.lock().unwrap() = account;
+    }
+    for g in &found {
+        if let (Some(link), Some(name)) = (g.port.and_then(|p| games.at_port(p)), &g.name) {
+            *link.memory::<Known>().name.lock().unwrap() = Some(name.clone());
+        }
     }
     let mine = shown.port();
     found
@@ -315,6 +372,26 @@ async fn open_games(preferred: u16) -> Vec<OpenGame> {
         }));
     }
     games
+}
+
+/// A command's argument: the `T` kept for the window that calls. For work a
+/// page started and answers for itself (a search), whatever game it shows.
+pub struct OfWindow<T> {
+    kept: Arc<T>,
+}
+
+impl<T> Deref for OfWindow<T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        &self.kept
+    }
+}
+
+impl<'de, R: Runtime, T: Default + Send + Sync + 'static> CommandArg<'de, R> for OfWindow<T> {
+    fn from_command(command: CommandItem<'de, R>) -> Result<Self, InvokeError> {
+        let webview = command.message.webview_ref();
+        Ok(Self { kept: webview.state::<Games>().kept(webview.label()) })
+    }
 }
 
 /// What to connect to.

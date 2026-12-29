@@ -2484,6 +2484,12 @@ export const CONTROLS = {
     status: 28,
     actions: 36,
   },
+  /** The account menu's rows: no badge, and up to four buttons. */
+  accountRow: {
+    status: 0,
+    when: 0,
+    actions: 124,
+  },
   /** The one row every list you PICK FROM is built out of — run history, past
    *  battles, the fight archive, saved configs, teams, starred enemies
    *  (`PickMenuRow`, components.tsx). Fixed tracks, so a menu mixing a

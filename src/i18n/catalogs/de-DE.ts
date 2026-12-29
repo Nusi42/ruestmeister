@@ -338,6 +338,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "about.herald.routines": "Meister der Routinen",
   "about.herald.languages": "Sprecher zweier Zungen",
   "about.herald.accountFile": "Kurier ganzer Konten",
+  "about.herald.accounts": "Feldherr vieler Konten",
   "about.herald.updates": "Bote des Kommenden",
   "about.herald.agents": "Freund der Maschinen",
   "about.herald.spreadsheets": "Geschworener Feind aller Tabellen",
@@ -6624,6 +6625,16 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "account.viewingStored": "Du siehst ein gespeichertes Konto",
   "account.readOneToStart": "Gleiche zuerst ein Konto ab",
   "account.inGame": "Im Spiel",
+  "account.inGameElsewhere": "Im Spiel, in einem anderen Fenster",
+  "account.showGame": "Das Spiel dieses Kontos anzeigen",
+  "account.showGameOwn": "Läuft hier gerade etwas, öffnet es sich in einem eigenen Fenster.",
+  "account.ownWindow": "{account} in eigenem Fenster öffnen",
+  "account.ownWindowDetail": "Beide Fenster spielen und suchen gleichzeitig.",
+  "account.ownWindowFront":
+    "Ein anderes Fenster zeigt dieses Konto. Klicke, um es nach vorn zu holen.",
+  "account.ownWindowHere": "Dieses Fenster zeigt es schon.",
+  "account.ownWindowNoGame": "Starte zuerst das Spiel dieses Kontos.",
+  "account.windowTitle": "{account} – {app}",
   "account.syncedAt": "Abgeglichen {when}",
   "account.forgetThisOne": "Dieses Konto vergessen",
   "account.cannotForgetLiveWhy": "Der nächste Abgleich würde es zurückbringen.",
@@ -7404,6 +7415,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.gameNotStarted": "Das Spiel läuft nicht. Klicke zuerst auf “{start}”.",
   "backend.gameUnclear":
     "Mehrere Spiele sind offen. Die App erkennt nicht, welches gemeint ist. Schließe zuerst die anderen.",
+  "backend.accountNotInGame": "Das Spiel dieses Kontos ist nicht offen. Starte es zuerst.",
   "backend.chooseInLauncher":
     "Das Spiel eines anderen Accounts ist offen. Wähle diesen Account in Plarium Play und starte dort das Spiel. Klicke dann auf “{attach}”.",
   "backend.connectionStuck":

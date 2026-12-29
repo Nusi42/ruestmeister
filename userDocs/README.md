@@ -54,7 +54,8 @@ come from the open game.
   of the last sync. Click it to read everything from the game again. It
   works only while the account shown is the one logged in to the game.
 - The account button shows which account you see. Its menu lists every synced
-  account. It can also forget an account.
+  account. A green dot marks each account in game. It can also forget an
+  account.
 
 Click the app's name in the sidebar for **About**: version, **What's new**,
 this text.
@@ -3491,6 +3492,30 @@ Play on one PC at a time. Whoever saves last wins. If both PCs worked since
 the last handoff the newer version of each thing is kept. Older backups are
 thinned. The last day is kept whole. Then one a day for two weeks. Then one
 a week for two months. Then one a month.
+
+## Several accounts at once
+
+Two or more games can be open side by side. The app plays and reads each on
+its own.
+
+1. Open the account menu and pick the second account.
+2. On **Home**, click **Start game**. Plarium Play opens.
+3. Pick that account in Plarium Play and start the game there.
+4. Click **Attach to running game**.
+
+The account menu then shows a green dot at both accounts.
+
+- One window: click an account to move the window to its game.
+- A window for each: the first button beside an account in game opens it
+  in its own window. Both windows play and search at the same time.
+
+While something runs in a window, that window stays with its account. The
+other account then opens in its own window. If you close a window while
+something runs in it, it goes on out of sight. Click its account in the menu
+to bring it back. The game stays open when you close a window.
+
+Each window has its own Sellfile Creator for its account. Agents work with the
+account of the main window.
 
 ## Send an account to someone
 

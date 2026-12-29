@@ -20,6 +20,7 @@ export const HERALD_TITLES = [
   "about.herald.languages",
   "about.herald.agents",
   "about.herald.updates",
+  "about.herald.accounts",
   "about.herald.accountFile",
   "about.herald.spreadsheets",
   "about.herald.andSoOn",

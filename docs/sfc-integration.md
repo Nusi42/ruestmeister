@@ -32,8 +32,10 @@ what makes embedding it a frame rather than a port:
   the creator's LAUNCH parameters; `api.sfcFrameSrc()` turns them into a URL
   with `convertFileSrc` plus SFC's own query shape — the one RSL Helper
   opens it with:
-  - `?playerid=um…&playerName=…` — the account the feed will serve (the
-    running game's, probed; else the most recently synced). SFC keeps a
+  - `?playerid=um…&playerName=…` — the account the window shows (before
+    it shows one: the running game's, else the most recently synced). Another
+    account shown is another URL in the same frame, since SFC reads this once
+    and saves on `beforeunload`. SFC keeps a
     workspace per account and routes inbound gear by its stamp, so launched
     bare it sat on whatever account it last had and dropped our gear with a
     mismatch toast. The store's local placeholder

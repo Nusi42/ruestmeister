@@ -201,7 +201,10 @@ const constsCs = [
 const CAPS_OUT = join(ROOT, "src-tauri", "capabilities", "default.json");
 const windows = [
   "main",
-  ...consts.filter(([symbol]) => symbol.endsWith("_WINDOW")).map(([, e]) => e.value),
+  // An account's window has a number behind its label.
+  ...consts
+    .filter(([symbol]) => symbol.endsWith("_WINDOW"))
+    .map(([symbol, e]) => (symbol === "ACCOUNT_WINDOW" ? `${e.value}*` : e.value)),
 ];
 const caps = readFileSync(CAPS_OUT, "utf8").replace(
   /"windows": \[[^\]]*\]/,

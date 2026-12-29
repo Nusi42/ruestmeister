@@ -91,8 +91,8 @@
 import { useSyncExternalStore } from "react";
 import { finiteNums, num, nums } from "../decode";
 import type { I18nKey, TParams, TranslateFn } from "../i18n";
-import { listen } from "@tauri-apps/api/event";
 import {
+  listenHere,
   api,
   EQUIP_SYNC_HOLD,
   OPTIMIZER_PROGRESS_EVENT,
@@ -1632,7 +1632,7 @@ let progressListening = false;
 function ensureProgressListener(): void {
   if (progressListening) return;
   progressListening = true;
-  void listen<OptimizerProgress>(OPTIMIZER_PROGRESS_EVENT, (e) => {
+  void listenHere<OptimizerProgress>(OPTIMIZER_PROGRESS_EVENT, (e) => {
     const w = searchWatch;
     if (!w.live) return;
     const now = performance.now();

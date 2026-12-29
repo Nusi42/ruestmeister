@@ -749,6 +749,11 @@ pub const GAME_NOT_STARTED: &str = "backend.gameNotStarted";
 /// English: "Several games are open. The app cannot tell which one is meant. Close the others first."
 pub const GAME_UNCLEAR: &str = "backend.gameUnclear";
 
+/// Showing an account's game, or opening its window, needs that game.
+///
+/// English: "This account's game is not open. Start it first."
+pub const ACCOUNT_NOT_IN_GAME: &str = "backend.accountNotInGame";
+
 /// A start or restart beside another account's game: the launcher would
 /// start the account it was last used with, so the user chooses.
 ///

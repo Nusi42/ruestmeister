@@ -25,6 +25,7 @@ import { useApp, useBattleRun } from "./state";
 import { CONTROLS } from "./theme";
 import { HOUR_MS } from "./timeUnits";
 import { useAppVersion } from "./uiSession";
+import { isMainWindow } from "./windowRole";
 
 const CHECK_EVERY_MS = 6 * HOUR_MS;
 /** How often a wait for the app to finish what it does looks again. */
@@ -150,13 +151,26 @@ function useWorking(): boolean {
   );
 }
 
+/** Tells the app whether this window plays: then it keeps its game, and
+ *  closing it only hides it (Rust `account_windows.rs`). Mounted once, inside
+ *  the run providers. */
+export function BusyKeeper() {
+  const working = useWorking();
+  const waits = useRoutine().later != null;
+  const busy = working || waits;
+  useEffect(() => {
+    void api.windowBusy(busy).catch(console.warn);
+  }, [busy]);
+  return null;
+}
+
 /** Asks on its own, and installs what is wanted once nothing runs. Mounted
  *  once, inside the run providers. */
 export function UpdateKeeper() {
   const { config } = useApp();
   const { phase, wanted } = useUpdate();
   const working = useWorking();
-  const asks = config?.updates.check === true;
+  const asks = config?.updates.check === true && isMainWindow();
   useEffect(() => {
     if (!asks) return;
     void checkForUpdate(false);
@@ -170,15 +184,20 @@ export function UpdateKeeper() {
   const due = wanted && phase === "ready" && !working;
   useEffect(() => {
     if (!due) return;
-    // A gear change, a sale or a level-up has no run of its own.
-    const look = () => {
-      if (changesGame()) return;
+    let over = false;
+    const look = async () => {
+      // A gear change, a sale or a level-up has no run of its own.
+      if (changesGame() || (await api.otherWindowsBusy().catch(() => false)) || over) return;
+      over = true;
       clearInterval(timer);
       void installNow();
     };
-    const timer = setInterval(look, WAIT_LOOK_MS);
-    look();
-    return () => clearInterval(timer);
+    const timer = setInterval(() => void look(), WAIT_LOOK_MS);
+    void look();
+    return () => {
+      over = true;
+      clearInterval(timer);
+    };
   }, [due]);
   return null;
 }
@@ -198,7 +217,7 @@ export function useUpdateBeforeGame(): boolean {
   const { config } = useApp();
   const { tried, ignored, wanted, phase, error } = useUpdate();
   const offered = useOffer() != null;
-  const asks = config?.updates.check === true;
+  const asks = config?.updates.check === true && isMainWindow();
   useEffect(() => {
     if (!asks || tried) return;
     const timer = setTimeout(() => set({ tried: true }), FIRST_CHECK_MS);
@@ -217,8 +236,7 @@ export function useUpdateBeforeGame(): boolean {
 export function InstallPress() {
   const t = useT();
   const { phase, percent, wanted, error } = useUpdate();
-  const working = useWorking();
-  const waits = wanted && phase === "ready" && working;
+  const waits = wanted && phase === "ready";
   return (
     <Stack spacing={CONTROLS.gap.wrap} sx={{ minWidth: 0 }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>

@@ -28,10 +28,11 @@ import {
 } from "react";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
-import { api, type SfcResetReport } from "../api";
+import { api, listenHere, SFC_RESET_EVENT, type SfcResetReport } from "../api";
 import { FILL_HEIGHT, ROUNDED } from "../components";
 import { useT } from "../i18n";
 import { champIconUrls } from "../icons";
+import { useApp } from "../state";
 
 // ---------------------------------------------------------------------------
 // Champion portraits for the creator
@@ -132,6 +133,11 @@ export function SfcResetProvider({
     if (report.framed) setFrameKey((n) => n + 1);
     return report;
   }, [open]);
+  // Reset from another window: this frame was cleared with the rest.
+  useEffect(() => {
+    const un = listenHere(SFC_RESET_EVENT, () => setFrameKey((n) => n + 1));
+    return () => void un.then((f) => f());
+  }, []);
   return <SfcResetContext value={reset}>{children(frameKey)}</SfcResetContext>;
 }
 
@@ -140,20 +146,27 @@ export default function SellfileCreatorPage({ hidden = false }: { hidden?: boole
   // Three states, and they must stay distinct: still asking, resolved to a
   // URL, resolved to "not there". A single `string | null` would paint the
   // missing-file alert for one frame on every open.
-  const [src, setSrc] = useState<{ url: string | null } | null>(null);
+  const [src, setSrc] = useState<{ url: string | null; account: string | null } | null>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   useSfcChampIcons(frameRef);
 
+  // The creator reads its account once, from its URL: another account shown
+  // here is another URL in the same frame. Never a new frame: a frame taken
+  // out gets no `beforeunload`, which is where the creator saves. The start names
+  // no account yet, and the backend's guess is mostly the one shown next.
+  const { viewAccount } = useApp();
+  const framed = src?.account;
   useEffect(() => {
+    if (framed !== undefined && (viewAccount == null || viewAccount === framed)) return;
     let alive = true;
     void api
-      .sfcFrameSrc()
-      .then((url) => alive && setSrc({ url }))
-      .catch(() => alive && setSrc({ url: null }));
+      .sfcFrameSrc(viewAccount)
+      .then((next) => alive && setSrc(next))
+      .catch(() => alive && setSrc({ url: null, account: viewAccount }));
     return () => {
       alive = false;
     };
-  }, []);
+  }, [viewAccount, framed]);
 
   if (src == null) return null;
   if (src.url == null) {

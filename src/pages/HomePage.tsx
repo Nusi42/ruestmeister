@@ -41,6 +41,7 @@ import { BASALT_RANK } from "../relics";
 import { ITEMS, RESOURCE_ICONS, SHARDS, type ResourceVariant } from "../resourceIcons";
 import { RESOURCE_GROUPS, resourceGroupOf } from "../resourceRefs";
 import { useFillingCap } from "../fillingCaps";
+import { isMainWindow } from "../windowRole";
 
 // The Home resource board: every counter the account holds, keyed by the
 // GAME'S resource ids and organized by the SSOT's resourceGroups
@@ -420,6 +421,7 @@ export default function HomePage() {
   // re-ask its question on every visit, twice. `bridgeCheckOnce` memoises the
   // promise; this effect only subscribes to its result.
   useEffect(() => {
+    if (!isMainWindow()) return;
     let live = true;
     bridgeCheckOnce(t, confirm)
       .then((r) => {
@@ -452,7 +454,7 @@ export default function HomePage() {
   //
   // `gameAutostartOnce` is memoised, so the effect re-running as `health`
   // moves offline → online is a no-op rather than a second launch.
-  const autostartGame = config?.launch.autostart === true;
+  const autostartGame = config?.launch.autostart === true && isMainWindow();
   // A newer version is answered first (`useUpdateBeforeGame`).
   const updateFirst = useUpdateBeforeGame();
   const offer = useOffer();

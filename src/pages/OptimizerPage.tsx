@@ -12,7 +12,6 @@ import { ChampSubmenuRow, ChampFace, LeadFlag } from "../champFaceParts";
 import { memberSource, type FaceSource } from "../faceCard";
 import { useHeroAuras } from "../champIdentity";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { listen } from "@tauri-apps/api/event";
 import Alert from "@mui/material/Alert";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -103,6 +102,7 @@ import { nodeShotBytes, shotCaption, ShotButton } from "../shotButton";
 import { TeamNameDialog } from "../teamNameDialog";
 import { CONTROLS, DRAG_HANDLE_CLASS, NO_VALUE, TABULAR, TOUCH_ATTR } from "../theme";
 import {
+  listenHere,
   api,
   DEFAULT_UNNAMED_TEAMS_KEPT,
   type ChampionEffectRow,
@@ -4114,7 +4114,7 @@ export default function OptimizerPage() {
   // the invoke reply has no receiver anymore. The done-event is the reattach
   // path for the result; the top-event streams best-so-far while it runs.
   useEffect(() => {
-    const unDone = listen<OptimizerRunResult>(OPTIMIZER_DONE_EVENT, (e) => {
+    const unDone = listenHere<OptimizerRunResult>(OPTIMIZER_DONE_EVENT, (e) => {
       // ONE event per solver call. The QUEUE's runs fire it too, once per
       // search of a stack — the queue owns those results (it merges, records,
       // reserves, tags), and adopting them here would overwrite the page's
@@ -4144,7 +4144,7 @@ export default function OptimizerPage() {
       session.liveTop = null;
       orphanSearchEnded();
     });
-    const unTop = listen<OptimizerTop>(OPTIMIZER_TOP_EVENT, (e) => {
+    const unTop = listenHere<OptimizerTop>(OPTIMIZER_TOP_EVENT, (e) => {
       if (!session.data || session.data.accountId !== e.payload.accountId) return;
       // The event carries only the search CURRENTLY running, so on a stack it
       // must be shown ON TOP of the searches already finished — not instead

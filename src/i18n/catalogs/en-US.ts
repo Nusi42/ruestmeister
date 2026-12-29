@@ -425,6 +425,7 @@ const enUS = {
   "about.herald.routines": "Master of Routines",
   "about.herald.languages": "Speaker of Two Tongues",
   "about.herald.accountFile": "Courier of Whole Accounts",
+  "about.herald.accounts": "Commander of Many Accounts",
   "about.herald.updates": "Envoy of Things to Come",
   "about.herald.agents": "Friend of the Machines",
   // wording-allow: a herald's title, no control or sentence of the app
@@ -7384,6 +7385,15 @@ const enUS = {
   "account.viewingStored": "Viewing a saved account",
   "account.readOneToStart": "Sync an account to start",
   "account.inGame": "In game",
+  "account.inGameElsewhere": "In game, in another window",
+  "account.showGame": "Show this account's game",
+  "account.showGameOwn": "While something runs here, it opens in its own window.",
+  "account.ownWindow": "Open {account} in its own window",
+  "account.ownWindowDetail": "Both windows play and search at the same time.",
+  "account.ownWindowFront": "Another window shows this account. Click to bring it to the front.",
+  "account.ownWindowHere": "This window shows it already.",
+  "account.ownWindowNoGame": "Start this account's game first.",
+  "account.windowTitle": "{account} – {app}",
   "account.syncedAt": "Synced {when}",
   "account.forgetThisOne": "Forget this account",
   "account.cannotForgetLiveWhy": "The next sync would bring it back.",
@@ -8278,6 +8288,7 @@ const enUS = {
   "backend.gameNotStarted": "The game is not running. Click “{start}” first.",
   "backend.gameUnclear":
     "Several games are open. The app cannot tell which one is meant. Close the others first.",
+  "backend.accountNotInGame": "This account's game is not open. Start it first.",
   "backend.chooseInLauncher":
     "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”.",
   "backend.connectionStuck":

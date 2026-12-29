@@ -1,3 +1,4 @@
+mod account_windows;
 mod accountfile;
 mod agent;
 mod app_events;
@@ -47,7 +48,9 @@ mod updates;
 mod usage;
 mod zpack;
 
-use crate::app_events::{FIGHT_CHANGED_EVENT, SFC_SELECT_EVENT, SFC_SELLFILE_EVENT};
+use crate::app_events::{
+    FIGHT_CHANGED_EVENT, SFC_RESET_EVENT, SFC_SELECT_EVENT, SFC_SELLFILE_EVENT,
+};
 use agent::MAIN_WINDOW;
 use appconfig::{app_messages, err_msg, UiMsg, ICON_KIND_ART};
 use gamelink::GameLink;
@@ -70,6 +73,9 @@ enum BridgeHealth {
     Online {
         logged_in: bool,
         scene: String,
+        /// One port is one game: the page reads the account again when its
+        /// window shows another.
+        port: Option<u16>,
     },
 }
 
@@ -101,7 +107,11 @@ async fn bridge_health(
         }
     }
     Ok(match outcome {
-        Ok(status) => BridgeHealth::Online { logged_in: status.logged_in, scene: status.scene },
+        Ok(status) => BridgeHealth::Online {
+            logged_in: status.logged_in,
+            scene: status.scene,
+            port: link.port(),
+        },
         // Offline is usually "no game". When the port is owned by something
         // that is NOT our bridge, say so — a port clash is otherwise
         // indistinguishable from a missing game and near-impossible to
@@ -372,18 +382,7 @@ fn enter(
 /// Makes `window` show `link`'s game. The creator's feed follows the main
 /// window.
 fn show_game(app: &tauri::AppHandle, window: &str, link: &GameLink) {
-    let games = app.state::<games::Games>();
-    let moved = !games.of_window(window).same_game(link);
-    games.show(window, link);
-    if moved && window == MAIN_WINDOW {
-        let app = app.clone();
-        tauri::async_runtime::spawn(async move {
-            if let Some(old) = app.state::<SfcFeedTask>().0.lock().await.take() {
-                old.stop().await;
-            }
-            sfc_feed_apply(&app).await;
-        });
-    }
+    app.state::<games::Games>().show(window, link);
 }
 
 /// Starts what runs beside every game: its summon counter and its battle
@@ -690,6 +689,15 @@ pub(crate) fn bring_forward(w: &tauri::WebviewWindow) -> Result<(), String> {
     w.set_focus().map_err(appconfig::internal)
 }
 
+/// What every webview of the app is started with: the same for all, since they
+/// share one browser process. The first and the last are wry's own defaults,
+/// which these replace. The others keep a page's timers running at full speed while its
+/// window is hidden, minimized or covered: a routine plays on there.
+const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
+     --disable-background-timer-throttling --disable-renderer-backgrounding \
+     --disable-backgrounding-occluded-windows \
+     --autoplay-policy=no-user-gesture-required";
+
 /// Opens one of the app's windows beside the main one, at `page` of the same
 /// bundle and on the same webview cache.
 pub(crate) fn open_second_window(
@@ -706,6 +714,7 @@ pub(crate) fn open_second_window(
             .title(app_product_name(app))
             .inner_size(size.0, size.1)
             .min_inner_size(min_size.0, min_size.1);
+    builder = builder.additional_browser_args(BROWSER_ARGS);
     if let Some(dir) = webview_data_dir() {
         builder = builder.data_directory(dir);
     }
@@ -3196,10 +3205,15 @@ impl RunningFeed {
 /// boot-time start and a later Settings change.
 fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
     use tauri::{Emitter, Manager};
-    // One creator, one feed: it serves the main window's game.
-    let link = app.state::<games::Games>().of_window(MAIN_WINDOW);
-    let enrich_link = link.clone();
-    let select_link = link.clone();
+    // One feed for every creator: each is served the game of the account it
+    // asks for, and the main window's where it names none that is open.
+    let game_app = app.clone();
+    let game_of: sfclink::server::GameOf = std::sync::Arc::new(move |account| {
+        let games = game_app.state::<games::Games>();
+        let named = account.and_then(|a| games.open().into_iter().find(|(_, id, _)| id == a));
+        named.map_or_else(|| games.of_window(MAIN_WINDOW), |(link, ..)| link)
+    });
+    let enrich_game = game_of.clone();
     let select_app = app.clone();
     let store_app = app.clone();
     let usage_app = app.clone();
@@ -3210,7 +3224,7 @@ fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
     let on_upload: sfclink::server::OnUpload = std::sync::Arc::new(move |_preview| {
         let _ = upload_app.emit(SFC_SELLFILE_EVENT, ());
     });
-    let server = sfclink::server::SfcServer::new(link, Some(on_upload));
+    let server = sfclink::server::SfcServer::new(game_of, Some(on_upload));
     // Present ⇒ we ask SFC for the `.sfc` document instead of a `.hsf`.
     let server = match sfc_decision_lib(app) {
         Some(lib) => server.decide(lib),
@@ -3229,7 +3243,8 @@ fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
         // only a type id — the join with the hero corpus lives here, not in
         // the feed crate.
         .enrich_champions(std::sync::Arc::new(move |rows: Vec<serde_json::Value>| {
-            let link = enrich_link.clone();
+            // Names and rarities: the same in every game.
+            let link = enrich_game(None);
             Box::pin(async move { roster::enrich_for_sfc(&link, rows).await })
         }))
         // SFC pushes its gear selection on every click; relay it so the gear
@@ -3238,7 +3253,8 @@ fn sfc_server(app: &tauri::AppHandle) -> sfclink::server::SfcServer {
         // The creator does not accept a selection in return, so this is
         // deliberately one-way and cannot feed back a loop.
         .on_select(std::sync::Arc::new(move |selection: sfclink::server::SfcSelection| {
-            games::tell(&select_app, &select_link, SFC_SELECT_EVENT, selection);
+            // Every window hears it, and the one showing its account acts.
+            let _ = select_app.emit(SFC_SELECT_EVENT, selection);
         }))
         // Uploads land in the store the command layer reads.
         .verdicts(verdicts)
@@ -3604,10 +3620,9 @@ async fn sfc_feed(
 /// makes its UI say our name instead of "RSL Helper", and `?simple` for its
 /// streamlined view.
 ///
-/// The identity is the RUNNING game's account when the bridge answers (one
-/// probe), else the most recently synced account — the same order the feed
-/// serves gear in, so the workspace the creator opens on is the one the gear
-/// will be tagged for.
+/// The identity is the account the window SHOWS: the feed serves each creator
+/// the account it asks for, from its game while that is open and from the
+/// store otherwise.
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SfcFrame {
@@ -3638,9 +3653,10 @@ fn sfc_endpoint(port: u16) -> String {
 async fn sfc_frame(
     app: tauri::AppHandle,
     link: games::Link,
-    account: State<'_, store::Store>,
+    store: State<'_, store::Store>,
     cfg: State<'_, ConfigState>,
     feeds: State<'_, SfcFeedTask>,
+    account: Option<String>,
 ) -> Result<SfcFrame, String> {
     let (port, simple) = {
         let c = cfg.config.lock().unwrap();
@@ -3649,17 +3665,26 @@ async fn sfc_frame(
     let port = feeds.0.lock().await.as_ref().map(|r| r.port).unwrap_or(port);
     let path = sfc_html_path(&app);
 
-    // The running game's account, if there is one — the same probe the sync
-    // keys its store by. A closed game fails the batch at once.
-    let live = link.live_identity().await;
+    // The account the window shows. Before it shows one: the running game's
+    // (the same probe the sync keys its store by; a closed game fails the
+    // batch at once), else the one synced last.
+    let stored = |id: String| {
+        let label = store.account_label(&id).flatten().or_else(|| {
+            // Not synced yet: its game knows the name.
+            let open = app.state::<games::Games>().open();
+            open.into_iter().find(|(_, a, _)| *a == id).and_then(|(.., name)| name)
+        });
+        (Some(id), label)
+    };
+    let live = match &account {
+        Some(_) => Default::default(),
+        None => link.live_identity().await,
+    };
     let (player_id, player_name) = match live.social_id {
         Some(id) => (Some(id), live.name),
-        None => match account.most_recent_account() {
+        None => match account.or_else(|| store.most_recent_account()) {
             // The local placeholder has gear but no identity to hand over.
-            Some(id) if !store::Store::is_local_account(&id) => {
-                let label = account.account_label(&id).flatten();
-                (Some(id), label)
-            }
+            Some(id) if !store::Store::is_local_account(&id) => stored(id),
             _ => (None, None),
         },
     };
@@ -3690,17 +3715,17 @@ async fn sfc_frame(
 /// and the file name is what survives, so a build that frames a different
 /// creator (a dev tree's newest release) still matches itself.
 #[tauri::command]
-async fn sfc_reset(app: tauri::AppHandle) -> Result<sfc_reset::SfcResetReport, String> {
+async fn sfc_reset(
+    app: tauri::AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<sfc_reset::SfcResetReport, String> {
     #[cfg(windows)]
     {
-        use tauri::Manager;
+        use tauri::Emitter;
         // Every way the reset can fail reads as ONE message, the reason
         // inside as evidence.
         let failed =
             |e: &dyn std::fmt::Display| UiMsg::new(app_messages::SFC_RESET_FAILED).with("error", e);
-        let Some(window) = app.webview_windows().into_values().next() else {
-            return Err(failed(&"the app has no window").into_rejection());
-        };
         // The file the frame actually shows. Matched on its NAME: the asset
         // protocol percent-encodes and re-spells the path, so comparing whole
         // URLs would be comparing two different spellings of one file.
@@ -3715,24 +3740,41 @@ async fn sfc_reset(app: tauri::AppHandle) -> Result<sfc_reset::SfcResetReport, S
         // because the wait is on THIS thread while the work happens on that
         // one — the reverse (waiting on the UI thread) is what the module's
         // own message pump exists to avoid.
-        let (tx, rx) = std::sync::mpsc::channel();
-        let prefix = appconfig::SFC_STORAGE_PREFIX;
-        window
-            .with_webview(move |webview| {
-                let out = (|| {
-                    let core = unsafe { webview.controller().CoreWebView2() }
-                        .map_err(|e| failed(&e).into_rejection())?;
-                    sfc_reset::reset(&core, prefix, |url| url.to_lowercase().contains(&name))
-                        .map_err(|e| failed(&e).into_rejection())
-                })();
-                let _ = tx.send(out);
-            })
-            .map_err(|e| failed(&e).into_rejection())?;
-        rx.recv().map_err(|e| failed(&e).into_rejection())?
+        let clear = |window: &tauri::WebviewWindow| {
+            let (tx, rx) = std::sync::mpsc::channel();
+            let prefix = appconfig::SFC_STORAGE_PREFIX;
+            let name = name.clone();
+            window
+                .with_webview(move |webview| {
+                    let out = (|| {
+                        let core = unsafe { webview.controller().CoreWebView2() }
+                            .map_err(|e| failed(&e).into_rejection())?;
+                        sfc_reset::reset(&core, prefix, |url| url.to_lowercase().contains(&name))
+                            .map_err(|e| failed(&e).into_rejection())
+                    })();
+                    let _ = tx.send(out);
+                })
+                .map_err(|e| failed(&e).into_rejection())?;
+            rx.recv().map_err(|e| failed(&e).into_rejection())?
+        };
+        // Every window's creator writes to one storage: an open one that was
+        // not sealed would put its data back.
+        let mut report = clear(&window)?;
+        for (label, other) in account_windows::app_windows(&app) {
+            if label == window.label() {
+                continue;
+            }
+            let there = clear(&other)?;
+            report.removed += there.removed;
+            if there.framed {
+                let _ = app.emit_to(label.as_str(), SFC_RESET_EVENT, ());
+            }
+        }
+        Ok(report)
     }
     #[cfg(not(windows))]
     {
-        let _ = app;
+        let _ = (app, window);
         // The creator is framed the same way everywhere, but reaching into the
         // frame is a WebView2 route. One shape for the UI to handle, rather
         // than a command that only exists on one platform.
@@ -10396,7 +10438,8 @@ pub fn run() {
                     .first()
                     .cloned()
                     .ok_or("tauri.conf.json declares no window — nothing to build the UI in")?;
-                let mut builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?;
+                let mut builder = tauri::WebviewWindowBuilder::from_config(app.handle(), &cfg)?
+                    .additional_browser_args(BROWSER_ARGS);
                 match webview_data_dir() {
                     Some(dir) => {
                         migrate_webview_profile(app.handle(), &dir);
@@ -10414,7 +10457,7 @@ pub fn run() {
 
             Ok(())
         })
-        .manage(optimizer_cmd::OptimizerState::default())
+        .on_window_event(account_windows::on_window_event)
         .manage(agent::AgentState::default())
         .manage(model3d::ModelLibrary::default())
         .manage(std::sync::Arc::new(takeover::Progress::default()))
@@ -10710,6 +10753,11 @@ pub fn run() {
             shadow_share_turn_statistics,
             search_tree::search_tree_open,
             pace_window::pace_open,
+            account_windows::accounts_in_game,
+            account_windows::account_show,
+            account_windows::account_window_open,
+            account_windows::window_busy,
+            account_windows::other_windows_busy,
             search_tree::search_tree_save,
             search_tree::search_tree_fights,
             search_tree::search_tree_list,

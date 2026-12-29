@@ -16,6 +16,7 @@ import {
   type SfcVerdictKind,
 } from "./gearDims";
 import type { FilterSet } from "./core";
+import { isMainWindow } from "../windowRole";
 import type { UiPiece } from "../optimizer/model";
 
 /** A verdict lookup for the gear filter context, or `null` when SFC has never
@@ -250,10 +251,15 @@ export function verdictIndex(v: SfcVerdicts): Map<number, SfcPieceVerdict> {
 
 /** One `selectArtifacts` push, as the backend relays it (Rust
  *  `sfclink::server::SfcSelection`). */
-type SfcSelectPayload = { ids: number[]; sell: boolean };
+type SfcSelectPayload = {
+  /** The account the ids belong to; null while the creator's has no id. */
+  player_id: string | null;
+  ids: number[];
+  sell: boolean;
+};
 
 /** The push before any has landed — also what a malformed one reads as. */
-const NO_PUSH: SfcSelectPayload = { ids: [], sell: false };
+const NO_PUSH: SfcSelectPayload = { player_id: null, ids: [], sell: false };
 
 /**
  * Runs `onSelect` with the artifact ids SFC just selected, and the picker
@@ -318,20 +324,23 @@ const NO_SFC_SELECTION: SfcSelectionFeed = { ids: [], sell: false, epoch: 0 };
  * last one instead would fire it minutes later at whatever is on screen
  * then, which is the surprise the switch was pressed to avoid.
  */
-export function useSfcSelectionFeed(paused = false): SfcSelectionFeed {
+export function useSfcSelectionFeed(paused: boolean, account: string | null): SfcSelectionFeed {
   const [feed, setFeed] = useState<SfcSelectionFeed>(NO_SFC_SELECTION);
   // Read through a ref so parking does not re-subscribe: the listener stays
   // up either way and simply stops acting, which keeps the Tauri event
   // channel from being torn down and rebuilt on every press. Written in an
   // effect, not during render — a push cannot arrive before the commit that
   // follows it, so there is no window where the switch reads stale.
-  const pausedRef = useRef(paused);
+  const nowRef = useRef({ paused, account });
   useEffect(() => {
-    pausedRef.current = paused;
-  }, [paused]);
+    nowRef.current = { paused, account };
+  }, [paused, account]);
   useSfcSelection(
-    useCallback(({ ids, sell }: SfcSelectPayload) => {
-      if (pausedRef.current) return;
+    useCallback(({ ids, sell, player_id }: SfcSelectPayload) => {
+      if (nowRef.current.paused) return;
+      // Another account's creator: the window that shows it takes this. One
+      // that names no account is the main window's.
+      if (player_id ? player_id !== nowRef.current.account : !isMainWindow()) return;
       setFeed((prev) => ({ ids, sell, epoch: prev.epoch + 1 }));
     }, []),
   );

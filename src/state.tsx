@@ -24,6 +24,8 @@ import {
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
+  changesGame,
+  type ShownIn,
   api,
   DEFAULT_RUN_STOP_AFTER_MISSES,
   DEFAULT_RUN_TIMES,
@@ -120,6 +122,7 @@ import { loadGameArt } from "./shippedArt";
 import { mergeConfig } from "./configMerge";
 import { takeModuleSettings } from "./modules";
 import { recentPaceFrom, type PaceMark } from "./runPace";
+import { isMainWindow, windowAccount } from "./windowRole";
 
 const POLL_MS = 3000;
 /** A re-entry that met a silent bridge: how long the bridge gets to come back,
@@ -171,6 +174,9 @@ type AppState = {
    *  switchable from the status header when several are stored. */
   viewAccount: string | null;
   setViewAccount: (accountId: string) => void;
+  /** Shows the open game `accountId` is in: here, or in a window of its own
+   *  while this one plays or another has it. */
+  showAccount: (accountId: string) => Promise<ShownIn>;
   /** After a file was written over the store (a backup restored, an account
    *  imported): the account list and every page read it again. A page left on
    *  what it held would write the old teams back with its next save. */
@@ -876,6 +882,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // The account viewed when the app last closed. Read once at mount (a
   // localStorage read during render would be an impure render).
   const [lastUsedAccount] = useState(() => lastAccount.get());
+  const [openedFor] = useState(windowAccount);
 
   const online = health?.state === "online";
 
@@ -932,8 +939,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const pickIsCurrent =
     pickedAccount != null &&
     (liveSocialId == null || pickedAgainst == null || pickedAgainst === liveSocialId);
-  const storedFallback =
-    lastUsedAccount && accounts.some((r) => r.account_id === lastUsedAccount)
+  const storedFallback = openedFor
+    ? openedFor
+    : lastUsedAccount && accounts.some((r) => r.account_id === lastUsedAccount)
       ? lastUsedAccount
       : (accounts[0]?.account_id ?? null);
   const viewAccount = pickIsCurrent ? pickedAccount : (liveSocialId ?? storedFallback);
@@ -962,9 +970,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [accounts, viewAccount, setViewAccount, reloadStore],
   );
 
+  // Counts the games this window was moved to: what still reads the one before
+  // must not report on the one after.
+  const [gameEpoch, setGameEpoch] = useState(0);
+  const gameEpochRef = useRef(0);
+  // Another game's port: what was read of the one before is not its.
+  const port = health?.state === "online" ? health.port : null;
+  const [readPort, setReadPort] = useState(port);
+  if (online && port !== readPort) {
+    setReadPort(port);
+    setAccount(null);
+    setResources(null);
+    setResourceIds(null);
+  }
+
   // Remember the viewed account across app starts.
   useEffect(() => {
-    if (viewAccount) lastAccount.set(viewAccount);
+    if (viewAccount && isMainWindow()) lastAccount.set(viewAccount);
   }, [viewAccount]);
 
   // App-wide store sync (moved out of the Optimizer:
@@ -973,7 +995,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [sellfileEpoch, setSellfileEpoch] = useState(0);
   // Listened for at APP level so a push always lands, whatever page is up.
-  const sfcSelection = useSfcSelectionFeed(creatorPaused);
+  const sfcSelection = useSfcSelectionFeed(creatorPaused, viewAccount);
   // The Gear screen owns Mirror's machinery; the app owns only the fact
   // that it is on, which is what decides whether that screen stays mounted.
   const [mirrorOn, setMirrorOn] = useState(false);
@@ -989,6 +1011,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     async (quiet = false) => {
       if (syncingRef.current) return;
       syncingRef.current = true;
+      const game = gameEpochRef.current;
       if (!quiet) {
         setSyncing(true);
         setSyncError(null);
@@ -1010,7 +1033,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // stored accounts could not be looked at at all.
         // A user-driven Sync still follows the account it just
         // read: pressing Sync IS asking for the live game's account.
-        if (!quiet) setViewAccount(report.account_id);
+        if (!quiet && game === gameEpochRef.current) setViewAccount(report.account_id);
         // Only when the store actually moved. The poll runs every 3 s and the
         // backend pays a real bulk read every ~10 s on a quiet account (silver
         // spend buys one), so an unconditional bump meant the Champions/Gear
@@ -1022,7 +1045,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       } catch (e) {
         // A failed background tick is not the user's problem — the next one
         // recovers, and the header keeps whatever it last showed.
-        if (!quiet) setSyncError(t("appState.syncFailed", { error: uiMsgFromError(t, e) }));
+        if (!quiet && game === gameEpochRef.current)
+          setSyncError(t("appState.syncFailed", { error: uiMsgFromError(t, e) }));
       } finally {
         syncingRef.current = false;
         if (!quiet) setSyncing(false);
@@ -1061,6 +1085,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [sync],
   );
+
+  const showAccount = useCallback(async (id: string) => {
+    const where = await api.accountShow(id, changesGame() || liveHoldsRef.current.size > 0);
+    if (where === "other_window") return where;
+    setPickedAccount(id);
+    setPickedAgainst(id);
+    // Offline until the other game answers, so every page reads it afresh. A
+    // pause was the other game's.
+    setHealth(null);
+    setBridgePaused(false);
+    gameEpochRef.current += 1;
+    setGameEpoch(gameEpochRef.current);
+    return where;
+  }, []);
 
   const autoSyncedRef = useRef<Set<string>>(new Set());
   const lastFocusSyncRef = useRef(0);
@@ -1167,7 +1205,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     // the interval down and fired an extra probe on every language change.
     // Naming the pause here is what makes resuming probe IMMEDIATELY rather
     // than after one more interval — the effect re-runs and `probe()` leads.
-  }, [bridgePaused]);
+    // `gameEpoch` does the same for the game the window was just moved to.
+  }, [bridgePaused, gameEpoch]);
 
   // Account (once per online transition) + resources (slow poll).
   // Going offline does not clear these here: `account`/`resources` are read
@@ -1187,7 +1226,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       alive = false;
       stopPoll();
     };
-  }, [online, bridgePaused]);
+  }, [online, bridgePaused, port]);
 
   // The same resources by the game's ids, for the nav rail alone: a poll of
   // its own, so a failing read never freezes the run prices' figures above,
@@ -1196,7 +1235,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!online || bridgePaused || !railResources) return;
     return pollResources(api.resourceIds, setResourceIds, "resource ids read");
-  }, [online, bridgePaused, railResources]);
+  }, [online, bridgePaused, railResources, port]);
 
   // Config, dev flag, initial runner status — once.
   useEffect(() => {
@@ -2517,6 +2556,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accounts,
       viewAccount,
       setViewAccount,
+      showAccount,
       reloadStore,
       forgetAccount,
       sync,
@@ -2554,6 +2594,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       accounts,
       viewAccount,
       setViewAccount,
+      showAccount,
       reloadStore,
       forgetAccount,
       sync,

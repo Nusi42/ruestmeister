@@ -901,6 +901,12 @@
         "is closed or captured."
       ]
     },
+    "ACCOUNT_NOT_IN_GAME": {
+      "key": "backend.accountNotInGame",
+      "text": "This account's game is not open. Start it first.",
+      "params": [],
+      "_doc": ["Showing an account's game, or opening its window, needs that game."]
+    },
     "CHOOSE_IN_LAUNCHER": {
       "key": "backend.chooseInLauncher",
       "text": "Another account's game is open. Pick this account in Plarium Play and start the game there. Then click “{attach}”.",

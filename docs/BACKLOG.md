@@ -768,16 +768,6 @@ leg log and arena log in the store, before asking for a live test.
 
 ## D. Icons / UI polish
 
-- **The Sellfile Creator keeps the last account after a start on another**.
-  The app starts on a different account than
-  last time, but the creator still shows the old one until F5 reloads the
-  whole window. Likely cause: `SellfileCreatorPage` asks `api.sfcFrameSrc()`
-  once at mount (empty deps), so its URL can carry the account from before
-  the switch. The creator also reads its launch parameters once at boot and
-  persists them (`SfcResetProvider` comment). Start in
-  `src/pages/SellfileCreatorPage.tsx`: key the frame (or a re-ask of its
-  URL) by the current account, the way `SfcResetProvider` remounts it.
-
 - **The stats' "Passives and effects" line, split.** `skillBreakdown`
   (`src/moveList.tsx`) files a credit that is not the actor's cast under one
   line per champion, and a passive or a tick landing INSIDE the champion's
@@ -1663,16 +1653,11 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
 
 - **Two accounts at once: a session per account.** One app process holds a
   list of sessions — account id, bridge port, routine runner, screen — each
-  game on its own bridge port (`docs/several-games.md`). A window shows one
-  account: the account menu switches it, starts an account's game, or opens
-  the account in a window of its own. Steps, in order:
-  · **The page cannot change its window's game** (`Games::show` is reached by
-    a start or an attach only), and reads the live account once per
-    connection: showing another game has to read it again.
-  · **The Optimizer's events and state are one for the app**
-    (`OptimizerState`): with two windows, each hears the other's search.
+  game on its own bridge port (`docs/several-games.md`). The account menu
+  moves a window to another open game or opens it in its own. Steps, in order:
   · **Start for one account** switches Plarium Play to it, else asks the user
-    to; the game that comes up is checked for the right account.
+    to; the game that comes up is checked for the right account. Started from
+    the account menu, each row its own Start and one for a new account.
   · **No backend default account.** `most_recent_account()` (store.rs)
     answers where neither the page nor a game names one (lib.rs, the creator's
     feed; optimizer_cmd.rs): make

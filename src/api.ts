@@ -103,7 +103,8 @@ export * from "./appMessages";
 // ------------------------------- bridge / app -------------------------------
 
 export type BridgeHealth =
-  { state: "offline"; detail: UiMsg } | { state: "online"; logged_in: boolean; scene: string };
+  | { state: "offline"; detail: UiMsg }
+  | { state: "online"; logged_in: boolean; scene: string; port: number | null };
 
 /** How the installed bridge compared to the one this build carries
  *  (mirrors `autopilot::bridge_stamp::BridgeState`). */
@@ -1207,8 +1208,8 @@ export type SfcPieceVerdict = {
 export type SfcFrame = {
   /** Absolute path of the creator's HTML; null when it is not installed. */
   path: string | null;
-  /** The game's player id ("um12345678") of the account the feed will serve
-   *  — the running game's, else the most recently synced. */
+  /** The game's player id ("um12345678") of the account to open on:
+   *  the one asked for, else the running game's or the one synced last. */
   playerId: string | null;
   playerName: string | null;
   /** Our feed's address, for the creator's `?endpoint`. */
@@ -2946,6 +2947,18 @@ export type OpenGame = {
   connected: boolean;
 };
 
+/** An account whose game is open. */
+export type AccountInGame = {
+  account_id: string;
+  name: string | null;
+  /** This window shows that game. */
+  here: boolean;
+  /** Another window shows it. */
+  elsewhere: boolean;
+};
+/** Where an account came up. */
+export type ShownIn = "this_window" | "other_window";
+
 export type StoreAccountRow = {
   account_id: string;
   label: string | null;
@@ -3616,6 +3629,18 @@ export const api = {
   bridgeInstall: () => invoke<BridgeCheck>("bridge_install"),
   /** Every running game, with the account logged into it. */
   gamesOpen: () => invoke<OpenGame[]>("games_open"),
+  /** The accounts whose games are open; asks no game. */
+  accountsInGame: () => invoke<AccountInGame[]>("accounts_in_game"),
+  /** Shows the game `account` is in: here, or in the window that has it. A
+   *  window that plays, or is `changing` its game, keeps it and the account
+   *  gets its own window. */
+  accountShow: (account: string, changing: boolean) =>
+    invoke<ShownIn>("account_show", { account, changing }),
+  /** Opens the game `account` is in in a window of its own. */
+  accountWindowOpen: (account: string) => invoke<ShownIn>("account_window_open", { account }),
+  /** This window plays or searches, or does not any more. */
+  windowBusy: (on: boolean) => invoke<void>("window_busy", { on }),
+  otherWindowsBusy: () => invoke<boolean>("other_windows_busy"),
   /** Starts `account`'s game, never adopting another account's; without one,
    *  any game will do. */
   gameLaunch: (account: string | null = null) => invoke<LaunchOutcome>("game_launch", { account }),
@@ -4046,9 +4071,11 @@ export const api = {
    *  name us rather than "RSL Helper", a different product the user may also
    *  be running. `simple` opens its streamlined view. The creator strips
    *  them from its address bar once read. */
-  sfcFrameSrc: async (): Promise<string | null> => {
-    const frame = await invoke<SfcFrame>("sfc_frame");
-    if (frame.path == null) return null;
+  sfcFrameSrc: async (
+    account: string | null,
+  ): Promise<{ url: string | null; account: string | null }> => {
+    const frame = await invoke<SfcFrame>("sfc_frame", { account });
+    if (frame.path == null) return { url: null, account };
     const url = new URL(convertFileSrc(frame.path));
     if (frame.playerId) url.searchParams.set("playerid", frame.playerId);
     if (frame.playerName) url.searchParams.set("playerName", frame.playerName);
@@ -4058,7 +4085,7 @@ export const api = {
     // bare `?simple=` alike, so an empty value is the honest spelling of a
     // flag. Absent entirely when off: `?simple=false` would still read as ON.
     if (frame.simple) url.searchParams.set("simple", "");
-    return url.toString();
+    return { url: url.toString(), account: account ?? frame.playerId };
   },
 
   /** Clears the creator's OWN stored data, so it starts as if freshly

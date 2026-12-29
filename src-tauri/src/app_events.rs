@@ -25,6 +25,10 @@ pub const SYNC_PROGRESS_EVENT: &str = "store://sync-progress";
 /// Gear screen).
 pub const SFC_SELLFILE_EVENT: &str = "sfc://sellfile";
 
+/// Another window reset the Sellfile Creator, and this window's frame was
+/// cleared and sealed with it: it has to be built again.
+pub const SFC_RESET_EVENT: &str = "sfc://reset";
+
 /// Gear ids SellfileCreator just selected in its own inspector. SFC pushes
 /// its whole selection on every click; the gear page highlights the same
 /// pieces, REPLACING rather than adding to what was selected here.
@@ -100,16 +104,16 @@ pub const SEARCH_TREE_SAVED_EVENT: &str = "search-tree://saved";
 /// key. A window opened by that ask reads the key from its address.
 pub const SEARCH_TREE_SHOW_EVENT: &str = "search-tree://show";
 
-/// The main window hands the pace graph's numbers to the graph's own
+/// A window hands the pace graph's numbers to the graph's own
 /// window: the series, its champions, the place's shape and turn cap. Sent
 /// on every change while the Battle page shows a fight, and in answer to
 /// PACE_READY_EVENT.
 #[allow(dead_code)]
 pub const PACE_DATA_EVENT: &str = "pace://data";
 
-/// The pace graph's window has loaded and asks the main window for the
-/// numbers it has now (a PACE_DATA_EVENT in answer).
-#[allow(dead_code)]
+/// The pace graph's window asks for the numbers there are now (a
+/// PACE_DATA_EVENT in answer): it has loaded, or was asked for again. The
+/// payload is the label of the window whose battle it shows.
 pub const PACE_READY_EVENT: &str = "pace://ready";
 
 /// The Summons page's document changed for one account: the app saw a

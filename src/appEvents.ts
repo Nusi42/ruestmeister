@@ -34,6 +34,12 @@ export const SYNC_PROGRESS_EVENT = "store://sync-progress";
 export const SFC_SELLFILE_EVENT = "sfc://sellfile";
 
 /**
+ * Another window reset the Sellfile Creator, and this window's frame was
+ * cleared and sealed with it: it has to be built again.
+ */
+export const SFC_RESET_EVENT = "sfc://reset";
+
+/**
  * Gear ids SellfileCreator just selected in its own inspector. SFC pushes
  * its whole selection on every click; the gear page highlights the same
  * pieces, REPLACING rather than adding to what was selected here.
@@ -129,7 +135,7 @@ export const SEARCH_TREE_SAVED_EVENT = "search-tree://saved";
 export const SEARCH_TREE_SHOW_EVENT = "search-tree://show";
 
 /**
- * The main window hands the pace graph's numbers to the graph's own
+ * A window hands the pace graph's numbers to the graph's own
  * window: the series, its champions, the place's shape and turn cap. Sent
  * on every change while the Battle page shows a fight, and in answer to
  * PACE_READY_EVENT.
@@ -137,8 +143,9 @@ export const SEARCH_TREE_SHOW_EVENT = "search-tree://show";
 export const PACE_DATA_EVENT = "pace://data";
 
 /**
- * The pace graph's window has loaded and asks the main window for the
- * numbers it has now (a PACE_DATA_EVENT in answer).
+ * The pace graph's window asks for the numbers there are now (a
+ * PACE_DATA_EVENT in answer): it has loaded, or was asked for again. The
+ * payload is the label of the window whose battle it shows.
  */
 export const PACE_READY_EVENT = "pace://ready";
 

@@ -517,7 +517,12 @@ export const ATHEL_DISTINCT = 1022;
 
 export const DEFAULT_RESPONSES: Record<string, Responder> = {
   // ---- bridge / app shell -------------------------------------------------
-  bridge_health: { state: "online", logged_in: true, scene: "Bastion" },
+  bridge_health: { state: "online", logged_in: true, scene: "Bastion", port: 42790 },
+  accounts_in_game: [],
+  account_show: "this_window",
+  account_window_open: "other_window",
+  window_busy: null,
+  other_windows_busy: false,
   // No stage read: the Farm's place picker lists every place.
   stages_won: null,
   // A rank-up the game took.
@@ -1684,16 +1689,17 @@ function champion(
  *
  * `overrides` replaces individual commands; `onInvoke` records every call so a
  * spec can assert what the UI asked the backend for (and, importantly, what it
- * did NOT ask — the read-only rule).
+ * did NOT ask — the read-only rule). `window` is the label of the window the
+ * page is in.
  */
 export async function mockTauri(
   page: Page,
-  options: { overrides?: Record<string, Responder> } = {},
+  options: { overrides?: Record<string, Responder>; window?: string } = {},
 ): Promise<void> {
   const responses = { ...DEFAULT_RESPONSES, ...options.overrides };
 
   await page.addInitScript(
-    (canned: Record<string, unknown>) => {
+    ({ canned, label }: { canned: Record<string, unknown>; label: string }) => {
       // Every invoke the page makes, in order — read via `readInvokeLog(page)`.
       const log: InvokeCall[] = [];
       const mockWindow = window as unknown as MockWindow;
@@ -1742,8 +1748,8 @@ export async function mockTauri(
         // `getCurrentWindow()` reads metadata.currentWindow.label synchronously
         // at import time — the app's very first Tauri touch.
         metadata: {
-          currentWindow: { label: "main" },
-          currentWebview: { windowLabel: "main", label: "main" },
+          currentWindow: { label },
+          currentWebview: { windowLabel: label, label },
         },
         // `convertFileSrc()` — the asset-protocol URL builder. WebView2 serves
         // these off http://asset.localhost; a spec only ever asserts that the
@@ -2065,7 +2071,7 @@ export async function mockTauri(
       // `emitTauriEvent` waits on before it emits.
       mockWindow.__listening = (name) => (listeners.get(name)?.size ?? 0) > 0;
     },
-    responses as Record<string, unknown>,
+    { canned: responses as Record<string, unknown>, label: options.window ?? "main" },
   );
 }
 
@@ -2087,9 +2093,13 @@ export async function readInvokeLog(page: Page): Promise<InvokeCall[]> {
 export async function emitSfcSelection(
   page: Page,
   ids: number[],
-  opts: { sell?: boolean } = {},
+  opts: { sell?: boolean; account?: string } = {},
 ): Promise<void> {
-  await emitTauriEvent(page, SFC_SELECT_EVENT, { ids, sell: opts.sell ?? false });
+  await emitTauriEvent(page, SFC_SELECT_EVENT, {
+    player_id: opts.account ?? null,
+    ids,
+    sell: opts.sell ?? false,
+  });
 }
 
 /**

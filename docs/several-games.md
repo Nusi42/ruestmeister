@@ -45,13 +45,35 @@ Proven by hand, not in the app yet:
   through every 15 s for games that came up on their own.
 - **A window shows one game**, and every command reaches that one: a command
   takes `games::Link`, never a managed link. A page names no game.
+- **An account is in one window at a time** (`account_windows.rs`): the main
+  one, or one labelled `ACCOUNT_WINDOW` and a number. `account_show` moves the
+  calling window to another game, or brings up the window that has it.
+- **A window that plays keeps its game.** A routine, a farm run or a search
+  lives in its window's page (`BusyKeeper` tells Rust), so another account
+  then opens in its own window, and closing the busy one only hides it. Hidden
+  windows keep their timers (`BROWSER_ARGS`). The app quits with the last
+  window in sight, unless another one still plays: that one comes up.
+- **What the app does once is the main window's** (`isMainWindow`): agent
+  calls, updates, the bridge check, the game's automatic start, the first
+  start's questions. Closing it hides it while another
+  window is open.
+- **A page reads the account again when its window's port changes**
+  (`BridgeHealth`'s `port`), and forgets what it read of the game before.
+- **A search belongs to its window** (`games::OfWindow<OptimizerState>`), and
+  so do its events.
 - **What is remembered about a fight, a run or a shadow hangs off the link**
   (`GameLink::memory`; `games::OfGame<T>` in a command), never in a `static`.
   Only what is the same in every game (names, static data) is shared.
 - **Each game has its own battle recorder and summon counter** (`watch_game`).
 - **An event about a game goes to the windows that show it** (`games::tell`).
   The page hears it with `listenHere`: a plain `listen` hears every window's.
-- **There is one Sellfile Creator feed.** It serves the main window's game.
+- **One Sellfile Creator feed serves every creator**, each the account it asks
+  for: from that account's game while it is open, else from the store. A
+  creator that names no account gets the main window's game. Each window frames
+  its own creator on the account it shows. A selection carries its account, and
+  only the window showing that account takes it (Mirror sells what it names).
+  All creators share one storage, so a reset clears and rebuilds every
+  window's (`sfc_reset`).
 - **One bridge port is one game.** `/status` names the process it runs in
   (`pid`), and `GameLink::game_pid` remembers it after the bridge falls silent.
 - **A start is for an account**: it adopts that

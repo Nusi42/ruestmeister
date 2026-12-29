@@ -40,6 +40,7 @@ import List from "@mui/material/List";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import FolderOpenRounded from "@mui/icons-material/FolderOpenRounded";
+import OpenInNewRounded from "@mui/icons-material/OpenInNewRounded";
 import HomeRounded from "@mui/icons-material/HomeRounded";
 import ShieldRounded from "@mui/icons-material/ShieldRounded";
 import EmojiEventsRounded from "@mui/icons-material/EmojiEventsRounded";
@@ -63,7 +64,9 @@ import {
   SYNC_PROGRESS_EVENT,
   type AppConfig,
   type NavAutohide,
+  type AccountInGame,
   type StoreAccountRow,
+  uiMsgFromError,
   type SyncProgress,
 } from "./api";
 import { placeLabel } from "./fightPlace";
@@ -117,13 +120,15 @@ import { AboutDialog, type AboutTab } from "./aboutDialog";
 import { openAccountExport, pickAccountImport, showAccountFiles } from "./accountFile";
 import { MENU_ICONS } from "./menuIcons";
 import { TakeOverDialog, useTakeOver } from "./takeOver";
-import { UpdateKeeper, useOffer } from "./updates";
+import { BusyKeeper, UpdateKeeper, useOffer } from "./updates";
+import { isMainWindow } from "./windowRole";
 import { useAgentHost } from "./agentHost";
 import { DropZone } from "./dropZone";
 import { CONTROLS } from "./theme";
 import { EASE_OUT_CSS, GOLD_LIT, REDUCED_MOTION } from "./motion";
 import { FarmNavLabel } from "./fartEgg";
-import { useAppVersion } from "./uiSession";
+import { keepIfSame, useAppVersion } from "./uiSession";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import HomePage from "./pages/HomePage";
 import BattlePage from "./pages/BattlePage";
 import ChampionsPage from "./pages/ChampionsPage";
@@ -969,16 +974,98 @@ function accountName(t: TranslateFn, label: string | null | undefined): string {
   return label ?? t("account.unnamed");
 }
 
+/** How often the open account menu asks which games are open. */
+const IN_GAME_LOOK_MS = 2_000;
+
+/** The accounts whose games are open, kept fresh while `watching`. */
+function useAccountsInGame(watching: boolean): AccountInGame[] {
+  const [inGame, setInGame] = useState<AccountInGame[]>([]);
+  useEffect(() => {
+    if (!watching) return;
+    let alive = true;
+    const look = () =>
+      void api
+        .accountsInGame()
+        .then((next) => alive && setInGame((prev) => keepIfSame(prev, next)))
+        .catch(console.warn);
+    // Asked of the backend, not derived from `watching`.
+    // eslint-disable-next-line react-you-might-not-need-an-effect/no-adjust-state-on-prop-change -- see above
+    look();
+    const timer = setInterval(look, IN_GAME_LOOK_MS);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [watching]);
+  return inGame;
+}
+
+/** An account's own window says whose it is, for the taskbar. */
+function useAccountTitle() {
+  const t = useT();
+  const { accounts, viewAccount, account, liveAccount } = useApp();
+  const label =
+    accounts.find((a) => a.account_id === viewAccount)?.label ??
+    (viewAccount === liveAccount ? account?.name : null);
+  const name = accountName(t, label);
+  useEffect(() => {
+    if (isMainWindow()) return;
+    getCurrentWindow()
+      .setTitle(t("account.windowTitle", { account: name, app: APP_NAME }))
+      .catch(() => {});
+  }, [t, name]);
+}
+
 /**
  * Account slot: which stored account the app views (follows the game,
  * switchable here). The Sync action is the pill beside it (`SyncChip`).
  */
 function AccountButton() {
   const t = useT();
-  const { accounts, viewAccount, setViewAccount, account, liveAccount, syncError, forgetAccount } =
-    useApp();
+  const {
+    accounts,
+    viewAccount,
+    setViewAccount,
+    showAccount,
+    account,
+    liveAccount,
+    syncError,
+    forgetAccount,
+  } = useApp();
   const confirm = useConfirm();
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const inGame = useAccountsInGame(anchor != null);
+  const [showError, setShowError] = useState<unknown>(null);
+
+  /** Its open game here, or the window that has it; without one, what the app
+   *  keeps of it. */
+  const pick = async (id: string) => {
+    setAnchor(null);
+    setShowError(null);
+    const game = inGame.find((g) => g.account_id === id);
+    if (!game || game.here || id === liveAccount) return setViewAccount(id);
+    try {
+      await showAccount(id);
+    } catch (e) {
+      setShowError(e);
+    }
+  };
+  const openOwn = async (id: string) => {
+    setAnchor(null);
+    setShowError(null);
+    try {
+      await api.accountWindowOpen(id);
+    } catch (e) {
+      setShowError(e);
+    }
+  };
+  // One in game that no sync has read yet has a row too.
+  const rows: Pick<StoreAccountRow, "account_id" | "label" | "last_sync_ms" | "imported_ms">[] = [
+    ...accounts,
+    ...inGame
+      .filter((g) => !accounts.some((a) => a.account_id === g.account_id))
+      .map((g) => ({ account_id: g.account_id, label: g.name, last_sync_ms: 0, imported_ms: 0 })),
+  ];
 
   /** Forgets a stored account — asks first (the house rule for a delete),
    *  since its presets, builds and history go with it. The one IN GAME is
@@ -1009,8 +1096,9 @@ function AccountButton() {
     row?.label ??
     (viewingLive ? account?.name : null) ??
     (row || viewAccount ? accountName(t, null) : t("account.none"));
-  const tip = syncError
-    ? syncError
+  const failed = syncError ?? (showError != null ? uiMsgFromError(t, showError) : null);
+  const tip = failed
+    ? failed
     : viewingLive
       ? t("account.viewingLive")
       : // Same distinction as `name` above: an account being viewed but not yet
@@ -1045,7 +1133,7 @@ function AccountButton() {
           }}
         >
           <ColorDot
-            color={syncError ? "error.main" : viewingLive ? "success.main" : "text.disabled"}
+            color={failed ? "error.main" : viewingLive ? "success.main" : "text.disabled"}
           />
           {compact ? (
             <AccountCircleRounded fontSize="small" />
@@ -1061,28 +1149,32 @@ function AccountButton() {
         anchorEl={anchor}
         open={anchor != null}
         onClose={() => setAnchor(null)}
-        rowCount={accounts.length}
+        rowCount={rows.length}
       >
-        {accounts.map((a) => {
+        {rows.map((a) => {
           // The one name a row says, its hover and its Forget alike.
           const name = accountName(t, a.label);
-          const live = a.account_id === liveAccount;
+          const game = inGame.find((g) => g.account_id === a.account_id);
+          const live = a.account_id === liveAccount || game != null;
+          const other = game != null && !game.here && a.account_id !== liveAccount;
+          const stored = accounts.includes(a as StoreAccountRow);
           const unnamed = a.label == null;
           return (
             <PickMenuRow
               key={a.account_id}
               selected={a.account_id === viewAccount}
-              onClick={() => {
-                setViewAccount(a.account_id);
-                setAnchor(null);
-              }}
+              onClick={() => void pick(a.account_id)}
               title={name}
+              mark
+              compactIcon
+              faces={<ColorDot color={live ? "success.main" : "text.disabled"} />}
+              tracks={CONTROLS.accountRow}
               // The account this one IS in the game right now, or when it was
               // last read — through `whenStamp`, the app's one absolute stamp,
               // rather than a `toLocaleString` of its own.
               detail={
                 live
-                  ? t("account.inGame")
+                  ? t(game?.elsewhere ? "account.inGameElsewhere" : "account.inGame")
                   : a.imported_ms
                     ? t("account.importedAt", { when: whenStamp(t, a.imported_ms) })
                     : t("account.syncedAt", { when: whenStamp(t, a.last_sync_ms) })
@@ -1091,16 +1183,35 @@ function AccountButton() {
               // row's ONE plate: a markup detail would leave the row's text
               // line for its face-strip track and lose its ellipsis. An
               // account with no name carries its id there, as evidence.
-              {...((!live || unnamed) && {
+              {...((!live || unnamed || other) && {
                 tip: name,
                 tipDetail: (
                   <Stack component="span">
                     {unnamed && <span>{a.account_id}</span>}
+                    {other && (
+                      <span>
+                        {t(game.elsewhere ? "account.ownWindowFront" : "account.showGame")}
+                      </span>
+                    )}
+                    {other && !game.elsewhere && <span>{t("account.showGameOwn")}</span>}
                     {!live && <WhenTip ms={a.imported_ms || a.last_sync_ms} />}
                   </Stack>
                 ),
               })}
               actions={[
+                {
+                  icon: <OpenInNewRounded fontSize="small" />,
+                  label: t("account.ownWindow", { account: markName(name) }),
+                  detail: !live
+                    ? t("account.ownWindowNoGame")
+                    : !other
+                      ? t("account.ownWindowHere")
+                      : game.elsewhere
+                        ? t("account.ownWindowFront")
+                        : t("account.ownWindowDetail"),
+                  disabled: !other,
+                  onClick: () => void openOwn(a.account_id),
+                },
                 ...(a.imported_ms
                   ? [
                       {
@@ -1117,7 +1228,8 @@ function AccountButton() {
                 {
                   icon: <MENU_ICONS.exportFile fontSize="small" />,
                   label: t("accountFile.exportTitle", { account: markName(name) }),
-                  detail: t("accountFile.exportMenuDetail"),
+                  detail: stored ? t("accountFile.exportMenuDetail") : t("account.notSynced"),
+                  disabled: !stored,
                   onClick: () => {
                     setAnchor(null);
                     openAccountExport(a.account_id, name);
@@ -1135,7 +1247,7 @@ function AccountButton() {
             />
           );
         })}
-        {accounts.length > 0 && <Divider />}
+        {rows.length > 0 && <Divider />}
         <MenuRow
           icon={<MENU_ICONS.importFile />}
           label={t("accountFile.importMenu")}
@@ -1532,7 +1644,7 @@ function Shell() {
   const sfcEnabled = OPTIONAL_PAGES.sfc?.(config) ?? true;
   const [sfcOpened, setSfcOpened] = useState(false);
   const [takeOver, takeOverAnswered] = useTakeOver(config != null);
-  const [about, setAbout] = useAboutOnItsOwn(takeOver !== false);
+  const [about, setAbout] = useAboutOnItsOwn(takeOver !== false || !isMainWindow());
   // The search the box opens on (an agent's About search), and a count that
   // builds the box afresh for each such opening — `find` and `openOn` are
   // read once, so a box already up would otherwise keep its old search.
@@ -1571,6 +1683,7 @@ function Shell() {
   const navHover = useNavHover(hides);
   // The agent door: an MCP client or the chat window driving this window.
   useAgentHost(setPage, openAbout);
+  useAccountTitle();
   // The palette good and bad are told apart by: an attribute the theme's
   // CSS-variable overrides key on, so every page follows without a rebuild.
   const colorBlind = config?.appearance.color_blind ?? "normal";
@@ -1751,6 +1864,7 @@ function Shell() {
           landed — unmounting it on the click would cut the flight off before
           its first frame. */}
       <UpdateKeeper />
+      <BusyKeeper />
       {takeOver && <TakeOverDialog onAnswered={takeOverAnswered} />}
       {about != null && (
         <AboutDialog

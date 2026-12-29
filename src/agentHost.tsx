@@ -24,6 +24,7 @@ import { saveTeamsToStore } from "./optimizer/teamsSync";
 import type { Page } from "./pageIds";
 import { useApp } from "./state";
 import { useAppVersion } from "./uiSession";
+import { isMainWindow } from "./windowRole";
 
 type AgentCall = { id: number; method: string; params: unknown; elicit: boolean };
 
@@ -51,6 +52,8 @@ export function useAgentHost(
   });
 
   useEffect(() => {
+    // Every window hears the call; one answers it.
+    if (!isMainWindow()) return;
     // Tauri does not wait on a listener; this one answers the call itself.
     // eslint-disable-next-line @typescript-eslint/no-misused-promises -- see above
     const un = listen<AgentCall>(AGENT_CALL_EVENT, async (event) => {
@@ -97,6 +100,7 @@ export function useAgentHost(
             String(championId)
           ],
         forgetAccount: app.forgetAccount,
+        showAccount: app.showAccount,
         reloadStore: app.reloadStore,
         sync: () => app.sync(),
         startBattleRun: app.startBattleRun,

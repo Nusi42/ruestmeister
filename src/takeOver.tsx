@@ -19,6 +19,7 @@ import { uiMsgFromError } from "./appMessages";
 import { APP_NAME, AppDialog } from "./components";
 import { useT } from "./i18n";
 import { CONTROLS } from "./theme";
+import { isMainWindow } from "./windowRole";
 
 /** How often the bar reads the copy's progress. */
 const POLL_MS = 300;
@@ -29,8 +30,9 @@ const POLL_MS = 300;
  * take-over waits for before it removes the old app.
  */
 export function useTakeOver(ready: boolean): [boolean | null, () => void] {
-  const [offered, setOffered] = useState<boolean | null>(null);
+  const [offered, setOffered] = useState<boolean | null>(() => (isMainWindow() ? null : false));
   useEffect(() => {
+    if (!isMainWindow()) return;
     let live = true;
     api
       .takeOverState()
@@ -41,7 +43,7 @@ export function useTakeOver(ready: boolean): [boolean | null, () => void] {
     };
   }, []);
   useEffect(() => {
-    if (ready && offered === false) void api.takeOverFinish().catch(console.warn);
+    if (ready && offered === false && isMainWindow()) void api.takeOverFinish().catch(console.warn);
   }, [ready, offered]);
   return [offered, () => setOffered(false)];
 }

@@ -38,6 +38,9 @@ pub type OnUpload = Arc<dyn Fn(UploadResult) + Send + Sync>;
 /// what the picker was set to when they were picked.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct SfcSelection {
+    /// The account the ids belong to, as the creator stamped it: two creators
+    /// may be open on two accounts. None while its account has no id yet.
+    pub player_id: Option<String>,
     pub ids: Vec<i64>,
     /// SFC's picker: `true` = sell (its multi-select), `false` = view.
     ///
@@ -52,6 +55,11 @@ pub struct SfcSelection {
 /// clicking a piece in the creator can highlight the same piece here.
 /// Shared across connections.
 pub type OnSelect = Arc<dyn Fn(SfcSelection) + Send + Sync>;
+
+/// The game to read for an account a creator asks for: that account's own
+/// while it is open, else the host's default. The read still checks who is
+/// logged in there.
+pub type GameOf = Arc<dyn Fn(Option<&str>) -> GameLink + Send + Sync>;
 
 /// One account's last synced gear, as the account store holds it — the SAME
 /// raw wire shape the bridge returns — plus who it belongs to.
@@ -131,7 +139,7 @@ pub enum Source {
 type Clients = Arc<Mutex<Vec<Subscriber>>>;
 
 pub struct SfcServer {
-    link: GameLink,
+    game_of: GameOf,
     on_upload: Option<OnUpload>,
     on_select: Option<OnSelect>,
     /// Falls back to the account store when the game is not running.
@@ -175,9 +183,9 @@ fn from_here(origin: Option<&str>) -> bool {
 }
 
 impl SfcServer {
-    pub fn new(link: GameLink, on_upload: Option<OnUpload>) -> Self {
+    pub fn new(game_of: GameOf, on_upload: Option<OnUpload>) -> Self {
         Self {
-            link,
+            game_of,
             on_upload,
             on_select: None,
             stored_gear: None,
@@ -453,7 +461,8 @@ impl SfcServer {
                         .and_then(Value::as_bool)
                         .unwrap_or(false);
                     log::debug!("SFC selected {} artifact(s), sell={sell}", ids.len());
-                    cb(SfcSelection { ids, sell });
+                    let player_id = Stamp::from_params(&incoming.params).player_id;
+                    cb(SfcSelection { player_id, ids, sell });
                 }
             }
             other => {
@@ -544,7 +553,8 @@ impl SfcServer {
         // account the probe cannot name is NOT served for a named request:
         // the stamp would fall back to what SFC asked for and file the
         // running game's vault under that account.
-        let identity = self.live_identity().await;
+        let link = (self.game_of)(wanted);
+        let identity = live_identity(&link).await;
         let serve_live = match (wanted, &identity.player_id) {
             (Some(w), Some(live_id)) if w != live_id => {
                 log::info!(
@@ -568,7 +578,7 @@ impl SfcServer {
             // Two independent reads; the roster without the gear (or the
             // reverse) would strand every piece as unequipped, so a
             // half-read falls back rather than shipping half a truth.
-            match tokio::try_join!(self.link.artifacts_raw(), self.link.champions_raw()) {
+            match tokio::try_join!(link.artifacts_raw(), link.champions_raw()) {
                 Ok((raw, champs)) => Some((raw, champs, identity)),
                 Err(e) => {
                     log::info!("SFC sync: game unreadable ({e}); using the stored sync");
@@ -612,14 +622,6 @@ impl SfcServer {
         split_gear(&stored.artifacts, &stored.champions, identity)
             .map(|gear| log_gear("the last sync", gear))
             .ok_or_else(|| "the last sync reported no gear".to_string())
-    }
-
-    /// Who the running game is logged in as — the one identity probe every
-    /// account consumer shares (`GameLink::live_identity`). An unknown half
-    /// is absent, and the stamp then falls back to what SFC told us.
-    async fn live_identity(&self) -> Identity {
-        let live = self.link.live_identity().await;
-        Identity { player_id: live.social_id, player_name: live.name }
     }
 
     /// Takes SFC's `.sfc` RECIPE DOCUMENT and decides the account's gear from
@@ -809,6 +811,14 @@ impl SfcServer {
             send(tx, &Response::ok(id.clone(), result));
         }
     }
+}
+
+/// Who `link`'s game is logged in as: the one identity probe every account
+/// consumer shares (`GameLink::live_identity`). An unknown half is absent,
+/// and the stamp then falls back to what SFC told us.
+async fn live_identity(link: &GameLink) -> Identity {
+    let live = link.live_identity().await;
+    Identity { player_id: live.social_id, player_name: live.name }
 }
 
 /// A server with its port open, not yet accepting.
@@ -1555,8 +1565,8 @@ mod tests {
     /// socket, and every test below pushes with `Source::Stored`, so no test
     /// here ever talks to a game.
     fn stored_only_server(snapshots: Vec<(&'static str, Value, Value)>) -> SfcServer {
-        SfcServer::new(GameLink::new("http://127.0.0.1:1"), None).stored_gear(Arc::new(
-            move |wanted: Option<&str>| {
+        SfcServer::new(Arc::new(|_| GameLink::new("http://127.0.0.1:1")), None).stored_gear(
+            Arc::new(move |wanted: Option<&str>| {
                 // `None` asks for "whatever is most recent", which for a
                 // fixture is simply the first entry.
                 let (id, artifacts, champions) = match wanted {
@@ -1569,8 +1579,8 @@ mod tests {
                     artifacts: artifacts.clone(),
                     champions: champions.clone(),
                 })
-            },
-        ))
+            }),
+        )
     }
 
     fn stamp(player_id: &str) -> Stamp {
@@ -1779,8 +1789,8 @@ mod tests {
             ("null", true, true),
             ("http://asset.localhost", false, true),
         ] {
-            let link = gamelink::GameLink::localhost(1);
-            let bound = SfcServer::new(link, None).outside(move || outside).bind(0).await.unwrap();
+            let game = Arc::new(|_: Option<&str>| gamelink::GameLink::localhost(1));
+            let bound = SfcServer::new(game, None).outside(move || outside).bind(0).await.unwrap();
             let port = bound.listener.local_addr().unwrap().port();
             let serving = tokio::spawn(bound.serve());
             let mut req = format!("ws://127.0.0.1:{port}/").into_client_request().unwrap();

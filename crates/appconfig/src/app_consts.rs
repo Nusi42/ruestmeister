@@ -486,6 +486,10 @@ pub const CHAT_WINDOW: &str = "chat";
 /// bundle tells which app it is by it (or by `?window=` in a browser).
 pub const SEARCH_TREE_WINDOW: &str = "searchTree";
 
+/// What the label of an account's own window starts with; a number
+/// follows. It holds the whole app, as the main window does.
+pub const ACCOUNT_WINDOW: &str = "account";
+
 /// The pace graph's own window (the Turns card's graph, made large): Rust
 /// opens it under this name, and the bundle tells which app it is by it
 /// (or by `?window=` in a browser).

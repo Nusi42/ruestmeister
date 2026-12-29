@@ -22,6 +22,8 @@ import { CONTROLS } from "../theme";
 /** What the main window hands over: everything the card's graph reads. */
 export type PaceData = {
   series: PaceSeries;
+  /** The label of the window that sent it. */
+  from: string;
   /** The fight on through its pre-played turns, when there are any. */
   played: PaceSeries | null;
   champs: PaceChamp[];
@@ -48,10 +50,19 @@ export default function PaceApp() {
   }, [t]);
 
   useEffect(() => {
-    const un = listen<PaceData>(PACE_DATA_EVENT, (e) => setData(e.payload));
+    // The window whose battle this is. Another with a battle on its page
+    // sends its numbers too.
+    let of = new URLSearchParams(window.location.search).get("of");
+    const unOf = listen<string>(PACE_READY_EVENT, (e) => (of = e.payload));
+    const un = listen<PaceData>(PACE_DATA_EVENT, (e) => {
+      if (of == null || e.payload.from === of) setData(e.payload);
+    });
     // Asked once the listener stands, so the answer cannot be missed.
-    void un.then(() => emit(PACE_READY_EVENT).catch(() => {}));
-    return () => void un.then((f) => f());
+    void un.then(() => emit(PACE_READY_EVENT, of).catch(() => {}));
+    return () => {
+      void un.then((f) => f());
+      void unOf.then((f) => f());
+    };
   }, []);
 
   useEffect(() => {

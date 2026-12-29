@@ -45,6 +45,7 @@ import { BattleStats } from "../battleStats";
 import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
 import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import { emitTo, listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import {
   api,
   PACE_DATA_EVENT,
@@ -2873,6 +2874,7 @@ export default function BattlePage({
   // on every change, and again when it says it has loaded (the window is the same graph, made large).
   const paceData = useMemo<PaceData>(
     () => ({
+      from: getCurrentWindow().label,
       series: paceSeries,
       played: pacePlayed,
       champs: paceChamps,

@@ -58,7 +58,8 @@ kommen weiter aus dem offenen Spiel.
   Zeit des letzten Abgleichs. Ein Klick liest alles neu aus dem Spiel. Das
   geht nur, solange das gezeigte Konto im Spiel angemeldet ist.
 - Der Konto-Button zeigt, welches Konto du siehst. Sein Menü listet jedes
-  abgeglichene Konto. Dort kannst du ein Konto auch vergessen.
+  abgeglichene Konto. Ein grüner Punkt markiert jedes Konto im Spiel. Dort
+  kannst du ein Konto auch vergessen.
 
 Ein Klick auf den Namen der App in der Seitenleiste öffnet **Info**: Version,
 **Neuigkeiten** und diesen Text.
@@ -3893,6 +3894,32 @@ PCs seit der letzten Übergabe gearbeitet, bleibt von jedem Ding die neuere
 Fassung. Ältere Sicherungen werden ausgedünnt. Der letzte Tag bleibt ganz.
 Dann eine pro Tag für zwei Wochen. Dann eine pro Woche für zwei Monate. Dann
 eine pro Monat.
+
+## Mehrere Konten gleichzeitig
+
+Zwei oder mehr Spiele können nebeneinander offen sein. Die App spielt und
+liest jedes für sich.
+
+1. Öffne das Kontomenü und wähle das zweite Konto.
+2. Klicke auf **Start** auf **Spiel starten**. Plarium Play öffnet sich.
+3. Wähle dieses Konto in Plarium Play und starte dort das Spiel.
+4. Klicke auf **Mit laufendem Spiel verbinden**.
+
+Das Kontomenü zeigt dann an beiden Konten einen grünen Punkt.
+
+- Ein Fenster: Klicke auf ein Konto, um das Fenster auf sein Spiel
+  umzustellen.
+- Ein Fenster für jedes Konto: Der erste Knopf neben einem Konto im Spiel
+  öffnet es in einem eigenen Fenster. Beide Fenster spielen und suchen
+  gleichzeitig.
+
+Solange in einem Fenster etwas läuft, bleibt es bei seinem Konto. Das andere
+Konto öffnet sich dann in einem eigenen Fenster. Schließt du ein Fenster, in
+dem etwas läuft, läuft es unsichtbar weiter. Klicke im Menü auf sein Konto, um
+es zurückzuholen. Das Spiel bleibt offen, wenn du ein Fenster schließt.
+
+Jedes Fenster hat seinen eigenen Sellfile Creator für sein Konto. Agenten
+arbeiten mit dem Konto des Hauptfensters.
 
 ## Ein Konto an jemanden schicken
 

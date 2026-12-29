@@ -36,6 +36,13 @@
         "Gear screen)."
       ]
     },
+    "SFC_RESET_EVENT": {
+      "name": "sfc://reset",
+      "_doc": [
+        "Another window reset the Sellfile Creator, and this window's frame was",
+        "cleared and sealed with it: it has to be built again."
+      ]
+    },
     "SFC_SELECT_EVENT": {
       "name": "sfc://select-artifacts",
       "_doc": [
@@ -145,7 +152,7 @@
       "name": "pace://data",
       "webOnly": true,
       "_doc": [
-        "The main window hands the pace graph's numbers to the graph's own",
+        "A window hands the pace graph's numbers to the graph's own",
         "window: the series, its champions, the place's shape and turn cap. Sent",
         "on every change while the Battle page shows a fight, and in answer to",
         "PACE_READY_EVENT."
@@ -153,10 +160,10 @@
     },
     "PACE_READY_EVENT": {
       "name": "pace://ready",
-      "webOnly": true,
       "_doc": [
-        "The pace graph's window has loaded and asks the main window for the",
-        "numbers it has now (a PACE_DATA_EVENT in answer)."
+        "The pace graph's window asks for the numbers there are now (a",
+        "PACE_DATA_EVENT in answer): it has loaded, or was asked for again. The",
+        "payload is the label of the window whose battle it shows."
       ]
     },
     "SUMMONS_CHANGED_EVENT": {

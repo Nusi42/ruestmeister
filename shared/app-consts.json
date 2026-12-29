@@ -758,6 +758,13 @@
         "bundle tells which app it is by it (or by `?window=` in a browser)."
       ]
     },
+    "ACCOUNT_WINDOW": {
+      "value": "account",
+      "_doc": [
+        "What the label of an account's own window starts with; a number",
+        "follows. It holds the whole app, as the main window does."
+      ]
+    },
     "PACE_WINDOW": {
       "value": "pace",
       "_doc": [

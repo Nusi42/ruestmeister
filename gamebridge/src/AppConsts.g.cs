@@ -671,6 +671,12 @@ namespace Ruestmeister.GameBridge
         public const string SEARCH_TREE_WINDOW = "searchTree";
 
         /// <summary>
+        /// What the label of an account's own window starts with; a number
+        /// follows. It holds the whole app, as the main window does.
+        /// </summary>
+        public const string ACCOUNT_WINDOW = "account";
+
+        /// <summary>
         /// The pace graph's own window (the Turns card's graph, made large): Rust
         /// opens it under this name, and the bundle tells which app it is by it
         /// (or by `?window=` in a browser).

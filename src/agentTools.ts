@@ -134,6 +134,7 @@ import {
   type LiveDraftCall,
   type NamedEnemy,
   type OpenGame,
+  type ShownIn,
   type OptimizerStatus,
   type PlaceCost,
   type RelicStorageKind,
@@ -562,6 +563,7 @@ export type ToolCtx = {
   settings: (championId: number) => Promise<unknown>;
   /** Deletes a stored account; the app views another when it showed this one. */
   forgetAccount: (accountId: string) => Promise<void>;
+  showAccount: (accountId: string) => Promise<ShownIn>;
   /** Has the account list and every page read the store again, after a file was
    *  written over it. */
   reloadStore: () => Promise<void>;
@@ -7800,6 +7802,47 @@ export const TOOLS: Record<string, ToolDef> = {
       ]),
     }),
   },
+  "account.show": {
+    area: "account",
+    tier: "extended",
+    risk: "write",
+    offline: true,
+    describe:
+      "Moves the app to another account whose game is open (game.list: running). Every other tool acts on the account shown. While the app plays or searches, or another window shows the account, that account's own window comes up instead and the tools stay where they are.",
+    input: {
+      type: "object",
+      properties: { accountId: { type: "string" } },
+      required: ["accountId"],
+      additionalProperties: false,
+    },
+    run: async (args, ctx) => {
+      const id = str(args.accountId);
+      if (!id) throw new Error("accountId is required");
+      return (await ctx.showAccount(id)) === "this_window"
+        ? `showing ${id}`
+        : `${id} is in its own window; the tools still act on the account shown before`;
+    },
+  },
+  "account.openWindow": {
+    area: "account",
+    tier: "extended",
+    risk: "write",
+    offline: true,
+    describe:
+      "Opens an account whose game is open (game.list: running) in a window of its own, beside this one. The tools act on the main window's account only.",
+    input: {
+      type: "object",
+      properties: { accountId: { type: "string" } },
+      required: ["accountId"],
+      additionalProperties: false,
+    },
+    run: async (args) => {
+      const id = str(args.accountId);
+      if (!id) throw new Error("accountId is required");
+      await api.accountWindowOpen(id);
+      return `${id} is in its own window`;
+    },
+  },
   "account.forget": {
     area: "account",
     tier: "extended",
@@ -10492,6 +10535,10 @@ export const AGENT_EXEMPT: Record<string, string> = {
   chatNewId: "the chat window's own storage",
   searchTreeOpen: "a window, not a function",
   paceOpen: "a window, not a function",
+  accountsInGame: "the account menu's rows; game.list says which games run",
+  accountShow: "reached through ctx.showAccount, which account.show calls",
+  windowBusy: "a window's own report to the app",
+  otherWindowsBusy: "what an update waits for (src/updates.tsx)",
   searchTreeSave: "written by Best move on each live turn it searches (Settings › Best move)",
   saveConfig: "wrapped by ctx.saveConfig (settings.set)",
   storeGet: "read by the host into ctx.account",

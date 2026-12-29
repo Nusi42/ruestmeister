@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for every window the app opens; the windows line is written by npm run gen:events",
-  "windows": ["main", "chat", "searchTree", "pace"],
+  "windows": ["main", "chat", "searchTree", "account*", "pace"],
   "permissions": [
     "core:default",
     "core:window:allow-set-title",
