@@ -8,6 +8,7 @@ English:
 - **New: Start an account from the account menu.** Plarium Play closes and opens again, and open games go on. The first time, you pick the account in Plarium Play. After that the app finds it by its profile picture. If two accounts have the same picture, you pick each time.
 - **Improved: Starting and restarting the game affect one game only.** If several games are open and the app cannot tell which one is meant, it closes none.
 - **New: A routine or farm can shut the PC down even when Windows is locked.** Tick **Even when Windows is locked** for it. If Windows refuses the shutdown, the app then closes every open program, and unsaved work is lost.
+- **New: The PC stays on at the end of a run while another window of the app plays or searches.**
 - **Fixed: A shutdown that a locked Windows refuses now says so,** instead of looking like a fault in the app.
 - **Fixed: With Start the game with the app on, a newer version is offered before the game starts.** The start waits up to a minute for your answer.
 - **Fixed: Tag Team Arena now fields champions from the Vault and the Reserve Vault.** Before, they were left out and others moved into the wrong team. If the game does not let you pick them, the battle does not start and the app says why.
@@ -25,6 +26,7 @@ Deutsch:
 - **Neu: Ein Konto aus dem Kontomenü starten.** Plarium Play schließt sich und öffnet sich neu, und offene Spiele laufen weiter. Beim ersten Mal wählst du das Konto in Plarium Play. Danach findet die App es am Profilbild. Haben zwei Konten dasselbe Bild, wählst du jedes Mal selbst.
 - **Verbessert: Starten und Neustarten des Spiels betreffen nur ein Spiel.** Sind mehrere Spiele offen und die App erkennt nicht, welches gemeint ist, schließt sie keines.
 - **Neu: Eine Routine oder Farm kann den PC auch dann herunterfahren, wenn Windows gesperrt ist.** Setze dafür den Haken bei **Auch wenn Windows gesperrt ist**. Lehnt Windows das Herunterfahren ab, schließt die App alle offenen Programme, und nicht Gespeichertes geht verloren.
+- **Neu: Am Ende eines Laufs bleibt der PC an, solange ein anderes Fenster der App spielt oder sucht.**
 - **Behoben: Lehnt ein gesperrtes Windows das Herunterfahren ab, sagt die App das jetzt,** statt es wie einen Fehler der App aussehen zu lassen.
 - **Behoben: Ist „Spiel mit der App starten“ an, wird eine neue Version vor dem Spielstart angeboten.** Der Start wartet bis zu einer Minute auf deine Antwort.
 - **Behoben: Tag-Team-Arena stellt jetzt auch Champions aus der Haupthöhle und der Reservehöhle auf.** Vorher fehlten sie, und andere rutschten ins falsche Team. Lässt das Spiel dich sie nicht wählen, startet der Kampf nicht, und die App nennt den Grund.
