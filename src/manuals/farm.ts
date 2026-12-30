@@ -164,6 +164,7 @@ export const FARM_MANUAL: PageManual = {
               },
               { end: SHUTDOWN_ASK_MS.end / 1000 },
             ],
+            "manual.routine.shutdownWindows",
             ["manual.routine.shutdownLocked", { locked: "routine.shutdownEven.locked" }],
             [
               "manual.farm.stepDown",

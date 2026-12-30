@@ -12,6 +12,7 @@ import Box from "@mui/material/Box";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { PACE_DATA_EVENT, PACE_READY_EVENT } from "../api";
+import { PACE_OF_PARAM } from "../appConsts";
 import { APP_NAME } from "../components";
 import { useT } from "../i18n";
 import type { PaceKind, PaceSeries } from "../pace";
@@ -52,7 +53,7 @@ export default function PaceApp() {
   useEffect(() => {
     // The window whose battle this is. Another with a battle on its page
     // sends its numbers too.
-    let of = new URLSearchParams(window.location.search).get("of");
+    let of = new URLSearchParams(window.location.search).get(PACE_OF_PARAM);
     const unOf = listen<string>(PACE_READY_EVENT, (e) => (of = e.payload));
     const un = listen<PaceData>(PACE_DATA_EVENT, (e) => {
       if (of == null || e.payload.from === of) setData(e.payload);

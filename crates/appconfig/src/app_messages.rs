@@ -754,6 +754,11 @@ pub const GAME_UNCLEAR: &str = "backend.gameUnclear";
 /// English: "This account's game is not open. Start it first."
 pub const ACCOUNT_NOT_IN_GAME: &str = "backend.accountNotInGame";
 
+/// A new game needs a free port for its bridge, and no neighbour of the set one is free.
+///
+/// English: "The ports {from} to {to} are all taken. Pick another connection port in Settings."
+pub const NO_FREE_PORT: &str = "backend.noFreePort";
+
 /// One start at a time: there is one launcher.
 ///
 /// English: "Another game is being started. Wait until it is open."

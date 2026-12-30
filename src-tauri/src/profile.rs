@@ -833,7 +833,7 @@ pub fn prune_stale(
 // ---------------------------------------------------------------------------
 
 use crate::ConfigState;
-use tauri::{Manager, State};
+use tauri::{Emitter, Manager, State};
 
 /// Remembers what this machine last wrote, so a bundle THIS PC produced is
 /// never offered back to it as "newer work from the other one".
@@ -1308,6 +1308,10 @@ fn restore_bundle(
                 config_applied = false;
             }
         }
+    }
+    if config_applied {
+        // Every window holds a copy of the settings.
+        let _ = app.emit(crate::app_events::CONFIG_SAVED_EVENT, ());
     }
 
     // Mark the bundle as taken, so the shared copy stops reading as "incoming

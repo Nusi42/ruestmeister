@@ -1,13 +1,12 @@
 //! The games that run right now, and which of them a start or an attach is
 //! about (docs/several-games.md).
 
-use std::any::{Any, TypeId};
 use std::collections::{HashMap, HashSet};
 use std::ops::Deref;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
-use gamelink::{ports, GameLink};
+use gamelink::{ports, GameLink, Memory};
 use serde::Serialize;
 use tauri::ipc::{CommandArg, CommandItem, InvokeError};
 use tauri::{Emitter, Manager, Runtime};
@@ -68,8 +67,8 @@ pub struct Games {
     windows: Mutex<HashMap<String, GameLink>>,
     /// The windows with a run, a drive or a search on.
     busy: Mutex<HashSet<String>>,
-    /// What is kept per window ([`OfWindow`]).
-    kept: Mutex<HashMap<(String, TypeId), Arc<dyn Any + Send + Sync>>>,
+    /// What is kept per window ([`OfWindow`]), by its label.
+    kept: Mutex<HashMap<String, Memory>>,
 }
 
 impl Games {
@@ -100,7 +99,7 @@ impl Games {
     pub fn forget_window(&self, label: &str) {
         self.windows.lock().unwrap().remove(label);
         self.set_busy(label, false);
-        self.kept.lock().unwrap().retain(|(l, _), _| l != label);
+        self.kept.lock().unwrap().remove(label);
     }
 
     pub fn set_busy(&self, label: &str, on: bool) {
@@ -117,10 +116,7 @@ impl Games {
     }
 
     fn kept<T: Default + Send + Sync + 'static>(&self, label: &str) -> Arc<T> {
-        let key = (label.to_owned(), TypeId::of::<T>());
-        let mut kept = self.kept.lock().unwrap();
-        let one = kept.entry(key).or_insert_with(|| Arc::new(T::default())).clone();
-        one.downcast().expect("the entry is keyed by its own type")
+        self.kept.lock().unwrap().entry(label.to_owned()).or_default().get()
     }
 
     /// The games that answer with an account logged in: link, account, name.
@@ -396,6 +392,22 @@ impl<'de, R: Runtime, T: Default + Send + Sync + 'static> CommandArg<'de, R> for
     }
 }
 
+impl OpenGame {
+    /// Whether this may be `account`'s game: nothing says it is another's.
+    fn may_be(&self, account: Option<&str>) -> bool {
+        match (account, self.account_id.as_deref()) {
+            (Some(wanted), Some(there)) => wanted == there,
+            _ => true,
+        }
+    }
+}
+
+/// Whether a START for `account` may replace the plugin file, which closes
+/// every open game: not while another account's is among them.
+pub fn may_close_for(games: &[OpenGame], account: Option<&str>) -> bool {
+    games.len() <= 1 && games.iter().all(|g| g.may_be(account))
+}
+
 /// What to connect to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Door {
@@ -411,12 +423,8 @@ pub enum Door {
 /// Where a START for `account` goes. Without an account any bridge will do, as
 /// will one whose game is still logging in: that is a start pressed twice.
 pub fn door_to_start(games: &[OpenGame], account: Option<&str>, can_attach: bool) -> Door {
-    let fits = |g: &&OpenGame| match (account, g.account_id.as_deref()) {
-        (Some(wanted), Some(there)) => wanted == there,
-        _ => true,
-    };
     let mut bridged = games.iter().filter(|g| g.port.is_some());
-    match bridged.clone().find(fits).and_then(|g| g.port) {
+    match bridged.clone().find(|g| g.may_be(account)).and_then(|g| g.port) {
         Some(port) => Door::Bridge(port),
         // A game with a silent bridge counts for nothing here: it may be this
         // account's own, stuck, and the launcher module restarts it.
@@ -461,6 +469,15 @@ mod tests {
         assert_eq!(door_to_start(&other, Some("a"), true), Door::New);
         let both = [game(Some(1), Some("b")), game(Some(2), Some("a"))];
         assert_eq!(door_to_start(&both, Some("a"), true), Door::Bridge(2));
+    }
+
+    #[test]
+    fn a_start_closes_no_other_accounts_game() {
+        assert!(may_close_for(&[], Some("a")));
+        assert!(may_close_for(&[game(Some(1), Some("a"))], Some("a")));
+        assert!(may_close_for(&[game(None, None)], Some("a")), "its own, stuck");
+        assert!(!may_close_for(&[game(Some(1), Some("b"))], Some("a")));
+        assert!(!may_close_for(&[game(Some(1), Some("a")), game(None, None)], Some("a")));
     }
 
     #[test]

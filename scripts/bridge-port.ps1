@@ -39,6 +39,15 @@ function Get-BridgeHeaders {
     return @{ $script:AppConsts.BRIDGE_KEY_HEADER.value = [System.IO.File]::ReadAllText($file).Trim() }
 }
 
+# Has Plarium Play start the game. ELECTRON_RUN_AS_NODE (VS Code's extension
+# host sets it) breaks the launcher's preloader, so it goes first; the
+# arguments are game facts and live in shared/game-surface.json.
+function Start-GameFromLauncher {
+    Remove-Item Env:\ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
+    $surface = Get-Content (Join-Path $PSScriptRoot "..\shared\game-surface.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    Start-Process (Join-Path $env:LOCALAPPDATA "PlariumPlay\PlariumPlay.exe") -ArgumentList $surface.launcher.startArgs
+}
+
 function Resolve-BridgePort {
     $cfg = Join-Path $env:APPDATA "ruestmeister\config.toml"
     if (Test-Path $cfg) {

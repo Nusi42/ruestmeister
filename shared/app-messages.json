@@ -907,6 +907,12 @@
       "params": [],
       "_doc": ["Showing an account's game, or opening its window, needs that game."]
     },
+    "NO_FREE_PORT": {
+      "key": "backend.noFreePort",
+      "text": "The ports {from} to {to} are all taken. Pick another connection port in Settings.",
+      "params": ["from", "to"],
+      "_doc": ["A new game needs a free port for its bridge, and no neighbour of the set one is free."]
+    },
     "START_RUNNING": {
       "key": "backend.startRunning",
       "text": "Another game is being started. Wait until it is open.",

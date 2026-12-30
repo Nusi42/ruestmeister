@@ -11,15 +11,11 @@
 //! games run side by side. Whatever closes a game here therefore names ONE
 //! process ([`own_game`]), never "Raid.exe".
 
-use gamelink::GameLink;
+use gamelink::{surface::surface, GameLink};
 use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, Instant};
-
-/// The launcher's id for Raid: Shadow Legends.
-const GAME_ID_ARG: &str = "-gameid=101";
-const TRAY_START_ARG: &str = "-tray-start";
 
 /// VS Code's extension host exports this; an Electron app spawned with it
 /// runs as plain Node and breaks the launcher. Strip it defensively —
@@ -27,7 +23,7 @@ const TRAY_START_ARG: &str = "-tray-start";
 const ELECTRON_RUN_AS_NODE: &str = "ELECTRON_RUN_AS_NODE";
 
 /// The launcher's own process, the one with the window.
-pub const LAUNCHER_EXE: &str = "PlariumPlay.exe";
+pub use appconfig::LAUNCHER_EXE;
 
 /// The launcher's processes, kill order. Its Windows service
 /// (PlariumPlayClientService) stays untouched.
@@ -200,7 +196,8 @@ pub async fn ensure_game_running_injected(
     // (see `attach_running_injected`). This is the one command that has another
     // move: restart the game — OURS. One we cannot tell is left alone, and the
     // new game starts beside it.
-    if let Some(pid) = stuck_game(link, cfg.bridge_port).await {
+    let stuck = stuck_game(link, cfg.bridge_port).await;
+    if let Some(pid) = stuck {
         log::warn!(
             "{GAME_EXE} (pid {pid}) already carries {PAYLOAD_MODULE} but the bridge is silent — restarting the game, since re-injecting would do nothing"
         );
@@ -210,7 +207,7 @@ pub async fn ensure_game_running_injected(
     log::info!("bridge offline — cold-starting the game to inject the bridge");
     let _turn = INJECTING.lock().await;
     write_payload_config(cfg)?;
-    if stop_launcher() {
+    if stop_launcher() | stuck.is_some() {
         tokio::time::sleep(SETTLE_AFTER_KILL).await;
     }
     let known = running_games();
@@ -499,10 +496,10 @@ pub async fn inject_new_game(
 }
 
 fn spawn_launcher(exe: &Path) -> Result<(), LaunchError> {
-    run_launcher(exe, &[GAME_ID_ARG, TRAY_START_ARG])
+    run_launcher(exe, &surface().launcher.start_args)
 }
 
-fn run_launcher(exe: &Path, args: &[&str]) -> Result<(), LaunchError> {
+fn run_launcher(exe: &Path, args: &[String]) -> Result<(), LaunchError> {
     if !exe.exists() {
         return Err(LaunchError::LauncherMissing(exe.display().to_string()));
     }

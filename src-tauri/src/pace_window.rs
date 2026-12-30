@@ -4,7 +4,7 @@
 //! asked for with `PACE_READY_EVENT` when the window has loaded), so the
 //! window draws exactly what the card draws (`src/paceWindow/`).
 
-use appconfig::PACE_WINDOW;
+use appconfig::{PACE_OF_PARAM, PACE_WINDOW, WINDOW_PARAM};
 use tauri::{Emitter, Manager};
 
 use crate::app_events::PACE_READY_EVENT;
@@ -21,6 +21,6 @@ pub(crate) async fn pace_open(app: tauri::AppHandle, window: tauri::Webview) -> 
         app.emit(PACE_READY_EVENT, of).map_err(appconfig::internal)?;
         return crate::bring_forward(&w);
     }
-    let page = format!("index.html?window={PACE_WINDOW}&of={of}");
+    let page = format!("index.html?{WINDOW_PARAM}={PACE_WINDOW}&{PACE_OF_PARAM}={of}");
     crate::open_second_window(&app, PACE_WINDOW, page, (900.0, 560.0), (420.0, 300.0))
 }

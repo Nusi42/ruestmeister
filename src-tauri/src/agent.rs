@@ -53,9 +53,8 @@ use tokio_stream::{wrappers::ReceiverStream, StreamExt};
 /// answered with this anyway: the parts used here (initialize, tools, and
 /// elicitation) are the same in the revision before it.
 const PROTOCOL_VERSION: &str = "2025-06-18";
-/// The main window's label (tauri.conf.json gives it no other).
-pub(crate) const MAIN_WINDOW: &str = "main";
-pub(crate) use appconfig::CHAT_WINDOW;
+// The main window's label is Tauri's own: tauri.conf.json gives it no other.
+pub(crate) use appconfig::{CHAT_WINDOW, MAIN_WINDOW};
 /// How long a call may wait on a webview. Long, because a game action waits
 /// for a HUMAN — the confirm dialog, or the client's elicitation prompt —
 /// and a minute of hesitation is not a fault; and a play-ahead by a plan
@@ -704,18 +703,9 @@ fn capture_game_window(_pid: u32) -> Result<Vec<u8>, String> {
 #[cfg(windows)]
 fn capture_game_window(pid: u32) -> Result<Vec<u8>, String> {
     use windows::Win32::Foundation::{HWND, RECT};
-    use windows::Win32::Graphics::Gdi::{
-        BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC,
-        GetDIBits, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
-        SRCCOPY,
-    };
-    use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
     use windows::Win32::UI::WindowsAndMessaging::{
         GetClientRect, SetForegroundWindow, ShowWindow, SW_RESTORE,
     };
-    /// `PW_RENDERFULLCONTENT` — asks DWM for the composed frame, which is what
-    /// a hardware-rendered window actually shows.
-    const PW_RENDERFULLCONTENT: PRINT_WINDOW_FLAGS = PRINT_WINDOW_FLAGS(2);
     /// Frames wider than this are halved before encoding: an agent reads the
     /// screen, it does not need every pixel, and the base64 crosses a JSON
     /// wire.
@@ -723,81 +713,39 @@ fn capture_game_window(pid: u32) -> Result<Vec<u8>, String> {
 
     let raw = injector::visible_window(pid).ok_or_else(|| err_msg(app_messages::GAME_NO_WINDOW))?;
     let hwnd = HWND(raw as *mut std::ffi::c_void);
+    let mut rect = RECT::default();
+    // SAFETY: plain window calls; a stale handle makes them fail.
     unsafe {
         let _ = ShowWindow(hwnd, SW_RESTORE);
         let _ = SetForegroundWindow(hwnd);
         std::thread::sleep(Duration::from_millis(300));
-        let mut rect = RECT::default();
         GetClientRect(hwnd, &mut rect).map_err(appconfig::internal)?;
-        let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
-        if w <= 0 || h <= 0 {
-            return Err(err_msg(app_messages::GAME_NO_WINDOW));
-        }
-        let hdc_win = GetDC(Some(hwnd));
-        let hdc_mem = CreateCompatibleDC(Some(hdc_win));
-        let bmp = CreateCompatibleBitmap(hdc_win, w, h);
-        let old = SelectObject(hdc_mem, bmp.into());
-        let read = |buf: &mut Vec<u8>| {
-            let mut info = BITMAPINFO {
-                bmiHeader: BITMAPINFOHEADER {
-                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-                    biWidth: w,
-                    biHeight: -h,
-                    biPlanes: 1,
-                    biBitCount: 32,
-                    biCompression: BI_RGB.0,
-                    ..Default::default()
-                },
-                ..Default::default()
-            };
-            GetDIBits(
-                hdc_mem,
-                bmp,
-                0,
-                h as u32,
-                Some(buf.as_mut_ptr() as *mut _),
-                &mut info,
-                DIB_RGB_COLORS,
-            )
-        };
-        let mut buf = vec![0u8; (w * h * 4) as usize];
-        let printed = PrintWindow(hwnd, hdc_mem, PW_RENDERFULLCONTENT).as_bool();
-        let mut lines = if printed { read(&mut buf) } else { 0 };
-        // A blank print (all one colour) is the swap-chain case: copy the
-        // screen where the window stands instead. `||` short-circuits, so a
-        // print that already failed never pays for the full-buffer scan.
-        let blank = lines == 0 || buf.as_chunks::<4>().0.iter().all(|px| px[..3] == buf[..3]);
-        if blank {
-            let _ = BitBlt(hdc_mem, 0, 0, w, h, Some(hdc_win), 0, 0, SRCCOPY);
-            lines = read(&mut buf);
-        }
-        SelectObject(hdc_mem, old);
-        let _ = DeleteObject(bmp.into());
-        let _ = DeleteDC(hdc_mem);
-        ReleaseDC(Some(hwnd), hdc_win);
-        if lines == 0 {
-            return Err(err_msg(app_messages::SCREENSHOT_FAILED));
-        }
-        // BGRA → RGB, halved while wider than the cap.
-        let step = if w > MAX_WIDTH { 2 } else { 1 };
-        let (ow, oh) = ((w / step) as usize, (h / step) as usize);
-        let mut rgb = Vec::with_capacity(ow * oh * 3);
-        for y in 0..oh {
-            for x in 0..ow {
-                let i = ((y * step as usize) * w as usize + x * step as usize) * 4;
-                rgb.extend_from_slice(&[buf[i + 2], buf[i + 1], buf[i]]);
-            }
-        }
-        let mut png = Vec::new();
-        {
-            let mut enc = png::Encoder::new(&mut png, ow as u32, oh as u32);
-            enc.set_color(png::ColorType::Rgb);
-            enc.set_depth(png::BitDepth::Eight);
-            let mut writer = enc.write_header().map_err(appconfig::internal)?;
-            writer.write_image_data(&rgb).map_err(appconfig::internal)?;
-        }
-        Ok(png)
     }
+    let (w, h) = (rect.right - rect.left, rect.bottom - rect.top);
+    if w <= 0 || h <= 0 {
+        return Err(err_msg(app_messages::GAME_NO_WINDOW));
+    }
+    let buf = crate::window_shot::pixels(hwnd, w, h, true)
+        .ok_or_else(|| err_msg(app_messages::SCREENSHOT_FAILED))?;
+    // BGRA → RGB, halved while wider than the cap.
+    let step = if w > MAX_WIDTH { 2 } else { 1 };
+    let (ow, oh) = ((w / step) as usize, (h / step) as usize);
+    let mut rgb = Vec::with_capacity(ow * oh * 3);
+    for y in 0..oh {
+        for x in 0..ow {
+            let i = ((y * step as usize) * w as usize + x * step as usize) * 4;
+            rgb.extend_from_slice(&[buf[i + 2], buf[i + 1], buf[i]]);
+        }
+    }
+    let mut png = Vec::new();
+    {
+        let mut enc = png::Encoder::new(&mut png, ow as u32, oh as u32);
+        enc.set_color(png::ColorType::Rgb);
+        enc.set_depth(png::BitDepth::Eight);
+        let mut writer = enc.write_header().map_err(appconfig::internal)?;
+        writer.write_image_data(&rgb).map_err(appconfig::internal)?;
+    }
+    Ok(png)
 }
 
 // ---------------------------------------------------------------------------

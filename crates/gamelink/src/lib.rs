@@ -622,11 +622,23 @@ pub struct GameLink {
     /// Kept when the bridge falls silent: that is when it is needed.
     game_pid: Arc<AtomicU32>,
     /// What the app remembers about this one game ([`GameLink::memory`]).
-    memory: Arc<Mutex<Memory>>,
+    memory: Arc<Memory>,
 }
 
-/// One value per type.
-type Memory = HashMap<TypeId, Arc<dyn Any + Send + Sync>>;
+/// One value per type, each made empty on the first ask.
+#[derive(Debug, Default)]
+pub struct Memory(Mutex<HashMap<TypeId, Arc<dyn Any + Send + Sync>>>);
+
+impl Memory {
+    pub fn get<T: Default + Send + Sync + 'static>(&self) -> Arc<T> {
+        let mut kept = self.0.lock().unwrap_or_else(|p| p.into_inner());
+        kept.entry(TypeId::of::<T>())
+            .or_insert_with(|| Arc::new(T::default()))
+            .clone()
+            .downcast()
+            .expect("the entry is keyed by its own type")
+    }
+}
 
 /// One `/artifacts` read: whoever asks while it runs waits for its answer.
 type ArtifactsFlight = futures_util::future::Shared<
@@ -701,13 +713,7 @@ impl GameLink {
     /// here and never in a `static`: several games run side by side
     /// (docs/several-games.md).
     pub fn memory<T: Default + Send + Sync + 'static>(&self) -> Arc<T> {
-        let mut memory = self.memory.lock().unwrap_or_else(|p| p.into_inner());
-        memory
-            .entry(TypeId::of::<T>())
-            .or_insert_with(|| Arc::new(T::default()))
-            .clone()
-            .downcast()
-            .expect("the entry is keyed by its own type")
+        self.memory.get()
     }
 
     /// The process id of the game this link talks to, as its bridge last

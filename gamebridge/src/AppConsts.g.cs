@@ -659,6 +659,13 @@ namespace Ruestmeister.GameBridge
         public const string CALL_EVENT_ROOT_PREFIX = "@call-event:";
 
         /// <summary>
+        /// The main window's label: Tauri's own for the first window, which no
+        /// code of ours gives. What the app does once is this window's
+        /// (`isMainWindow`).
+        /// </summary>
+        public const string MAIN_WINDOW = "main";
+
+        /// <summary>
         /// The chat window's label: Rust opens it under this name, and the bundle
         /// tells which app it is by it (or by `?window=` in a browser).
         /// </summary>
@@ -682,5 +689,26 @@ namespace Ruestmeister.GameBridge
         /// (or by `?window=` in a browser).
         /// </summary>
         public const string PACE_WINDOW = "pace";
+
+        /// <summary>
+        /// In a second window's address: which app it is, by its label. Rust
+        /// writes the address, the page reads it, as with the three below.
+        /// </summary>
+        public const string WINDOW_PARAM = "window";
+
+        /// <summary>
+        /// In an account window's address: the account it was opened for.
+        /// </summary>
+        public const string ACCOUNT_PARAM = "account";
+
+        /// <summary>
+        /// In the pace window's address: the label of the window it was opened from.
+        /// </summary>
+        public const string PACE_OF_PARAM = "of";
+
+        /// <summary>
+        /// In the search-tree window's address: the fight it opens on.
+        /// </summary>
+        public const string FIGHT_PARAM = "fight";
     }
 }

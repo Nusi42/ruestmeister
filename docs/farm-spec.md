@@ -60,7 +60,8 @@ as off (`decodeRun`).
 `run.shutdownOn` shuts the PC down once the run's record is stored, through
 the routine's own question and call (`shutdownAtEnd`, `src/shutdown.ts`): the
 switch names `done` and `limit`, its tick adds `failed`; Stop and Finish
-(`you`) never do. `run.shutdownLocked`, off by default: a shutdown Windows
+(`you`) never do, nor does an end while another window plays, searches or waits
+for a start. `run.shutdownLocked`, off by default: a shutdown Windows
 refuses because it is locked is asked again by force (`src-tauri/src/shutdown.rs`).
 
 ### Why not a routine

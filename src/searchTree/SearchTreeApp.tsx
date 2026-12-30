@@ -25,6 +25,7 @@ import {
   type BestSetup,
   type FightDigest,
 } from "../api";
+import { FIGHT_PARAM } from "../appConsts";
 import {
   APP_NAME,
   hoverMarks,
@@ -141,7 +142,7 @@ export default function SearchTreeApp() {
   const [fights, setFights] = useState<FightDigest[] | null>(null);
   // Opened on one fight (the Battle page's button): its key in the address.
   const [fight, setFight] = useState<string | null>(() =>
-    new URLSearchParams(window.location.search).get("fight"),
+    new URLSearchParams(window.location.search).get(FIGHT_PARAM),
   );
   /** The trees of `fight`, the newest first, and which one is shown. */
   const [names, setNames] = useState<{ fight: string; list: string[] } | null>(null);

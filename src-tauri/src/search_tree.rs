@@ -15,7 +15,7 @@ use appconfig::{app_messages, err_msg};
 use std::path::{Path, PathBuf};
 use tauri::{Emitter, Manager, State};
 
-use appconfig::SEARCH_TREE_WINDOW;
+use appconfig::{FIGHT_PARAM, SEARCH_TREE_WINDOW, WINDOW_PARAM};
 
 fn archive(arch: &FightArchive) -> Result<PathBuf, String> {
     arch.get().ok_or_else(|| err_msg(app_messages::PROFILE_NO_STORAGE))
@@ -161,7 +161,7 @@ pub(crate) async fn search_tree_open(
     // A fight key is digits, a dash and a stage id (`is_fight_key`): safe in
     // an address as it is.
     let page = match fight {
-        Some(key) => format!("index.html?window={SEARCH_TREE_WINDOW}&fight={key}"),
+        Some(key) => format!("index.html?{WINDOW_PARAM}={SEARCH_TREE_WINDOW}&{FIGHT_PARAM}={key}"),
         None => "index.html".to_string(),
     };
     crate::open_second_window(&app, SEARCH_TREE_WINDOW, page, (1200.0, 800.0), (640.0, 480.0))

@@ -76,6 +76,7 @@ export function useAgentHost(
         },
         heroes: heroCorpus,
         config: app.config,
+        viewAccount: app.viewAccount,
         online: app.online,
         live: app.account
           ? { level: app.account.level, power: app.account.total_power, name: app.account.name }

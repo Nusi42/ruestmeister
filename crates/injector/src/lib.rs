@@ -148,11 +148,7 @@ pub fn has_module(pid: u32, module_name: &str) -> bool {
 /// minutes is already past il2cpp initialization, and paying a fixed delay
 /// designed for a cold start is pure latency.
 pub fn has_visible_window(pid: u32) -> bool {
-    let mut ctx = FindWindow { pid, found: false, hwnd: 0 };
-    unsafe {
-        let _ = EnumWindows(Some(enum_window_cb), LPARAM(&mut ctx as *mut _ as isize));
-    }
-    ctx.found
+    visible_window(pid).is_some()
 }
 
 /// Whether Windows lets us into the process at all. A game started by a program
@@ -225,30 +221,32 @@ pub fn visible_window(pid: u32) -> Option<isize> {
 /// when it is safe to inject a CLR host. Returns the pid once ready, or `None`
 /// on timeout.
 pub fn wait_for_new_window(exe_name: &str, known: &[u32], timeout: Duration) -> Option<u32> {
+    poll(timeout, || {
+        find_processes(exe_name)
+            .into_iter()
+            .find(|pid| !known.contains(pid) && has_visible_window(*pid))
+    })
+}
+
+/// Waits until the process `pid` has a visible top-level window. `false` on
+/// timeout.
+pub fn wait_for_window(pid: u32, timeout: Duration) -> bool {
+    poll(timeout, || visible_window(pid)).is_some()
+}
+
+/// Asks `look` twice a second until it finds something or `timeout` is over.
+/// It is asked at least once.
+fn poll<T>(timeout: Duration, look: impl Fn() -> Option<T>) -> Option<T> {
     let start = Instant::now();
     loop {
-        let new = find_processes(exe_name).into_iter().filter(|pid| !known.contains(pid));
-        if let Some(pid) = new.into_iter().find(|&pid| has_visible_window(pid)) {
-            return Some(pid);
+        if let Some(found) = look() {
+            return Some(found);
         }
         if start.elapsed() >= timeout {
             return None;
         }
         std::thread::sleep(Duration::from_millis(500));
     }
-}
-
-/// Waits until the process `pid` has a visible top-level window. `false` on
-/// timeout.
-pub fn wait_for_window(pid: u32, timeout: Duration) -> bool {
-    let start = Instant::now();
-    while !has_visible_window(pid) {
-        if start.elapsed() >= timeout {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(500));
-    }
-    true
 }
 
 unsafe fn inject_into(

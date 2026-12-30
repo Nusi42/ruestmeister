@@ -2053,6 +2053,7 @@ nacheinander spielen.
 - Konnte ein Schritt nicht starten oder ist er gescheitert, bleibt der PC an.
   **Auch bei einem Startfehler** und **Auch bei einem Fehlschlag** schalten
   ihn trotzdem aus.
+- Der PC bleibt an, solange ein anderes Fenster spielt oder sucht.
 - Ist Windows gesperrt, kann es das Herunterfahren ablehnen. **Auch wenn
   Windows gesperrt ist** schließt dann alle offenen Programme und fährt
   herunter. Nicht Gespeichertes geht verloren.
@@ -2730,6 +2731,7 @@ und Stoppregeln.
   schaltet ihn auch nach einer gescheiterten Farm aus. Ist es an, sagt das der
   Startdialog. Die App fragt vor dem Ausschalten und wartet 60 Sekunden. Ohne
   Antwort gilt Ja.
+- Der PC bleibt an, solange ein anderes Fenster spielt oder sucht.
 - Ist Windows gesperrt, kann es das Herunterfahren ablehnen. **Auch wenn
   Windows gesperrt ist** schließt dann alle offenen Programme und fährt
   herunter. Nicht Gespeichertes geht verloren.

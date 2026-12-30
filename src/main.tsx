@@ -16,7 +16,7 @@ import { loadLearnedGameData } from "./learnedData";
 import { loadGameNames, watchGameNames } from "./gameNamesLoad";
 import { loadGameArt } from "./shippedArt";
 import { loadModules } from "./modules";
-import { CHAT_WINDOW, PACE_WINDOW, SEARCH_TREE_WINDOW } from "./appConsts";
+import { CHAT_WINDOW, PACE_WINDOW, SEARCH_TREE_WINDOW, WINDOW_PARAM } from "./appConsts";
 import "./App.css";
 
 // Mirror webview console output into the shared ruestmeister.log so front-end
@@ -73,7 +73,7 @@ window.addEventListener("contextmenu", (e) => {
 // mocked Playwright run).
 /** Whether this webview is the window labelled `label`. */
 const isWindow = (label: string) =>
-  new URLSearchParams(window.location.search).get("window") === label ||
+  new URLSearchParams(window.location.search).get(WINDOW_PARAM) === label ||
   getCurrentWindow().label === label;
 const isChat = isWindow(CHAT_WINDOW);
 // Lazy: the chat carries the WebLLM runtime (megabytes the main window

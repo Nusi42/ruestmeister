@@ -56,12 +56,9 @@ Write-Host ("deployed {0:N0} bytes @ {1}" -f $info.Length, $info.LastWriteTime) 
 
 if ($NoLaunch) { Write-Host "not launching (-NoLaunch)."; return }
 
-# Cold start: strip ELECTRON_RUN_AS_NODE (VS Code's extension host sets it and it
-# breaks Plarium Play's preloader), then launch with -gameid so the webapp
-# auto-starts the game instead of just navigating to it.
-Remove-Item Env:\ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
-Start-Process (Join-Path $env:LOCALAPPDATA "PlariumPlay\PlariumPlay.exe") `
-  -ArgumentList "-gameid=101", "-tray-start"
+# Cold start: the launcher starts the game at once instead of just opening
+# its page.
+Start-GameFromLauncher
 Write-Host "launched — waiting for the bridge..." -ForegroundColor Cyan
 
 $deadline = (Get-Date).AddSeconds(90)

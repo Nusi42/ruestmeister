@@ -7442,6 +7442,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.gameUnclear":
     "Mehrere Spiele sind offen. Die App erkennt nicht, welches gemeint ist. Schließe zuerst die anderen.",
   "backend.accountNotInGame": "Das Spiel dieses Kontos ist nicht offen. Starte es zuerst.",
+  "backend.noFreePort":
+    "Die Ports {from} bis {to} sind alle belegt. Wähle in den Einstellungen einen anderen Verbindungsport.",
   "backend.startRunning": "Ein anderes Spiel wird gerade gestartet. Warte, bis es offen ist.",
   "backend.startStopped": "Der Start wurde gestoppt",
   "backend.connectionStuck":
@@ -8621,6 +8623,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
     "Ein Schlüssel-Schritt ohne Schlüssel gilt als erledigt. Der nächste Schritt spielt, auch mit {stop}.",
   "manual.routine.shutdownEven":
     "Konnte ein Schritt nicht starten oder ist er gescheitert, bleibt der PC an. {cantStart} und {failed} schalten ihn trotzdem aus.",
+  "manual.routine.shutdownWindows":
+    "Der PC bleibt an, solange ein anderes Fenster spielt oder sucht.",
   "manual.routine.shutdownLocked":
     "Ist Windows gesperrt, kann es das Herunterfahren ablehnen. {locked} schließt dann alle offenen Programme und fährt herunter. Nicht Gespeichertes geht verloren.",
   "manual.routine.gear.heading": "Gespeicherte Ausrüstung",

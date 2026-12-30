@@ -1670,10 +1670,6 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
     next touched.
 - **Starting another account after the PC slept is untried**
   (`docs/several-games.md`). A locked PC works.
-- **The game id 101 is written in three places**: `GAME_ID_ARG` in
-  `crates/autopilot/src/launcher.rs`, `scripts/bridge-inject.ps1` and
-  `scripts/deploy-plugin.ps1`. It belongs in `shared/game-surface.json`; move
-  it with the next change to the launcher or those scripts.
 - **The Vault box on the Tag Team picker has not been ticked live**
   (`select_squad`, `show_vaults`): the filter was read on the Chimera picker.
   Play one Tag Team battle with a champion kept in the Vault and look for all

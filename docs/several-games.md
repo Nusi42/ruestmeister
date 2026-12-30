@@ -62,7 +62,8 @@ What `src-tauri/src/launcher_page.rs` builds on:
 - **A window that plays keeps its game.** A routine, a farm run or a search
   lives in its window's page (`BusyKeeper` tells Rust), so another account
   then opens in its own window, and closing the busy one only hides it. Hidden
-  windows keep their timers (`BROWSER_ARGS`). The app quits with the last
+  windows keep their timers (`BROWSER_ARGS`). A run set to shut the PC down at
+  its end leaves it on while another window is busy (`shutdownAtEnd`). The app quits with the last
   window in sight, unless another one still plays: that one comes up.
 - **What the app does once is the main window's** (`isMainWindow`): agent
   calls, updates, the bridge check, the game's automatic start, the first
@@ -107,7 +108,8 @@ What `src-tauri/src/launcher_page.rs` builds on:
 - **The payload's config is one set of files in `%TEMP%`**, so injections take
   turns (`INJECTING` in `launcher.rs`).
 - **All games load one plugin file.** Replacing it closes every game, so a
-  start does that only while at most one runs. The app's own copy may then be
+  start does that only while at most one runs, and never while that one is
+  another account's (`games::may_close_for`). The app's own copy may then be
   another version than the installed one, so the payload keeps the app's folder
   out of the runtime's search paths.
 

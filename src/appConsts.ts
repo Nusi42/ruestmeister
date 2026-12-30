@@ -655,6 +655,13 @@ export const BRIDGE_MAX_BATCH_OPS = 256;
 export const CALL_EVENT_ROOT_PREFIX = "@call-event:";
 
 /**
+ * The main window's label: Tauri's own for the first window, which no
+ * code of ours gives. What the app does once is this window's
+ * (`isMainWindow`).
+ */
+export const MAIN_WINDOW = "main";
+
+/**
  * The chat window's label: Rust opens it under this name, and the bundle
  * tells which app it is by it (or by `?window=` in a browser).
  */
@@ -678,3 +685,24 @@ export const ACCOUNT_WINDOW = "account";
  * (or by `?window=` in a browser).
  */
 export const PACE_WINDOW = "pace";
+
+/**
+ * In a second window's address: which app it is, by its label. Rust
+ * writes the address, the page reads it, as with the three below.
+ */
+export const WINDOW_PARAM = "window";
+
+/**
+ * In an account window's address: the account it was opened for.
+ */
+export const ACCOUNT_PARAM = "account";
+
+/**
+ * In the pace window's address: the label of the window it was opened from.
+ */
+export const PACE_OF_PARAM = "of";
+
+/**
+ * In the search-tree window's address: the fight it opens on.
+ */
+export const FIGHT_PARAM = "fight";

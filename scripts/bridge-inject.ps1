@@ -112,9 +112,8 @@ Write-Host "=== launching stock game + injecting ===" -ForegroundColor Cyan
 Set-Content "$env:TEMP\ruestmeister-bepinexdir.txt" $bundle -NoNewline
 Set-Content "$env:TEMP\ruestmeister-loaderdir.txt" $loaderDir -NoNewline
 Set-Content "$env:TEMP\ruestmeister-gamedir.txt" $build -NoNewline
-Remove-Item Env:\ELECTRON_RUN_AS_NODE -ErrorAction SilentlyContinue
 $t0 = Get-Date
-Start-Process (Join-Path $env:LOCALAPPDATA "PlariumPlay\PlariumPlay.exe") -ArgumentList "-gameid=101", "-tray-start"
+Start-GameFromLauncher
 while (((Get-Date) - $t0).TotalSeconds -lt 160) {
     $p = Get-Process Raid -ErrorAction SilentlyContinue
     if ($p -and $p.MainWindowHandle -ne 0) { break }

@@ -13,19 +13,12 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{
-    CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject, GetDC, GetDIBits,
-    ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, DIB_RGB_COLORS,
-};
-use windows::Win32::Storage::Xps::{PrintWindow, PRINT_WINDOW_FLAGS};
 use windows::Win32::UI::HiDpi::GetDpiForWindow;
 use windows::Win32::UI::WindowsAndMessaging::{
     FindWindowExW, GetClientRect, IsIconic, PostMessageW, ShowWindow, SW_RESTORE, WM_LBUTTONDOWN,
     WM_LBUTTONUP, WM_MOUSEMOVE,
 };
 
-/// The frame as the desktop composes it (`PW_RENDERFULLCONTENT`).
-const RENDERED: PRINT_WINDOW_FLAGS = PRINT_WINDOW_FLAGS(2);
 /// `MK_LBUTTON`.
 const LEFT_BUTTON: usize = 1;
 
@@ -292,41 +285,9 @@ impl Page {
     }
 
     fn shot(&self) -> Option<Shot> {
-        let (w, h) = (self.width, self.height);
-        let mut out = vec![0u8; (w * h * 4) as usize];
-        // SAFETY: every handle made here is released here, and `out` holds
-        // exactly the `w` × `h` pixels the header asks for.
-        let lines = unsafe {
-            let screen = GetDC(Some(self.page));
-            let memory = CreateCompatibleDC(Some(screen));
-            let bitmap = CreateCompatibleBitmap(screen, w, h);
-            let old = SelectObject(memory, bitmap.into());
-            let printed = PrintWindow(self.page, memory, RENDERED).as_bool();
-            let mut info = BITMAPINFO {
-                bmiHeader: BITMAPINFOHEADER {
-                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
-                    biWidth: w,
-                    biHeight: -h,
-                    biPlanes: 1,
-                    biBitCount: 32,
-                    biCompression: BI_RGB.0,
-                    ..Default::default()
-                },
-                ..Default::default()
-            };
-            let bits = Some(out.as_mut_ptr().cast());
-            let lines = if printed {
-                GetDIBits(memory, bitmap, 0, h as u32, bits, &mut info, DIB_RGB_COLORS)
-            } else {
-                0
-            };
-            SelectObject(memory, old);
-            let _ = DeleteObject(bitmap.into());
-            let _ = DeleteDC(memory);
-            ReleaseDC(Some(self.page), screen);
-            lines
-        };
-        (lines == h).then_some(Shot { pixels: out, width: w, height: h, scale: self.scale })
+        let (width, height) = (self.width, self.height);
+        let pixels = crate::window_shot::pixels(self.page, width, height, false)?;
+        Some(Shot { pixels, width, height, scale: self.scale })
     }
 }
 

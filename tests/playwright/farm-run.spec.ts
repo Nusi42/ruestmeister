@@ -2520,6 +2520,23 @@ test("a refused shutdown is the last line of the run's stored log", async ({ pag
     .toMatchObject({ k: "shutdownRefused", detail: refused });
 });
 
+test("the farm's end keeps the PC on while another window plays", async ({ page }) => {
+  test.setTimeout(PLAYWRIGHT_TIMEOUTS.realTimeSettles);
+  await boot(page, { ...shutsDown(1, ["done", "limit"]), other_windows_busy: true });
+  await start(page);
+  // Looked at once the record is stored, and then nothing is asked.
+  await expect
+    .poll(
+      async () =>
+        (await readInvokeLog(page)).filter((c) => c.command === "other_windows_busy").length,
+      { timeout: 45_000 },
+    )
+    .toBe(1);
+  expect((await savedRuns(page))?.[0]?.ending).toBe("done");
+  await expect(confirmDialog(page)).toBeHidden();
+  expect(await shutdowns(page)).toBe(0);
+});
+
 test("with Shut down the PC off, the farm's end keeps the PC on", async ({ page }) => {
   test.setTimeout(PLAYWRIGHT_TIMEOUTS.realTimeSettles);
   await boot(page, shutsDown(1));

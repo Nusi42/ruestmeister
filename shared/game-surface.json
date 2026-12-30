@@ -2218,6 +2218,10 @@
     "_typeNamespacesComment": "The namespace roots a game type's full name starts with. The dev diagnostics (autopilot::truth, mixed sections) probe a string under one of them as a type and list every other string as a member name, so a renamed root here moves that section's types out of the probe.",
     "typeNamespaces": ["Client.", "SharedModel.", "Il2Cpp"]
   },
+  "launcher": {
+    "_comment": "What Plarium Play is called with to start the game with the account it shows: 101 is its id for Raid: Shadow Legends. Without `-gameid` it only opens the game's page. Read by autopilot::launcher and, through scripts/bridge-port.ps1, by the scripts that cold-start the game.",
+    "startArgs": ["-gameid=101", "-tray-start"]
+  },
   "staticData": {
     "_comment": "Static-data list paths + field names for the /skill-names and /effect-names endpoints, plus the localization surface. Lets the plugin stay generic (no game path/field literal in C#).",
     "skillTypesPath": "StaticData.SkillData.SkillTypes",

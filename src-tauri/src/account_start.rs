@@ -200,10 +200,9 @@ async fn run(
     }
 
     let before = launcher::running_games();
-    let mut known = LauncherPictures::load(app);
     tell(Step::Launcher);
     launcher::reopen_launcher(&inject.launcher_exe).await.map_err(|e| e.rejection())?;
-    let wanted = account.and_then(|a| known.of(a)).cloned();
+    let wanted = account.and_then(|a| LauncherPictures::load(app).of(a).cloned());
     let switched = match wanted {
         Some(picture) => {
             blocking(move || Page::ready().is_some_and(|p| p.switch_to(&picture))).await?
@@ -236,6 +235,9 @@ async fn run(
     tell(Step::Login);
     let who = logged_in(&link).await;
     look().await;
+    // Read only now: the start took minutes, and an account may have been
+    // forgotten meanwhile.
+    let mut known = LauncherPictures::load(app);
     let changed = match (&who.0, &picked, account) {
         (Some(id), Some(picture), _) => known.learn(id, picture),
         // The picture led to another account: the user picks next time.

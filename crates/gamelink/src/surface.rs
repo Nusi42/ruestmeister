@@ -141,6 +141,8 @@ pub struct Surface {
     pub static_data: StaticDataSurface,
     /// Walker bootstrap root types — verified by the dev diagnostics.
     pub bootstrap: Bootstrap,
+    /// How Plarium Play is told to start the game.
+    pub launcher: Launcher,
     /// Asset-art conventions (see the SSOT's `_skillSpriteComment`).
     pub icons: IconsSurface,
     /// The game's own out-of-battle stat calculators (BACKLOG A10).
@@ -813,6 +815,13 @@ pub struct Bootstrap {
     pub app_view_model_type: String,
     /// Namespace roots of a game type's full name (`_typeNamespacesComment`).
     pub type_namespaces: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Launcher {
+    /// The arguments that make it start the game at once.
+    pub start_args: Vec<String>,
 }
 
 /// Battle-engine field map (mode-agnostic; reached via the BattleHUD context).

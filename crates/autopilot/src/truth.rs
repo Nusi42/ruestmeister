@@ -231,6 +231,13 @@ pub async fn verify(link: &GameLink) -> Result<Vec<TruthCheck>, LinkError> {
                 true,
                 "info: display labels / static-data tuning read by the corpus dumps — refreshed by npm run game:refresh, not probeable in isolation",
             )),
+            "launcher" => out.push(check(
+                Subject::Info,
+                "launcher arguments",
+                section.clone(),
+                true,
+                "info: Plarium Play's command line, nothing the running game knows — proven by every cold start",
+            )),
             "quests" | "inbox" => out.push(check(
                 Subject::Info,
                 format!("{section} constants"),

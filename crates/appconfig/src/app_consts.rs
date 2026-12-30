@@ -478,6 +478,11 @@ pub const BRIDGE_MAX_BATCH_OPS: i32 = 256;
 /// one side alone would leave every summon record unreadable.
 pub const CALL_EVENT_ROOT_PREFIX: &str = "@call-event:";
 
+/// The main window's label: Tauri's own for the first window, which no
+/// code of ours gives. What the app does once is this window's
+/// (`isMainWindow`).
+pub const MAIN_WINDOW: &str = "main";
+
 /// The chat window's label: Rust opens it under this name, and the bundle
 /// tells which app it is by it (or by `?window=` in a browser).
 pub const CHAT_WINDOW: &str = "chat";
@@ -494,3 +499,16 @@ pub const ACCOUNT_WINDOW: &str = "account";
 /// opens it under this name, and the bundle tells which app it is by it
 /// (or by `?window=` in a browser).
 pub const PACE_WINDOW: &str = "pace";
+
+/// In a second window's address: which app it is, by its label. Rust
+/// writes the address, the page reads it, as with the three below.
+pub const WINDOW_PARAM: &str = "window";
+
+/// In an account window's address: the account it was opened for.
+pub const ACCOUNT_PARAM: &str = "account";
+
+/// In the pace window's address: the label of the window it was opened from.
+pub const PACE_OF_PARAM: &str = "of";
+
+/// In the search-tree window's address: the fight it opens on.
+pub const FIGHT_PARAM: &str = "fight";

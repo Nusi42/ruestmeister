@@ -49,6 +49,8 @@ mod teamfile;
 mod trackers;
 mod updates;
 mod usage;
+#[cfg(windows)]
+mod window_shot;
 mod zpack;
 
 use crate::app_events::{
@@ -385,11 +387,10 @@ pub(crate) fn link_for_start(
     let link = games.link_to_start(window, account, open);
     let kept = games.ports_but(link.as_ref());
     let port = gamelink::ports::pick_free(preferred, &kept).ok_or_else(|| {
-        format!(
-            "no free port for the bridge in {preferred}–{} — close whatever is using them, \
-             or set ports.bridge in the config",
-            preferred.saturating_add(gamelink::ports::RANGE - 1)
-        )
+        UiMsg::new(app_messages::NO_FREE_PORT)
+            .with("from", preferred)
+            .with("to", preferred.saturating_add(gamelink::ports::RANGE - 1))
+            .into_rejection()
     })?;
     if port != preferred {
         log::info!("bridge port {preferred} is taken — using {port} instead");
@@ -451,11 +452,17 @@ async fn game_launch(
             // Ours goes in place, even over another checkout's newer one: the
             // game is (re)started here and takes the plugin it finds.
             // Replacing it closes EVERY game (they share the file), so with
-            // more than one open it only happens when the file is free.
-            let may_close = autopilot::launcher::running_games().len() <= 1;
+            // more than one open, or another account's, it only happens when
+            // the file is free.
+            let mut open = games::look(&app, &link, config.ports.bridge).await;
+            let may_close = autopilot::launcher::running_games().len() <= 1
+                && games::may_close_for(&open, account.as_deref());
             refresh_bundle(&app, &config, true, may_close).await;
             let mut inject_cfg = build_inject_config(&app, &config)?;
-            let open = games::look(&app, &link, inject_cfg.bridge_port).await;
+            if may_close && !open.is_empty() {
+                // The refresh may have closed it.
+                open = games::look(&app, &link, inject_cfg.bridge_port).await;
+            }
             let door =
                 games::door_to_start(&open, account.as_deref(), autopilot::launcher::can_attach());
             if door == games::Door::Choose {
@@ -3770,17 +3777,28 @@ async fn sfc_reset(
         // Every window's creator writes to one storage: an open one that was
         // not sealed would put its data back.
         let mut report = clear(&window)?;
+        let mut error = None;
         for (label, other) in account_windows::app_windows(&app) {
             if label == window.label() {
                 continue;
             }
-            let there = clear(&other)?;
-            report.removed += there.removed;
-            if there.framed {
-                let _ = app.emit_to(label.as_str(), SFC_RESET_EVENT, ());
+            match clear(&other) {
+                Ok(there) => {
+                    report.removed += there.removed;
+                    if there.framed {
+                        let _ = app.emit_to(label.as_str(), SFC_RESET_EVENT, ());
+                    }
+                }
+                Err(e) => error = error.or(Some(e)),
             }
         }
-        Ok(report)
+        let Some(error) = error else { return Ok(report) };
+        // The caller builds a new frame on success only, and its old one is
+        // sealed: it would go on without saving anything.
+        if report.framed {
+            let _ = app.emit_to(window.label(), SFC_RESET_EVENT, ());
+        }
+        Err(error)
     }
     #[cfg(not(windows))]
     {

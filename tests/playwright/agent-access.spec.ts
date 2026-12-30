@@ -201,6 +201,39 @@ test("a game tool asks in the app when the client cannot be asked", async ({ pag
   expect((await readInvokeLog(page)).some((c) => c.command === "navigate")).toBe(false);
 });
 
+test("an agent's start and attach are for the account the window shows", async ({ page }) => {
+  await mockTauri(page, {
+    overrides: {
+      get_config: agentConfig({ enabled: true, token: TOKEN, allow_game: true }),
+      store_accounts: [
+        { account_id: "acc-one", label: "One", last_sync_ms: 1, artifacts: 3, champions: 2 },
+      ],
+      bridge_health: { state: "offline", detail: { key: "backend.bridgeUnreachable" } },
+      game_attach: { outcome: "started", seconds: 1 },
+    },
+  });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "One", exact: true })).toBeVisible();
+  for (const [id, name, command] of [
+    [4, "game.launch", "game_launch"],
+    [5, "game.attach", "game_attach"],
+  ] as const) {
+    await emitTauriEvent(page, AGENT_CALL_EVENT, {
+      id,
+      method: "tools/call",
+      params: { name: "ruestmeister.call", arguments: { name, args: {} } },
+      elicit: false,
+    });
+    await acceptConfirm(page, "Continue");
+    await expect
+      .poll(async () =>
+        (await readInvokeLog(page)).filter((c) => c.command === command).map((c) => c.args),
+      )
+      .toEqual([{ account: "acc-one" }]);
+    await expect(confirmDialog(page)).toBeHidden();
+  }
+});
+
 test("the corpus search, the named enemies and the fight setup answer through the door", async ({
   page,
 }) => {

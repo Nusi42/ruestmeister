@@ -3,12 +3,11 @@
 //! the whole app, shows one game ([`Games::show`]) and plays what was started
 //! in it: a routine lives in its window's page and ends with it.
 
-use appconfig::{app_messages, err_msg, ACCOUNT_WINDOW};
+use appconfig::{app_messages, err_msg, ACCOUNT_PARAM, ACCOUNT_WINDOW, MAIN_WINDOW};
 use gamelink::GameLink;
 use serde::Serialize;
 use tauri::{AppHandle, Manager, WebviewWindow};
 
-use crate::agent::MAIN_WINDOW;
 use crate::games::{Games, Link};
 
 fn holds_app(label: &str) -> bool {
@@ -120,7 +119,8 @@ pub async fn account_window_open(app: AppHandle, account: String) -> Result<Show
     // An account id is digits; anything else is left out of the address, and
     // the page then waits for the game to say who it is.
     let known = account.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
-    let page = if known { format!("index.html?account={account}") } else { "index.html".into() };
+    let page =
+        if known { format!("index.html?{ACCOUNT_PARAM}={account}") } else { "index.html".into() };
     let opened = crate::open_second_window(&app, &label, page, (1100.0, 750.0), (640.0, 540.0));
     if opened.is_err() {
         app.state::<Games>().forget_window(&label);

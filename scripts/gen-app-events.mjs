@@ -196,16 +196,13 @@ const constsCs = [
 // The capability's window list: every window the app opens must be named in
 // it, or that window silently loses its permissions (its title, the
 // clipboard). Tauri reads the file as it is, so its `windows` line is written
-// from the spec — `main` (Tauri's own label for the first window) plus every
-// `*_WINDOW` const — and the rest of the file stays hand-edited.
+// from the spec — every `*_WINDOW` const, `main` first — and the rest of the
+// file stays hand-edited.
 const CAPS_OUT = join(ROOT, "src-tauri", "capabilities", "default.json");
-const windows = [
-  "main",
+const windows = consts
+  .filter(([symbol]) => symbol.endsWith("_WINDOW"))
   // An account's window has a number behind its label.
-  ...consts
-    .filter(([symbol]) => symbol.endsWith("_WINDOW"))
-    .map(([symbol, e]) => (symbol === "ACCOUNT_WINDOW" ? `${e.value}*` : e.value)),
-];
+  .map(([symbol, e]) => (symbol === "ACCOUNT_WINDOW" ? `${e.value}*` : e.value));
 const caps = readFileSync(CAPS_OUT, "utf8").replace(
   /"windows": \[[^\]]*\]/,
   `"windows": [${windows.map((w) => JSON.stringify(w)).join(", ")}]`,

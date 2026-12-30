@@ -8314,6 +8314,8 @@ const enUS = {
   "backend.gameUnclear":
     "Several games are open. The app cannot tell which one is meant. Close the others first.",
   "backend.accountNotInGame": "This account's game is not open. Start it first.",
+  "backend.noFreePort":
+    "The ports {from} to {to} are all taken. Pick another connection port in Settings.",
   "backend.startRunning": "Another game is being started. Wait until it is open.",
   "backend.startStopped": "The start was stopped",
   "backend.connectionStuck":
@@ -9483,6 +9485,7 @@ const enUS = {
     "A key step without keys counts as done. The next step plays, even with {stop}.",
   "manual.routine.shutdownEven":
     "When a step could not start or failed, the PC stays on. {cantStart} and {failed} turn it off all the same.",
+  "manual.routine.shutdownWindows": "The PC stays on while another window plays or searches.",
   "manual.routine.shutdownLocked":
     "Windows can refuse to shut down while it is locked. {locked} then closes every open program and shuts down. Unsaved work is lost.",
   "manual.routine.gear.heading": "Saved gear",

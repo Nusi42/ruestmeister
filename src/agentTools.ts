@@ -534,6 +534,8 @@ export type ToolCtx = {
   /** Hero corpus rows by type id (one read, cached for the session). */
   heroes: () => Promise<Map<number, HeroRow>>;
   config: AppConfig | null;
+  /** The account the window shows, whether or not its game is open. */
+  viewAccount: string | null;
   online: boolean;
   /** Live account facts while online; null otherwise. */
   live: { level: number; power: number; name: string | null } | null;
@@ -1642,6 +1644,9 @@ const pressLabel = (t: TranslateFn, press: unknown): string =>
 // ---------------------------------------------------------------------------
 // The tools
 // ---------------------------------------------------------------------------
+
+/** What showing an account answers when another window has it. */
+const IN_OWN_WINDOW = "in its own window; the tools still act on the account shown before";
 
 const NAV_TARGETS = Object.keys(gameSurface.navigation.targets);
 
@@ -4678,10 +4683,11 @@ export const TOOLS: Record<string, ToolDef> = {
     tier: "extended",
     risk: "game",
     offline: true,
-    describe: "Starts the game (or attaches to one already running) with the bridge loaded.",
+    describe:
+      "Starts the shown account's game (or attaches to it when it already runs) with the bridge loaded.",
     input: { type: "object", properties: {}, additionalProperties: false },
     question: async (_args, ctx) => ctx.t("agentAsk.game.launch"),
-    run: async () => JSON.stringify(await api.gameLaunch()),
+    run: async (_args, ctx) => JSON.stringify(await api.gameLaunch(ctx.viewAccount)),
   },
   "game.restart": {
     area: "game",
@@ -4708,10 +4714,11 @@ export const TOOLS: Record<string, ToolDef> = {
     tier: "extended",
     risk: "game",
     offline: true,
-    describe: "Loads the bridge into a game that is already running, without restarting it.",
+    describe:
+      "Loads the bridge into a game that is already running, without restarting it: the shown account's, else one without a bridge.",
     input: { type: "object", properties: {}, additionalProperties: false },
     question: async (_args, ctx) => ctx.t("agentAsk.game.attach"),
-    run: async () => JSON.stringify(await api.gameAttach()),
+    run: async (_args, ctx) => JSON.stringify(await api.gameAttach(ctx.viewAccount)),
   },
   "game.dailyCollect": {
     area: "game",
@@ -7821,7 +7828,7 @@ export const TOOLS: Record<string, ToolDef> = {
       if (!id) throw new Error("accountId is required");
       return (await ctx.showAccount(id)) === "this_window"
         ? `showing ${id}`
-        : `${id} is in its own window; the tools still act on the account shown before`;
+        : `${id} is ${IN_OWN_WINDOW}`;
     },
   },
   "account.start": {
@@ -7849,7 +7856,7 @@ export const TOOLS: Record<string, ToolDef> = {
       if (got.kind === "noLogin") return "the game is open, but no account has logged in yet";
       const where = await ctx.showAccount(got.accountId);
       const came = got.kind === "other" ? "another account came up" : "started";
-      return `${came}: ${got.accountId}, ${where === "this_window" ? "shown here" : "in its own window; the tools still act on the account shown before"}`;
+      return `${came}: ${got.accountId}, ${where === "this_window" ? "shown here" : IN_OWN_WINDOW}`;
     },
   },
   "account.stopStart": {
@@ -10580,7 +10587,8 @@ export const AGENT_EXEMPT: Record<string, string> = {
   accountsInGame: "the account menu's rows; game.list says which games run",
   accountShow: "reached through ctx.showAccount, which account.show calls",
   windowBusy: "a window's own report to the app",
-  otherWindowsBusy: "what an update waits for (src/updates.tsx)",
+  otherWindowsBusy:
+    "what an update waits for (src/updates.tsx) and a shutdown looks at (src/shutdown.ts)",
   searchTreeSave: "written by Best move on each live turn it searches (Settings › Best move)",
   saveConfig: "wrapped by ctx.saveConfig (settings.set)",
   storeGet: "read by the host into ctx.account",
