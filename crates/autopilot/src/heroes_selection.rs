@@ -184,7 +184,20 @@ pub async fn select_squad(link: &GameLink, dialog: &str, hero_ids: &[i64]) -> Li
     // THEN IN, in the order asked: the picker fills slots in click order, so
     // this is what puts the squad on the board the way the team names it.
     // Re-read between the passes — every removal moved a row's state.
-    let rows = pick_rows(link, dialog).await?;
+    let mut rows = pick_rows(link, dialog).await?;
+    // A champion kept in a vault has NO ROW until that vault's box is ticked.
+    // Passing her over is worst in Tag Team: its slots fill in click order, so
+    // everyone behind her moved up into the team before theirs.
+    let absent: Vec<i64> =
+        hero_ids.iter().copied().filter(|id| !rows.iter().any(|r| r.hero_id == *id)).collect();
+    if !absent.is_empty() {
+        let (master, reserve) = vaults_of(&link.champions_rows(&absent).await?);
+        if master || reserve {
+            show_vaults(link, dialog, master, reserve).await?;
+            sleep(TOGGLE_SETTLE).await;
+            rows = pick_rows(link, dialog).await?;
+        }
+    }
     for id in hero_ids {
         let Some(row) = rows.iter().find(|r| r.hero_id == *id) else {
             // Not on the picker at all: a champion this mode locks out, or
@@ -257,6 +270,14 @@ async fn take_out(link: &GameLink, dialog: &str, out: impl Fn(i64) -> bool) -> L
         }
     }
     Ok(())
+}
+
+/// Which vaults these `/champions` rows are kept in: (the Vault, the reserve).
+fn vaults_of(rows: &[serde_json::Value]) -> (bool, bool) {
+    let any = |key: &str| {
+        rows.iter().any(|r| r.get(key).and_then(serde_json::Value::as_bool).unwrap_or(false))
+    };
+    (any("inStorage"), any("inReserve"))
 }
 
 /// Ticks the picker's Vault and/or reserve include box, so a champion kept
@@ -858,7 +879,20 @@ pub async fn force_manual(link: &GameLink) {
 
 #[cfg(test)]
 mod tests {
-    use super::saved_team_order;
+    use super::{saved_team_order, vaults_of};
+    use serde_json::json;
+
+    #[test]
+    fn a_champion_off_the_picker_names_the_vault_she_is_kept_in() {
+        let active = json!({ "id": 1, "inStorage": false, "inReserve": false });
+        let vault = json!({ "id": 2, "inStorage": true, "inReserve": false });
+        let reserve = json!({ "id": 3, "inStorage": false, "inReserve": true });
+        assert_eq!(vaults_of(&[active.clone(), vault.clone()]), (true, false));
+        assert_eq!(vaults_of(&[vault, reserve]), (true, true));
+        // Locked out by the place, or sold since: no box brings her back.
+        assert_eq!(vaults_of(&[active]), (false, false));
+        assert_eq!(vaults_of(&[]), (false, false));
+    }
 
     #[test]
     fn a_saved_team_is_kept_only_in_an_order_the_game_takes() {

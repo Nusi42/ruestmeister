@@ -822,6 +822,10 @@ pub async fn select_saved_teams(
 /// still gets the full reset: its skill instructions must not ride on an
 /// app team.
 ///
+/// A Tag Team squad the picker did not take whole is REFUSED: the three teams
+/// are cut from one list of twelve, so a champion short puts everyone behind
+/// her in the wrong battle. Classic plays on, one champion short.
+///
 /// [`select_squad`]: crate::heroes_selection::select_squad
 pub async fn select_heroes(
     link: &GameLink,
@@ -850,7 +854,18 @@ pub async fn select_heroes(
         link.context_call(&p.picker, None, &p.clear_teams, None).await?;
         sleep(Duration::from_millis(300)).await;
     }
-    crate::heroes_selection::select_squad(link, &p.picker, hero_ids).await
+    let squad = crate::heroes_selection::select_squad(link, &p.picker, hero_ids).await?;
+    match (kind, not_taken(hero_ids, &squad)) {
+        (ArenaKind::TagTeam, count) if count > 0 => {
+            Err(rejected(UiMsg::new(app_messages::TAG_TEAM_CANT_PICK).with("count", count)))
+        }
+        _ => Ok(squad),
+    }
+}
+
+/// How many of the champions asked for the picker does not hold.
+fn not_taken(asked: &[i64], squad: &[i64]) -> usize {
+    asked.iter().filter(|id| !squad.contains(id)).count()
 }
 
 /// One battle of a Tag Team series (Classic has the one).

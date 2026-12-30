@@ -1288,6 +1288,12 @@ pub const RESULT_ON_SCREEN: &str = "backend.resultOnScreen";
 /// English: "No champions to put on the team"
 pub const NO_CHAMPIONS_TO_FIELD: &str = "backend.noChampionsToField";
 
+/// Tag Team fills its three teams in click order, so a champion the picker
+/// would not take moves everyone behind them one place up.
+///
+/// English: "The game doesn't let you pick {count} of these champions, so the battle wasn't started. Without them the others would end up in the wrong team."
+pub const TAG_TEAM_CANT_PICK: &str = "backend.tagTeamCantPick";
+
 /// A Hydra start refused before it reaches the game: the game takes each
 /// champion once per rotation, on every difficulty together.
 ///

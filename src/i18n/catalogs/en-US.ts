@@ -8405,6 +8405,8 @@ const enUS = {
     "The battle still ran {seconds} {seconds|one:second|other:seconds} later",
   "backend.resultOnScreen": "A quick battle's result is still on screen. Look at the game.",
   "backend.noChampionsToField": "No champions to put on the team",
+  "backend.tagTeamCantPick":
+    "The game doesn't let you pick {count} of these champions, so the battle wasn't started. Without them the others would end up in the wrong team.",
   "backend.hydraChampionsUsed": "{count} of these champions already fought the Hydra this rotation",
   "backend.startRefusedRelogged":
     "The game refused the start and signed in again. Start again once it's back.",

@@ -7545,6 +7545,8 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "backend.resultOnScreen":
     "Das Ergebnis eines Schnell-Kampfs steht noch auf dem Bildschirm. Sieh im Spiel nach.",
   "backend.noChampionsToField": "Keine Champions fürs Team",
+  "backend.tagTeamCantPick":
+    "Das Spiel lässt {count} dieser Champions nicht wählen, darum wurde der Kampf nicht gestartet. Ohne sie stünden die anderen im falschen Team.",
   "backend.hydraChampionsUsed":
     "{count} dieser Champions haben in dieser Rotation schon gegen die Hydra gekämpft",
   "backend.startRefusedRelogged":

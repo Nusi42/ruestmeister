@@ -1548,6 +1548,15 @@
       "params": [],
       "_doc": ["Fielding a team from an empty list."]
     },
+    "TAG_TEAM_CANT_PICK": {
+      "key": "backend.tagTeamCantPick",
+      "text": "The game doesn't let you pick {count} of these champions, so the battle wasn't started. Without them the others would end up in the wrong team.",
+      "params": ["count"],
+      "_doc": [
+        "Tag Team fills its three teams in click order, so a champion the picker",
+        "would not take moves everyone behind them one place up."
+      ]
+    },
     "HYDRA_CHAMPIONS_USED": {
       "key": "backend.hydraChampionsUsed",
       "text": "{count} of these champions already fought the Hydra this rotation",
