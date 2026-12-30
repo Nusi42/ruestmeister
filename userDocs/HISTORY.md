@@ -1,6 +1,41 @@
 # Rüstmeister Release History
 DISCLAIMER: These release notes are AI generated and might contain incorrect statements.
 
+## v0.7.2 — 2026-12-30
+English:
+- **New: Several accounts at once.** Two or more games can be open side by side, and the app plays and reads each on its own. A green dot in the account menu marks each account in game.
+- **New: Switch accounts or open a window for each.** Click an account in game to move the window to it, or open it in its own window. Both windows can play and search at the same time. While something runs in a window, that window stays with its account. If you close it, the run goes on out of sight.
+- **New: Start an account from the account menu.** Plarium Play closes and opens again, and open games go on. The first time, you pick the account in Plarium Play. After that the app finds it by its profile picture. If two accounts have the same picture, you pick each time.
+- **Improved: Starting and restarting the game affect one game only.** If several games are open and the app cannot tell which one is meant, it closes none.
+- **New: A routine or farm can shut the PC down even when Windows is locked.** Tick **Even when Windows is locked** for it. If Windows refuses the shutdown, the app then closes every open program, and unsaved work is lost.
+- **Fixed: A shutdown that a locked Windows refuses now says so,** instead of looking like a fault in the app.
+- **Fixed: With Start the game with the app on, a newer version is offered before the game starts.** The start waits up to a minute for your answer.
+- **Fixed: Tag Team Arena now fields champions from the Vault and the Reserve Vault.** Before, they were left out and others moved into the wrong team. If the game does not let you pick them, the battle does not start and the app says why.
+- **Fixed: A team's Enemy card in the Optimizer keeps the effects and counts you set** when you leave and come back. Every linked team member gets them.
+- **Fixed: Two picked effects in the Optimizer show their whole names,** not one cut-off letter each.
+- **Fixed: In a co-op battle, hovering a teammate's champion shows their gear,** not the gear of your own copy. This works in battles you already recorded too.
+- **Fixed: The Sellfile Creator follows the account you switch to.** Before, it could keep showing the last one.
+- **Improved: The Skills window shows the champion's aura first,** with where it counts.
+
+🎬 "There can be only one." — Highlander (1986)
+
+Deutsch:
+- **Neu: Mehrere Konten gleichzeitig.** Zwei oder mehr Spiele können nebeneinander offen sein, und die App spielt und liest jedes für sich. Ein grüner Punkt im Kontomenü markiert jedes Konto im Spiel.
+- **Neu: Konto wechseln oder für jedes ein Fenster öffnen.** Klicke ein Konto im Spiel an, um das Fenster dorthin zu wechseln, oder öffne es in einem eigenen Fenster. Beide Fenster können gleichzeitig spielen und suchen. Läuft in einem Fenster etwas, bleibt es bei seinem Konto. Schließt du es, läuft alles unsichtbar weiter.
+- **Neu: Ein Konto aus dem Kontomenü starten.** Plarium Play schließt sich und öffnet sich neu, und offene Spiele laufen weiter. Beim ersten Mal wählst du das Konto in Plarium Play. Danach findet die App es am Profilbild. Haben zwei Konten dasselbe Bild, wählst du jedes Mal selbst.
+- **Verbessert: Starten und Neustarten des Spiels betreffen nur ein Spiel.** Sind mehrere Spiele offen und die App erkennt nicht, welches gemeint ist, schließt sie keines.
+- **Neu: Eine Routine oder Farm kann den PC auch dann herunterfahren, wenn Windows gesperrt ist.** Setze dafür den Haken bei **Auch wenn Windows gesperrt ist**. Lehnt Windows das Herunterfahren ab, schließt die App alle offenen Programme, und nicht Gespeichertes geht verloren.
+- **Behoben: Lehnt ein gesperrtes Windows das Herunterfahren ab, sagt die App das jetzt,** statt es wie einen Fehler der App aussehen zu lassen.
+- **Behoben: Ist „Spiel mit der App starten“ an, wird eine neue Version vor dem Spielstart angeboten.** Der Start wartet bis zu einer Minute auf deine Antwort.
+- **Behoben: Tag-Team-Arena stellt jetzt auch Champions aus der Haupthöhle und der Reservehöhle auf.** Vorher fehlten sie, und andere rutschten ins falsche Team. Lässt das Spiel dich sie nicht wählen, startet der Kampf nicht, und die App nennt den Grund.
+- **Behoben: Die Gegnerkarte eines Teams im Optimizer behält deine gewählten Effekte und Anzahlen,** wenn du die Seite verlässt und zurückkommst. Jedes verknüpfte Teammitglied bekommt sie.
+- **Behoben: Zwei gewählte Effekte im Optimizer zeigen ihren ganzen Namen,** nicht nur je einen Buchstaben.
+- **Behoben: In einem Koop-Kampf zeigt der Champion eines Mitspielers beim Überfahren mit der Maus dessen Ausrüstung,** nicht die deines eigenen Exemplars. Das gilt auch für schon aufgezeichnete Kämpfe.
+- **Behoben: Der Sellfile Creator folgt dem Konto, zu dem du wechselst.** Vorher zeigte er manchmal noch das letzte.
+- **Verbessert: Das Fenster Fähigkeiten zeigt zuerst die Aura des Champions,** mit dem Bereich, in dem sie zählt.
+
+🎬 „Es kann nur einen geben.“ — Highlander – Es kann nur einen geben (1986)
+
 ## v0.7.1 — 2026-12-29
 English:
 - **New: Copies of a champion get numbers,** like Kael I and Kael II. The numbers show in names, on portraits, in arena battles and in battle plans. Right-click a champion and open **Copy number** to swap two. In Settings you can turn **Tell copies apart** off or number all copies again.
