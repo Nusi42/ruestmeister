@@ -1668,6 +1668,16 @@ Tavern/Great Hall upgrades · artifact auto-sell of junk.
     a day's facts of the routine live in `legLog` (stages lost, the run).
     Move the non-arena spends there with a migration step when gems are
     next touched.
+- **Starting another account after the PC slept is untried**
+  (`docs/several-games.md`). A locked PC works.
+- **The game id 101 is written in three places**: `GAME_ID_ARG` in
+  `crates/autopilot/src/launcher.rs`, `scripts/bridge-inject.ps1` and
+  `scripts/deploy-plugin.ps1`. It belongs in `shared/game-surface.json`; move
+  it with the next change to the launcher or those scripts.
+- **The Vault box on the Tag Team picker has not been ticked live**
+  (`select_squad`, `show_vaults`): the filter was read on the Chimera picker.
+  Play one Tag Team battle with a champion kept in the Vault and look for all
+  twelve in their places; the same with the Reserve Vault.
 - **TypeScript 7 waits for typescript-eslint**, whose peer range stops
   below 6.1. Bump `typescript` once `npm view typescript-eslint
   peerDependencies` admits 7.
