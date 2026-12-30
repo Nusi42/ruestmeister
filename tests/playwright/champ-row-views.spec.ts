@@ -41,7 +41,16 @@ const PROFILES = [
 ];
 
 test("row menu opens the mastery tree and the skill list of that champion", async ({ page }) => {
-  await mockTauri(page, { overrides: { optimizer_skill_profile: PROFILES } });
+  const base = { hp: 125, atk: 93, def: 82, spd: 107, res: 30, acc: 0, critRate: 15, critDmg: 50 };
+  const aura = { stat: "Attack", absolute: false, amount: 0.33, area: "Arena" };
+  await mockTauri(page, {
+    overrides: {
+      optimizer_skill_profile: PROFILES,
+      hero_stats: {
+        1001: { ...base, boss: false, aura: [{ ...aura, element: null, faction: null }] },
+      },
+    },
+  });
   await page.goto("/");
   await page.getByRole("button", { name: "Champions", exact: true }).click();
 
@@ -57,6 +66,8 @@ test("row menu opens the mastery tree and the skill list of that champion", asyn
   const skills = page.getByRole("dialog");
   await expect(skills.getByText("A1 · Pierce")).toBeVisible();
   await expect(skills.getByText("Attacks 1 enemy.")).toBeVisible();
+  // Her leader aura heads the list, with the area it counts in.
+  await expect(skills.getByText("+33% ATK (Arena)")).toBeVisible();
   const calls = (await readInvokeLog(page)).filter((c) => c.command === "optimizer_skill_profile");
   expect(calls.at(-1)?.args).toMatchObject({ championId: 60 });
 });

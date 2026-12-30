@@ -3085,8 +3085,8 @@ of a stage are not in it.
 - Every champion an account can own, also the ones you do not have. Each one
   is at level 60 with 6 stars, fully ascended and without gear. So their stats
   compare fairly.
-- Double-click a champion to read their skills. The right-click menu has
-  **Skills** too.
+- Double-click a champion to read their aura and skills. The right-click menu
+  has **Skills** too.
 
 #### See the whole champion
 

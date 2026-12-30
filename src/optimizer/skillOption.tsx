@@ -29,8 +29,9 @@ import { CONTROLS, DAMAGE_COLOR, TABULAR } from "../theme";
 import { useApp } from "../state";
 import { kitLoaded, useKits, useSkillTexts } from "../kits";
 import { settingsFor } from "./cue";
-import { skillBookLabel, solverSettings, type AccountData } from "./model";
-import { gameRichText } from "../champIdentity";
+import { auraClausesOf, skillBookLabel, solverSettings, type AccountData } from "./model";
+import { AuraClauseText, AuraGlyph, gameRichText, useHeroAuras } from "../champIdentity";
+import { factionLabel } from "../rosterPicker";
 
 /** Picker slot label: the game's own A1..Ax for a cast, P1..Px for a passive
  *  — each kind numbered on its own, so a passive never shifts an A-number
@@ -91,14 +92,39 @@ function SkillRow({
   );
 }
 
+/** Her leader aura as the list's first row, with where and for whom it counts
+ *  ("+33% ATK (Arena)") — the words her card shows. Nothing for a champion
+ *  without one, or while her sheet is still read. */
+function AuraRow({ typeId }: { typeId: number }) {
+  const t = useT();
+  const clauses = auraClausesOf(useHeroAuras([typeId]).get(typeId));
+  if (clauses.length === 0) return null;
+  return (
+    <Stack direction="row" spacing={CONTROLS.gap.wrap} sx={{ alignItems: "center" }}>
+      <AuraGlyph size={CONTROLS.masteryIcon} />
+      <SelectOptionText
+        title={t("aura.ownLabel")}
+        detail={clauses.map((c, i) => (
+          <Box key={i} component="span" sx={{ display: "block" }}>
+            <AuraClauseText clause={c} factionName={factionLabel} />
+          </Box>
+        ))}
+      />
+    </Stack>
+  );
+}
+
 /** A read-only skill list's dialog: still loading (`rows` null), none, or
  *  the rows — the one frame for a copy's scored list and a type's kit. */
 function SkillListDialog({
+  typeId,
   heading,
   onClose,
   rows,
   onModel,
 }: {
+  /** Whose aura heads the list. */
+  typeId: number | undefined;
   heading: string;
   onClose: () => void;
   /** Where given, the way over to the champion's 3D model. */
@@ -148,6 +174,7 @@ function SkillListDialog({
         <Typography variant="hint">{emptyText}</Typography>
       ) : (
         <Stack ref={listRef} spacing={CONTROLS.gap.toolbar}>
+          {typeId != null && <AuraRow typeId={typeId} />}
           {rows}
         </Stack>
       )}
@@ -297,6 +324,7 @@ export function ChampSkillsDialog({
   }, [data, heroId, config]);
   return (
     <SkillListDialog
+      typeId={data.champions.find((c) => c.id === heroId)?.typeId}
       heading={heading}
       onClose={onClose}
       onModel={onModel}
@@ -358,6 +386,7 @@ export function KitSkillsDialog({
   });
   return (
     <SkillListDialog
+      typeId={typeId}
       heading={heading}
       onClose={onClose}
       onModel={onModel}

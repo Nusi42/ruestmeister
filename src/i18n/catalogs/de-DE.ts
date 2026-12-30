@@ -4913,7 +4913,7 @@ const deDE: Partial<Record<keyof typeof enUS, string>> = {
   "manual.index.filter":
     "Der Filter kennt, was ein Champion ist, zum Beispiel Element, Fraktion, Aura und was die Fähigkeiten tun. Level, Ausrüstung und Markierungen gibt es nur auf der Seite Champions.",
   "manual.index.skills":
-    "Doppelklicke einen Champion, um seine Fähigkeiten zu lesen. Das Rechtsklickmenü hat auch {skills}.",
+    "Doppelklicke einen Champion, um seine Aura und seine Fähigkeiten zu lesen. Das Rechtsklickmenü hat auch {skills}.",
   "manual.index.modelHeading": "Den ganzen Champion sehen",
   "manual.index.model":
     "Wähle {model} im Rechtsklickmenü. Du siehst den Champion wie im Spiel, an dem Ort, an dem das Spiel ihn zeigt. Das Fenster mit seinen Fähigkeiten hat auch {model}. In einem breiten Fenster steht der ausgewählte Champion neben der Liste.",

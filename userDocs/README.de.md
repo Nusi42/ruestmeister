@@ -3450,8 +3450,8 @@ Gegner einer Stufe stehen nicht darin.
 - Jeder Champion, den ein Konto besitzen kann, auch die, die du nicht hast.
   Jeder ist auf Level 60 mit 6 Sternen, voll aufgestiegen und ohne Ausrüstung.
   So lassen sich ihre Werte fair vergleichen.
-- Doppelklicke einen Champion, um seine Fähigkeiten zu lesen. Das
-  Rechtsklickmenü hat auch **Fähigkeiten**.
+- Doppelklicke einen Champion, um seine Aura und seine Fähigkeiten zu lesen.
+  Das Rechtsklickmenü hat auch **Fähigkeiten**.
 
 #### Den ganzen Champion sehen
 

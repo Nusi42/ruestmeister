@@ -5370,7 +5370,7 @@ const enUS = {
   "manual.index.filter":
     "The filter has what a champion is, for example affinity, faction, aura and what the skills do. Level, gear and tags are only on the Champions page.",
   "manual.index.skills":
-    "Double-click a champion to read their skills. The right-click menu has {skills} too.",
+    "Double-click a champion to read their aura and skills. The right-click menu has {skills} too.",
   "manual.index.modelHeading": "See the whole champion",
   "manual.index.model":
     "Pick {model} in the right-click menu to see the whole champion. They stand where the game shows them. The window with their skills has {model} too. In a wide window, the champion you select stands beside the list.",

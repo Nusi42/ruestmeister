@@ -337,6 +337,13 @@ export function AuraStrengthText({ clause }: { clause: AuraClause }) {
   );
 }
 
+/** The mark of an aura. No game sprite: an aura is a property of the leader
+ *  skill, and the game tags no icon on it that we can address by id. An MUI
+ *  glyph keeps the row aligned with its icon+text siblings. */
+export function AuraGlyph({ size }: { size: number }) {
+  return <AutoAwesomeRounded sx={{ fontSize: size, color: "text.secondary" }} />;
+}
+
 /**
  * A champion's OWN leader aura, spelled out — what she gives the team she
  * leads, not what she receives (that is the battle board's stat sources).
@@ -361,10 +368,7 @@ export function ChampAura({
   return (
     <Stack direction="row" spacing={CONTROLS.gap.wrap} sx={{ alignItems: "center" }}>
       <Box sx={{ flexShrink: 0, lineHeight: 0 }}>
-        {/* No game sprite: an aura is a property of the leader skill, and the
-            game tags no icon on it that we can address by id. An MUI glyph
-            keeps the row aligned with its icon+text siblings. */}
-        <AutoAwesomeRounded sx={{ fontSize: CONTROLS.masteryInline, color: "text.secondary" }} />
+        <AuraGlyph size={CONTROLS.masteryInline} />
       </Box>
       <Box sx={{ minWidth: 0 }}>
         {clauses.map((c, i) => (
