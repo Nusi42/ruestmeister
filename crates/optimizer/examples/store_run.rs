@@ -397,6 +397,12 @@ fn main() {
         let linked = |k: &str| m[k].as_bool() != Some(false);
         if linked("linkedEnemy") && plan["enemy"].is_object() {
             settings_value["damage"]["enemy"] = plan["enemy"].clone();
+            // The rest of the Enemy card; absent on an older plan reads as none.
+            settings_value["damage"]["enemyEffects"] =
+                plan.get("enemyEffects").cloned().unwrap_or_else(|| serde_json::json!([]));
+            for k in ["enemyBuffs", "enemyDebuffs", "aliveEnemies", "hitsOnTarget", "hitsTaken"] {
+                settings_value["damage"]["counts"][k] = plan["enemyCounts"][k].clone();
+            }
         }
         if linked("linkedAura") && plan["context"].is_object() {
             let ctx = &mut settings_value["context"];

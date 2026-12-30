@@ -276,7 +276,9 @@ test("a pick row holds one line: two chips, then a count with everything on its 
   await expect(plate.getByRole("button", { name: /^Remove / })).toHaveCount(0);
 });
 
-test("a squeezed chip ellipses its name inside its own border", async ({ page }) => {
+test("chips wrap with whole names, and a squeezed one stays inside its border", async ({
+  page,
+}) => {
   // The chip's border shrank while its contents kept their width and spilled
   // over the next chip: the hover wrapper around
   // the body was a rigid flex item. Now the body is the item and gives.
@@ -299,18 +301,23 @@ test("a squeezed chip ellipses its name inside its own border", async ({ page })
   // ✕ → hover span → the chip itself.
   const chips = enemy.getByRole("button", { name: /^Remove / }).locator("../..");
   await expect(chips).toHaveCount(2);
-  for (const chip of await chips.all()) {
-    const fits = await chip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
-    expect(fits).toBe(true);
-  }
-  // …and the squeeze was real: some name IS cut (which is what the hover
-  // unrolls), not merely two chips that happened to fit.
-  const cut = await chips.evaluateAll((els) =>
-    els.some((el) =>
-      Array.from(el.querySelectorAll("p, span")).some((n) => n.scrollWidth > n.clientWidth + 1),
-    ),
-  );
-  expect(cut).toBe(true);
+  const inside = () =>
+    chips.evaluateAll((els) => els.every((el) => el.scrollWidth <= el.clientWidth + 1));
+  const cut = () =>
+    chips.evaluateAll((els) =>
+      els.some((el) =>
+        Array.from(el.querySelectorAll("p, span")).some((n) => n.scrollWidth > n.clientWidth + 1),
+      ),
+    );
+  // Side by side they would cut each other: the second takes its own line.
+  expect(await inside()).toBe(true);
+  expect(await cut()).toBe(false);
+  // A line too narrow for even one name is the only place it is cut.
+  await chips.first().evaluate((el) => {
+    el.parentElement!.style.flex = "0 0 110px";
+  });
+  await expect.poll(cut).toBe(true);
+  expect(await inside()).toBe(true);
 });
 
 test("Protect tags hides until a tag marks somebody", async ({ page }) => {

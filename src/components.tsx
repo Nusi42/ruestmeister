@@ -6005,9 +6005,9 @@ export function PickChip(props: {
         pl: props.icon == null ? 1.25 : 0.75,
         pr: inert ? 1.25 : 0.25,
         gap: CONTROLS.gap.wrap,
-        // A chip may SHRINK — its name ellipses and unrolls on hover — so a
-        // one-line pick strip never wraps; `auto`
-        // would hold the full name, and zero let the art and ✕ overlap.
+        // The strip wraps a chip before it shrinks one, so a name is cut
+        // (and unrolls on hover) only where a whole line is too narrow for
+        // it; zero here let the art and ✕ overlap.
         minWidth: CONTROLS.pickChipMinW,
         maxWidth: "100%",
         flexShrink: 1,
@@ -6309,8 +6309,8 @@ export function RemoveAllButton(props: {
 const NAMED_PICKS = 2;
 
 /** The row those chips live on: label, `+ Add`, the picks — or one word
- *  saying what nothing-picked means. The picks hold ONE line whatever their
- *  number: up to two are chips that ellipse before they wrap, more become
+ *  saying what nothing-picked means. Up to two picks are chips with their
+ *  whole names, the second on a line of its own where both do not fit; more become
  *  "{n} picked" whose hover lists every pick; a folded pick is edited from
  *  the catalogue, or cleared with the rest. */
 export function PickRow(props: {
@@ -6420,6 +6420,9 @@ export function PickRow(props: {
             gap: CONTROLS.gap.wrap,
             flex: 1,
             minWidth: 0,
+            // Whole names over one line: side by side in a narrow card the
+            // chips cut each other to "D… 60%".
+            flexWrap: "wrap",
             // The chips' own floor is the last word: past it the strip
             // clips inside the card rather than spilling over its edge.
             overflow: "hidden",

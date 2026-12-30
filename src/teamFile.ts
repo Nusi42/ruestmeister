@@ -26,6 +26,7 @@ import {
   solverSettings,
   teamsWithNew,
   toSolverPiece,
+  withSharedEnemy,
 } from "./optimizer/model";
 import type {
   AccountData,
@@ -107,9 +108,8 @@ export async function portableTeamWithSetup(
     team.plan?.enemy != null || place == null
       ? team.plan
       : (await teamAimedAtBirth(team, place, null, config, heroOf).catch(() => team)).plan;
-  const enemy = sharedScenarioOf(plan ?? defaultTeamPlan(), place).enemy;
   const base = defaultSettingsFor(config);
-  if (enemy) base.damage = { ...base.damage, enemy: structuredClone(enemy) };
+  base.damage = withSharedEnemy(base.damage, sharedScenarioOf(plan ?? defaultTeamPlan(), place));
   // The TEAM's copy, or the named config it points at — never her own
   // document, which is a different thing and stays home.
   const setupOf = (m: TeamMemberPlan) =>

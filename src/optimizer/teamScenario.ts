@@ -14,6 +14,7 @@ import {
   seededPool,
   sharedEnemyOf,
   withPlaceArea,
+  withSharedEnemy,
   type OptimizerSettings,
   type SharedScenario,
   type TeamPlan,
@@ -37,6 +38,8 @@ export function sharedScenarioOf(plan: TeamPlan, place: FightPlace | null): Shar
             // dungeon as open ground. Only Nowhere keeps the hand-set toggle.
             ...(place != null ? { dungeon: placeIsDungeon(place) } : {}),
           },
+    enemyEffects: plan.enemyEffects,
+    enemyCounts: plan.enemyCounts,
     context: plan.context,
     pool: plan.pool ?? seededPool(plan),
     area: placeArea(place),
@@ -62,7 +65,7 @@ export function teamScenarioSettings(
 ): OptimizerSettings {
   const s = defaultSettingsFor(config);
   const shared = sharedScenarioOf(plan, place);
-  if (shared.enemy) s.damage = { ...s.damage, enemy: structuredClone(shared.enemy) };
+  s.damage = withSharedEnemy(s.damage, shared);
   if (shared.context) s.context = structuredClone(shared.context);
   if (shared.pool) s.pool = { ...s.pool, ...structuredClone(shared.pool) };
   s.context = withPlaceArea(s.context, shared);

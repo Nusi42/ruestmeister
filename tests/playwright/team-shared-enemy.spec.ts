@@ -31,7 +31,8 @@
  */
 import { expect, test, type Page } from "./fixtures";
 import { DEFAULT_RESPONSES, mockTauri } from "./tauri-mock";
-import { enemyField } from "./enemy-card";
+import { enemyCard, enemyField } from "./enemy-card";
+import { fieldRow } from "./fieldRow";
 import { acceptConfirm } from "./confirm";
 import { subjectFrame, pickTeamNamed } from "./picker";
 
@@ -233,4 +234,38 @@ test("re-linking takes the team fight back", async ({ page }) => {
   await expectFolded(page);
   await unlinkEnemy(page).click();
   await expect(spdField(page)).toHaveValue("188");
+});
+
+test("the effects picked on the team's enemy stay, whole on their row", async ({ page }) => {
+  await openOptimizer(page);
+  await pickTeam(page);
+  await openTeamSetup(page);
+
+  const effects = fieldRow(enemyCard(page), "Effects");
+  await effects.getByRole("button", { name: "+ Add", exact: true }).click();
+  await page.getByRole("button", { name: "Decrease ATK 50%" }).click();
+  await page.getByRole("button", { name: "Decrease DEF 60%" }).click();
+  await page.keyboard.press("Escape");
+
+  // Whole names: two picks side by side used to cut each other to "D…".
+  const cut = () =>
+    effects.evaluate((row) =>
+      [...row.querySelectorAll("*")]
+        .filter((el) => getComputedStyle(el).textOverflow === "ellipsis")
+        .filter((el) => el.scrollWidth > el.clientWidth)
+        .map((el) => el.textContent),
+    );
+  await expect(effects.getByText("Decrease DEF")).toBeVisible();
+  expect(await cut()).toEqual([]);
+
+  // Leaving the card and coming back finds them, and a linked member runs
+  // them: unlinked, she keeps what she was running.
+  await openScenarioFor(page, "Athel");
+  await openTeamSetup(page);
+  await expect(effects.getByText("Decrease ATK")).toBeVisible();
+  await expect(effects.getByText("Decrease DEF")).toBeVisible();
+  await openScenarioFor(page, "Athel");
+  await unlinkEnemy(page).click();
+  await expect(effects.getByText("Decrease ATK")).toBeVisible();
+  await expect(effects.getByText("Decrease DEF")).toBeVisible();
 });

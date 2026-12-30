@@ -9,7 +9,15 @@
  * program, which has none).
  */
 import { placeArea, placeIsDungeon, placeOfStageId } from "./fightPlace";
-import { defaultSettings, defaultTeamPlan, mergeTeamSettings } from "./optimizer/model";
+import {
+  applySlice,
+  cardSliceOf,
+  decodeTeamPlan,
+  defaultSettings,
+  defaultTeamPlan,
+  layScenarioOnPlan,
+  mergeTeamSettings,
+} from "./optimizer/model";
 import { sharedScenarioOf, teamScenarioSettings } from "./optimizer/teamScenario";
 
 const ok = (cond: boolean, what: string) => {
@@ -48,3 +56,36 @@ ok(
   sharedScenarioOf(bare, place).enemy?.dungeon === placeIsDungeon(place),
   "a team's place decides whether it fights a dungeon",
 );
+
+// The WHOLE Enemy card is the team's: the effects on the enemy and the card's
+// counts used to stay off the plan, so they were gone on the next open and no
+// member ever ran them.
+const picked = defaultSettings();
+picked.damage.enemyEffects = [{ key: "atkDown", tier: 0.5 }];
+picked.damage.counts = { ...picked.damage.counts, aliveEnemies: 1, hitsTaken: 3 };
+const saved = defaultTeamPlan();
+layScenarioOnPlan(saved, picked);
+const stored = decodeTeamPlan(JSON.parse(JSON.stringify(saved)))!;
+const reopened = teamScenarioSettings(null, stored, null).damage;
+ok(reopened.enemyEffects[0]?.key === "atkDown", "Team setup reopens with the effects picked");
+ok(reopened.counts.aliveEnemies === 1, "and with its counts");
+const hers = defaultSettings();
+hers.damage.counts.kills = 4;
+const ran = mergeTeamSettings(hers, sharedScenarioOf(stored, null), linked).damage;
+ok(ran.enemyEffects[0]?.tier === 0.5, "a linked member runs the team's effects");
+ok(ran.counts.hitsTaken === 3, "and the team's counts");
+ok(ran.counts.kills === 4, "her own card's counts stay hers");
+const alone = mergeTeamSettings(hers, sharedScenarioOf(stored, null), { ...linked, enemy: false });
+ok(alone.damage.enemyEffects.length === 0, "an unlinked member keeps her own enemy");
+
+// A plan stored before the team held them reads as none picked.
+const { enemyEffects: _fx, enemyCounts: _counts, ...before } = saved;
+const older = decodeTeamPlan(before)!;
+ok(older.enemyEffects.length === 0, "an older plan has no effects");
+ok(older.enemyCounts.aliveEnemies === null, "and its counts are auto");
+
+// Copying one card moves that card's counts alone.
+const copied = applySlice(hers, cardSliceOf("enemy", picked)).damage.counts;
+ok(copied.aliveEnemies === 1 && copied.kills === 4, "the Enemy card carries its own counts");
+const own = applySlice(picked, cardSliceOf("ownChampion", hers)).damage.counts;
+ok(own.aliveEnemies === 1 && own.kills === 4, "and the champion's card leaves them alone");

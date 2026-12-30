@@ -496,6 +496,8 @@ export type PortableMemberSetup = {
 export type PortableOptimizer = {
   members: PortableMemberSetup[];
   enemy: SharedEnemy | null;
+  enemyEffects: TeamPlan["enemyEffects"];
+  enemyCounts: TeamPlan["enemyCounts"];
   context: ChampionContextConfig | null;
   pool: SharedPool | null;
   reserveTop: number;
@@ -586,6 +588,7 @@ export function portableOptimizer(
   setupOf: (member: TeamMemberPlan) => OptimizerSettings | null,
   generated: (heroId: number) => OptimizerSettings,
 ): PortableOptimizer {
+  const { enemyEffects, enemyCounts, reserveTop } = plan ?? defaultTeamPlan();
   // The plan's own order first (its rank), then whoever it never listed.
   const ranked = [
     ...(plan?.members ?? []).filter((m) => heroIds.includes(m.heroId)),
@@ -607,9 +610,11 @@ export function portableOptimizer(
       linkedPool: m.linkedPool,
     })),
     enemy: plan?.enemy ? portableEnemy(plan.enemy) : null,
+    enemyEffects,
+    enemyCounts,
     context: plan?.context ? portableContext(plan.context) : null,
     pool: plan?.pool ? portablePool(plan.pool) : null,
-    reserveTop: plan?.reserveTop ?? defaultTeamPlan().reserveTop,
+    reserveTop,
   };
 }
 

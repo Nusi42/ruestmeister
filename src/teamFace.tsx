@@ -70,7 +70,7 @@ import {
   enemyDefaults,
   materializedTeamPlan,
   rosterRowOf,
-  sharedEnemyOf,
+  sharedEnemyCardOf,
   type OptimizerSettings,
   type Team,
   type TeamPlan,
@@ -656,7 +656,7 @@ function TeamPlaceCard({
       battle: { ...liveTeamRef.current.battle, place: teamPlaceOf(s.damage.enemy.place) },
       plan: {
         ...plan,
-        enemy: sharedEnemyOf(s.damage.enemy),
+        ...sharedEnemyCardOf(s.damage),
         context: plan.context == null ? null : { ...plan.context, area: s.context.area },
       },
     });

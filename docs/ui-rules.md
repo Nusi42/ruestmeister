@@ -177,7 +177,9 @@ holds what a check can see; review holds the rest. Words are
   a **sheet** (one row per subject,
   one column per facet: Stats, Glyph floors, Slots & Ascension), an **icon
   tile grid** (Sets), and **Add & chips** (`PickRow`/`PickChip`: Effects,
-  Aura, Protect tags). A panel that feels foreign usually invented a
+  Aura, Protect tags). Up to two picks show as chips with their WHOLE
+  names, the second on its own line where both do not fit; more fold into
+  "{n} picked". A panel that feels foreign usually invented a
   fourth; reach for the matching idiom first. A COLLECTION (champion
   table, preset members, Gear screen, piece inspector) narrows through the
   `FilterBar` over ONE registry, `src/filters/`: a dimension is a

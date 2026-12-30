@@ -2550,11 +2550,62 @@ export function sharedEnemyOf(e: EnemyConfig): SharedEnemy {
   return shared;
 }
 
+/** The battle counts the ENEMY card asks for; the rest of `CastCounts` is the
+ *  "On this champion" card's. One stored struct, two cards. */
+const ENEMY_COUNTS = [
+  "enemyBuffs",
+  "enemyDebuffs",
+  "aliveEnemies",
+  "hitsOnTarget",
+  "hitsTaken",
+] as const satisfies readonly (keyof CastCounts)[];
+export type EnemyCounts = Pick<CastCounts, (typeof ENEMY_COUNTS)[number]>;
+
+/** The Enemy card's half of the counts. */
+export function enemyCountsOf(c: CastCounts): EnemyCounts {
+  return Object.fromEntries(ENEMY_COUNTS.map((k) => [k, c[k]])) as EnemyCounts;
+}
+
+/** The champion card's half: everything the Enemy card does not ask for. */
+function ownCountsOf(c: CastCounts): Omit<CastCounts, keyof EnemyCounts> {
+  const own: Partial<CastCounts> = { ...c };
+  for (const k of ENEMY_COUNTS) delete own[k];
+  return own as Omit<CastCounts, keyof EnemyCounts>;
+}
+
+/** Everything the Enemy card edits, off a scenario and as a plan stores it:
+ *  the enemy without its place, the effects on it and the counts. The ONE
+ *  list of that card's fields for every writer of a team's enemy. */
+export function sharedEnemyCardOf(
+  d: DamageConfig,
+): Pick<TeamPlan, "enemy" | "enemyEffects" | "enemyCounts"> {
+  return structuredClone({
+    enemy: sharedEnemyOf(d.enemy),
+    enemyEffects: d.enemyEffects,
+    enemyCounts: enemyCountsOf(d.counts),
+  });
+}
+
+/** A damage config with the team's whole Enemy card laid in; unchanged for a
+ *  team that shares no enemy. */
+export function withSharedEnemy(d: DamageConfig, shared: SharedScenario): DamageConfig {
+  if (shared.enemy == null) return d;
+  return {
+    ...d,
+    enemy: structuredClone(shared.enemy),
+    enemyEffects: structuredClone(shared.enemyEffects),
+    counts: { ...d.counts, ...shared.enemyCounts },
+  };
+}
+
 /** What a team lays over a linked member: the two shared cards, assembled
  *  from the plan and the team's own place — the one pair `mergeTeamSettings`,
  *  the queue and Team mode take. */
 export type SharedScenario = {
   enemy: EnemyConfig | null;
+  /** The rest of the Enemy card, shared exactly when `enemy` is. */
+  enemyEffects: EffectPick[];
+  enemyCounts: EnemyCounts;
   context: ChampionContextConfig | null;
   pool: SharedPool | null;
   /** The Observatory area the team's PLACE implies (`placeArea`; null for a
@@ -2569,7 +2620,7 @@ export type SharedScenario = {
  *  archive seed). The PLACE is not here: it is the team's own
  *  (`Team.battle.place`), and the caller writes it beside this. */
 export function layScenarioOnPlan(plan: TeamPlan, s: OptimizerSettings) {
-  plan.enemy = sharedEnemyOf(structuredClone(s.damage.enemy));
+  Object.assign(plan, sharedEnemyCardOf(s.damage));
   plan.context = structuredClone(s.context);
   // The pool is written only where the plan ALREADY shares one, or where the
   // document says something a bare default does not. A writer aimed at the
@@ -2642,11 +2693,10 @@ export function mergeTeamSettings(
 ): OptimizerSettings {
   if (plan == null || !SHARED_CARDS.some((c) => links[c])) return own;
   const next = { ...own };
-  // The Enemy card is ONE document — where, what filled it and the numbers —
-  // so it lands whole or not at all, or the card would name a boss whose
-  // stats it does not show.
-  if (links.enemy && plan.enemy)
-    next.damage = { ...own.damage, enemy: structuredClone(plan.enemy) };
+  // The Enemy card is ONE document — where, what filled it, the numbers, the
+  // effects on it and its counts — so it lands whole or not at all, or the
+  // card would name a boss whose stats it does not show.
+  if (links.enemy) next.damage = withSharedEnemy(own.damage, plan);
   // The Observatory area is derived from the PLACE, which rides on the enemy
   // link — so a member linked for the aura but NOT the enemy keeps her own
   // area, or she would fight her own place while the team's area bonuses were
@@ -2741,6 +2791,12 @@ export type TeamPlan = {
    *  the Enemy card of every member linked to it (`linkedEnemy`). null =
    *  every member keeps its own. */
   enemy: SharedEnemy | null;
+  /** The Enemy card's status effects and battle counts, shared with the enemy
+   *  above. A plan stored before the team held them reads as none picked,
+   *  which is what its Team setup tab showed; no migration step — nothing was
+   *  renamed. */
+  enemyEffects: EffectPick[];
+  enemyCounts: EnemyCounts;
   /** The rest of the shared scenario — the Aura & area card's fields, shared
    *  across the team the same way the enemy is. */
   context: ChampionContextConfig | null;
@@ -2993,6 +3049,8 @@ export function defaultTeamPlan(): TeamPlan {
   return {
     members: [],
     enemy: null,
+    enemyEffects: [],
+    enemyCounts: enemyCountsOf(defaultCounts()),
     context: null,
     pool: null,
     reserveTop: 1,
@@ -3384,6 +3442,8 @@ export function endTeamIfSolo(p: TeamPlan): void {
   if (p.members.length >= TEAM_MIN_MEMBERS) return;
   p.members = [];
   p.enemy = null;
+  p.enemyEffects = [];
+  p.enemyCounts = enemyCountsOf(defaultCounts());
   p.context = null;
   p.pool = null;
 }
@@ -3951,6 +4011,8 @@ export function decodeTeamPlan(raw: unknown, settingsBase?: OptimizerSettings): 
             source: normalizeEnemySource((p.enemy as Partial<SharedEnemy>).source),
           })
         : null,
+    enemyEffects: normalizeEffectPicks(p.enemyEffects),
+    enemyCounts: enemyCountsOf(normalizeCounts(p.enemyCounts)),
     context:
       p.context != null && typeof p.context === "object" ? normalizeContext(p.context) : null,
     // Through the one settings decoder, like a member's copy, then the
@@ -7192,6 +7254,16 @@ function normalizeEffectPicks(raw: unknown): EffectPick[] {
   return out;
 }
 
+/** Tolerant decode of stored counts: anything but a number reads as auto. */
+function normalizeCounts(raw: unknown): CastCounts {
+  return Object.fromEntries(
+    Object.keys(defaultCounts()).map((k) => {
+      const v = (raw as Record<string, unknown> | null | undefined)?.[k];
+      return [k, typeof v === "number" && v >= 0 ? v : null];
+    }),
+  ) as CastCounts;
+}
+
 /** Tolerant decode of a stored rotation; anything not an object is "none". */
 function normalizeRotation(raw: unknown): RotationConfig | null {
   if (raw == null || typeof raw !== "object") return null;
@@ -7232,12 +7304,7 @@ export function normalizeDamage(raw: unknown): DamageConfig {
     ) as Record<string, EffectSetting>,
     ownEffects: normalizeEffectPicks((d as Partial<DamageConfig>).ownEffects),
     enemyEffects: normalizeEffectPicks((d as Partial<DamageConfig>).enemyEffects),
-    counts: Object.fromEntries(
-      Object.keys(defaultCounts()).map((k) => {
-        const v = (d.counts as Record<string, unknown> | undefined)?.[k];
-        return [k, typeof v === "number" && v >= 0 ? v : null];
-      }),
-    ) as CastCounts,
+    counts: normalizeCounts(d.counts),
     enemy: {
       // A stored place is shape-guarded, never migrated here: the store
       // rewrites an older document on open (`src-tauri/src/migrations.rs`).
@@ -10026,6 +10093,10 @@ export const SHARED_CARD_SCOPE: Record<SharedCard, CardScope> = {
   pool: "pool",
 };
 
+/** Part of a damage config. The counts are a part of their own: the Enemy
+ *  card and the champion's card each own some of them. */
+type DamageSlice = Partial<Omit<DamageConfig, "counts">> & { counts?: Partial<CastCounts> };
+
 /** A scope's fields, as an overlay onto a live settings document. `damage`
  *  and `pool` are PARTIALS: the Stats card owns its priority knobs and the
  *  Scenario cards own the fight; the Gear pool card and Upgrades share one
@@ -10041,7 +10112,7 @@ export type PresetSlice = {
   slots?: Record<string, SlotConfig>;
   glyphs?: Record<string, GlyphFloor>;
   context?: ChampionContextConfig;
-  damage?: Partial<DamageConfig>;
+  damage?: DamageSlice;
   pool?: Partial<PoolConfig>;
   /** The mastery theorycraft; null = her real page. */
   masteries?: number[] | null;
@@ -10095,7 +10166,7 @@ export function cardSliceOf(card: CardScope, s: OptimizerSettings): PresetSlice 
           ownHp: s.damage.ownHp,
           maxBooked: s.damage.maxBooked,
           ownEffects: s.damage.ownEffects,
-          counts: s.damage.counts,
+          counts: ownCountsOf(s.damage.counts),
         },
         maxAscended: s.maxAscended,
         ascendedLevel: s.ascendedLevel,
@@ -10113,7 +10184,13 @@ export function cardSliceOf(card: CardScope, s: OptimizerSettings): PresetSlice 
     case "aura":
       return { context: s.context };
     case "enemy":
-      return { damage: { enemy: s.damage.enemy, enemyEffects: s.damage.enemyEffects } };
+      return {
+        damage: {
+          enemy: s.damage.enemy,
+          enemyEffects: s.damage.enemyEffects,
+          counts: enemyCountsOf(s.damage.counts),
+        },
+      };
     case "sets":
       return {
         requiredSets: s.requiredSets,
@@ -10138,7 +10215,12 @@ export function slicesOf(cards: readonly CardScope[], s: OptimizerSettings): Pre
   for (const card of cards) {
     const { damage, pool, ...rest } = cardSliceOf(card, s);
     Object.assign(out, rest);
-    if (damage) out.damage = { ...out.damage, ...damage };
+    if (damage)
+      out.damage = {
+        ...out.damage,
+        ...damage,
+        ...(damage.counts && { counts: { ...out.damage?.counts, ...damage.counts } }),
+      };
     if (pool) out.pool = { ...out.pool, ...pool };
   }
   return out;
@@ -10163,7 +10245,7 @@ export function applySlice(s: OptimizerSettings, slice: PresetSlice): OptimizerS
     // A partial damage merges INTO the live one — the Scenario cards' slice
     // must not reset the Stats card's skill pick, or vice versa; the pool
     // likewise, so the Gear pool and Upgrades cards keep each other's half.
-    damage: { ...s.damage, ...(damage ?? {}) },
+    damage: { ...s.damage, ...damage, counts: { ...s.damage.counts, ...damage?.counts } },
     pool: { ...s.pool, ...(pool ?? {}) },
   };
 }
