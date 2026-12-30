@@ -5,7 +5,7 @@
 // and a champion; this turns a battle's build into exactly those, so an
 // enemy reads the way our own champions always have. No new look.
 
-import type { BattleUnit, BuildPiece, SlotBuild, UnitSetup } from "./api";
+import type { BattleUnit, BuildPiece, FightDigest, SlotBuild, UnitSetup } from "./api";
 import { draftLeader, type ArenaBattle, type UnitBuild } from "./arenaLog";
 import { placeOfStageId } from "./fightPlace";
 import { baseTypeId } from "./heroKind";
@@ -108,6 +108,18 @@ export function champOfSetup(
   );
   const champ = champAtFight(typeId, setup, equipped, live);
   return champ && (setup.masteries?.length ? { ...champ, masteryIds: setup.masteries } : champ);
+}
+
+/** Whether slot `i` of our side is NOT a copy of ours: a co-op mate's champion
+ *  (or one of ours since gone). The fight names a copy the account does not
+ *  hold, and its setup kept the pieces she wore — the digest's `allyGear` may
+ *  be our own copy's there. */
+export function foughtByMate(
+  at: Pick<FightDigest, "allyHeroIds" | "allySetup">,
+  i: number,
+  live: UiChampion | null,
+): boolean {
+  return live == null && !!at.allyHeroIds?.[i] && !!at.allySetup?.[i]?.pieces?.length;
 }
 
 const ROLE_FIELDS = gameSurface.battle.statRoles as Record<string, string>;

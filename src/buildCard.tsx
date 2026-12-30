@@ -10,7 +10,7 @@ import type { FightDigest, UnitSetup } from "./api";
 import { minusShare, type ArenaBattle, type AuraEstimate, type UnitBuild } from "./arenaLog";
 import { auraEstimate } from "./arenaStats";
 import { heroAura, useHeroAuras } from "./champIdentity";
-import { battleGear, champOfLogged, champOfSetup } from "./battleBuild";
+import { battleGear, champOfLogged, champOfSetup, foughtByMate } from "./battleBuild";
 import { ChampSummary } from "./optimizer/gearDetail";
 import { champAtFight, type UiChampion } from "./optimizer/model";
 import { useAccount } from "./optimizer/useAccount";
@@ -28,8 +28,8 @@ function withoutAura(s: UnitSetup): UnitSetup {
 
 /** One slot of a fight → her card as the fight BEGAN, either side: the
  *  turn-one setup the digest kept, minus her leader's aura. Ours wears the
- *  pieces of the copy that fought (`allyGear`) on top of `live`; theirs is the
- *  battle's alone. Null where the digest kept no setup for the slot. */
+ *  pieces of the copy that fought (`allyGear`) on top of `live`; theirs — a
+ *  co-op mate's on our side too — is the battle's alone. Null where the digest kept no setup for the slot. */
 export function useSetupHover(): (
   at: FightDigest,
   ally: boolean,
@@ -46,7 +46,7 @@ export function useSetupHover(): (
       const typeId = (ally ? at.allyTypeIds : at.enemyTypeIds)[i];
       if (!raw || typeId == null || !data) return null;
       const setup = now ? { ...raw, stats: now, aura: undefined } : withoutAura(raw);
-      if (ally) {
+      if (ally && !foughtByMate(at, i, live)) {
         const champ = champAtFight(typeId, setup, at.allyGear?.[i] ?? {}, live);
         return champ ? <ChampSummary champ={champ} data={data} heroOf={heroOf} /> : null;
       }

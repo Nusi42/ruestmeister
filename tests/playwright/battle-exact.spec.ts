@@ -928,6 +928,41 @@ test("a portrait's hover is her card as the fight began, her leader's aura left 
   await expect(plate.getByText("177", { exact: true })).toHaveCount(0);
 });
 
+test("a co-op mate's champion shows the gear she fought in, not our copy's", async ({ page }) => {
+  // The battle names a copy the account does not hold; an older record kept
+  // our own copy's pieces for her.
+  const sheet = { Health: 20_000, Attack: 1_000, Defence: 1_000, Speed: 147 };
+  const piece = (slot: number) => ({ slot, set: 4, rank: 6, rarity: 5, ascend: 0 });
+  const setup = {
+    ...{ stats: sheet, baseStats: sheet, pureBaseStats: sheet, granted: [], masteries: [] },
+    ...{ relic: 0, blessing: 0, level: 60, grade: 6, blessingGrade: 0, empower: 0 },
+    pieces: [1, 2, 3, 4].map(piece),
+  };
+  await mockTauri(page, {
+    overrides: {
+      battle_state: BATTLE,
+      battle_trials: [],
+      recorder_fights: [{ index: 0, key: "live", started_ms: 1, turns: 1, opponent: "" }],
+      fight_archive_digest: {
+        ...archiveDigest("live", 1),
+        allyTypeIds: [8250],
+        allyHeroIds: [990_001],
+        allyUnitIds: [1],
+        allyGear: [{ "1": 424_242 }],
+        allySetup: [setup],
+      },
+    },
+  });
+  await page.goto("/");
+  await openPage(page, "Battle");
+
+  await page.getByRole("img", { name: "La", exact: true }).hover();
+  const plate = page.getByRole("tooltip");
+  await expect(plate.getByText("147", { exact: true })).toBeVisible();
+  // Her four pieces of the battle: two full sets of two.
+  await expect(plate.getByText(/[x×]\s?2/)).toBeVisible();
+});
+
 test("with fights kept on disk, an idle page never says nothing was recorded", async ({ page }) => {
   // Memory holds no fight after a restart, but the archive does: the line
   // read "nothing recorded yet" over a list of past battles.

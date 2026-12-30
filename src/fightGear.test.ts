@@ -24,6 +24,7 @@ import {
   withTeamMembers,
   type UiChampion,
 } from "./optimizer/model";
+import { foughtByMate } from "./battleBuild";
 
 const ok = (cond: boolean, what: string) => {
   if (!cond) throw new Error(`fightGear: ${what}`);
@@ -353,4 +354,24 @@ const bare = (id: number) => ({ id, equipped: {} }) as unknown as UiChampion;
       .join() === "2,1,3",
     "unranked: the plan keeps its rank, the newcomer at the back",
   );
+}
+
+// A co-op mate's champion stands on our side: the fight names a copy the
+// account does not hold, so her card is the battle's own build of her.
+{
+  const setup = {
+    ...setupAt(1, 2, 2),
+    granted: [],
+    pieces: [{ slot: 1, set: 4, rank: 6, rarity: 5, ascend: 0 }],
+    masteries: [],
+  };
+  const at = (heroId: number, pieces = setup.pieces) => ({
+    allyHeroIds: [heroId],
+    allySetup: [{ ...setup, pieces }],
+  });
+  const ours = champAtFight(1001, setup, {}, null);
+  ok(foughtByMate(at(9001), 0, null), "a named copy we do not hold is a mate's");
+  ok(!foughtByMate(at(9001), 0, ours), "one we hold is ours");
+  ok(!foughtByMate(at(0), 0, null), "an old recording names no copy: ours, as before");
+  ok(!foughtByMate(at(9001, []), 0, null), "no pieces kept: nothing to show instead");
 }

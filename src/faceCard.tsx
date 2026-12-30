@@ -211,7 +211,18 @@ export function useFaceCard(
           // An opponent's card waits as her board does (`FightView`).
           const at = { pvp: stageIsPvp(s.at.stageId), startedMs: s.at.startedMs };
           if (!s.ally && !providers.fightView.numbers(at)) return resolve(s.else);
-          const own = s.heroId ? (data?.champions.find((c) => c.id === s.heroId) ?? null) : null;
+          // Hers only as the same champion: a co-op mate's copy id counts on
+          // the mate's account, not on ours.
+          const fought = s.at.allyTypeIds[s.slot];
+          const own =
+            (s.heroId &&
+              data?.champions.find(
+                (c) =>
+                  c.id === s.heroId &&
+                  fought != null &&
+                  baseTypeId(c.typeId) === baseTypeId(fought),
+              )) ||
+            null;
           const card = setupHover(s.at, s.ally, s.slot, own, s.live ?? null);
           if (card == null) return resolve(s.else);
           return { card, plate: null, level: "full", kind: "fight" };

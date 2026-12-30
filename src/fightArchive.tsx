@@ -146,10 +146,13 @@ export function useFightFaces(roster: readonly RosterChamp[]): FightFaces {
       //
       // The opponents never join at all: they were never on this account.
       const champs = typeIds.map((typeId, i) => {
-        const named = own ? byId.get(opts?.at?.allyHeroIds?.[i] ?? 0) : undefined;
+        const heroId = (own && opts?.at?.allyHeroIds?.[i]) || 0;
+        const named = byId.get(heroId);
         return (
           (named?.typeId === typeId ? named : null) ??
-          (own ? byType.get(typeId) : null) ?? { typeId, name: names[i] ?? null }
+          // A copy named but not on the account is a co-op mate's (or gone):
+          // never our own copy of her.
+          (own && !heroId ? byType.get(typeId) : null) ?? { typeId, name: names[i] ?? null }
         );
       });
       // OURS OVERLAP to the room the row gives them:

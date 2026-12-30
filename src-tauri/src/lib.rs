@@ -4905,7 +4905,13 @@ fn ally_copies<'a>(
     claim_once(
         units,
         &fight.ally_gear,
-        |u, c| c.type_id == u.type_id,
+        // A NAMED copy is that copy or nobody of ours: in a co-op battle the
+        // mates' champions stand on our side too, and a mate's champion took
+        // the gear of our own copy of her.
+        |u, c| {
+            c.type_id == u.type_id
+                && (u.inventory_hero_id == 0 || c.id == 0 || c.id == u.inventory_hero_id)
+        },
         |u, c| c.id != 0 && c.id == u.inventory_hero_id,
         |_, c| (c.empower, c.gear.len(), std::cmp::Reverse(c.id)),
     )
@@ -10891,6 +10897,17 @@ mod digest_tests {
         assert_eq!(d.enemy_setup.iter().map(set).collect::<Vec<_>>(), [Some(3), Some(4)]);
         assert_eq!(d.enemy_type_ids, [7116, 7116], "a twin is listed twice");
         assert_eq!(d.enemy_unit_ids, [5, 6]);
+    }
+
+    /// A CO-OP BATTLE has the mates' champions on our side. One we own too must
+    /// not be given our copy's gear: the fight names a copy that is not ours.
+    #[test]
+    fn a_mates_champion_takes_nothing_from_our_copy_of_her() {
+        let mut f = one_ally(9001, 0);
+        f.ally_gear = vec![nekmo(2001, 4, 5, 111)];
+        let d = digest_of(&f);
+        assert!(d.ally_gear[0].is_empty(), "our copy did not fight");
+        assert_eq!(d.ally_setup[0].as_ref().map(|s| s.blessing_grade), Some(0));
     }
 
     /// A recording made before `InventoryHeroId` was read carries 0, and the
