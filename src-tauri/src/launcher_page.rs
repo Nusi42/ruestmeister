@@ -30,7 +30,7 @@ const RENDERED: PRINT_WINDOW_FLAGS = PRINT_WINDOW_FLAGS(2);
 const LEFT_BUTTON: usize = 1;
 
 /// A round place on the page: its middle from the left edge and from the
-/// BOTTOM edge, at 100 % scale. The account corner keeps its distance to the
+/// BOTTOM edge, at 100 % scale in a wide window ([`page_scale`]). The account corner keeps its distance to the
 /// bottom.
 #[derive(Clone, Copy)]
 struct Round {
@@ -90,6 +90,20 @@ fn only_match(menu: &[Picture], wanted: &Picture) -> Option<usize> {
     let mut found = menu.iter().enumerate().filter(|(_, p)| p.same(wanted));
     let (place, _) = found.next()?;
     found.next().is_none().then_some(place)
+}
+
+/// The launcher draws its whole page smaller in a narrow window, in steps:
+/// from this width on (at 100 % scale), this size. Its own window is of the
+/// smallest step as it first opens. The steps were seen between 1259 and 1299,
+/// and between 1419 and 1459.
+const SIZES: [(f64, f64); 2] = [(1440.0, 1.0), (1280.0, 0.9)];
+const SMALLEST: f64 = 0.8;
+
+/// Pixels per unit of the places above, in a page `width` pixels wide.
+fn page_scale(width: i32, dpi: u32) -> f64 {
+    let screen = f64::from(dpi) / 96.0;
+    let wide = |from: f64| f64::from(width) >= from * screen;
+    screen * SIZES.iter().find(|(from, _)| wide(*from)).map_or(SMALLEST, |(_, size)| *size)
 }
 
 /// The page as it looked at one moment.
@@ -179,7 +193,7 @@ impl Page {
                 FindWindowExW(Some(window), None, w!("Chrome_RenderWidgetHostHWND"), None).ok()?;
             let mut size = RECT::default();
             GetClientRect(page, &mut size).ok()?;
-            let scale = f64::from(GetDpiForWindow(page)) / 96.0;
+            let scale = page_scale(size.right, GetDpiForWindow(page));
             let shown = size.right > 0 && size.bottom > 0 && scale > 0.0;
             shown.then_some(Self { page, width: size.right, height: size.bottom, scale })
         }
@@ -349,6 +363,50 @@ mod tests {
         assert_eq!(only_match(&menu, &corner), Some(2));
         let other = page(SIGNED_IN, 1.75, 2.9).picture(SIGNED_IN).unwrap();
         assert_eq!(only_match(&menu, &other), None);
+    }
+
+    /// Measured on the launcher, its green dot 60 units from the left.
+    #[test]
+    fn a_narrow_window_draws_the_page_smaller() {
+        for (width, dpi, size) in [
+            (1868, 168, 0.8),
+            (2203, 168, 0.8),
+            (2273, 168, 0.9),
+            (2483, 168, 0.9),
+            (2553, 168, 1.0),
+            (3841, 168, 1.0),
+            (2446, 192, 0.8),
+            (2598, 192, 0.9),
+            (2958, 192, 1.0),
+        ] {
+            let want = f64::from(dpi) / 96.0 * size;
+            assert!((page_scale(width, dpi) - want).abs() < 1e-9, "{width} px at {dpi} dpi");
+        }
+        assert_eq!(page_scale(1000, 0), 0.0);
+    }
+
+    /// Against the real Plarium Play: open it on its first page, then
+    /// `cargo test -p ruestmeister --lib live_launcher -- --ignored --nocapture`.
+    /// Opens the account menu and leaves it open; switches nothing.
+    #[test]
+    #[ignore = "needs Plarium Play open with a second account"]
+    fn live_launcher_shows_its_accounts() {
+        use windows::Win32::UI::HiDpi::{
+            SetThreadDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+        };
+        // As the app runs; Windows gives a plain test program scaled-down sizes.
+        // SAFETY: a setting of this thread only.
+        unsafe { SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2) };
+        let page = Page::find().expect("no window of Plarium Play in sight");
+        println!("{} x {}, scale {}", page.width, page.height, page.scale);
+        page.signed_in().expect("the signed-in account is not where it should be");
+        page.click(SIGNED_IN);
+        sleep(Duration::from_secs(2));
+        let menu = page.shot().unwrap().menu();
+        // The picture in the first place is still there in a second look.
+        let place = page.shot().unwrap();
+        assert!(place.signed_in().is_none(), "the menu did not open");
+        assert_eq!(only_match(&place.menu(), &menu[0]), Some(0));
     }
 
     #[test]

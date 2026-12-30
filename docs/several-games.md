@@ -36,6 +36,10 @@ What `src-tauri/src/launcher_page.rs` builds on:
   mouse rests on one (a posted move does not hold), so the app goes by the
   picture and leaves the mouse alone. Click only on a single clear match: the
   launcher may hold accounts that are someone else's.
+- The launcher draws its whole page smaller in a narrow window: 0.8 below
+  about 1280 wide (at 100 % scale), 0.9 below about 1440, else 1. The window it
+  first opens is of the smallest step. The dark theme changes neither the places nor the dot's green. Check
+  after a launcher update: the ignored test `live_launcher` in the same file.
 - With the menu open, "add account" sits where the account button was. The
   green dot on the signed-in account's picture tells the two apart: without it
   in that corner, nothing is clicked.
